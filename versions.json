@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.45",
+  "date": "2026-11-28",
+  "notes": "Old phones: list every old phone, search, reprint, make bill",
+  "hi": "पुराने फोन: सारे पुराने फोन, खोज, स्टिकर, बिल बनाएँ"
+ },
+ {
   "v": "9.44",
   "date": "2026-11-28",
   "notes": "Faster TODAY, data healing, safer old-phone bills, phone check",
