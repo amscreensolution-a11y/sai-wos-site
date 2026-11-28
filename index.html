@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.48';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.49';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -991,7 +991,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.49</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.50</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1083,7 +1083,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.49';
+var APP_VER='9.50';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -5051,9 +5051,9 @@ function vStaff(v){v.innerHTML=((role()==='owner')?salPanel()+clmPanel():'')+'<d
   +(st.active?'':'<span class="pill pDELIVERED">OFF</span>')
   +(st.pin?' <span class="pill pREPAIR">🔒 PIN SET</span>':' <span class="pill pNEW">NO PIN</span>')+'</div>'
   +'<div class="grid2" style="margin-top:8px"><div><label>'+T('Name')+'</label>'
-  +'<input value="'+esc(st.name)+'" onchange="DB.staff['+i+'].name=this.value;metaSave();render()"></div>'
+  +'<input value="'+esc(st.name)+'" oninput="stEdit('+i+',&quot;name&quot;,this)" onchange="stEdit('+i+',&quot;name&quot;,this,1)"></div>'
   +'<div><label>'+T('Login PIN (password)')+'</label>'
-  +'<input value="'+esc(st.pin)+'" inputmode="numeric" placeholder="'+T('no PIN')+'" onchange="DB.staff['+i+'].pin=this.value;metaSave();render()"></div></div>'
+  +'<input value="'+esc(st.pin)+'" inputmode="numeric" placeholder="'+T('no PIN')+'" oninput="stEdit('+i+',&quot;pin&quot;,this)" onchange="stEdit('+i+',&quot;pin&quot;,this,1)"></div></div>'
   +'<button class="tab" style="margin-top:8px" onclick="DB.staff['+i+'].active=DB.staff['+i+'].active?0:1;metaSave();render()">'
   +(st.active?T('Deactivate'):T('Activate'))+'</button></div>';}).join('')
   +'<button class="bigBtn bGhost" onclick="staffAdd()">＋ '+T('ADD TECHNICIAN')+'</button>'
@@ -11369,6 +11369,22 @@ function gateHelpHtml(){var hi=LANG==='hi',D=DB.devices||{},L=Object.keys(D).fil
     +'<div class="anDim">💻 '+(hi?'कंप्यूटर पर: हमेशा एक ही ब्राउज़र और एक ही पता (sai-workshop-os.web.app) इस्तेमाल करें, Incognito/InPrivate नहीं — वरना हर बार यह "नया फोन" बन जाता है।':'On a computer: always use the same browser and the same address (sai-workshop-os.web.app), not Incognito/InPrivate — otherwise it becomes a "new phone" every visit.')+'</div></div>';}
 function gateHelpPut(){try{var c=document.querySelector('#popArea .popCard');if(!c||!document.getElementById('pj_key'))return;var g=c.querySelector('.gtHelp');var h=gateHelpHtml();if(g){if(g.outerHTML!==h){var t=document.createElement('div');t.innerHTML=h;g.replaceWith(t.firstChild);}}else{var st=document.getElementById('pjStat');if(st)st.insertAdjacentHTML('afterend',h);}}catch(e){}}
 setInterval(gateHelpPut,2500);setTimeout(gateHelpPut,1500);
+
+
+/* ======================================================================================
+   v9.50 — staff name / PIN save while you type (before: only when the box lost focus — pressing back or closing the
+   app straight after typing lost the change) and are flushed when the app goes to the background · photos kept in
+   Telegram explain themselves when this phone has no Telegram setup (instead of a blank grey box)
+   ====================================================================================== */
+var ST_T=0;
+function stEdit(i,k,el,fin){try{var s=DB.staff[i];if(!s)return;s[k]=el.value;clearTimeout(ST_T);
+  if(fin){metaSave();try{toast('✔ '+(LANG==='hi'?'सेव हो गया':'Saved'));}catch(e){}render();return;}
+  ST_T=setTimeout(function(){ST_T=0;metaSave();},700);}catch(e){}}
+try{document.addEventListener('visibilitychange',function(){if(document.hidden&&ST_T){clearTimeout(ST_T);ST_T=0;try{metaSave();fbPushMetaNow();}catch(e){}}});}catch(e){}
+try{window.addEventListener('pagehide',function(){if(ST_T){clearTimeout(ST_T);ST_T=0;try{metaSave();fbPushMetaNow();}catch(e){}}});}catch(e){}
+/* a photo that lives in Telegram, on a phone without Telegram setup */
+var PH_TGNEED='data:image/svg+xml;base64,'+b64('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" rx="10" fill="#e8f1fb"/><text x="80" y="48" font-size="30" text-anchor="middle">📨</text><text x="80" y="76" font-size="11" font-family="Arial" text-anchor="middle" fill="#2b5c8a">Photo is in Telegram</text><text x="80" y="94" font-size="10" font-family="Arial" text-anchor="middle" fill="#2b5c8a">set up Telegram to see it</text></svg>');
+imgSrc=(function(prev){return function(v){var r=prev(v);try{if(r===PH_BLANK&&phIsRef(v)){var x=(DB.ph||{})[v.slice(PHPX.length)];if(x&&x.tg&&!tgOn())return PH_TGNEED;}}catch(e){}return r;};})(imgSrc);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

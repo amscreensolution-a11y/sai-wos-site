@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.50",
+  "date": "2026-11-28",
+  "notes": "Staff names/PIN save as you type; Telegram photos explain themselves",
+  "hi": "स्टाफ नाम/PIN लिखते ही सेव; टेलीग्राम फोटो की जानकारी"
+ },
+ {
   "v": "9.49",
   "date": "2026-11-28",
   "notes": "Waiting screen shows which phone can approve you; owner PIN status; keep storage",
