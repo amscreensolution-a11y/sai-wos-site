@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.45';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.46';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -981,6 +981,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 .auR{display:flex;gap:9px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.auR img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 42px}.auR .tdT{flex:1;min-width:0;cursor:pointer}
 .auX{border-color:var(--red);border-width:2px}.auX>h2{color:var(--red)}.auM>h2{color:var(--amb)}.auF summary{cursor:pointer;padding:4px 0}
 .syC{background:var(--panel);border:1px solid var(--cyn);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13.5px;line-height:1.5}.syC small{color:var(--dim)}.syRe{margin-top:8px!important}.syEmpty{border-color:var(--amb);border-width:2px}.syEmpty>h2{color:var(--amb)}
+#cloudOff{background:#b91c1c;color:#fff;padding:8px 12px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cloudOff button{background:#fff;color:#b91c1c;border:0;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -988,7 +989,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.46</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.47</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1080,7 +1081,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.46';
+var APP_VER='9.47';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -11266,6 +11267,39 @@ fbSeen=(function(prev){return function(c,snap){prev(c,snap);setTimeout(function(
 function syncEmptyBanner(v){try{if(!v||syncCnt('jobs')>=3||!USER)return;var r=role();if(r==='tech')return;var b=document.createElement('div');b.className='panel syEmpty';b.innerHTML='<h2>📭 '+(LANG==='hi'?'इस फोन में पुराना डेटा नहीं दिख रहा?':'Old data not showing on this phone?')+'</h2>'+syncCountsHtml();v.insertBefore(b,v.firstChild);}catch(e){}}
 vToday=(function(prev){return function(v){prev(v);syncEmptyBanner(v);};})(vToday);
 try{vDash=(function(prev){return function(v){prev(v);syncEmptyBanner(v);};})(vDash);}catch(e){}
+
+
+/* ======================================================================================
+   v9.47 — ☁ a phone that is NOT connected to the shop cloud always says so and reconnects in one tap:
+   "Use on THIS phone only" (offered when the internet was slow at first start) left phones cut off for good —
+   no old data, no other phones, "connect the cloud first". Now: a red bar on every screen + CONNECT button
+   (keeps the same company), the old-data box and "connect the cloud first" both offer it, and choosing
+   "this phone only" first asks for confirmation.
+   ====================================================================================== */
+function cloudState(){if(FB.db&&!FB.gate)return 'on';if(FB.db&&FB.gate)return 'gate';var c=fbCfg();if(c.enabled&&(c.config||c.pb))return 'nonet';return 'off';}
+function cloudReconnect(){var hi=LANG==='hi',c=fbCfg();
+  if(!c.config&&!c.pb){oneTapSync();return;}
+  c.enabled=1;if(!c.cid)c.cid=DEFAULT_CID;if(!c.cname)c.cname='SHRI SAI MOBILE';lsSet(FBK,JSON.stringify(c));try{localStorage.removeItem('SSM_WOS_BLOCKED');}catch(e){}
+  toast('☁ '+(hi?'दुकान के क्लाउड से जुड़ रहे हैं…':'Connecting to the shop cloud…'));setTimeout(function(){location.reload();},700);}
+function cloudConnPop(why){var o=document.getElementById('popArea');if(!o){cloudReconnect();return;}var hi=LANG==='hi',st=cloudState(),c=fbCfg();
+  o.innerHTML='<div class="popCard" style="border-color:var(--red)"><h3 style="color:var(--red)">📴 '+(st==='nonet'?(hi?'क्लाउड तक नहीं पहुँच पा रहे':'Cannot reach the shop cloud'):(hi?'यह फोन दुकान के क्लाउड से नहीं जुड़ा':'This phone is NOT connected to the shop cloud'))+'</h3>'
+    +'<div class="pdim">'+(why?esc(why)+'<br>':'')+(st==='nonet'?(hi?'इंटरनेट चेक करें, फिर दोबारा कोशिश करें।':'Check the internet, then try again.'):(hi?'इसलिए पुराना डेटा और दूसरे फोन का काम यहाँ नहीं दिखता। जोड़ने पर सारा डेटा आ जाएगा (इस फोन का कुछ नहीं मिटेगा)।':'That is why old data and other phones’ work do not show here. Connect and all shop data comes to this phone (nothing on it is deleted).'))
+    +(c.cname||c.cid?'<br>'+(hi?'कंपनी':'Company')+': <b>'+esc(c.cname||c.cid)+'</b>':'')+'</div>'
+    +'<button class="bigBtn bAccept" onclick="cloudReconnect()">☁ '+(st==='nonet'?(hi?'फिर से जोड़ें':'TRY AGAIN'):(hi?'दुकान के क्लाउड से जोड़ें':'CONNECT TO SHOP CLOUD'))+'</button>'
+    +'<div class="anDim" style="margin-top:6px">'+(hi?'नया फोन हो तो मालिक की मंज़ूरी, जॉइन कोड या "मैं मालिक हूँ" + मालिक PIN से अंदर आएँ।':'A new phone gets in with the owner’s approval, the join code, or "I am the owner" + owner PIN.')+'</div>'
+    +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕ '+(hi?'अभी नहीं':'NOT NOW')+'</button></div>';}
+/* the red bar on every screen */
+function cloudBar(){try{var b=document.getElementById('cloudOff'),st=cloudState(),show=USER&&(st==='off'||(st==='nonet'&&now()-(window._bootT||now())>20000));
+  if(!show){if(b)b.remove();return;}var hi=LANG==='hi',v=document.getElementById('view');if(!v)return;
+  if(!b){b=document.createElement('div');b.id='cloudOff';v.parentNode.insertBefore(b,v);}
+  b.innerHTML='📴 '+(st==='nonet'?(hi?'क्लाउड तक नहीं पहुँच रहे — इंटरनेट चेक करें':'Cannot reach the shop cloud — check the internet'):(hi?'यह फोन दुकान के क्लाउड से नहीं जुड़ा — पुराना डेटा नहीं दिखेगा':'This phone is NOT connected to the shop cloud — old data will not show'))+' <button onclick="cloudConnPop()">☁ '+(st==='nonet'?(hi?'फिर से':'RETRY'):(hi?'जोड़ें':'CONNECT'))+'</button>';}catch(e){}}
+window._bootT=window._bootT||now();setInterval(cloudBar,3000);setTimeout(cloudBar,1500);
+/* "connect the cloud first" → offer to connect */
+jcNew=(function(prev){return function(){if(!FB.db){cloudConnPop(LANG==='hi'?'जॉइन कोड बनाने के लिए यह फोन क्लाउड से जुड़ा होना चाहिए।':'To make a join code this phone must be connected to the cloud.');return;}return prev.apply(this,arguments);};})(jcNew);
+/* the old-data box offers it too */
+syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments),st=cloudState();if(st==='off'||st==='nonet')h=h.replace(/<\/div>$/,'<button class="bigBtn bAccept syRe" onclick="cloudConnPop()">☁ '+(LANG==='hi'?'दुकान के क्लाउड से जोड़ें':'CONNECT TO SHOP CLOUD')+'</button></div>');return h;};})(syncCountsHtml);
+/* choosing "this phone only" asks first */
+connLocalOnly=(function(prev){return function(){var hi=LANG==='hi';if(!confirm(hi?'सिर्फ इस फोन पर चलाएँ?\n\nदुकान का पुराना डेटा और दूसरे फोन का काम इस फोन पर नहीं आएगा। (बाद में "जोड़ें" बटन से फिर जुड़ सकते हैं)\n\nअगर इंटरनेट धीमा है तो "रद्द करें" दबाकर थोड़ा इंतज़ार करें।':'Use on this phone only?\n\nThe shop’s old data and other phones’ work will NOT come to this phone. (You can connect later with the CONNECT button.)\n\nIf the internet is just slow, press Cancel and wait a little.'))return;return prev.apply(this,arguments);};})(connLocalOnly);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

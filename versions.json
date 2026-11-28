@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.47",
+  "date": "2026-11-28",
+  "notes": "Not on the cloud? Red bar + one-tap CONNECT (same company)",
+  "hi": "क्लाउड से नहीं जुड़ा? लाल पट्टी + एक टैप में जोड़ें"
+ },
+ {
   "v": "9.46",
   "date": "2026-11-28",
   "notes": "Old data always comes back: re-download when a phone lost its data + Download all again button",
