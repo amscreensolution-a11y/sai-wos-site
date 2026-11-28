@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.46';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.47';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -982,6 +982,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 .auX{border-color:var(--red);border-width:2px}.auX>h2{color:var(--red)}.auM>h2{color:var(--amb)}.auF summary{cursor:pointer;padding:4px 0}
 .syC{background:var(--panel);border:1px solid var(--cyn);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13.5px;line-height:1.5}.syC small{color:var(--dim)}.syRe{margin-top:8px!important}.syEmpty{border-color:var(--amb);border-width:2px}.syEmpty>h2{color:var(--amb)}
 #cloudOff{background:#b91c1c;color:#fff;padding:8px 12px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cloudOff button{background:#fff;color:#b91c1c;border:0;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
+.cfR{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line)}.cfR.cur{background:rgba(34,197,94,.08)}.cfR small{color:var(--dim)}.cfMe{color:var(--grn);font-weight:800;font-size:12.5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -989,7 +990,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.47</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.48</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1081,7 +1082,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.47';
+var APP_VER='9.48';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -6501,7 +6502,7 @@ function vSettings(v){var c=fbCfg();
   +syncCountsHtml()+'<textarea id="fb_cfg" rows="5" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>'+esc(c.config||'')+'</textarea>'
   +'<div style="margin-top:8px"><button class="tab '+(c.enabled?'on':'')+'" onclick="fbToggle(true)">ENABLE SYNC</button> '
   +'<button class="tab" onclick="fbToggle(false)">DISABLE</button> <button class="tab" onclick="fbPush(Object.keys(DB.jobs));fbPushMeta();toast(\'☁ '+(LANG==='hi'?'सब कुछ भेजा':'Pushed everything')+'\')">⟳ SYNC NOW</button> <button class="tab" style="color:var(--grn);border-color:#1d5c3a" onclick="syncTest()">🧪 TEST SYNC</button> <span id="fbStat" style="color:var(--dim);font-size:11px">'+(FB.ok?'● LIVE · '+fmtT(FB.last):(c.enabled?'● connecting…':'● off'))+'</span></div>'
-  +'<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b style="color:var(--cyn);letter-spacing:.15em;font-size:11px">🏢 COMPANY SYNC CODE</b>'
+  +'<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b style="color:var(--cyn);letter-spacing:.15em;font-size:11px">🏢 COMPANY SYNC CODE</b>'+'<div><button class="tab" style="margin:6px 0" onclick="cfFind()">🔎 '+(LANG==='hi'?'मेरा डेटा कहाँ है? (कंपनी देखें / बदलें)':'WHERE IS MY DATA? (check / switch company)')+'</button></div>'
   +(c.cid?'<div class="hint">'+(LANG==='hi'?'कंपनी':'Company')+': <b>'+esc(c.cname||CID())+'</b> — '+(LANG==='hi'?'टेक्नीशियन अपने फोन पर लॉगिन स्क्रीन में 🏢 JOIN दबाकर यह कोड पेस्ट करें — सारा डेटा सभी डिवाइस पर लाइव सिंक होगा।':'technicians tap 🏢 JOIN on their login screen and paste this code — all data live-syncs on every device.')+'</div>'
     +'<textarea rows="3" readonly onclick="this.select()">'+esc(companyCode())+'</textarea>'
     +'<a class="tab" style="text-decoration:none;display:inline-block;margin-top:6px" target="_blank" href="https://wa.me/?text='+encodeURIComponent('SAI WORKSHOP OS — company join code:\n\n'+companyCode())+'">💬 '+(LANG==='hi'?'व्हाट्सएप पर भेजें':'Share on WhatsApp')+'</a>'
@@ -11300,6 +11301,56 @@ jcNew=(function(prev){return function(){if(!FB.db){cloudConnPop(LANG==='hi'?'ज
 syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments),st=cloudState();if(st==='off'||st==='nonet')h=h.replace(/<\/div>$/,'<button class="bigBtn bAccept syRe" onclick="cloudConnPop()">☁ '+(LANG==='hi'?'दुकान के क्लाउड से जोड़ें':'CONNECT TO SHOP CLOUD')+'</button></div>');return h;};})(syncCountsHtml);
 /* choosing "this phone only" asks first */
 connLocalOnly=(function(prev){return function(){var hi=LANG==='hi';if(!confirm(hi?'सिर्फ इस फोन पर चलाएँ?\n\nदुकान का पुराना डेटा और दूसरे फोन का काम इस फोन पर नहीं आएगा। (बाद में "जोड़ें" बटन से फिर जुड़ सकते हैं)\n\nअगर इंटरनेट धीमा है तो "रद्द करें" दबाकर थोड़ा इंतज़ार करें।':'Use on this phone only?\n\nThe shop’s old data and other phones’ work will NOT come to this phone. (You can connect later with the CONNECT button.)\n\nIf the internet is just slow, press Cancel and wait a little.'))return;return prev.apply(this,arguments);};})(connLocalOnly);
+
+
+/* ======================================================================================
+   v9.48 — 🔎 FIND MY DATA: a phone can end up on a different (empty) company — CREATE makes a new company with a
+   random id, a pasted code switches company, an older phone used company "main". Data is never deleted; it stays
+   in the company it was made in. This lists every company this phone has used (found from its own sync marks)
+   + the shop defaults, checks each in the cloud (repairs / bills / staff / shop name) and switches back in one
+   tap — and can bring the records made in the other company along. CREATE now warns first.
+   ====================================================================================== */
+function cfKnown(){var s={},add=function(c){c=(''+(c||'')).trim();if(c&&c.length<=40&&/^[A-Za-z0-9_-]+$/.test(c))s[c]=1;};add(CID());add(DEFAULT_CID);add('main');
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'',m=/^SSM_WOS_(?:CUR|CNT)_(.+)_[a-z]+$/.exec(k)||/^SSM_WOS_(?:MSYNC|CW1)_(.+)$/.exec(k);if(m)add(m[1]);}}catch(e){}
+  try{(JSON.parse(localStorage.getItem('SSM_WOS_COS')||'[]')||[]).forEach(function(x){add(x&&x.cid);});}catch(e){}
+  return Object.keys(s);}
+function cfRemember(){try{var c=fbCfg();if(!c.cid&&!c.config)return;var L=JSON.parse(localStorage.getItem('SSM_WOS_COS')||'[]')||[],cid=CID();if(!L.some(function(x){return x.cid===cid;})){L.push({cid:cid,cname:c.cname||'',ts:now()});localStorage.setItem('SSM_WOS_COS',JSON.stringify(L.slice(-20)));}}catch(e){}}
+setTimeout(cfRemember,3000);
+function cfProbe(cid){var r={cid:cid,jobs:0,sale:0,staff:0,shop:'',err:''};if(!FB.db)return Promise.resolve(r);
+  var q=function(c){try{return FB.db.collection('c_'+cid+'_'+c).limit(300).get().then(function(s){return (s.docs||[]).length;},function(){return -1;});}catch(e){return Promise.resolve(-1);}};
+  var m=function(){try{return FB.db.collection('c_'+cid+'_meta').doc('main').get().then(function(d){var x=d&&d.exists?d.data():null;if(x){r.shop=(x.settings&&x.settings.shop)||x.shop||'';r.staff=(x.staff||[]).length;}},function(){});}catch(e){return Promise.resolve();}};
+  return Promise.all([q('jobs'),q('sale'),m()]).then(function(a){r.jobs=a[0];r.sale=a[1];try{meterAdd('r',Math.max(1,a[0])+Math.max(1,a[1])+1);}catch(e){}return r;});}
+function cfFind(){var o=document.getElementById('popArea');if(!o)return;var hi=LANG==='hi';
+  if(!FB.db){try{sessionStorage.setItem('SSM_WOS_CFOPEN','1');}catch(e){}cloudConnPop(hi?'पहले क्लाउड से जोड़ें — फिर सारी कंपनियाँ दिखेंगी।':'First connect to the cloud — then all companies are shown.');return;}
+  var L=cfKnown();o.innerHTML='<div class="popCard cfP" style="border-color:var(--cyn);max-height:90vh;overflow:auto"><h3 style="color:var(--cyn)">🔎 '+(hi?'मेरा डेटा कहाँ है?':'Where is my data?')+'</h3><div class="pdim">'+(hi?'क्लाउड में हर कंपनी देख रहे हैं…':'Checking every company in the cloud…')+'</div><div id="cfL">⏳</div><button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕ '+(hi?'बंद':'CLOSE')+'</button></div>';
+  Promise.all(L.map(cfProbe)).then(function(R){var cur=CID(),el=document.getElementById('cfL');if(!el)return;R.sort(function(a,b){return (b.cid===cur)-(a.cid===cur)||(b.jobs+b.sale)-(a.jobs+a.sale);});
+    el.innerHTML=R.map(function(r){var me_=r.cid===cur,n=function(x){return x<0?'?':x>=300?'300+':x;};
+      return '<div class="cfR'+(me_?' cur':'')+'"><div><b>'+esc(r.shop||(hi?'(नाम नहीं)':'(no name)'))+'</b> <small>· '+(hi?'कंपनी ID ':'company id ')+esc(r.cid)+'</small><div class="tdS">🔧 '+n(r.jobs)+' '+(hi?'रिपेयर':'repairs')+' · 🧾 '+n(r.sale)+' '+(hi?'बिल':'bills')+' · 👥 '+r.staff+' '+(hi?'स्टाफ':'staff')+'</div></div>'
+        +(me_?'<span class="cfMe">✔ '+(hi?'यह फोन यहाँ है':'this phone is here')+'</span>':(r.jobs||r.sale||r.staff?'<button class="tkB go" onclick="cfSwitch(\''+esc(r.cid)+'\',\''+esc((r.shop||'').replace(/'/g,''))+'\')">↩ '+(hi?'यहाँ जाएँ':'SWITCH HERE')+'</button>':'<small class="tdS">'+(hi?'खाली':'empty')+'</small>'))+'</div>';}).join('')
+      +'<div class="anDim" style="margin-top:8px">'+(hi?'जिस कंपनी में सबसे ज़्यादा रिपेयर/बिल हैं, आपका पुराना डेटा वहीं है। स्विच करने से कुछ नहीं मिटता।':'Your old data is in the company with the most repairs / bills. Switching deletes nothing.')+'</div>';});}
+function cfSwitch(cid,shop){var hi=LANG==='hi',c=fbCfg(),from=CID();if(cid===from)return;
+  var since=0;try{since=+(localStorage.getItem('SSM_WOS_CW1_'+from)||0);}catch(e){}
+  var mine=since?jobsArr().filter(function(j){return (+j.up||0)>=since;}).length+saleArr().filter(function(s){return (+s.up||0)>=since;}).length:0;
+  if(!confirm((hi?'कंपनी "'+(shop||cid)+'" पर जाएँ?':'Switch this phone to "'+(shop||cid)+'"?')))return;
+  var bring=mine&&confirm(hi?mine+' रिकॉर्ड जो आपने "'+(c.cname||from)+'" में बनाए — उन्हें भी साथ ले जाएँ?':'Bring the '+mine+' records you made in "'+(c.cname||from)+'" along?');
+  cfRemember();c.cid=cid;c.cname=shop||c.cname||'';c.enabled=1;if(!c.config)c.config=JSON.stringify(DEFAULT_FB);lsSet(FBK,JSON.stringify(c));
+  try{if(bring)localStorage.setItem('SSM_WOS_BRING',''+since);localStorage.removeItem('SSM_WOS_BLOCKED');}catch(e){}
+  DB.audit.push({ts:now(),by:USER?me().name:'',jid:'',a:'🏢 COMPANY SWITCH '+from+' → '+cid+(bring?' (bringing '+mine+' records)':''),f:'',t:''});try{persist([]);}catch(e){}
+  toast('🏢 '+(hi?'कंपनी बदल रहे हैं…':'Switching company…'));setTimeout(function(){location.reload();},800);}
+/* after switching: send the records made in the other company to this one */
+function cfBringTick(k){k=k||0;try{var s=localStorage.getItem('SSM_WOS_BRING');if(!s)return;if(!FB.db||FB.gate||(!FB.ok&&!FB.lastIn)){if(k<150)setTimeout(function(){cfBringTick(k+1);},4000);return;}var since=+s||0;localStorage.removeItem('SSM_WOS_BRING');var n=0;
+  ['jobs','sale','party','pay','prod','items','stock','subs','reg','msg'].forEach(function(c){var ids=Object.keys(DB[c]||{}).filter(function(id){var r=DB[c][id];return r&&(+r.up||0)>=since;});if(ids.length){n+=ids.length;if(c==='jobs')fbPush(ids);else cw(c,ids);}});
+  toast('⬆ '+n+' '+(LANG==='hi'?'रिकॉर्ड इस कंपनी में भेजे':'records sent to this company'));}catch(e){}}
+setTimeout(function(){cfBringTick(0);},3000);
+setTimeout(function(){try{if(sessionStorage.getItem('SSM_WOS_CFOPEN')&&FB.db&&USER){sessionStorage.removeItem('SSM_WOS_CFOPEN');cfFind();}}catch(e){}},6000);
+/* never invent a company id when reconnecting: an old phone without one is on "main" */
+cloudReconnect=function(){var hi=LANG==='hi',c=fbCfg();if(!c.config&&!c.pb){oneTapSync();return;}c.enabled=1;lsSet(FBK,JSON.stringify(c));try{localStorage.removeItem('SSM_WOS_BLOCKED');}catch(e){}
+  toast('☁ '+(hi?'दुकान के क्लाउड से जुड़ रहे हैं…':'Connecting to the shop cloud…'));setTimeout(function(){location.reload();},700);};
+/* CREATE company warns */
+mkCompany=(function(prev){return function(){var hi=LANG==='hi';if(!confirm(hi?'नई कंपनी बनाएँ?\n\nयह एक नई खाली कंपनी बनाएगा। अभी का सारा डेटा पुरानी कंपनी में ही रहेगा और इस फोन पर नहीं आएगा।\n\nपुराना डेटा चाहिए तो "रद्द करें" दबाएँ और "🔎 मेरा डेटा कहाँ है?" इस्तेमाल करें।':'Create a NEW company?\n\nThis makes a new EMPTY company. All current data stays in the old company and will not come to this phone.\n\nIf you want your old data, press Cancel and use "🔎 Where is my data?".'))return;return prev.apply(this,arguments);};})(mkCompany);
+/* the button: old-data box, cloud pop-up, Settings */
+syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments);return h.replace(/<\/div>$/,'<button class="bigBtn bGhost syRe" onclick="cfFind()">🔎 '+(LANG==='hi'?'मेरा डेटा कहाँ है? (कंपनी देखें)':'WHERE IS MY DATA? (check companies)')+'</button></div>');};})(syncCountsHtml);
+cloudConnPop=(function(prev){return function(why){prev(why);try{var c=document.querySelector('#popArea .popCard');if(c&&FB.db)c.insertAdjacentHTML('beforeend','<button class="bigBtn bGhost" onclick="cfFind()">🔎 '+(LANG==='hi'?'मेरा डेटा कहाँ है?':'Where is my data?')+'</button>');}catch(e){}};})(cloudConnPop);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
