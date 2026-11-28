@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.44",
+  "date": "2026-11-28",
+  "notes": "Faster TODAY, data healing, safer old-phone bills, phone check",
+  "hi": "तेज़ TODAY, डेटा ठीक, सुरक्षित पुराने बिल, फोन गिनती"
+ },
+ {
   "v": "9.43",
   "date": "2026-11-28",
   "notes": "Old phones use quick billing + same bill sticker with OLD ENTRY date",
