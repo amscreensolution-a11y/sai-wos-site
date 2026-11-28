@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.47';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.48';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -983,6 +983,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 .syC{background:var(--panel);border:1px solid var(--cyn);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13.5px;line-height:1.5}.syC small{color:var(--dim)}.syRe{margin-top:8px!important}.syEmpty{border-color:var(--amb);border-width:2px}.syEmpty>h2{color:var(--amb)}
 #cloudOff{background:#b91c1c;color:#fff;padding:8px 12px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cloudOff button{background:#fff;color:#b91c1c;border:0;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
 .cfR{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line)}.cfR.cur{background:rgba(34,197,94,.08)}.cfR small{color:var(--dim)}.cfMe{color:var(--grn);font-weight:800;font-size:12.5px;white-space:nowrap}
+.gtHelp{text-align:left;font-size:12.5px;line-height:1.6;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;margin:10px 0}.gtHelp ul{margin:4px 0 6px 18px;padding:0}.gtHelp>div{margin:5px 0}
 </style>
 </head>
 <body>
@@ -990,7 +991,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.48</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.49</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1082,7 +1083,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.48';
+var APP_VER='9.49';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -11351,6 +11352,23 @@ mkCompany=(function(prev){return function(){var hi=LANG==='hi';if(!confirm(hi?'�
 /* the button: old-data box, cloud pop-up, Settings */
 syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments);return h.replace(/<\/div>$/,'<button class="bigBtn bGhost syRe" onclick="cfFind()">🔎 '+(LANG==='hi'?'मेरा डेटा कहाँ है? (कंपनी देखें)':'WHERE IS MY DATA? (check companies)')+'</button></div>');};})(syncCountsHtml);
 cloudConnPop=(function(prev){return function(why){prev(why);try{var c=document.querySelector('#popArea .popCard');if(c&&FB.db)c.insertAdjacentHTML('beforeend','<button class="bigBtn bGhost" onclick="cfFind()">🔎 '+(LANG==='hi'?'मेरा डेटा कहाँ है?':'Where is my data?')+'</button>');}catch(e){}};})(cloudConnPop);
+
+
+/* ======================================================================================
+   v9.49 — waiting-for-approval screen tells you exactly how to get in: which approved phones can ALLOW this one
+   (name, model, last seen), and when no owner PIN is set it says so (instead of a dead button). The browser is
+   asked to keep this app's storage for good, so a PC does not turn into a "new phone" every visit.
+   ====================================================================================== */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(function(p){if(!p)navigator.storage.persist().catch(function(){});}).catch(function(){});}catch(e){}
+function gateHelpHtml(){var hi=LANG==='hi',D=DB.devices||{},L=Object.keys(D).filter(function(k){var d=D[k];return k!==DEV&&d&&d.st==='ALLOWED'&&d.via!=='local';}).map(function(k){return D[k];}).sort(function(a,b){return (+b.t||0)-(+a.t||0);}).slice(0,5);
+  var pinSet=!!window._ownPin;
+  return '<div class="gtHelp"><b>'+(hi?'अंदर कैसे आएँ:':'How to get in:')+'</b>'
+    +(L.length?'<div>1️⃣ '+(hi?'इनमें से किसी जुड़े फोन पर ऐप खोलें, <b>मालिक (Owner)</b> से लॉगिन करें → "NEW PHONE WANTS TO JOIN" पर <b>ALLOW</b> दबाएँ — या वहाँ सेटिंग्स से 6 अंकों का जॉइन कोड बनाकर यहाँ डालें:':'Open the app on one of these connected phones, log in as <b>Owner</b> → tap <b>ALLOW</b> on "NEW PHONE WANTS TO JOIN" — or make a 6-digit join code there and type it above:')+'</div><ul>'
+      +L.map(function(d){return '<li>📱 <b>'+esc(d.nm||(hi?'(नाम नहीं)':'(no name)'))+'</b> · '+esc(d.mdl||'')+(d.t?' · '+(hi?'आखिरी बार ':'last seen ')+fmtDT(+d.t):'')+'</li>';}).join('')+'</ul>':'')
+    +'<div>2️⃣ '+(pinSet?(hi?'आप मालिक हैं? नीचे 👑 दबाकर मालिक का PIN डालें।':'You are the owner? Tap 👑 below and enter the owner PIN.'):(hi?'<b>मालिक का PIN सेट नहीं है</b> — इसलिए 👑 PIN से नहीं खुलेगा। किसी जुड़े फोन पर सेटिंग्स → स्टाफ में मालिक का PIN लगा दें, या ऊपर वाला तरीका इस्तेमाल करें।':'<b>No owner PIN is set</b> — so 👑 cannot open it. Set an owner PIN in Settings → Staff on a connected phone, or use step 1.'))+'</div>'
+    +'<div class="anDim">💻 '+(hi?'कंप्यूटर पर: हमेशा एक ही ब्राउज़र और एक ही पता (sai-workshop-os.web.app) इस्तेमाल करें, Incognito/InPrivate नहीं — वरना हर बार यह "नया फोन" बन जाता है।':'On a computer: always use the same browser and the same address (sai-workshop-os.web.app), not Incognito/InPrivate — otherwise it becomes a "new phone" every visit.')+'</div></div>';}
+function gateHelpPut(){try{var c=document.querySelector('#popArea .popCard');if(!c||!document.getElementById('pj_key'))return;var g=c.querySelector('.gtHelp');var h=gateHelpHtml();if(g){if(g.outerHTML!==h){var t=document.createElement('div');t.innerHTML=h;g.replaceWith(t.firstChild);}}else{var st=document.getElementById('pjStat');if(st)st.insertAdjacentHTML('afterend',h);}}catch(e){}}
+setInterval(gateHelpPut,2500);setTimeout(gateHelpPut,1500);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

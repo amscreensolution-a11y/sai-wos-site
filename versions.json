@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.49",
+  "date": "2026-11-28",
+  "notes": "Waiting screen shows which phone can approve you; owner PIN status; keep storage",
+  "hi": "मंज़ूरी स्क्रीन पर कौन सा फोन मंज़ूरी दे सकता है; मालिक PIN स्थिति"
+ },
+ {
   "v": "9.48",
   "date": "2026-11-28",
   "notes": "Where is my data: find + switch back to your company, bring new records",
