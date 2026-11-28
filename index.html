@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.44';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.45';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -980,6 +980,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 .auCamB{flex:0 0 64px!important;font-size:22px;padding:0!important;margin:0!important}
 .auR{display:flex;gap:9px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.auR img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 42px}.auR .tdT{flex:1;min-width:0;cursor:pointer}
 .auX{border-color:var(--red);border-width:2px}.auX>h2{color:var(--red)}.auM>h2{color:var(--amb)}.auF summary{cursor:pointer;padding:4px 0}
+.syC{background:var(--panel);border:1px solid var(--cyn);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13.5px;line-height:1.5}.syC small{color:var(--dim)}.syRe{margin-top:8px!important}.syEmpty{border-color:var(--amb);border-width:2px}.syEmpty>h2{color:var(--amb)}
 </style>
 </head>
 <body>
@@ -987,7 +988,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.45</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.46</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1079,7 +1080,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.45';
+var APP_VER='9.46';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -6496,7 +6497,7 @@ function vSettings(v){var c=fbCfg();
  ?'1) console.firebase.google.com → प्रोजेक्ट बनाएँ → <b>Firestore Database → Create (test mode)</b><br>2) Project Settings → Web App → <b>firebaseConfig</b> ब्लॉक <b>जैसा है वैसा ही</b> नीचे पेस्ट करें (const वाली लाइन समेत — सिस्टम खुद साफ कर लेगा) → ENABLE SYNC<br>3) ⚠ ज़रूरी: Firestore → <b>Rules</b> टैब → लाइन बदलें: <b>allow read, write: if true;</b> → Publish (टेस्ट मोड 30 दिन में बंद हो जाता है)'
  :'1) console.firebase.google.com → new project → <b>Firestore Database → Create (test mode)</b><br>2) Project Settings → Web App → paste the <b>firebaseConfig</b> block below <b>exactly as shown</b> (const line and all — the system cleans it automatically) → ENABLE SYNC<br>3) ⚠ Important: Firestore → <b>Rules</b> tab → change to: <b>allow read, write: if true;</b> → Publish (test mode expires after 30 days)')+'</div>'
   +(!c.enabled?'<button class="bigBtn bStart" onclick="oneTapSync()">☁ '+(LANG==='hi'?'एक टैप — श्री साई क्लाउड सिंक चालू करें':'ONE TAP — START SHRI SAI CLOUD SYNC')+'</button><div class="hint" style="margin-bottom:10px">'+(LANG==='hi'?'नीचे का सेटअप सिर्फ दूसरी कंपनी/अपना अलग Firebase इस्तेमाल करने के लिए है।':'The setup below is only for using a different company/your own Firebase.')+'</div>':'')
-  +'<textarea id="fb_cfg" rows="5" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>'+esc(c.config||'')+'</textarea>'
+  +syncCountsHtml()+'<textarea id="fb_cfg" rows="5" placeholder=\'{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}\'>'+esc(c.config||'')+'</textarea>'
   +'<div style="margin-top:8px"><button class="tab '+(c.enabled?'on':'')+'" onclick="fbToggle(true)">ENABLE SYNC</button> '
   +'<button class="tab" onclick="fbToggle(false)">DISABLE</button> <button class="tab" onclick="fbPush(Object.keys(DB.jobs));fbPushMeta();toast(\'☁ '+(LANG==='hi'?'सब कुछ भेजा':'Pushed everything')+'\')">⟳ SYNC NOW</button> <button class="tab" style="color:var(--grn);border-color:#1d5c3a" onclick="syncTest()">🧪 TEST SYNC</button> <span id="fbStat" style="color:var(--dim);font-size:11px">'+(FB.ok?'● LIVE · '+fmtT(FB.last):(c.enabled?'● connecting…':'● off'))+'</span></div>'
   +'<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b style="color:var(--cyn);letter-spacing:.15em;font-size:11px">🏢 COMPANY SYNC CODE</b>'
@@ -7273,7 +7274,7 @@ function fbBootFirebase(){var c=fbCfg();if(!c.enabled||!c.config)return;
   loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',function(){
     loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',function(){
       loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js',fbInit);});});}
-function fbInit(){if(FB._inited)return;FB._inited=1;try{
+function fbInit(){if(FB._inited)return;FB._inited=1;try{if(typeof syncHeal==='function')syncHeal();}catch(e){}try{
   // decide ONCE, before any data arrives: has this phone ever synced settings with this company?
   try{FB.freshMeta=!localStorage.getItem('SSM_WOS_MSYNC_'+CID())&&!Object.keys(DB.jobs).length&&!Object.keys(DB.prod||{}).length;}catch(e){FB.freshMeta=false;}
   if(FB.mode==='phone'){FB.db=pbDB();FB.st=null;}   // photos stay inside records — the phone has the space
@@ -11232,6 +11233,39 @@ function oiListHtml(){var hi=LANG==='hi',L=oiAll(),tot=jobsArr().filter(function
 function oiListRedraw(){var e=document.getElementById('oiAllL'),a=document.activeElement,foc=a&&a.id==='oiQ';if(!e){render(1);return;}var t=document.createElement('div');t.innerHTML=oiListHtml();e.replaceWith(t.firstChild);
   if(foc){var q=document.getElementById('oiQ');if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length);}catch(x){}}}}
 vOldIn=(function(prev){return function(v){prev(v);try{if(BIL.scr!=='sale')return;var o=v.querySelector('#bil .oiBL');if(o)o.remove();var b=v.querySelector('#bil');if(b)b.insertAdjacentHTML('beforeend',oiListHtml());}catch(e){}};})(vOldIn);
+
+
+/* ======================================================================================
+   v9.46 — 🔄 old data always comes back: the phone only downloads cloud changes newer than its "last synced"
+   mark. If its own data was lost (storage cleared / full, app reinstalled, opened from another link) while that mark
+   stayed, the old records never came back — even after joining the company again. Now: on start, if this phone
+   holds much less than it did before (or nothing), it downloads EVERYTHING again. Plus a manual
+   "⬇ DOWNLOAD ALL DATA AGAIN" button (Settings → Cloud sync and the walkie/sync sheet) and live counts.
+   ====================================================================================== */
+var SYNC_COLLS=['jobs','sale','party','pay','prod','msg','items','stock','subs','reg','cust','log','phmap'];
+function syncCnt(c){var d=DB[c];return d&&typeof d==='object'?Object.keys(d).length:0;}
+function cntKey(c){return 'SSM_WOS_CNT_'+CID()+'_'+c;}
+function syncHeal(){var why='';try{if(FB.mode==='phone')return '';
+  ['jobs','sale','party','prod'].forEach(function(c){var cur=0,hi=0;try{cur=curGet(c);hi=+(localStorage.getItem(cntKey(c))||0);}catch(e){}if(!cur)return;var n=syncCnt(c);
+    if((n===0&&hi>0)||(hi>=10&&n<hi*0.5))why=why||c+' '+n+'/'+hi;});
+  if(why)syncResetMarks();}catch(e){}if(why){window._syncHealed=why;try{DB.audit.push({ts:now(),by:'system',jid:'',a:'🔄 SYNC: this phone had lost data ('+why+') — downloading everything again',f:'',t:''});}catch(e){}}return why;}
+function syncResetMarks(){try{['jobs','sale','party','pay','prod','msg','items','stock','subs','reg','cust','log','phmap','dev','meta','arch','ph'].forEach(function(c){try{localStorage.removeItem(curKey(c));localStorage.removeItem(cntKey(c));}catch(e){}});}catch(e){}try{var p1='SSM_WOS_CUR_'+CID()+'_',p2='SSM_WOS_CNT_'+CID()+'_',ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf(p1)===0||k.indexOf(p2)===0))ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});}catch(e){}}
+function syncRedownload(){var hi=LANG==='hi';if(!FB.db){toast('⚠ '+(hi?'क्लाउड सिंक बंद है':'cloud sync is off'));return;}
+  if(!confirm(hi?'क्लाउड से सारा डेटा फिर से डाउनलोड करें? (इस फोन का कुछ नहीं मिटेगा)':'Download ALL shop data from the cloud again? (nothing on this phone is deleted)'))return;
+  try{cwFlush();}catch(e){}syncResetMarks();try{localStorage.setItem('SSM_WOS_REDL',''+now());}catch(e){}toast('⬇ '+(hi?'सारा डेटा डाउनलोड हो रहा है…':'Downloading all data…'));setTimeout(function(){location.reload();},900);}
+function syncCountsHtml(){var hi=LANG==='hi',J=syncCnt('jobs'),S=syncCnt('sale'),Pp=syncCnt('party'),Pr=syncCnt('prod'),inShop=jobsArr().filter(function(j){return j.st!=='DELIVERED';}).length,cur=0;try{cur=curGet('jobs');}catch(e){}
+  return '<div class="syC"><b>📱 '+(hi?'इस फोन में':'On this phone')+':</b> '+J+' '+(hi?'रिपेयर':'repairs')+' ('+inShop+' '+(hi?'दुकान में':'in shop')+') · '+S+' '+(hi?'बिल':'bills')+' · '+Pp+' '+(hi?'पार्टी':'parties')+' · '+Pr+' '+(hi?'आइटम':'items')
+    +'<br><small>'+(FB.db?(FB.gate?'⏳ '+(hi?'मालिक की मंज़ूरी का इंतज़ार — डेटा मंज़ूरी के बाद आएगा':'waiting for owner approval — data comes after approval'):'☁ '+(hi?'कंपनी':'company')+' '+esc((fbCfg().cname||CID()))+(cur?' · '+(hi?'आखिरी सिंक ':'last synced ')+fmtDT(cur):' · '+(hi?'पूरा डाउनलोड':'full download'))):'⚠ '+(hi?'क्लाउड सिंक बंद — डेटा सिर्फ इस फोन में':'cloud sync off — data only on this phone'))+'</small>'
+    +(FB.db&&!FB.gate?'<button class="bigBtn bGhost syRe" onclick="syncRedownload()">⬇ '+(hi?'क्लाउड से सारा डेटा फिर से लाएँ':'DOWNLOAD ALL DATA AGAIN FROM CLOUD')+'</button>':'')+'</div>';}
+fbInit=(function(prev){return function(){var r=prev.apply(this,arguments);
+  if(window._syncHealed||(+(localStorage.getItem('SSM_WOS_REDL')||0)>now()-6e4)){setTimeout(function(){toast('⬇ '+(LANG==='hi'?'क्लाउड से सारा डेटा आ रहा है…':'Bringing all data from the cloud…'));},1500);}return r;};})(fbInit);
+fbSeen=(function(prev){return function(c,snap){prev(c,snap);setTimeout(function(){try{var n=syncCnt(c),k=cntKey(c),hi=+(localStorage.getItem(k)||0);if(n>hi)localStorage.setItem(k,''+n);}catch(e){}},50);};})(fbSeen);
+/* show it in Settings → Cloud sync and in the sync/walkie sheet */
+(function(){try{var _cp=cloudPanel;cloudPanel=function(){var h=_cp.apply(this,arguments);try{return syncCountsHtml()+h;}catch(e){return h;}};}catch(e){}})();
+/* an (almost) empty phone says so on TODAY / DASH, with the download button */
+function syncEmptyBanner(v){try{if(!v||syncCnt('jobs')>=3||!USER)return;var r=role();if(r==='tech')return;var b=document.createElement('div');b.className='panel syEmpty';b.innerHTML='<h2>📭 '+(LANG==='hi'?'इस फोन में पुराना डेटा नहीं दिख रहा?':'Old data not showing on this phone?')+'</h2>'+syncCountsHtml();v.insertBefore(b,v.firstChild);}catch(e){}}
+vToday=(function(prev){return function(v){prev(v);syncEmptyBanner(v);};})(vToday);
+try{vDash=(function(prev){return function(v){prev(v);syncEmptyBanner(v);};})(vDash);}catch(e){}
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.46",
+  "date": "2026-11-28",
+  "notes": "Old data always comes back: re-download when a phone lost its data + Download all again button",
+  "hi": "पुराना डेटा हमेशा वापस: डेटा खोने पर फिर से डाउनलोड + सारा डेटा फिर लाएँ बटन"
+ },
+ {
   "v": "9.45",
   "date": "2026-11-28",
   "notes": "Old phones: list every old phone, search, reprint, make bill",
