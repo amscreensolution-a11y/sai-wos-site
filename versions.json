@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.51",
+  "date": "2026-11-28",
+  "notes": "Telegram setup saved permanently: own cloud record, never blanked, errors never break flow",
+  "hi": "टेलीग्राम सेटअप हमेशा के लिए सेव"
+ },
+ {
   "v": "9.50",
   "date": "2026-11-28",
   "notes": "Staff names/PIN save as you type; Telegram photos explain themselves",

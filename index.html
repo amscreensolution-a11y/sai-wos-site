@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.49';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.50';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -991,7 +991,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.50</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.51</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1083,7 +1083,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.50';
+var APP_VER='9.51';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -6447,7 +6447,7 @@ function vSettings(v){var c=fbCfg();
   +'<div class="field"><label>Bot token</label><input id="s_tgtok" autocomplete="off" value="'+esc(DB.settings.tgTok||'')+'" placeholder="123456:ABC-DEF..."></div>'
   +'<div class="field"><label>'+(LANG==='hi'?'ग्रुप (Chat id)':'Group (chat id)')+'</label><input id="s_tgchat" autocomplete="off" value="'+esc(DB.settings.tgChat||'')+'" placeholder="-1001234567890"></div>'
   +'<button class="tab" onclick="tgFind()">🔍 '+(LANG==='hi'?'मेरा ग्रुप ढूँढें':'FIND MY GROUP')+'</button> <span id="tgFound"></span>'
-  +'<div style="margin-top:8px"><button class="tab" style="color:var(--grn)" onclick="tgSaveTest()">✈ '+(LANG==='hi'?'सेव करें + टेस्ट भेजें':'SAVE + SEND TEST')+'</button></div>'
+  +'<div style="margin-top:8px"><button class="tab" style="color:var(--grn)" onclick="tgSaveTest()">✈ '+(LANG==='hi'?'सेव करें + टेस्ट भेजें':'SAVE + SEND TEST')+'</button>'+(tgOn()?' <span style="color:var(--grn);font-size:11px">🔒 '+(LANG==='hi'?'हमेशा के लिए सेव — क्लाउड में अलग सुरक्षित कॉपी':'saved permanently — separate safe copy in the cloud')+'</span> <button class="tab" style="color:var(--red);font-size:10px" onclick="tgRemove()">✕ '+(LANG==='hi'?'टेलीग्राम हटाएँ':'Remove Telegram')+'</button>':'')+'</div>'
   +(function(){var st=tgStatGet(),q=tgQueue().length,hi=LANG==='hi';if(!tgOn())return '';
      return '<div class="hint" style="margin-top:6px">'+(st?(st.ok?'✅ '+(hi?'आखिरी बार ठीक भेजा':'last send OK')+' · '+fmtDT(st.t):'⚠ '+(hi?'आखिरी गलती':'last error')+': <b>'+esc(st.d)+'</b> · '+fmtDT(st.t)):'')
        +(q?' · ⏳ '+q+' '+(hi?'कतार में':'waiting')+' <button class="tab" onclick="window._tgBusy=0;tgFlush();toast(\'✈\')">'+(hi?'अभी भेजें':'SEND NOW')+'</button>':'')+'</div>';})()
@@ -11385,6 +11385,63 @@ try{window.addEventListener('pagehide',function(){if(ST_T){clearTimeout(ST_T);ST
 /* a photo that lives in Telegram, on a phone without Telegram setup */
 var PH_TGNEED='data:image/svg+xml;base64,'+b64('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" rx="10" fill="#e8f1fb"/><text x="80" y="48" font-size="30" text-anchor="middle">📨</text><text x="80" y="76" font-size="11" font-family="Arial" text-anchor="middle" fill="#2b5c8a">Photo is in Telegram</text><text x="80" y="94" font-size="10" font-family="Arial" text-anchor="middle" fill="#2b5c8a">set up Telegram to see it</text></svg>');
 imgSrc=(function(prev){return function(v){var r=prev(v);try{if(r===PH_BLANK&&phIsRef(v)){var x=(DB.ph||{})[v.slice(PHPX.length)];if(x&&x.tg&&!tgOn())return PH_TGNEED;}}catch(e){}return r;};})(imgSrc);
+
+
+/* ======================================================================================
+   v9.51 — ✈ Telegram setup can never be lost:
+   1) its own cloud record c_<company>_tgv/main (records there cannot be deleted by any phone), written ONLY with a
+      full bot token + group id — never blank; every connected phone reads it and fills its setup from it
+   2) every phone keeps its own copies (settings + two local stores) and puts it back if the cloud copy is missing
+   3) a settings merge / upload can never replace a real token with an empty one
+   4) emptying the boxes does not wipe it — only "Remove Telegram" (owner PIN) does
+   5) any Telegram error is caught and retried — it never stops a bill, a job or the app
+   ====================================================================================== */
+var TGV_LS='SSM_WOS_TGV';
+function tgvColl(){return FB.db.collection('c_'+CID()+'_tgv');}
+function tgvLocal(){try{return JSON.parse(localStorage.getItem(TGV_LS)||'null');}catch(e){return null;}}
+function tgvKeep(tok,chat,up){try{if(tok&&chat){localStorage.setItem(TGV_LS,JSON.stringify({tok:tok,chat:chat,up:up||now()}));localStorage.setItem(TG_KEEP_K,tok+'@'+chat);}}catch(e){}}
+function tgRemovedAt(){return +((DB.settings||{}).tgOff||0);}
+/* fill the setup from any copy this phone has (settings → keep → vault cache) */
+function tgHealLocal(){try{var S=DB.settings||{};if(S.tgTok&&S.tgChat){tgvKeep(S.tgTok,S.tgChat,S.tgUp);return true;}
+  var v=tgvLocal();if(v&&v.tok&&v.chat&&!(tgRemovedAt()>(+v.up||0))){S.tgTok=v.tok;S.tgChat=v.chat;S.tgUp=v.up||now();return true;}
+  return !!tgCfg().tok;}catch(e){return false;}}
+/* write the cloud record — only a complete setup, only when it changed */
+function tgvSave(force){try{if(!FB.db||FB.gate||FB.mode==='phone')return;var S=DB.settings||{},tok=(S.tgTok||'').trim(),chat=(S.tgChat||'').trim();if(!tok||!chat)return;
+  var mark=CID()+'|'+tok+'@'+chat,wk='SSM_WOS_TGV_W';if(!force&&localStorage.getItem(wk)===mark)return;
+  var up=+S.tgUp||now();tgvColl().doc('main').set({tok:tok,chat:chat,up:up,by:USER?me().name:'',dev:DEV,v:APP_VER}).then(function(){try{localStorage.setItem(wk,mark);}catch(e){}tgvKeep(tok,chat,up);},function(){});}catch(e){}}
+/* read the cloud record and use it */
+var TGV_ON=0;
+function tgvListen(){if(TGV_ON||!FB.db||FB.gate||FB.mode==='phone')return;TGV_ON=1;
+  try{tgvColl().doc('main').onSnapshot(function(d){try{var x=d&&d.exists?d.data():null,S=DB.settings||{};
+    if(!x||!x.tok||!x.chat){tgHealLocal();tgvSave(1);return;}                       /* cloud record missing → this phone puts it back */
+    if(tgRemovedAt()>(+x.up||0))return;
+    tgvKeep(x.tok,x.chat,x.up);
+    if(S.tgTok!==x.tok||S.tgChat!==x.chat){if(!S.tgTok||!S.tgChat||(+x.up||0)>(+S.tgUp||0)){S.tgTok=x.tok;S.tgChat=x.chat;S.tgUp=+x.up||now();
+      DB.audit.push({ts:now(),by:'system',jid:'—',a:'✈ Telegram setup restored from its permanent cloud copy',f:'',t:''});try{metaSave();}catch(e){}try{render();}catch(e){}try{tgFlush();}catch(e){}}
+      else tgvSave(1);}}catch(e){}},function(){TGV_ON=0;});}catch(e){TGV_ON=0;}}
+function tgvTick(k){k=k||0;try{if(FB.db&&!FB.gate&&(FB.metaReady||k>20)){tgHealLocal();tgvListen();tgvSave();}}catch(e){}setTimeout(function(){tgvTick(k+1);},k<30?3000:60000);}
+setTimeout(function(){tgvTick(0);},2000);
+/* a merge can never replace a real token with an empty one */
+metaMergeIn=(function(prev){return function(d){var S0=DB.settings||{},lt=S0.tgTok,lc=S0.tgChat,cs=(d&&d.settings)||{},ct=cs.tgTok,cc=cs.tgChat;var r=prev.apply(this,arguments);
+  try{var S=DB.settings||{};if((!S.tgTok||!S.tgChat)&&!(tgRemovedAt()>Math.max(+S0.tgUp||0,+cs.tgUp||0))){var t=lt&&lc?[lt,lc]:(ct&&cc?[ct,cc]:null);if(!t){var v=tgvLocal();if(v&&v.tok&&v.chat)t=[v.tok,v.chat];}
+    if(t){S.tgTok=t[0];S.tgChat=t[1];if(!(ct&&cc))r=true;}}}catch(e){}return r;};})(metaMergeIn);
+/* an upload always carries the setup this phone knows */
+fbPushMetaNow=(function(prev){return function(){try{tgHealLocal();}catch(e){}var r=prev.apply(this,arguments);try{tgvSave();}catch(e){}return r;};})(fbPushMetaNow);
+/* saving with empty boxes never wipes it; changing it stamps the time */
+tgSaveTest=(function(prev){return function(ok){var nt=(gv('s_tgtok')||'').trim(),nc=(gv('s_tgchat')||'').trim(),S=DB.settings||{};
+  if((!nt||!nc)&&S.tgTok&&S.tgChat){toast('⚠ '+(LANG==='hi'?'टोकन और ग्रुप दोनों भरें — टेलीग्राम हटाना हो तो "टेलीग्राम हटाएँ" दबाएँ':'Fill both token and group — to remove Telegram use "Remove Telegram"'));return;}
+  var r=prev.apply(this,arguments);try{if(tgOn()){DB.settings.tgUp=now();delete DB.settings.tgOff;tgvKeep(DB.settings.tgTok,DB.settings.tgChat,DB.settings.tgUp);tgvSave(1);}}catch(e){}return r;};})(tgSaveTest);
+tgLinkApply=(function(prev){return function(ok){var r=prev.apply(this,arguments);try{if(tgOn()){DB.settings.tgUp=now();delete DB.settings.tgOff;tgvKeep(DB.settings.tgTok,DB.settings.tgChat,DB.settings.tgUp);tgvSave(1);}}catch(e){}return r;};})(tgLinkApply);
+/* the only way to remove it: on purpose, with the owner PIN */
+function tgRemove(ok){var hi=LANG==='hi';if(!ok){pinGate(hi?'टेलीग्राम हटाना':'REMOVE Telegram',function(){tgRemove(1);});return;}
+  if(!confirm(hi?'टेलीग्राम हटाएँ? बिल/फोटो ग्रुप में जाना बंद होगा।':'Remove Telegram? Bills and photos stop going to the group.'))return;
+  var t=now();DB.settings.tgTok='';DB.settings.tgChat='';DB.settings.tgOff=t;try{localStorage.removeItem(TG_KEEP_K);localStorage.removeItem(TGV_LS);localStorage.removeItem('SSM_WOS_TGV_W');}catch(e){}
+  try{if(FB.db&&!FB.gate)tgvColl().doc('main').set({tok:'',chat:'',up:t,off:t,by:USER?me().name:'',dev:DEV});}catch(e){}
+  DB.audit.push({ts:t,by:USER?me().name:'',jid:'—',a:'✈ TELEGRAM REMOVED (owner)',f:'',t:''});metaSave();render();}
+/* the vault record says "removed" → respect it (only the owner can do that) */
+/* Telegram errors never break the flow */
+['tgPush','tgBillAuto','tgJobPhoto','tgFlush','tgJob'].forEach(function(n){try{var f=window[n];if(typeof f!=='function')return;window[n]=function(){try{return f.apply(this,arguments);}catch(e){try{console.warn('telegram',n,e);}catch(x){}return undefined;}};}catch(e){}});
+try{var _tgCall951=tgCall;tgCall=function(){try{var p=_tgCall951.apply(this,arguments);return (p&&typeof p.then==='function')?p.catch(function(e){return {ok:false,desc:(e&&e.message)||'network'};}):Promise.resolve(p||{ok:false});}catch(e){return Promise.resolve({ok:false,desc:(e&&e.message)||'error'});}};}catch(e){}
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
