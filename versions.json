@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.60",
+  "date": "2026-11-29",
+  "notes": "Everything goes to Telegram: every job step, part, payment, stock change, edit, team chat and walkie message — one tidy list every minute, sent once by the phone where it happened; lock codes never sent",
+  "hi": "सब कुछ टेलीग्राम पर: हर जॉब स्टेप, पार्ट, पेमेंट, स्टॉक, एडिट, टीम चैट और वॉकी — हर मिनट एक लिस्ट; लॉक कोड कभी नहीं"
+ },
+ {
   "v": "9.59",
   "date": "2026-11-29",
   "notes": "Telegram: the bot's own number can never be saved as the group; owner sees an orange bar with one-tap FIX whenever Telegram is not really delivering",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.58';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.59';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.59</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.60</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.59';
+var APP_VER='9.60';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -12063,6 +12063,57 @@ function tgBar(){try{var why=tgBarWhy(),b=document.getElementById('tgOffBar');if
 function tgFixNow(){curTab='SETTINGS';render(1);setTimeout(function(){try{var d=document.getElementById('tgDocB');if(d){d.scrollIntoView({block:'center'});tgDoctor();}}catch(e){}},500);}
 setInterval(tgBar,5000);setTimeout(tgBar,4000);
 (function(){var st=document.createElement('style');st.textContent='#tgOffBar{background:#b45309;color:#fff;padding:8px 12px;font-weight:700;font-size:13px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#tgOffBar button{background:#fff;color:#b45309;border:0;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800}';document.head.appendChild(st);})();
+
+/* ======================================================================================
+   v9.60 — 📡 EVERYTHING GOES TO TELEGRAM. Every activity on every phone (each job step, assignment, part,
+   payment, stock change, edit, login alert…), every team chat message and every walkie voice message is
+   written into a small outbox on the phone where it happened, and sent to the Telegram group as one neat
+   list every minute. Each event is sent once, by the phone that made it. Offline? It waits and goes later.
+   Lock codes / patterns / PINs are never sent.
+   ====================================================================================== */
+var ACT_LS='SSM_WOS_TGACT',ACT_SENT_LS='SSM_WOS_TGACTS';
+function actOn(){var S=DB.settings||{};return S.tgAct!==0&&S.tgAct!=='0';}
+function actQ(){try{return JSON.parse(localStorage.getItem(ACT_LS)||'[]')||[];}catch(e){return [];}}
+function actSaveQ(q){try{localStorage.setItem(ACT_LS,JSON.stringify(q.slice(-400)));}catch(e){try{localStorage.setItem(ACT_LS,JSON.stringify(q.slice(-100)));}catch(x){}}}
+function actScrub(t){return String(t||'').replace(/\b(pattern|lock|pin|password|passcode|पैटर्न|लॉक)\b\s*[:=]?\s*[^;·\n]*/gi,function(m,k){return k+' •••';}).replace(/\s+/g,' ').trim().slice(0,300);}
+function actAdd(line,ts){try{if(!actOn()||window._actMute)return;line=actScrub(line);if(!line)return;var q=actQ();q.push({t:ts||now(),l:line});actSaveQ(q);}catch(e){}}
+var ACT_SKIP=/^(🔄 auto-update|✈ Telegram|✈ TELEGRAM SET UP|📡)/;
+function actFromAudit(e){try{if(!e||!e.a||ACT_SKIP.test(e.a))return;var j=e.jid&&DB.jobs&&DB.jobs[e.jid],s=e.jid&&DB.sale&&DB.sale[e.jid];
+  var what=j?tgJobLine(j):(s?e.jid+(s.cust?' · '+s.cust:'')+(s.model?' · '+s.model:''):(e.jid&&e.jid!=='—'?e.jid:''));
+  actAdd((what?what+' — ':'')+e.a+(e.by&&e.by!=='system'?' · 👤 '+e.by:''),e.ts);}catch(x){}}
+/* every activity written on THIS phone goes into the outbox (synced copies from other phones are not) */
+function actHook(){try{var A=DB.audit;if(!A||A._actH)return;var p0=Array.prototype.push;
+  Object.defineProperty(A,'push',{configurable:true,enumerable:false,writable:true,value:function(){if(!window._actMute)for(var i=0;i<arguments.length;i++)actFromAudit(arguments[i]);return p0.apply(this,arguments);}});
+  Object.defineProperty(A,'_actH',{value:1,enumerable:false,configurable:true});}catch(e){}}
+setInterval(actHook,1000);setTimeout(actHook,300);
+logMerge=(function(prev){return function(){window._actMute=1;try{return prev.apply(this,arguments);}finally{window._actMute=0;actHook();}};})(logMerge);
+/* team chat */
+msgSend=(function(prev){return function(o){var m=prev.apply(this,arguments);try{if(m&&!msgLite(m)&&(m.text||'').trim()){
+    var to=m.to==='rec'?(LANG==='hi'?'काउंटर':'counter'):m.to==='owner'?(LANG==='hi'?'मालिक':'owner'):m.to==='tech:*'?(LANG==='hi'?'सब टेक्नीशियन':'all technicians'):(function(){var id=String(m.to||'').replace(/^tech:/,''),s=(DB.staff||[]).filter(function(x){return x.id===id;})[0];return s?s.name:id;})();
+    actAdd('💬 '+(m.fromName||'')+' → '+to+(m.jid?' ['+m.jid+']':'')+': '+m.text,m.ts);}}catch(e){}return m;};})(msgSend);
+/* walkie */
+wtSave=(function(prev){return function(){try{var p=(WT.parts||[])[0];if(p){var n=0;WT.parts.forEach(function(x){n+=x.n||0;});if(n>=WT_RATE*0.3){
+    var from=(DB.staff||[]).filter(function(x){return x.id===p.fid;})[0];actAdd('🎙 '+(LANG==='hi'?'वॉकी मैसेज':'walkie voice message')+' · '+(from?from.name:(p.from||''))+' → '+wtToLbl(p.to)+' · '+Math.round(n/WT_RATE)+'s',WT.t0);}}}catch(e){}return prev.apply(this,arguments);};})(wtSave);
+/* every minute: one tidy list to the group */
+function actFlush(force){try{if(!actOn()||!tgOn())return;if(window._actBusy)return;var q=actQ();if(!q.length)return;
+  var oldest=q[0].t||now();if(!force&&q.length<25&&now()-oldest<55000)return;
+  var head='📋 '+(LANG==='hi'?'गतिविधि':'ACTIVITY')+' · '+(USER?me().name:'')+' · '+(typeof devModel==='function'?devModel():'')+'\n',body='',n=0;
+  for(var i=0;i<q.length;i++){var ln='• '+fmtT(q[i].t)+' '+q[i].l+'\n';if((head+body+ln).length>3800)break;body+=ln;n++;}
+  if(!n)return;window._actBusy=1;var batch=q.slice(0,n);
+  tgPush({text:head+body.trim()});            /* the Telegram queue keeps it until it is delivered */
+  var rest=actQ().filter(function(x){return !batch.some(function(b){return b.t===x.t&&b.l===x.l;});});actSaveQ(rest);
+  try{localStorage.setItem(ACT_SENT_LS,String(now()));}catch(e){}window._actBusy=0;
+  if(rest.length)setTimeout(function(){actFlush(1);},3000);}catch(e){window._actBusy=0;}}
+setInterval(function(){actFlush(0);},15000);
+try{document.addEventListener('visibilitychange',function(){if(document.hidden)actFlush(1);});}catch(e){}
+/* Settings: the switch */
+function actToggle(){var S=DB.settings;S.tgAct=actOn()?0:1;try{metaSave();}catch(e){}render(1);
+  toast(actOn()?'📡 ✔':'📡 ✕');}
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var d=document.getElementById('tgDocB');if(d&&!document.getElementById('actSw')){var hi=LANG==='hi',q=actQ().length;
+    d.insertAdjacentHTML('beforebegin','<div id="actSw" style="margin:8px 0;padding:8px;border:1px solid var(--line2);border-radius:8px;font-size:12px">'
+      +'<button class="tab" style="color:'+(actOn()?'var(--grn)':'var(--dim)')+';font-weight:700" onclick="actToggle()">📡 '+(actOn()?(hi?'हर गतिविधि टेलीग्राम पर: चालू':'Every activity to Telegram: ON'):(hi?'हर गतिविधि टेलीग्राम पर: बंद':'Every activity to Telegram: OFF'))+'</button>'
+      +'<div class="hint" style="margin-top:4px">'+(hi?'हर जॉब स्टेप, पार्ट, पेमेंट, स्टॉक, टीम चैट और वॉकी — हर मिनट एक लिस्ट में ग्रुप पर। लॉक कोड कभी नहीं जाता।':'Every job step, part, payment, stock change, team chat and walkie — sent to the group as one list every minute. Lock codes are never sent.')
+      +(q?' · ⏳ '+q+' '+(hi?'भेजने को':'waiting'):'')+'</div></div>');}}catch(e){}return r;};})(vSettings);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
