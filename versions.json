@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.59",
+  "date": "2026-11-29",
+  "notes": "Telegram: the bot's own number can never be saved as the group; owner sees an orange bar with one-tap FIX whenever Telegram is not really delivering",
+  "hi": "टेलीग्राम: बॉट का अपना नंबर ग्रुप की जगह सेव नहीं होगा; टेलीग्राम पर मैसेज न जाएँ तो मालिक को नारंगी पट्टी + एक टैप में ठीक"
+ },
+ {
   "v": "9.58",
   "date": "2026-11-29",
   "notes": "Original Display tab moved to the front (after TODAY); updates install even when a settings screen with saved values is open",

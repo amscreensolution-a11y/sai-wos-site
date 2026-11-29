@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.57';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.58';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.58</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.59</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.58';
+var APP_VER='9.59';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -12038,6 +12038,31 @@ function odEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaRea
 +'.odPhs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.odPhs>div{position:relative;width:78px;height:78px}.odPhs img{width:78px;height:78px;object-fit:cover;border-radius:10px}.odPhs>div button{position:absolute;top:-6px;right:-6px;border:0;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px}'
 +'.odAddPh{width:78px;height:78px;border:2px dashed var(--line2);background:transparent;color:var(--txt);border-radius:10px;font:inherit;font-size:11px}';
  document.head.appendChild(st);})();
+
+/* ======================================================================================
+   v9.59 — the bot's OWN number (the digits before ":" in the token) can never be the group, and the owner
+   sees a bar the moment Telegram is not really delivering (group missing / sends failing), with one-tap FIX.
+   ====================================================================================== */
+function tgBotIdsAll(){var ids=[],L=[(DB.settings||{}).tgTok||''];try{L.push(localStorage.getItem(TGTOK_LS)||'');}catch(e){}try{L=L.concat(tgOldList());}catch(e){}
+  L.forEach(function(t){var m=String(t||'').match(/^(\d+):/);if(m&&ids.indexOf(m[1])<0)ids.push(m[1]);});return ids;}
+tgIsBad=(function(prev){return function(c){c=String(c||'').trim();if(prev(c))return true;return /^\d+$/.test(c)&&tgBotIdsAll().indexOf(c)>=0;};})(tgIsBad);
+/* the owner's warning bar */
+function tgBarWhy(){var S=DB.settings||{};if(!USER||role()!=='owner'||tgRemovedAt())return '';var hi=LANG==='hi';
+  var tok=S.tgTok||'';if(!tok){try{tok=localStorage.getItem(TGTOK_LS)||'';}catch(e){}}if(!tgTokOk(tok))return '';
+  var raw=(S.tgChat||'').trim();
+  if(!tgOn())return raw&&tgIsBad(raw)?(hi?'टेलीग्राम: ग्रुप की जगह बॉट का अपना नंबर सेव है — मैसेज नहीं जा रहे':'Telegram: the bot\'s own number is saved instead of the group — nothing is being delivered')
+    :(hi?'टेलीग्राम: ग्रुप अभी सेट नहीं — मैसेज नहीं जा रहे':'Telegram: group not set yet — nothing is being delivered');
+  var st=tgStatGet();if(st&&!st.ok&&st.d&&!/no internet|network|failed to fetch|too many/i.test(st.d)&&now()-(+st.t||0)<3*864e5)
+    return (hi?'टेलीग्राम पर भेजना रुका: ':'Telegram stopped delivering: ')+st.d;
+  return '';}
+function tgBar(){try{var why=tgBarWhy(),b=document.getElementById('tgOffBar');if(!why){if(b)b.remove();return;}
+  var v=document.getElementById('view');if(!v)return;if(!b){b=document.createElement('div');b.id='tgOffBar';v.parentNode.insertBefore(b,v);}
+  var q=0;try{q=tgQueue().length;}catch(e){}
+  var h='✈ '+esc(why)+(q?' · ⏳ '+q+' '+(LANG==='hi'?'मैसेज इंतज़ार में (खोएँगे नहीं)':'waiting (not lost)'):'')+' <button onclick="tgFixNow()">🩺 '+(LANG==='hi'?'ठीक करें':'FIX')+'</button>';
+  if(b._h!==h){b._h=h;b.innerHTML=h;}}catch(e){}}
+function tgFixNow(){curTab='SETTINGS';render(1);setTimeout(function(){try{var d=document.getElementById('tgDocB');if(d){d.scrollIntoView({block:'center'});tgDoctor();}}catch(e){}},500);}
+setInterval(tgBar,5000);setTimeout(tgBar,4000);
+(function(){var st=document.createElement('style');st.textContent='#tgOffBar{background:#b45309;color:#fff;padding:8px 12px;font-weight:700;font-size:13px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#tgOffBar button{background:#fff;color:#b45309;border:0;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800}';document.head.appendChild(st);})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
