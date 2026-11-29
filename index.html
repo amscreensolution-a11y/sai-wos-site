@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.55';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.56';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.56</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.57</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.56';
+var APP_VER='9.57';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -1683,7 +1683,7 @@ function doLogin(){if(!selStaff){toast(T('Select your name first'));return;}
   document.getElementById('tabs').classList.remove('hide');
   document.getElementById('userTag').textContent='● '+s.name;
   try{if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
-  curTab=role()==='reception'?'QUICK':role()==='tech'?'JOBS':role()==='stockman'?'SHOP':role()==='billing'?'BILLER':role()==='manager'?'MOBILES':'DASH';
+  curTab=role()==='reception'?'QUICK':role()==='tech'?'JOBS':role()==='stockman'?'SHOP':role()==='billing'?'BILLER':role()==='manager'?'MOBILES':role()==='odisp'?'ODISP':'DASH';
   if(role()==='billing'){try{bilSaleStart('','',1);}catch(e){}}   /* Quick Billing opens straight on a new bill */
   if(role()==='tech')techGuardOn();acUnlock();
   render();try{alarmCheck();}catch(e){}try{wtUi();}catch(e){}
@@ -2366,11 +2366,11 @@ function invApply(){ // a device opened with an invite link
 function staffAdd(){
   var n=prompt(LANG==='hi'?'नए स्टाफ का नाम:':'New staff name:','');
   if(!n||!(''+n).trim())return;
-  var r=prompt((LANG==='hi'?'रोल लिखें: tech / reception / stockman / billing / manager':'Role: tech / reception / stockman / billing (Quick Billing) / manager (Mobile Manager)'),'tech');
+  var r=prompt((LANG==='hi'?'रोल लिखें: tech / reception / stockman / billing / manager / odisp (ओरिजिनल डिस्प्ले)':'Role: tech / reception / stockman / billing (Quick Billing) / manager (Mobile Manager) / odisp (Original Display)'),'tech');
   r=(''+(r||'tech')).toLowerCase().trim();
-  if(r==='quick billing'||r==='quick')r='billing';if(r==='mobile manager'||r==='mobile')r='manager';
-  if(['tech','reception','stockman','billing','manager'].indexOf(r)<0)r='tech';
-  var pre=r==='tech'?'T':(r==='reception'?'REC':r==='billing'?'QB':r==='manager'?'MM':'STK');
+  if(r==='quick billing'||r==='quick')r='billing';if(r==='mobile manager'||r==='mobile')r='manager';if(/^(original|original display|display|od)$/.test(r))r='odisp';
+  if(['tech','reception','stockman','billing','manager','odisp'].indexOf(r)<0)r='tech';
+  var pre=r==='tech'?'T':(r==='reception'?'REC':r==='billing'?'QB':r==='manager'?'MM':r==='odisp'?'OD':'STK');
   var n2=1;DB.staff.forEach(function(x){if(x.id.indexOf(pre)===0){var v=+((x.id.match(/\d+$/)||[])[0]||0);if(v>=n2)n2=v+1;}});
   var id=pre+n2;
   var oi=-1;for(var i=0;i<DB.staff.length;i++){if(DB.staff[i].role==='owner'){oi=i;break;}}
@@ -8662,11 +8662,12 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
     if(!user){
       if((curTab==='BILLER'||curTab==='QBILL'||curTab==='OLDIN')&&bilBusy()){if(ovlJob)openJob(ovlJob,true);return;}   /* never wipe a half-made bill */
       if(curTab==='TEAM'&&teamBusy()){if(ovlJob)openJob(ovlJob,true);return;}
-      if(curTab==='MOBILES'&&mmBusy()){if(ovlJob)openJob(ovlJob,true);return;}}
+      if(curTab==='MOBILES'&&mmBusy()){if(ovlJob)openJob(ovlJob,true);return;}
+      if(curTab==='ODISP'&&typeof OD!=='undefined'&&OD.scr==='edit'){if(ovlJob)openJob(ovlJob,true);return;}}
     if(curTab==='NEWJOB'||curTab==='SETTINGS'){
       if(curTab==='NEWJOB'){var sw=document.getElementById('sbWrap');if(sw)sw.innerHTML=subsBanner();}
       if(ovlJob)openJob(ovlJob,true);return;}}
-  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
+  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
   if(f){if(typing)swapKeep(v,f);else f(v);_renderedTab=curTab;} if(ovlJob)openJob(ovlJob,true);}
 function bilDraw(){var v=document.getElementById('view');if(!v)return;var fn=curTab==='BILLER'?vBiller:curTab==='QBILL'?vQuickBill:curTab==='OLDIN'?vOldIn:null;if(!fn)return;
   var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,fn);else fn(v);}
@@ -11821,6 +11822,222 @@ tgDoctor=(function(prev){return function(){var S=DB.settings||{},hi=LANG==='hi',
         ['tip',tgTipJoin()]]);
       try{tgAutoHint();}catch(e){}return;}
     return prev.apply(null,[]);});};})(tgDoctor);
+
+/* ======================================================================================
+   v9.57 — (1) OLD PHOTOS COME BACK: a Telegram photo is opened with the current bot OR any old bot token,
+   it needs only the token (no group), it shows straight from Telegram even where the phone blocks the download,
+   every photo link in the cloud is learnt every hour, and a PHOTO CHECK says exactly why a photo does not open.
+   (2) 🖥 ORIGINAL DISPLAY — a new login + section for original display/combo stock: brand, model, quality,
+   frame, colour, qty, prices, rack, supplier, photos, stock in / sell / history, low stock, WhatsApp lists.
+   ====================================================================================== */
+/* ---------- (1) photos ---------- */
+var TGOLD_LS='SSM_WOS_TGOLD';
+function tgOldList(){var L=[];try{L=JSON.parse(localStorage.getItem(TGOLD_LS)||'[]')||[];}catch(e){}var s=(DB.settings||{}).tgOld;if(Array.isArray(s))s.forEach(function(t){if(L.indexOf(t)<0)L.push(t);});return L.filter(function(t){return tgTokOk(t);});}
+function tgToks(){var L=[],c='';try{c=tgCfg().tok||'';}catch(e){}if(!c)c=(DB.settings||{}).tgTok||'';if(!c)try{c=localStorage.getItem(TGTOK_LS)||'';}catch(e){}
+  if(tgTokOk(c))L.push(c);tgOldList().forEach(function(t){if(L.indexOf(t)<0)L.push(t);});return L;}
+function tgOldAdd(t){t=(t||'').trim();if(!tgTokOk(t))return false;var L=tgOldList();if(L.indexOf(t)<0)L.push(t);L=L.slice(-6);
+  try{localStorage.setItem(TGOLD_LS,JSON.stringify(L));}catch(e){}DB.settings.tgOld=L;try{metaSave();}catch(e){}
+  try{if(FB.db&&!FB.gate&&FB.mode!=='phone')tgvColl().doc('old').set({toks:L,up:now(),by:USER?me().name:''},{merge:true}).catch(function(){});}catch(e){}
+  TGFAIL={};PHERR={};return true;}
+/* other phones learn the old tokens too */
+setTimeout(function oldTick(){try{if(FB.db&&!FB.gate&&FB.mode!=='phone'&&USER&&!window._tgOldRead){window._tgOldRead=1;
+  tgvColl().doc('old').get().then(function(d){var x=d&&d.exists?d.data():null;if(x&&Array.isArray(x.toks)){var L=tgOldList(),ch=0;x.toks.forEach(function(t){if(tgTokOk(t)&&L.indexOf(t)<0){L.push(t);ch=1;}});
+    if(ch){try{localStorage.setItem(TGOLD_LS,JSON.stringify(L));}catch(e){}DB.settings.tgOld=L;TGFAIL={};}}},function(){window._tgOldRead=0;});}}catch(e){}setTimeout(oldTick,60000);},9000);
+var TGFTOK={},PHERR={};
+tgGetFile=function(fid){var L=tgToks();if(!L.length)return Promise.reject(new Error('Telegram bot token not saved'));
+  if(TGFTOK[fid])L=[TGFTOK[fid]].concat(L.filter(function(x){return x!==TGFTOK[fid];}));var i=0,last=null;
+  var next=function(){if(i>=L.length)return Promise.reject(last||new Error('file not found'));var t=L[i++];
+    return fetch('https://api.telegram.org/bot'+t+'/getFile?file_id='+encodeURIComponent(fid)).then(function(r){return r.json();}).then(function(j){
+      if(j&&j.ok&&j.result&&j.result.file_path){TGFTOK[fid]=t;j.result._tok=t;return j.result;}
+      last=new Error((j&&j.description)||'file not found');last.tg=1;return next();});};
+  return next();};
+tgDownload=function(fid){return tgGetFile(fid).then(function(f){var url='https://api.telegram.org/file/bot'+f._tok+'/'+f.file_path;
+  return fetch(url).then(function(r){if(!r.ok)throw new Error('download failed ('+r.status+')');return r.blob();},
+    function(){var er=new Error('blocked download');er.url=url;throw er;});});};
+/* a failed Telegram photo: show it straight from Telegram if we have its address; otherwise remember why */
+phTgLoad=(function(prev){return function(rid){var r=(DB.ph||{})[rid];return prev.apply(this,arguments).then(function(d){delete PHERR[rid];return d;},function(e){
+  try{if(e&&e.url&&r&&r.tg){TGURL[r.tg]=e.url;delete PHERR[rid];setTimeout(function(){try{render();}catch(x){}},50);}else PHERR[rid]={m:String((e&&e.message)||e),t:now()};}catch(x){}throw e;});};})(phTgLoad);
+var PH_ERRIMG='data:image/svg+xml;base64,'+b64('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" rx="10" fill="#fdf0e6"/><text x="80" y="50" font-size="28" text-anchor="middle">🖼</text><text x="80" y="78" font-size="10" font-family="Arial" text-anchor="middle" fill="#9a3412">photo on another bot</text><text x="80" y="94" font-size="10" font-family="Arial" text-anchor="middle" fill="#9a3412">Settings › Telegram › PHOTO CHECK</text></svg>');
+imgSrc=(function(prev){return function(v){var r=prev(v);try{if((r===PH_BLANK||r===PH_TGNEED)&&phIsRef(v)){var rid=v.slice(PHPX.length),x=(DB.ph||{})[rid];
+    if(x&&x.tg&&TGURL[x.tg])return TGURL[x.tg];
+    if(r===PH_TGNEED&&tgToks().length){if(!PHTG[rid])phTgLoad(rid).then(function(){try{render();}catch(e){}},function(){});return PH_BLANK;}
+    var er=PHERR[rid];if(er&&/wrong file|file not found|file_id|Unauthorized|not found/i.test(er.m))return PH_ERRIMG;}}catch(e){}return r;};})(imgSrc);
+/* learn every photo link in the cloud (hourly) and pull Telegram-only photos back using any token */
+function phMapAll(force){try{if(!FB.db||FB.gate||FB.mode==='phone'||!USER)return Promise.resolve(0);var k='SSM_WOS_PHMALL_'+CID();
+  if(!force&&+(localStorage.getItem(k)||0)>now()-36e5)return Promise.resolve(0);localStorage.setItem(k,String(now()));
+  return phmapColl().get().then(function(sn){var docs=(sn.docs||[]).map(function(d){return d.data();});var before=Object.keys(DB.ph||{}).length;phmapApply(docs);meterAdd('r',Math.max(1,docs.length));return Object.keys(DB.ph||{}).length-before;},function(){return 0;});}catch(e){return Promise.resolve(0);}}
+setTimeout(function(){phMapAll();setInterval(phMapAll,15*60000);},20000);
+phBackfill=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(!tgOn()&&tgToks().length&&FB.db&&!FB.gate){var ph=DB.ph||{},tg=[];
+    Object.keys(ph).forEach(function(k){var x=ph[k];if(x&&!phIsData(x.d)&&x.tg&&!TGURL[x.tg]&&!(PHERR[k]&&PHERR[k].t>now()-6e5))tg.push(k);});
+    tg.slice(0,6).forEach(function(k,i){setTimeout(function(){phTgLoad(k).catch(function(){});},i*1500);});window._phBF=Object.assign({},window._phBF||{},{tg:tg.length});}}catch(e){}return r;};})(phBackfill);
+/* PHOTO CHECK (Settings → Telegram) */
+function phCheck(){var hi=LANG==='hi',o=document.getElementById('phChk');if(o)o.innerHTML='⏳ '+(hi?'जाँच रहे…':'checking…');
+  return phMapAll(1).then(function(){var ph=DB.ph||{},all=Object.keys(ph),loc=0,tgo=[],none=0;
+    all.forEach(function(k){var x=ph[k];if(!x)return;if(phIsData(x.d))loc++;else if(x.tg)tgo.push(k);else none++;});
+    var rows=[['ok',(hi?'फोन/क्लाउड में पूरी फोटो: ':'Full photos on this phone / cloud: ')+loc],['tip',(hi?'सिर्फ टेलीग्राम में: ':'Only in Telegram: ')+tgo.length]];
+    var L=tgToks();if(!tgo.length){rows.push(['ok',hi?'कोई फोटो टेलीग्राम पर अटकी नहीं':'No photo is stuck in Telegram']);phChkShow(rows);return;}
+    if(!L.length){rows.push(['bad',hi?'बॉट टोकन सेव नहीं — ऊपर टोकन डालें':'No bot token saved — paste the token above']);phChkShow(rows);return;}
+    var test=tgo.slice(-3);
+    return Promise.all(test.map(function(k){return tgGetFile(ph[k].tg).then(function(f){return {ok:1,tok:f._tok};},function(e){return {ok:0,m:String((e&&e.message)||e)};});})).then(function(R){
+      var good=R.filter(function(x){return x.ok;});
+      if(good.length){var cur=tgToks()[0];rows.push(['ok',(hi?'टेलीग्राम फोटो खुल रही हैं':'Telegram photos open')+(good[0].tok!==cur?(hi?' (पुराने बॉट से)':' (with the old bot)'):'')]);
+        rows.push(['ok',hi?'सारी फोटो अब अपने आप वापस आकर क्लाउड में हमेशा के लिए सेव होंगी (हर मिनट 6)':'All photos now come back by themselves and are saved in the cloud permanently (6 a minute)']);
+        rows.push(['tip','<button class="tab" style="color:var(--grn)" onclick="phBringAll()">⬇ '+(hi?'अभी सारी फोटो वापस लाएँ':'BRING ALL PHOTOS BACK NOW')+'</button>']);}
+      else{var m=(R[0]&&R[0].m)||'';
+        rows.push(['bad',(hi?'ये फोटो इस बॉट से नहीं खुल रहीं: ':'These photos do not open with this bot: ')+esc(m)]);
+        rows.push(['tip',hi?'ये फोटो पहले किसी <b>दूसरे (पुराने) बॉट</b> से भेजी गई थीं। टेलीग्राम में हर बॉट की फोटो सिर्फ उसी बॉट से खुलती है। @BotFather → /mybots → पुराना बॉट (जैसे @Saimobilerepairbot) → API Token कॉपी करें और नीचे डालें:'
+          :'These photos were sent earlier by a <b>different (old) bot</b>. In Telegram a bot\'s photos open only with that same bot. In @BotFather → /mybots → the old bot (for example @Saimobilerepairbot) → API Token, copy it and paste it below:']);
+        rows.push(['tip','<input id="tgOldTok" autocomplete="off" placeholder="'+(hi?'पुराने बॉट का टोकन':'old bot token')+'" style="width:100%;margin:4px 0"><button class="tab" style="color:var(--grn)" onclick="phOldSave()">💾 '+(hi?'सेव करके फोटो वापस लाएँ':'SAVE + BRING PHOTOS BACK')+'</button>']);}
+      if(none)rows.push(['warn',none+' '+(hi?'फोटो का कोई रिकॉर्ड कहीं नहीं मिला':'photo records have no copy anywhere')]);
+      phChkShow(rows);});});}
+function phChkShow(rows){var o=document.getElementById('phChk');if(!o)return;var col={ok:'var(--grn)',bad:'var(--red)',warn:'var(--amb)',tip:'var(--txt)'},ic={ok:'✅',bad:'❌',warn:'⚠',tip:'👉'};
+  o.innerHTML='<div style="border:1px solid var(--line2);border-radius:8px;padding:8px;margin-top:8px;font-size:12px;line-height:1.55">'+rows.map(function(r){return '<div style="color:'+col[r[0]]+';margin:3px 0">'+ic[r[0]]+' '+r[1]+'</div>';}).join('')+'</div>';}
+function phOldSave(){var t=(gv('tgOldTok')||'').trim();if(!tgOldAdd(t)){toast('⚠ '+(LANG==='hi'?'टोकन सही नहीं':'token not valid'));return;}toast('💾 ✔');phCheck();}
+function phBringAll(){var ph=DB.ph||{},L=Object.keys(ph).filter(function(k){var x=ph[k];return x&&!phIsData(x.d)&&x.tg;}),i=0,ok=0,hi=LANG==='hi';TGFAIL={};
+  var step=function(){if(i>=L.length){toast('⬇ '+ok+'/'+L.length+' '+(hi?'फोटो वापस':'photos back'));try{render();}catch(e){}return;}var k=L[i++];
+    phTgLoad(k).then(function(){ok++;},function(){}).then(function(){var o=document.getElementById('phChk');if(o&&i%3===0)o.insertAdjacentHTML('beforeend','');toast('⬇ '+i+'/'+L.length);setTimeout(step,700);});};
+  step();}
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var d=document.getElementById('tgDoc');if(d&&!document.getElementById('phChkB')){
+    d.insertAdjacentHTML('afterend','<button id="phChkB" class="tab" style="color:var(--cyn);margin-top:6px" onclick="phCheck()">📷 '+(LANG==='hi'?'पुरानी फोटो जाँचें':'PHOTO CHECK — old photos')+'</button><div id="phChk"></div>');}}catch(e){}return r;};})(vSettings);
+
+/* ---------- (2) 🖥 ORIGINAL DISPLAY ---------- */
+var OD_BRANDS=['Samsung','Vivo','Oppo','Realme','Redmi/Mi','Apple','OnePlus','Motorola','iQOO','Poco','Infinix','Tecno','Nothing','Google','Honor','Nokia','Lava','Other'];
+var OD_QUALS=[['ORG','Original (service pack)','ओरिजिनल (सर्विस पैक)'],['ORGU','Original (pulled/used)','ओरिजिनल (निकाला/यूज़्ड)'],['OLED','OLED','OLED'],['INC','Incell','इनसेल'],['LCD','TFT / LCD','TFT / LCD'],['OTH','Other','अन्य']];
+var OD={q:'',brand:'',qual:'',low:0,scr:'list',eid:'',f:null,hist:''};
+function odQ(c){var q=OD_QUALS.filter(function(x){return x[0]===c;})[0];return q?(LANG==='hi'?q[2]:q[1]):(c||'');}
+function odArr(){return Object.keys(DB.prod||{}).map(function(k){return DB.prod[k];}).filter(function(p){return p&&p.od&&!p.gone;}).map(prodFix);}
+function odName(p){return [p.brand,p.model].filter(Boolean).join(' ')+(p.qual?' · '+odQ(p.qual):'')+(p.frame?' · '+(LANG==='hi'?'फ्रेम सहित':'with frame'):'')+(p.color?' · '+p.color:'');}
+function odCan(){var r=role();return r==='owner'||r==='odisp'||r==='manager'||r==='reception';}
+function odMoney(){var r=role();return r==='owner'||r==='odisp';}
+function odBlank(){return {brand:OD.brand||'',model:'',qual:'ORG',frame:0,color:'',qty:1,buy:'',sell:'',dealer:'',min:1,loc:'',sup:'',note:'',phs:[]};}
+function odNew(){OD.scr='edit';OD.eid='';OD.f=odBlank();render(1);try{window.scrollTo(0,0);}catch(e){}}
+function odEdit(id){var p=DB.prod[id];if(!p)return;OD.scr='edit';OD.eid=id;OD.f={brand:p.brand||'',model:p.model||'',qual:p.qual||'ORG',frame:p.frame?1:0,color:p.color||'',qty:p.qty,buy:p.buy||'',sell:p.sell||'',dealer:p.dealer||'',min:p.min,loc:p.loc||'',sup:p.sup||'',note:p.note||'',phs:(p.phs||[]).slice()};if(!OD.f.phs.length&&p.photo)OD.f.phs=[p.photo];render(1);try{window.scrollTo(0,0);}catch(e){}}
+function odF(k,v){if(!OD.f)return;OD.f[k]=v;}
+function odPick(k,v){odF(k,v);render(1);}
+function odSnap(){if(!OD.f)return;if(OD.f.phs.length>=6){toast('⚠ 6 max');return;}snapPhoto(function(d){if(!d)return;var ref=phSave(d,me().name);OD.f.phs.push(ref);render(1);});}
+function odPhDel(i){if(!OD.f)return;OD.f.phs.splice(i,1);render(1);}
+function odKey(f){return [(f.brand||'').toLowerCase(),(f.model||'').toLowerCase().replace(/\s+/g,' ').trim(),f.qual||'',f.frame?1:0,(f.color||'').toLowerCase().trim()].join('|');}
+function odSave(){var f=OD.f,hi=LANG==='hi';if(!f)return;['model','color','loc','sup','note'].forEach(function(k){var el=document.getElementById('od_'+k);if(el)f[k]=el.value.trim();});var ob=document.getElementById('od_brand');if(ob&&ob.value.trim())f.brand=ob.value.trim();
+  ['qty','buy','sell','dealer','min'].forEach(function(k){var el=document.getElementById('od_'+k);if(el)f[k]=el.value;});
+  if(!f.brand){toast('⚠ '+(hi?'ब्रांड चुनें':'pick the brand'));return;}if(!f.model){toast('⚠ '+(hi?'मॉडल लिखें':'type the model'));return;}
+  var q=Math.max(0,Math.round(+f.qty||0)),p;
+  if(!OD.eid){var dup=odArr().filter(function(x){return odKey(x)===odKey(f);})[0];
+    if(dup&&confirm((hi?'यह डिस्प्ले पहले से है: ':'This display already exists: ')+odName(dup)+' ('+dup.qty+')\n'+(hi?'इसकी मात्रा में '+q+' जोड़ें?':'Add '+q+' to its stock?'))){
+      prodMove(dup,'IN',q,'stock in'+(f.sup?' · '+f.sup:''),'');dup.qty=(+dup.qty||0)+q;if(f.buy)dup.buy=+f.buy;if(f.sell)dup.sell=+f.sell;if(f.dealer)dup.dealer=+f.dealer;
+      dup.phs=(dup.phs||[]).concat(f.phs).slice(0,8);dup.photo=dup.phs[0]||dup.photo||'';dup.up=now();saveColl('prod',[dup.id]);odLog(dup,'IN '+q);OD.scr='list';OD.f=null;render(1);toast('📥 '+odName(dup)+' → '+dup.qty);return;}
+    var id='OD'+now().toString(36).toUpperCase();p={id:id,od:1,cat:'ORIGINAL DISPLAY',mv:[],qty:0,n:0};DB.prod[id]=p;prodMove(p,'IN',q,'new stock'+(f.sup?' · '+f.sup:''),'');p.qty=q;}
+  else{p=DB.prod[OD.eid];if(!p)return;var d=q-(+p.qty||0);if(d){prodMove(p,'ADJ',d,'stock set '+p.qty+'→'+q,'');p.qty=q;}}
+  Object.assign(p,{brand:f.brand,model:f.model,qual:f.qual,frame:f.frame?1:0,color:f.color,buy:+f.buy||0,sell:+f.sell||0,dealer:+f.dealer||0,min:Math.max(0,+f.min||0),loc:f.loc,sup:f.sup,note:f.note,phs:f.phs.slice(0,8),photo:f.phs[0]||'',up:now()});
+  p.name=odName(p);saveColl('prod',[p.id]);odLog(p,OD.eid?'EDIT':'NEW '+q);OD.scr='list';OD.eid='';OD.f=null;render(1);toast('✔ '+p.name);}
+function odLog(p,a){try{DB.audit.push({ts:now(),by:me().name,jid:p.id,a:'🖥 ORIGINAL DISPLAY '+a+' — '+(p.name||odName(p))+' · qty '+p.qty,f:'',t:''});}catch(e){}}
+function odPop(h){var pa=document.getElementById('popArea');if(!pa)return;pa.innerHTML='<div class="popCard" style="border-color:var(--cyn)">'+h+'<button class="bigBtn bGhost" style="margin-top:8px" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">'+(LANG==='hi'?'बंद':'CLOSE')+'</button></div>';}
+function odMovePop(id,t){var p=DB.prod[id],hi=LANG==='hi';if(!p)return;var sell=t==='OUT';
+  odPop('<h3 style="color:var(--cyn)">'+(sell?'🧾 '+(hi?'बेचा':'SOLD'):'📥 '+(hi?'स्टॉक आया':'STOCK IN'))+'</h3><div class="pbig">'+esc(odName(p))+'</div><div class="pdim">'+(hi?'अभी स्टॉक':'In stock now')+': <b>'+p.qty+'</b></div>'
+    +'<div class="field"><label>'+(hi?'मात्रा':'Qty')+'</label><input id="odm_q" inputmode="numeric" value="1"></div>'
+    +(odMoney()?'<div class="field"><label>'+(sell?(hi?'किस रेट में बेचा ₹':'Sold at ₹'):(hi?'खरीद रेट ₹':'Buy price ₹'))+'</label><input id="odm_p" inputmode="numeric" value="'+(sell?(p.sell||''):(p.buy||''))+'"></div>':'')
+    +'<div class="field"><label>'+(sell?(hi?'ग्राहक / दुकान':'Customer / shop'):(hi?'सप्लायर':'Supplier'))+'</label><input id="odm_w" value="'+(sell?'':esc(p.sup||''))+'"></div>'
+    +'<button class="bigBtn '+(sell?'bDeliver':'bAccept')+'" onclick="odMove(\''+id+'\',\''+t+'\')">✔ '+(sell?(hi?'बेचा — स्टॉक घटाएँ':'SOLD — reduce stock'):(hi?'स्टॉक जोड़ें':'ADD TO STOCK'))+'</button>');
+  setTimeout(function(){var e=document.getElementById('odm_q');if(e){e.focus();e.select();}},80);}
+function odMove(id,t,qq){var p=DB.prod[id],hi=LANG==='hi';if(!p)return;var q=qq!=null?qq:Math.round(+gv('odm_q')||0);if(q<=0){toast('⚠ qty');return;}
+  if(t==='OUT'&&q>(+p.qty||0)){toast('⚠ '+(hi?'स्टॉक में सिर्फ ':'only ')+p.qty);return;}
+  var pr=qq!=null?'':(gv('odm_p')||''),w=qq!=null?'':(gv('odm_w')||'').trim();
+  prodMove(p,t,t==='OUT'?-q:q,(t==='OUT'?'sold':'stock in')+(w?' · '+w:'')+(pr?' · ₹'+pr:''),'');p.qty=(+p.qty||0)+(t==='OUT'?-q:q);
+  if(t==='IN'&&pr&&odMoney())p.buy=+pr;if(t==='IN'&&w)p.sup=w;p.up=now();saveColl('prod',[id]);odLog(p,(t==='OUT'?'SOLD ':'IN ')+q+(w?' · '+w:''));
+  var pa=document.getElementById('popArea');if(pa)pa.innerHTML='';render(1);toast((t==='OUT'?'🧾 ':'📥 ')+esc(p.brand+' '+p.model)+' → '+p.qty);
+  if(t==='OUT'&&p.qty<=(+p.min||0))setTimeout(function(){toast('⚠ '+(hi?'स्टॉक कम: ':'Low stock: ')+esc(p.brand+' '+p.model)+' ('+p.qty+')');},1600);}
+function odGone(id){var p=DB.prod[id],hi=LANG==='hi';if(!p||role()!=='owner')return;if(!confirm((hi?'इस डिस्प्ले को लिस्ट से हटाएँ? ':'Remove this display from the list? ')+odName(p)))return;
+  p.gone=now();p.qty=0;prodMove(p,'ADJ',0,'removed from list','');p.up=now();saveColl('prod',[id]);odLog(p,'REMOVED');render(1);}
+function odShare(kind){var hi=LANG==='hi',L=odArr(),t='';
+  if(kind==='low'){L=L.filter(function(p){return p.qty<=(+p.min||0);});t='🛒 '+(DB.settings.shop||'SHRI SAI MOBILE')+' — '+(hi?'ओरिजिनल डिस्प्ले ऑर्डर':'Original display order')+'\n\n'+L.map(function(p){return '• '+odName(p)+' — '+(hi?'चाहिए':'need')+' '+Math.max(1,(+p.min||1)*2-p.qty);}).join('\n');}
+  else{L=L.filter(function(p){return p.qty>0;});var by={};L.forEach(function(p){(by[p.brand]=by[p.brand]||[]).push(p);});
+    t='📱 '+(DB.settings.shop||'SHRI SAI MOBILE')+' — '+(hi?'ओरिजिनल डिस्प्ले / कॉम्बो स्टॉक':'ORIGINAL DISPLAY / COMBO STOCK')+'\n'+fmtD(now())+'\n'
+      +Object.keys(by).sort().map(function(b){return '\n*'+b+'*\n'+by[b].sort(function(x,y){return (x.model||'').localeCompare(y.model||'');}).map(function(p){return '• '+(p.model||'')+(p.qual?' ('+odQ(p.qual)+')':'')+(p.frame?' +frame':'')+(kind==='price'&&p.sell?' — ₹'+p.sell:'')+(kind==='dealer'&&(p.dealer||p.sell)?' — ₹'+(p.dealer||p.sell):'');}).join('\n');}).join('\n');}
+  if(!L.length){toast(hi?'कुछ नहीं':'nothing to share');return;}
+  try{if(navigator.share){navigator.share({text:t});return;}}catch(e){}var u='https://wa.me/?text='+encodeURIComponent(t);try{window.open(u,'_blank');}catch(e){location.href=u;}}
+function odSharePop(){var hi=LANG==='hi';odPop('<h3 style="color:var(--cyn)">📤 '+(hi?'WhatsApp लिस्ट':'WhatsApp list')+'</h3>'
+  +'<button class="bigBtn bAccept" onclick="odShare(\'price\')">📱 '+(hi?'स्टॉक लिस्ट + ग्राहक रेट':'Stock list + customer price')+'</button>'
+  +(odMoney()?'<button class="bigBtn bAccept" style="margin-top:6px" onclick="odShare(\'dealer\')">🏪 '+(hi?'स्टॉक लिस्ट + दुकानदार रेट':'Stock list + dealer price')+'</button>':'')
+  +'<button class="bigBtn bGhost" style="margin-top:6px" onclick="odShare(\'plain\')">📋 '+(hi?'सिर्फ मॉडल (बिना रेट)':'Models only (no price)')+'</button>'
+  +'<button class="bigBtn bGhost" style="margin-top:6px;color:var(--amb)" onclick="odShare(\'low\')">🛒 '+(hi?'कम स्टॉक — ऑर्डर लिस्ट':'Low stock — order list')+'</button>');}
+function odHist(id){var p=DB.prod[id],hi=LANG==='hi';if(!p)return;var mv=(p.mv||[]).slice().reverse();
+  odPop('<h3 style="color:var(--cyn)">📜 '+(hi?'इतिहास':'HISTORY')+'</h3><div class="pbig">'+esc(odName(p))+'</div>'
+    +(mv.length?mv.slice(0,30).map(function(m){return '<div style="font-size:12px;border-bottom:1px solid var(--line2);padding:4px 0"><b style="color:'+((+m.q||0)<0?'var(--red)':'var(--grn)')+'">'+((+m.q||0)>0?'+':'')+(m.q||0)+'</b> · '+esc(m.note||m.t||'')+'<br><span class="tt">'+fmtDT(m.ts)+' · '+esc(m.by||'')+'</span></div>';}).join(''):'<div class="hint">—</div>'));}
+function odPhView(id,i){var p=DB.prod[id];if(!p)return;var L=(p.phs&&p.phs.length?p.phs:(p.photo?[p.photo]:[]));
+  odPop('<div class="pbig">'+esc(odName(p))+'</div>'+L.map(function(r){return '<img src="'+imgSrc(r)+'" style="width:100%;border-radius:10px;margin:4px 0">';}).join(''));}
+function odFormHtml(){var f=OD.f,hi=LANG==='hi',brands=OD_BRANDS.slice();odArr().forEach(function(p){if(p.brand&&brands.indexOf(p.brand)<0)brands.splice(brands.length-1,0,p.brand);});
+  var models={};odArr().forEach(function(p){if(!f.brand||p.brand===f.brand)models[p.model]=1;});
+  return '<div class="panel odForm"><h2>'+(OD.eid?'✏ '+(hi?'डिस्प्ले बदलें':'EDIT DISPLAY'):'＋ '+(hi?'नया डिस्प्ले स्टॉक':'ADD DISPLAY STOCK'))+'</h2>'
+   +'<div class="odL">'+(hi?'ब्रांड':'Brand')+'</div><div class="odChips">'+brands.map(function(b){return '<button class="'+(f.brand===b?'on':'')+'" onclick="odPick(\'brand\',\''+esc(b).replace(/'/g,'')+'\')">'+esc(b)+'</button>';}).join('')
+   +'<input id="od_brand" placeholder="'+(hi?'दूसरा ब्रांड':'other brand')+'" value="'+(brands.indexOf(f.brand)<0?esc(f.brand):'')+'" onchange="odPick(\'brand\',this.value.trim())" style="width:120px"></div>'
+   +'<div class="field"><label>'+(hi?'मॉडल':'Model')+'</label><input id="od_model" list="odModels" autocomplete="off" placeholder="'+(hi?'जैसे A15 5G, Y21, Note 13 Pro':'e.g. A15 5G, Y21, Note 13 Pro')+'" value="'+esc(f.model)+'" oninput="odF(\'model\',this.value)"><datalist id="odModels">'+Object.keys(models).map(function(m){return '<option value="'+esc(m)+'">';}).join('')+'</datalist></div>'
+   +'<div class="odL">'+(hi?'क्वालिटी':'Quality')+'</div><div class="odChips">'+OD_QUALS.map(function(q){return '<button class="'+(f.qual===q[0]?'on':'')+'" onclick="odPick(\'qual\',\''+q[0]+'\')">'+(hi?q[2]:q[1])+'</button>';}).join('')+'</div>'
+   +'<div class="odChips"><button class="'+(f.frame?'on':'')+'" onclick="odPick(\'frame\','+(f.frame?0:1)+')">🖼 '+(hi?'फ्रेम सहित':'With frame')+': '+(f.frame?(hi?'हाँ':'YES'):(hi?'नहीं':'NO'))+'</button></div>'
+   +'<div class="grid2"><div class="field"><label>'+(hi?'रंग':'Colour')+'</label><input id="od_color" value="'+esc(f.color)+'" oninput="odF(\'color\',this.value)" placeholder="Black / Blue…"></div>'
+   +'<div class="field"><label>'+(OD.eid?(hi?'स्टॉक (कुल)':'Stock (total)'):(hi?'मात्रा':'Qty'))+'</label><input id="od_qty" inputmode="numeric" value="'+esc(f.qty)+'" oninput="odF(\'qty\',this.value)"></div>'
+   +(odMoney()?'<div class="field"><label>'+(hi?'खरीद रेट ₹':'Buy price ₹')+'</label><input id="od_buy" inputmode="numeric" value="'+esc(f.buy)+'" oninput="odF(\'buy\',this.value)"></div>':'')
+   +'<div class="field"><label>'+(hi?'ग्राहक रेट ₹':'Customer price ₹')+'</label><input id="od_sell" inputmode="numeric" value="'+esc(f.sell)+'" oninput="odF(\'sell\',this.value)"></div>'
+   +(odMoney()?'<div class="field"><label>'+(hi?'दुकानदार रेट ₹':'Dealer price ₹')+'</label><input id="od_dealer" inputmode="numeric" value="'+esc(f.dealer)+'" oninput="odF(\'dealer\',this.value)"></div>':'')
+   +'<div class="field"><label>'+(hi?'कम स्टॉक चेतावनी (इतने पर)':'Low-stock alert at')+'</label><input id="od_min" inputmode="numeric" value="'+esc(f.min)+'" oninput="odF(\'min\',this.value)"></div>'
+   +'<div class="field"><label>'+(hi?'रैक / डिब्बा':'Rack / box')+'</label><input id="od_loc" value="'+esc(f.loc)+'" oninput="odF(\'loc\',this.value)" placeholder="R2-B5"></div>'
+   +'<div class="field"><label>'+(hi?'सप्लायर':'Supplier')+'</label><input id="od_sup" value="'+esc(f.sup)+'" oninput="odF(\'sup\',this.value)"></div></div>'
+   +'<div class="field"><label>'+(hi?'नोट':'Note')+'</label><input id="od_note" value="'+esc(f.note)+'" oninput="odF(\'note\',this.value)"></div>'
+   +'<div class="odL">📷 '+(hi?'फोटो':'Photos')+' ('+f.phs.length+'/6)</div><div class="odPhs">'+f.phs.map(function(r,i){return '<div><img src="'+imgSrc(r)+'"><button onclick="odPhDel('+i+')">✕</button></div>';}).join('')
+   +(f.phs.length<6?'<button class="odAddPh" onclick="odSnap()">📷<br>'+(hi?'फोटो लें':'Add photo')+'</button>':'')+'</div>'
+   +'<button class="bigBtn bAccept" onclick="odSave()">💾 '+(hi?'सेव करें':'SAVE')+'</button>'
+   +'<button class="bigBtn bGhost" style="margin-top:6px" onclick="OD.scr=\'list\';OD.f=null;render(1)">'+(hi?'रद्द':'CANCEL')+'</button>'
+   +(OD.eid&&role()==='owner'?'<button class="tab" style="color:var(--red);margin-top:8px" onclick="odGone(\''+OD.eid+'\');OD.scr=\'list\';OD.f=null;">🗑 '+(hi?'लिस्ट से हटाएँ':'Remove from list')+'</button>':'')+'</div>';}
+function vODisp(v){var hi=LANG==='hi';
+  if(OD.scr==='edit'&&OD.f){v.innerHTML='<div id="odV">'+odFormHtml()+'</div>';return;}
+  var all=odArr(),L=all.slice(),q=(OD.q||'').toLowerCase().trim();
+  var pcs=0,val=0,low=0,zero=0;all.forEach(function(p){pcs+=p.qty;val+=p.qty*(+p.buy||0);if(p.qty<=0)zero++;else if(p.qty<=(+p.min||0))low++;});
+  if(OD.brand)L=L.filter(function(p){return p.brand===OD.brand;});if(OD.qual)L=L.filter(function(p){return p.qual===OD.qual;});
+  if(OD.low)L=L.filter(function(p){return p.qty<=(+p.min||0);});
+  if(q)L=L.filter(function(p){return (odName(p)+' '+(p.loc||'')+' '+(p.sup||'')+' '+(p.note||'')).toLowerCase().indexOf(q)>=0;});
+  L.sort(function(a,b){return (a.brand||'').localeCompare(b.brand||'')||(a.model||'').localeCompare(b.model||'');});
+  var bc={};all.forEach(function(p){bc[p.brand]=(bc[p.brand]||0)+1;});
+  var h='<div id="odV"><div class="odHead"><h2>🖥 '+(hi?'ओरिजिनल डिस्प्ले / कॉम्बो':'ORIGINAL DISPLAY / COMBO')+'</h2>'
+   +'<div class="odK"><div><b>'+all.filter(function(p){return p.qty>0;}).length+'</b>'+(hi?'मॉडल स्टॉक में':'models in stock')+'</div><div><b>'+pcs+'</b>'+(hi?'कुल पीस':'pieces')+'</div>'
+   +'<div class="'+(low+zero?'warn':'')+'" onclick="OD.low=OD.low?0:1;render(1)"><b>'+(low+zero)+'</b>'+(hi?'कम / खत्म':'low / empty')+'</div>'+(odMoney()?'<div><b>₹'+Math.round(val).toLocaleString('en-IN')+'</b>'+(hi?'स्टॉक कीमत':'stock value')+'</div>':'')+'</div>'
+   +'<div class="odBtns"><button class="bigBtn bAccept" onclick="odNew()">＋ '+(hi?'नया डिस्प्ले जोड़ें':'ADD DISPLAY')+'</button><button class="bigBtn bGhost" onclick="odSharePop()">📤 '+(hi?'WhatsApp लिस्ट':'WhatsApp list')+'</button></div></div>'
+   +'<div class="mmSrch"><input class="tkSearch" id="odQ" autocomplete="off" placeholder="🔎 '+(hi?'ब्रांड, मॉडल, रैक, सप्लायर…':'brand, model, rack, supplier…')+'" value="'+esc(OD.q)+'" oninput="OD.q=this.value;clearTimeout(window._odq);window._odq=setTimeout(function(){render(1);var e=document.getElementById(\'odQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},200)"></div>'
+   +'<div class="odChips"><button class="'+(!OD.brand?'on':'')+'" onclick="OD.brand=\'\';render(1)">'+(hi?'सभी':'All')+' '+all.length+'</button>'+Object.keys(bc).sort().map(function(b){return '<button class="'+(OD.brand===b?'on':'')+'" onclick="OD.brand=\''+esc(b).replace(/'/g,'')+'\';render(1)">'+esc(b)+' '+bc[b]+'</button>';}).join('')+'</div>'
+   +'<div class="odChips"><button class="'+(!OD.qual?'on':'')+'" onclick="OD.qual=\'\';render(1)">'+(hi?'हर क्वालिटी':'Any quality')+'</button>'+OD_QUALS.map(function(x){return '<button class="'+(OD.qual===x[0]?'on':'')+'" onclick="OD.qual=\''+x[0]+'\';render(1)">'+(hi?x[2]:x[1])+'</button>';}).join('')+(OD.low?'<button class="on warn" onclick="OD.low=0;render(1)">⚠ '+(hi?'सिर्फ कम स्टॉक ✕':'Low stock only ✕')+'</button>':'')+'</div>';
+  if(!all.length)h+='<div class="panel" style="text-align:center"><div style="font-size:40px">🖥</div><b>'+(hi?'अभी कोई डिस्प्ले नहीं':'No displays yet')+'</b><div class="hint">'+(hi?'"नया डिस्प्ले जोड़ें" दबाएँ — ब्रांड, मॉडल, क्वालिटी, मात्रा, रेट और फोटो डालें':'Tap "ADD DISPLAY" — brand, model, quality, qty, price and photos')+'</div></div>';
+  else if(!L.length)h+='<div class="hint" style="text-align:center;margin:20px">'+(hi?'कुछ नहीं मिला':'Nothing found')+'</div>';
+  h+='<div class="odGrid">'+L.map(function(p){var st=p.qty<=0?'zero':p.qty<=(+p.min||0)?'low':'ok',ph=p.photo||((p.phs||[])[0]||''),np=(p.phs||[]).length||(p.photo?1:0);
+    return '<div class="odCard '+st+'"><div class="odPh" onclick="'+(ph?'odPhView(\''+p.id+'\')':'odEdit(\''+p.id+'\')')+'">'+(ph?'<img src="'+imgSrc(ph)+'" loading="lazy">'+(np>1?'<span>📷'+np+'</span>':''):'<div class="odNoPh">📷</div>')+'</div>'
+      +'<div class="odInfo"><div class="odB">'+esc(p.brand||'')+'</div><div class="odM">'+esc(p.model||'')+'</div><div class="odS">'+esc(odQ(p.qual))+(p.frame?' · 🖼 '+(hi?'फ्रेम':'frame'):'')+(p.color?' · '+esc(p.color):'')+'</div>'
+      +'<div class="odS">'+(p.loc?'📍 '+esc(p.loc)+' · ':'')+(p.sell?'₹'+p.sell:'')+(odMoney()&&p.dealer?' · 🏪 ₹'+p.dealer:'')+(odMoney()&&p.buy?' · '+(hi?'खरीद':'buy')+' ₹'+p.buy:'')+'</div></div>'
+      +'<div class="odQty"><b>'+p.qty+'</b><small>'+(st==='zero'?(hi?'खत्म':'EMPTY'):st==='low'?(hi?'कम':'LOW'):(hi?'पीस':'pcs'))+'</small></div>'
+      +'<div class="odAct"><button class="sell" onclick="odMovePop(\''+p.id+'\',\'OUT\')"'+(p.qty<=0?' disabled':'')+'>🧾 '+(hi?'बेचा':'SOLD')+'</button><button class="in" onclick="odMovePop(\''+p.id+'\',\'IN\')">📥 '+(hi?'आया':'IN')+'</button>'
+      +'<button onclick="odEdit(\''+p.id+'\')">✏</button><button onclick="odHist(\''+p.id+'\')">📜</button></div></div>';}).join('')+'</div></div>';
+  v.innerHTML=h;}
+/* the tab, the login, the role */
+ALL_TABS.push('ODISP');tabLbl.ODISP='🖥 ORIGINAL DISPLAY';ROLE_IC.odisp='🖥';ACC_ROLES.push(['odisp','🖥 Original Display','ओरिजिनल डिस्प्ले']);DEF_STAFF.OD1='Original Display';
+tabListDef=(function(prev){return function(r){r=r||role();if(r==='odisp')return ['ODISP'];var L=prev.apply(this,arguments).slice();
+  if(r==='owner'||['reception','tech','stockman','billing','manager'].indexOf(r)<0){var i=L.indexOf('STOCK');if(L.indexOf('ODISP')<0)L.splice(i>=0?i+1:L.length,0,'ODISP');}return L;};})(tabListDef);
+function odEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaReady))return false;
+  if(DB.staff.some(function(x){return x.id==='OD1'||x.role==='odisp';})||(DB.staffDel&&DB.staffDel.OD1))return true;
+  var oi=-1;for(var i=0;i<DB.staff.length;i++){if(DB.staff[i].role==='owner'){oi=i;break;}}
+  var s={id:'OD1',name:'Original Display',role:'odisp',pin:'',active:1,up:now()};if(oi>=0)DB.staff.splice(oi,0,s);else DB.staff.push(s);metaSave();try{vaultSave(1);}catch(e){}return true;}catch(e){return false;}}
+(function odTick(k){if(odEnsureStaff())return;if(k<60)setTimeout(function(){odTick(k+1);},3000);})(0);
+(function(){var st=document.createElement('style');st.textContent=
+ '#odV .odHead h2{margin:4px 0 8px}#odV .odK{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}'
++'#odV .odK>div{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:10px;font-size:11px;color:var(--dim);cursor:pointer}#odV .odK b{display:block;font-size:22px;color:var(--txt)}#odV .odK .warn b{color:var(--amb)}'
++'#odV .odBtns{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px}#odV .odBtns .bigBtn{margin:0}'
++'.odChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.odChips button{border:1px solid var(--line2);background:var(--panel);color:var(--txt);border-radius:20px;padding:7px 12px;font:inherit;font-size:12px}.odChips button.on{background:var(--cyn);color:#fff;border-color:var(--cyn)}.odChips button.warn{background:var(--amb);border-color:var(--amb)}'
++'.odL{font-size:11px;letter-spacing:.1em;color:var(--dim);margin-top:8px;text-transform:uppercase}'
++'.odGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:8px}'
++'.odCard{display:grid;grid-template-columns:76px 1fr 56px;grid-template-rows:auto auto;gap:8px;background:var(--panel);border:1px solid var(--line2);border-left:5px solid var(--grn);border-radius:12px;padding:8px}'
++'.odCard.low{border-left-color:var(--amb)}.odCard.zero{border-left-color:var(--red);opacity:.8}'
++'.odPh{width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--line2);position:relative}.odPh img{width:100%;height:100%;object-fit:cover}.odPh span{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;border-radius:6px;padding:1px 4px}'
++'.odNoPh{display:flex;align-items:center;justify-content:center;height:100%;font-size:26px;opacity:.5}.odB{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}.odM{font-size:16px;font-weight:700}.odS{font-size:11px;color:var(--dim);margin-top:2px}'
++'.odQty{text-align:center}.odQty b{display:block;font-size:26px;line-height:1.1}.odCard.low .odQty b{color:var(--amb)}.odCard.zero .odQty b{color:var(--red)}.odQty small{font-size:10px;color:var(--dim)}'
++'.odAct{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 44px 44px;gap:6px}.odAct button{border:1px solid var(--line2);background:var(--bg);color:var(--txt);border-radius:9px;padding:9px 4px;font:inherit;font-size:13px;font-weight:700}'
++'.odAct .sell{background:var(--red);color:#fff;border-color:var(--red)}.odAct .in{background:var(--grn);color:#fff;border-color:var(--grn)}.odAct button:disabled{opacity:.35}'
++'.odPhs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.odPhs>div{position:relative;width:78px;height:78px}.odPhs img{width:78px;height:78px;object-fit:cover;border-radius:10px}.odPhs>div button{position:absolute;top:-6px;right:-6px;border:0;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px}'
++'.odAddPh{width:78px;height:78px;border:2px dashed var(--line2);background:transparent;color:var(--txt);border-radius:10px;font:inherit;font-size:11px}';
+ document.head.appendChild(st);})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

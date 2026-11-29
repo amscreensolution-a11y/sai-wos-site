@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.57",
+  "date": "2026-11-29",
+  "notes": "Old photos come back: opened with the current OR an old bot token, PHOTO CHECK explains why a photo does not open; new Original Display login + section for display/combo stock (brand, model, quality, frame, qty, prices, rack, supplier, photos, sold/in, history, low stock, WhatsApp lists)",
+  "hi": "पुरानी फोटो वापस: नए या पुराने बॉट टोकन से खुलती हैं, फोटो जाँच बताती है क्यों नहीं खुली; नया ओरिजिनल डिस्प्ले लॉगिन + डिस्प्ले/कॉम्बो स्टॉक सेक्शन"
+ },
+ {
   "v": "9.56",
   "date": "2026-11-29",
   "notes": "Telegram: a bot saved by mistake in the group box is detected and removed (USER_BOT_TO_BOT_DISABLED); the app goes back to finding the real group, token kept",
