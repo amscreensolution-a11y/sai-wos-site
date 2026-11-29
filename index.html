@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.52';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.53';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.53</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.54</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.53';
+var APP_VER='9.54';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -6444,7 +6444,7 @@ function vSettings(v){var c=fbCfg();
   +'<div class="hint">'+(LANG==='hi'?'ग्राहक वाली कॉपी पर शर्तें + PIN/पैटर्न की जगह छपती है। दुकान वाली कॉपी (फोन पर चिपकाने वाली) साफ़ रहती है।':'The customer copy carries the terms and the PIN/pattern space. The shop copy (the one you stick on the phone) stays clean.')+'</div></div>'
   +errPanel()
   +'<div class="panel" style="border-color:var(--cyn)"><h2 style="color:var(--cyn)">✈ '+(LANG==='hi'?'टेलीग्राम बैकअप — हर बिल+फोटो अपने आप':'TELEGRAM BACKUP — every bill + photo, automatic')+'</h2>'
-  +'<div class="hint">'+(LANG==='hi'?'1) टेलीग्राम में @BotFather से नया बॉट बनाएँ, टोकन कॉपी करें  2) एक ग्रुप बनाकर बॉट को जोड़ें  3) ग्रुप की chat id डालें (@RawDataBot से मिलेगी)':'1) Make a bot with @BotFather, copy the token  2) Create a group and add the bot  3) Put the group chat id (get it from @RawDataBot)')+'</div>'
+  +'<div class="hint">'+(LANG==='hi'?'1) टेलीग्राम में @BotFather से नया बॉट बनाएँ, टोकन कॉपी करें  2) एक ग्रुप बनाकर बॉट को जोड़ें  3) यहाँ सिर्फ टोकन डालें — ऐप ग्रुप अपने आप ढूँढकर हमेशा के लिए सेव कर लेगा':'1) Make a bot with @BotFather, copy the token  2) Create a group and add the bot  3) Paste only the token here — the app finds the group by itself and saves it forever')+'</div>'
   +'<div class="field"><label>Bot token</label><input id="s_tgtok" autocomplete="off" value="'+esc(DB.settings.tgTok||'')+'" placeholder="123456:ABC-DEF..."></div>'
   +'<div class="field"><label>'+(LANG==='hi'?'ग्रुप (Chat id)':'Group (chat id)')+'</label><input id="s_tgchat" autocomplete="off" value="'+esc(DB.settings.tgChat||'')+'" placeholder="-1001234567890"></div>'
   +'<button class="tab" onclick="tgFind()">🔍 '+(LANG==='hi'?'मेरा ग्रुप ढूँढें':'FIND MY GROUP')+'</button> <span id="tgFound"></span>'
@@ -11623,6 +11623,80 @@ setInterval(ownPinNag,4000);
 syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments);try{var hi=LANG==='hi',b=window._phBF;h=h.replace(/<\/div>$/,'<div class="ccRow"><b>🛡 '+(hi?'बैकअप':'BACKUPS')+'</b><div class="anDim">'
   +'☁ '+(hi?'रोज़ क्लाउड बैकअप':'daily cloud backup')+': '+((DB.settings||{}).bakLast?fmtDT(+DB.settings.bakLast):(hi?'आज होगा':'today'))+' · 🖥 '+(hi?'रात का सर्वर बैकअप':'nightly server backup')+' · ✈ Telegram: '+(tgOn()?'✔':'✘')
   +(b?'<br>📷 '+(hi?'फोटो क्लाउड में वापस जा रहे':'photos going back to the cloud')+': '+(b.up+b.tg):'')+'</div></div></div>');}catch(e){}return h;};})(syncCountsHtml);
+
+/* ======================================================================================
+   v9.54 — ✈ TELEGRAM SETS ITSELF UP: paste only the bot token. The app finds the group by itself
+   (now, and every 2 minutes until it is found), saves both permanently, and sends a test.
+   The token alone is also kept permanently (own cloud record + this phone), so it is never asked again.
+   ====================================================================================== */
+var TGTOK_LS='SSM_WOS_TGTOK1';
+function tgTokOk(t){return /^\d{6,12}:[\w-]{25,}$/.test((t||'').trim());}
+/* ask Telegram which groups this bot is in (only groups it has heard from in the last 24 h) */
+function tgGroups(tok){return fetch('https://api.telegram.org/bot'+tok+'/getUpdates?allowed_updates=%5B%22message%22%2C%22my_chat_member%22%2C%22channel_post%22%5D').then(function(r){return r.json();}).then(function(j){
+  if(!j||!j.ok)throw new Error((j&&j.description)||'token wrong');
+  var seen={},gone={},L=[];(j.result||[]).forEach(function(u){
+    var m=u.message||u.edited_message||u.channel_post,cm=u.my_chat_member;
+    if(m&&m.migrate_to_chat_id){gone[m.chat.id]=1;}                                       /* group became a supergroup → new id */
+    if(cm&&cm.new_chat_member&&/left|kicked/.test(cm.new_chat_member.status||''))gone[cm.chat.id]=1;
+    else if(cm&&cm.chat)delete gone[cm.chat.id];
+    [m,cm].forEach(function(x){var ch=x&&x.chat;if(!ch||ch.type==='private')return;var e=seen[ch.id];if(!e){e=seen[ch.id]={id:String(ch.id),title:ch.title||'',type:ch.type,u:0};L.push(e);}e.u=Math.max(e.u,u.update_id||0);});});
+  return L.filter(function(g){return !gone[g.id];}).sort(function(a,b){return b.u-a.u;});});}
+function tgBotName(tok){return fetch('https://api.telegram.org/bot'+tok+'/getMe').then(function(r){return r.json();}).then(function(j){return j&&j.ok?j.result.username:'';}).catch(function(){return '';});}
+/* keep the token on its own, permanently, even before the group is known */
+function tgTokKeep(tok){try{if(!tgTokOk(tok))return;var S=DB.settings||{};if(!S.tgTok){S.tgTok=tok;try{metaSave();}catch(e){}}
+  localStorage.setItem(TGTOK_LS,tok);
+  if(FB.db&&!FB.gate&&FB.mode!=='phone'&&localStorage.getItem(TGTOK_LS+'_W')!==CID()+'|'+tok)
+    tgvColl().doc('tok').set({tok:tok,up:now(),by:USER?me().name:'',dev:DEV,v:APP_VER}).then(function(){try{localStorage.setItem(TGTOK_LS+'_W',CID()+'|'+tok);}catch(e){}},function(){});}catch(e){}}
+function tgTokBack(){try{var S=DB.settings||{};if(S.tgTok||tgRemovedAt())return Promise.resolve(S.tgTok||'');
+  var l=localStorage.getItem(TGTOK_LS);if(tgTokOk(l)){S.tgTok=l;return Promise.resolve(l);}
+  if(!FB.db||FB.gate||FB.mode==='phone')return Promise.resolve('');
+  return tgvColl().doc('tok').get().then(function(d){var x=d&&d.exists?d.data():null;if(x&&tgTokOk(x.tok)&&!(tgRemovedAt()>(+x.up||0))){S.tgTok=x.tok;try{localStorage.setItem(TGTOK_LS,x.tok);}catch(e){}return x.tok;}return '';},function(){return '';});}catch(e){return Promise.resolve('');}}
+/* found the group → save everything permanently + send the test */
+function tgAutoApply(tok,g,quiet){var S=DB.settings||{};if(S.tgTok&&S.tgChat&&tgOn())return false;
+  S.tgTok=tok;S.tgChat=g.id;S.tgUp=now();delete S.tgOff;try{metaSave();}catch(e){}
+  tgvKeep(tok,g.id,S.tgUp);try{tgvSave(1);}catch(e){}tgTokKeep(tok);
+  try{DB.audit.push({ts:now(),by:USER?me().name:'auto',jid:'—',a:'✈ TELEGRAM SET UP BY ITSELF: group '+(g.title||'')+' ('+g.id+')',f:'',t:''});}catch(e){}
+  tgCall('sendMessage',{text:'✅ '+(S.shop||'SAI WORKSHOP OS')+' — '+(LANG==='hi'?'ऐप अपने आप जुड़ गया। हर बिल, जॉब और फोटो यहाँ आएगा। यह सेटअप हमेशा के लिए सेव है।':'the app connected by itself. Every bill, job and photo will arrive here. This setup is saved permanently.')+'\n'+fmtDT(now())})
+    .then(function(r){if(r&&r.ok){try{tgFlush();}catch(e){}}});
+  if(!quiet)toast('✅ '+(LANG==='hi'?'टेलीग्राम ग्रुप मिल गया: ':'Telegram group found: ')+(g.title||g.id));
+  try{tgAutoHint();var c=document.getElementById('s_tgchat');if(c)c.value=g.id;var f=document.getElementById('tgFound');if(f)f.innerHTML='✔ '+esc(g.title||g.id);}catch(e){}try{if(curTab==='SETTINGS')render(1);}catch(e){}return true;}
+var TGA={busy:0,last:0,err:'',bot:'',n:0,list:[]};
+function tgAutoFind(tok,quiet){tok=(tok||'').trim();if(!tgTokOk(tok)||TGA.busy)return Promise.resolve(null);TGA.busy=1;TGA.last=now();
+  if(!TGA.bot)tgBotName(tok).then(function(n){TGA.bot=n;tgAutoHint();});
+  return tgGroups(tok).then(function(L){TGA.busy=0;TGA.err='';TGA.list=L;TGA.n=L.length;tgAutoHint();if(!L.length){try{var f=document.getElementById('tgFound');if(f)f.innerHTML='';}catch(e){}}
+    if(!L.length)return null;tgAutoApply(tok,L[0],quiet);return L[0];},
+    function(e){TGA.busy=0;TGA.err=String((e&&e.message)||e);tgAutoHint();try{var f=document.getElementById('tgFound');if(f)f.innerHTML='';}catch(x){}return null;});}
+/* while the token is known but the group is not: look again every 2 minutes (any phone that is logged in) */
+function tgAutoTick(){try{var S=DB.settings||{};
+  if(USER&&!tgRemovedAt()&&!(S.tgTok&&S.tgChat)){
+    tgTokBack().then(function(tok){if(tok&&!(DB.settings.tgTok&&DB.settings.tgChat)&&now()-TGA.last>115000&&(typeof navigator==='undefined'||navigator.onLine!==false))tgAutoFind(tok,1);});}
+}catch(e){}setTimeout(tgAutoTick,30000);}
+setTimeout(tgAutoTick,8000);
+/* the token box: paste → saved at once → group searched at once */
+function tgTokInput(el){var t=(el&&el.value||'').trim(),S=DB.settings||{};if(!tgTokOk(t))return;
+  if(S.tgTok&&S.tgChat&&tgOn())return;                     /* an existing setup is only changed with SAVE (owner PIN) */
+  tgTokKeep(t);TGA.bot='';var o=document.getElementById('tgFound');if(o)o.innerHTML='⏳ '+(LANG==='hi'?'ग्रुप ढूँढ रहे…':'finding your group…');
+  tgAutoFind(t,0);}
+function tgAutoHint(){try{var o=document.getElementById('tgAutoHint');if(!o)return;o.outerHTML=tgAutoHintHtml();}catch(e){}}
+function tgAutoHintHtml(){var S=DB.settings||{},hi=LANG==='hi';if(tgOn()||!tgTokOk(S.tgTok||''))return '<div id="tgAutoHint"></div>';
+  var bn=TGA.bot?'@'+TGA.bot:(hi?'@आपका_बॉट':'@your_bot');
+  var many=TGA.list.length>1?'<div style="margin-top:6px">'+TGA.list.map(function(g){return '<button class="tab" style="color:var(--grn)" onclick="tgAutoApply(DB.settings.tgTok,{id:\''+g.id+'\',title:\''+esc(g.title||'').replace(/'/g,'')+'\'})">✔ '+esc(g.title||g.id)+'</button>';}).join(' ')+'</div>':'';
+  return '<div id="tgAutoHint" class="hint" style="border:1px solid var(--amb);border-radius:8px;padding:8px;margin-top:8px;color:var(--txt)">'
+    +'🔒 <b>'+(hi?'बॉट टोकन हमेशा के लिए सेव हो गया':'Bot token saved permanently')+'</b> — '+(hi?'दोबारा नहीं माँगा जाएगा।':'it will not be asked again.')+'<br>'
+    +(TGA.err?'⚠ '+esc(TGA.err)+'<br>':'')
+    +'👉 '+(hi?'अब बस अपने टेलीग्राम ग्रुप में यह भेजें:':'Now just send this in your Telegram group:')+' <b style="font-size:15px">/start'+(TGA.bot?'@'+esc(TGA.bot):'')+'</b><br>'
+    +(hi?'(बॉट '+esc(bn)+' ग्रुप में जुड़ा होना चाहिए) — ऐप ग्रुप अपने आप ढूँढकर सेव कर लेगा, कोई chat id नहीं चाहिए।':'(the bot '+esc(bn)+' must be a member of the group) — the app finds and saves the group by itself, no chat id needed.')
+    +(TGA.busy?' ⏳':' <button class="tab" onclick="tgAutoFind(DB.settings.tgTok,0)">🔍 '+(hi?'अभी ढूँढें':'FIND NOW')+'</button>')+many+'</div>';}
+/* Settings: token box reacts to paste; hint under it */
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var el=document.getElementById('s_tgtok');if(el&&!el._tga){el._tga=1;el.addEventListener('input',function(){tgTokInput(el);});el.addEventListener('paste',function(){setTimeout(function(){tgTokInput(el);},50);});
+    var f=document.getElementById('tgFound');if(f&&!document.getElementById('tgAutoHint'))f.insertAdjacentHTML('afterend',tgAutoHintHtml());
+    if(!tgOn()&&tgTokOk((DB.settings||{}).tgTok||'')&&now()-TGA.last>20000)tgAutoFind(DB.settings.tgTok,1);}}catch(e){}return r;};})(vSettings);
+/* SAVE with only a token: keep the token + start looking, instead of an error */
+tgSaveTest=(function(prev){return function(ok){var nt=(gv('s_tgtok')||'').trim(),nc=(gv('s_tgchat')||'').trim(),S=DB.settings||{};
+  if(tgTokOk(nt)&&!nc&&!(S.tgTok&&S.tgChat)){tgTokKeep(nt);S.tgTok=nt;tgAutoFind(nt,0);tgAutoHint();toast('🔒 '+(LANG==='hi'?'टोकन सेव — ग्रुप ढूँढ रहे':'token saved — finding the group'));return;}
+  return prev.apply(this,arguments);};})(tgSaveTest);
+/* FIND MY GROUP: one group → saved straight away */
+tgFind=(function(prev){return function(){var tok=(gv('s_tgtok')||(DB.settings||{}).tgTok||'').trim();if(tgTokOk(tok)&&!tgOn()){tgTokKeep(tok);tgAutoFind(tok,0);return;}return prev.apply(this,arguments);};})(tgFind);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

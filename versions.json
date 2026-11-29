@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.54",
+  "date": "2026-11-29",
+  "notes": "Telegram sets itself up: paste only the bot token — the app finds the group by itself and keeps both forever; the token alone is also saved permanently",
+  "hi": "टेलीग्राम अपने आप सेट: सिर्फ बॉट टोकन डालें — ऐप ग्रुप खुद ढूँढकर दोनों हमेशा के लिए सेव करता है; अकेला टोकन भी हमेशा सुरक्षित"
+ },
+ {
   "v": "9.53",
   "date": "2026-11-29",
   "notes": "Photos are never deleted from the cloud any more (Telegram is an extra copy); photos come back into the cloud automatically; daily compressed cloud backup + nightly off-site backup; company code + join codes; PINs and Telegram kept permanently; wrong-code lockout and owner alerts",
