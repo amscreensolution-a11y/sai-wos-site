@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.50';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.52';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -984,6 +984,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 #cloudOff{background:#b91c1c;color:#fff;padding:8px 12px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}#cloudOff button{background:#fff;color:#b91c1c;border:0;border-radius:16px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
 .cfR{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line)}.cfR.cur{background:rgba(34,197,94,.08)}.cfR small{color:var(--dim)}.cfMe{color:var(--grn);font-weight:800;font-size:12.5px;white-space:nowrap}
 .gtHelp{text-align:left;font-size:12.5px;line-height:1.6;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;margin:10px 0}.gtHelp ul{margin:4px 0 6px 18px;padding:0}.gtHelp>div{margin:5px 0}
+.ccBtn{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important;margin-top:10px!important}.ccRow{margin-top:10px;padding:8px 10px;border:1px dashed var(--cyn);border-radius:10px;font-size:13px}.ccRow .tab{margin-top:6px}.ccInv{border-color:var(--grn);border-width:2px}
 </style>
 </head>
 <body>
@@ -991,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.51</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.53</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1083,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.51';
+var APP_VER='9.53';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -7118,9 +7119,9 @@ function cw(coll,ids){if(!ids||!ids.length)return;var o=outLoad();o[coll]=o[coll
   if(!FB.db)return;if(!OUT_T)OUT_T=setTimeout(function(){OUT_T=0;cwFlush();},SYNC_FAST?0:(coll==='jobs'?3000:1200));}   /* at most 3 s after the FIRST change — a busy phone can never postpone its uploads */
 function supv(){try{if(FB.mode!=='phone'&&typeof firebase!=='undefined'&&firebase.firestore&&firebase.firestore.FieldValue)return firebase.firestore.FieldValue.serverTimestamp();}catch(e){}return null;}
 function cwDoc(coll,id){var d=(DB[coll]||{})[id];if(!d)return null;
-  if(coll==='ph'&&(d.loc||d.slim||!phIsData(d.d)))return null;   /* a copy pulled back from Telegram is never uploaded again */
+  if(coll==='ph'&&!phIsData(d.d))return null;   /* v9.53: every photo keeps a cloud copy (also ones pulled back from Telegram) */
   if(coll==='jobs'&&docBytes(d)>400000){try{if(slimJob(d))idbPut([id]);}catch(e){}}
-  var o=JSON.parse(JSON.stringify(d));['tgq','_sl','cs','loc'].forEach(function(k){delete o[k];});
+  var o=JSON.parse(JSON.stringify(d));['tgq','_sl','cs','loc','slim'].forEach(function(k){delete o[k];});
   var s=supv();if(s)o.sup=s;return o;}
 function cwFlush(){if(!FB.db||FB.gate)return;var o=outLoad(),n=0;
   Object.keys(o).forEach(function(c){if(c==='_cid')return;var m=o[c]||{};Object.keys(m).forEach(function(id){
@@ -7853,13 +7854,11 @@ function phTgLoad(rid){var r=(DB.ph||{})[rid];if(!r||!r.tg)return Promise.reject
   PHTG[rid]=p;return p;}
 /* photos safely in Telegram for a day: their cloud copy is replaced by the list entry, then removed */
 function vaultRetire(ids){var ph=DB.ph||{},ok={},go=[];
-  ids.forEach(function(id){var r=ph[id];if(r&&r.tg&&!r.cs&&!r._sl){r._sl=1;go.push(id);}});
+  ids.forEach(function(id){var r=ph[id];if(r&&r.tg&&!r.cs&&!r.tgok&&!r._sl){r._sl=1;go.push(id);}});
   if(!go.length||!FB.db)return Promise.resolve(0);
   return Promise.all(go.map(function(id){return tgGetFile(ph[id].tg).then(function(){ok[id]=ph[id].tg;},function(){});}))   /* Telegram really has it */
   .then(function(){var ks=Object.keys(ok);if(!ks.length){go.forEach(function(id){delete ph[id]._sl;});return 0;}
-    return phmapWrite(ok).then(function(){ks.forEach(function(id){meterAdd('d',1);
-        try{FB.db.collection('c_'+CID()+'_ph').doc(id).delete().catch(function(e){if(/permission/i.test((e&&(e.code+' '+e.message))||''))healthAlert('rules',LANG==='hi'?'क्लाउड लॉक के नियम पुराने हैं — सेटिंग्स → 🔒 क्लाउड लॉक खोलकर नए नियम फिर से पेस्ट करें':'Cloud lock rules are the old version — open Settings → 🔒 LOCK CLOUD and paste the new rules again');});}catch(e){}
-        ph[id].cs=now();delete ph[id]._sl;});
+    return phmapWrite(ok).then(function(){ks.forEach(function(id){ph[id].tgok=now();delete ph[id]._sl;});   /* v9.53: the cloud copy is KEPT — Telegram is an extra copy, never the only one */
       go.forEach(function(id){delete ph[id]._sl;});try{if(IDB_OK)idbPutColl('ph',ks);}catch(e){}return ks.length;},
       function(){go.forEach(function(id){delete ph[id]._sl;});return 0;});});}
 /* photos pulled back from Telegram are kept 45 days on a phone, then only their Telegram link stays */
@@ -11442,6 +11441,188 @@ function tgRemove(ok){var hi=LANG==='hi';if(!ok){pinGate(hi?'टेलीग्�
 /* Telegram errors never break the flow */
 ['tgPush','tgBillAuto','tgJobPhoto','tgFlush','tgJob'].forEach(function(n){try{var f=window[n];if(typeof f!=='function')return;window[n]=function(){try{return f.apply(this,arguments);}catch(e){try{console.warn('telegram',n,e);}catch(x){}return undefined;}};}catch(e){}});
 try{var _tgCall951=tgCall;tgCall=function(){try{var p=_tgCall951.apply(this,arguments);return (p&&typeof p.then==='function')?p.catch(function(e){return {ok:false,desc:(e&&e.message)||'network'};}):Promise.resolve(p||{ok:false});}catch(e){return Promise.resolve({ok:false,desc:(e&&e.message)||'error'});}};}catch(e){}
+
+
+/* ======================================================================================
+   v9.52 — 🔑 COMPANY CODE + 📲 STAFF JOIN CODES + 🔒 permanent staff names / PINs
+   · The owner registers a company code once (Settings → Cloud sync). On ANY phone — new, wiped, reinstalled, not
+     connected, waiting for approval — typing that code connects to the company, approves the phone and brings back
+     all data. The code itself is never stored; only a one-way fingerprint (SHA-256) is kept in the cloud.
+   · The owner sends a technician a 6-digit join code (Staff tab). Typed on the technician's phone it connects to the
+     company, approves the phone and opens his login. Valid 24 h, one phone.
+   · Staff names and PINs live in a permanent cloud record too: a phone with the factory staff list can never
+     overwrite them; a PIN is only removed when the owner clears it on purpose.
+   ====================================================================================== */
+function sha256hex(s){function R(n,x){return (x>>>n)|(x<<(32-n));}var K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  var b=unescape(encodeURIComponent(s)),l=b.length,w=[],i;for(i=0;i<l;i++)w[i>>2]|=(b.charCodeAt(i)&255)<<(24-(i%4)*8);w[l>>2]|=128<<(24-(l%4)*8);w[((l+8>>6)<<4)+15]=l*8;
+  var H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  for(var j=0;j<w.length;j+=16){var a=H.slice(),W=[];for(i=0;i<64;i++){if(i<16)W[i]=w[j+i]|0;else{var s0=R(7,W[i-15])^R(18,W[i-15])^(W[i-15]>>>3),s1=R(17,W[i-2])^R(19,W[i-2])^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+    var t1=(a[7]+(R(6,a[4])^R(11,a[4])^R(25,a[4]))+((a[4]&a[5])^(~a[4]&a[6]))+K[i]+W[i])|0,t2=((R(2,a[0])^R(13,a[0])^R(22,a[0]))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
+    for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
+  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');}
+var CC_SALT='SAIWOS-CC-v1|';
+function ccNorm(c){return String(c||'').trim().toUpperCase().replace(/\s+/g,'');}
+function ccHash(c){return sha256hex(CC_SALT+ccNorm(c));}
+/* the cloud through its plain web address — works even when this phone is not connected / not approved yet */
+function ccCfg(){var c=null;try{c=JSON.parse(fbCfg().config||'null');}catch(e){}if(!c||!c.projectId||!c.apiKey)c=DEFAULT_FB;return c;}
+function ccUrl(path){var c=ccCfg();return 'https://firestore.googleapis.com/v1/projects/'+c.projectId+'/databases/(default)/documents/'+path+'?key='+encodeURIComponent(c.apiKey);}
+function fsEnc(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+  if(Array.isArray(v))return {arrayValue:{values:v.map(fsEnc)}};if(typeof v==='object'){var f={};Object.keys(v).forEach(function(k){f[k]=fsEnc(v[k]);});return {mapValue:{fields:f}};}return {stringValue:String(v)};}
+function fsDec(x){if(!x)return null;if('stringValue' in x)return x.stringValue;if('integerValue' in x)return +x.integerValue;if('doubleValue' in x)return x.doubleValue;if('booleanValue' in x)return x.booleanValue;if('nullValue' in x)return null;
+  if(x.arrayValue)return (x.arrayValue.values||[]).map(fsDec);if(x.mapValue){var o={},f=x.mapValue.fields||{};Object.keys(f).forEach(function(k){o[k]=fsDec(f[k]);});return o;}return null;}
+function fsGet(path){return fetch(ccUrl(path)).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('cloud '+r.status);return r.json();}).then(function(j){return j&&j.fields?fsDec({mapValue:{fields:j.fields}}):null;});}
+function fsSet(path,obj,merge){var u=ccUrl(path);if(merge)Object.keys(obj).forEach(function(k){u+='&updateMask.fieldPaths='+encodeURIComponent(k);});
+  return fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fsEnc(obj).mapValue.fields})}).then(function(r){if(!r.ok)throw new Error('cloud '+r.status);return r.json();});}
+/* ---------- owner: register / change the company code ---------- */
+function ccSet(){var hi=LANG==='hi';if(!USER||role()!=='owner'){toast('⚠ '+(hi?'सिर्फ मालिक':'owner only'));return;}if(!FB.db||FB.gate){cloudConnPop();return;}
+  var c=prompt(hi?'कंपनी कोड चुनें (कम से कम 4 अंक/अक्षर) — इसे याद रखें, किसी भी फोन पर यही डालकर कंपनी वापस आएगी:':'Choose the COMPANY CODE (at least 4 digits/letters). Remember it — typing it on any phone brings the company back:','');if(c===null)return;c=ccNorm(c);
+  if(c.length<4){toast('⚠ '+(hi?'कम से कम 4 अंक':'at least 4 characters'));return;}
+  var c2=prompt(hi?'वही कोड दोबारा डालें:':'Type the same code again:','');if(c2===null)return;if(ccNorm(c2)!==c){toast('⚠ '+(hi?'दोनों कोड अलग':'codes do not match'));return;}
+  var h=ccHash(c),old=(DB.settings||{}).ccH,cf=fbCfg(),doc={kind:'company',cid:CID(),cname:cf.cname||DB.settings.shop||'',proj:ccCfg().projectId,by:me().name,up:now()};
+  fsSet('wos_codes/'+h,doc).then(function(){
+    if(old&&old!==h)fsSet('wos_codes/'+old,{revoked:now()},true).catch(function(){});
+    DB.settings.ccH=h;DB.settings.ccSetAt=now();metaSave();try{vaultSave(1);}catch(e){}
+    DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🔑 COMPANY CODE '+(old?'CHANGED':'SET'),f:'',t:''});
+    toast('🔑 '+(hi?'कंपनी कोड सेव — किसी भी फोन पर "कंपनी कोड डालें" से कंपनी वापस आएगी':'Company code saved — "Enter company code" on any phone brings the company back'));render();},
+    function(e){toast('⚠ '+(hi?'सेव नहीं हुआ — इंटरनेट चेक करें':'not saved — check the internet')+' ('+e.message+')');});}
+/* ---------- owner: a join code for one staff member ---------- */
+function ccInvite(sid){var hi=LANG==='hi';if(!USER||role()!=='owner'){toast('⚠ '+(hi?'सिर्फ मालिक':'owner only'));return;}if(!FB.db||FB.gate){cloudConnPop();return;}
+  var s=(DB.staff||[]).filter(function(x){return x.id===sid;})[0];if(!s)return;
+  var code=String(100000+Math.floor(Math.random()*900000)),h=ccHash(code),cf=fbCfg();
+  fsSet('wos_codes/'+h,{kind:'join',cid:CID(),cname:cf.cname||DB.settings.shop||'',proj:ccCfg().projectId,staff:sid,staffName:s.name,role:s.role,exp:now()+864e5,used:'',by:me().name,up:now()}).then(function(){
+    DB.audit.push({ts:now(),by:me().name,jid:'—',a:'📲 JOIN CODE made for '+s.name,f:'',t:''});
+    var msg=(DB.settings.shop||'SAI WOS')+' — '+(hi?'ऐप में जुड़ने का कोड':'join code for the app')+': '+code+'\n'+(hi?'ऐप खोलें → "🔑 कंपनी कोड डालें" → यह कोड। 24 घंटे वैध।':'Open the app → "🔑 Enter company code" → this code. Valid 24 hours.')+'\nhttps://sai-workshop-os.web.app';
+    var o=document.getElementById('popArea');if(!o)return;
+    o.innerHTML='<div class="popCard" style="border-color:var(--grn)"><h3 style="color:var(--grn)">📲 '+esc(s.name)+'</h3><div class="pdim">'+(hi?'यह कोड उन्हें भेजें — 24 घंटे, एक फोन':'Send this code — valid 24 hours, one phone')+'</div>'
+      +'<div style="font-size:42px;font-weight:900;letter-spacing:.2em;margin:12px 0;color:var(--grn)">'+code+'</div>'
+      +'<a class="bigBtn bAccept" style="display:block;text-decoration:none" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank">💬 '+(hi?'व्हाट्सऐप पर भेजें':'SEND ON WHATSAPP')+'</a>'
+      +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕ '+(hi?'बंद':'CLOSE')+'</button></div>';},
+    function(e){toast('⚠ '+(hi?'कोड नहीं बना — इंटरनेट चेक करें':'could not make the code — check the internet'));});}
+/* ---------- any phone: enter a code ---------- */
+function ccEnter(){var hi=LANG==='hi',c=prompt(hi?'🔑 कंपनी कोड या जॉइन कोड डालें:':'🔑 Enter the company code or join code:','');if(c===null)return;c=ccNorm(c);if(c.length<4){toast('⚠ '+(hi?'कोड छोटा है':'code too short'));return;}
+  toast('🔑 '+(hi?'कोड जाँच रहे हैं…':'Checking the code…'));
+  fsGet('wos_codes/'+ccHash(c)).then(function(d){
+    if(!d||d.revoked||!d.cid){toast('⚠ '+(hi?'कोड गलत है':'wrong code'));return;}
+    if(d.kind==='join'){if((+d.exp||0)<now()){toast('⚠ '+(hi?'कोड की मियाद खत्म — मालिक से नया कोड लें':'code expired — ask the owner for a new one'));return;}if(d.used&&d.used!==DEV){toast('⚠ '+(hi?'यह कोड दूसरे फोन पर इस्तेमाल हो चुका':'code already used on another phone'));return;}}
+    var mdl='';try{mdl=devModel();}catch(e){}var t=now(),nm=d.kind==='join'?(d.staffName||''):(hi?'मालिक (कंपनी कोड)':'Owner (company code)');
+    var rec={id:DEV,mdl:mdl,ua:(navigator.userAgent||'').slice(0,60),t:t,v:APP_VER,st:'ALLOWED',via:d.kind==='join'?'joincode':'companycode',u:t,req:t,nm:nm};
+    return fsSet('c_'+d.cid+'_dev/'+DEV,rec,true).then(function(){
+      if(d.kind==='join')fsSet('wos_codes/'+ccHash(c),{used:DEV,usedAt:t},true).catch(function(){});
+      var cf=fbCfg();cf.enabled=1;cf.cid=d.cid;cf.cname=d.cname||cf.cname||'';if(!cf.config)cf.config=JSON.stringify(DEFAULT_FB);delete cf.jk;lsSet(FBK,JSON.stringify(cf));
+      try{localStorage.removeItem('SSM_WOS_BLOCKED');}catch(e){}
+      DB.devices=DB.devices||{};DB.devices[DEV]=Object.assign({},DB.devices[DEV]||{},rec);try{devStash();}catch(e){}
+      try{syncResetMarks();}catch(e){}
+      if(d.kind==='join'&&d.staff){try{localStorage.setItem('SSM_WOS_AUTOSTAFF',d.staff);}catch(e){}}
+      try{persist([]);}catch(e){}
+      toast('✔ '+(hi?'कंपनी मिल गई — सारा डेटा आ रहा है':'Company found — bringing all data')+(d.cname?' · '+esc(d.cname):''));setTimeout(function(){location.reload();},900);});
+  }).catch(function(e){toast('⚠ '+(hi?'इंटरनेट चेक करें':'check the internet')+' ('+(e&&e.message||'')+')');});}
+/* a join code opens the login of that staff member */
+setTimeout(function(){try{var s=localStorage.getItem('SSM_WOS_AUTOSTAFF');if(!s||USER)return;var st=(DB.staff||[]).filter(function(x){return x.id===s;})[0];if(st){selStaff=s;try{var pr=document.getElementById('pinRow');if(pr)pr.classList.toggle('hide',!st.pin);renderLogin();}catch(e){}}localStorage.removeItem('SSM_WOS_AUTOSTAFF');}catch(e){}},2500);
+/* the "🔑 Enter company code" button everywhere a phone can be stuck */
+function ccBtn(){return '<button class="bigBtn ccBtn" onclick="ccEnter()">🔑 '+(LANG==='hi'?'कंपनी कोड / जॉइन कोड डालें':'ENTER COMPANY CODE / JOIN CODE')+'</button>';}
+function ccInject(){try{['connOvl'].forEach(function(id){var o=document.getElementById(id);if(o&&!o.querySelector('.ccBtn')){var c=o.querySelector('.popCard')||o.firstElementChild||o;c.insertAdjacentHTML('beforeend',ccBtn());}});
+  var pk=document.getElementById('pj_key');if(pk){var pc=pk.closest('.popCard');if(pc&&!pc.querySelector('.ccBtn'))pc.insertAdjacentHTML('afterbegin',ccBtn());}
+  var g=document.getElementById('staffGrid');if(g&&!USER&&!document.getElementById('ccLogin')){var w=document.createElement('div');w.id='ccLogin';w.innerHTML='<button class="tab" style="margin:10px auto;display:block" onclick="ccEnter()">🔑 '+(LANG==='hi'?'कंपनी कोड / जॉइन कोड':'Company code / join code')+'</button>';g.parentNode.insertBefore(w,g.nextSibling);}
+  var cp=document.querySelector('#popArea .popCard');if(cp&&/NOT connected|Cannot reach|नहीं जुड़ा|नहीं पहुँच/.test(cp.innerText)&&!cp.querySelector('.ccBtn'))cp.insertAdjacentHTML('beforeend',ccBtn());}catch(e){}}
+setInterval(ccInject,1500);setTimeout(ccInject,800);
+/* ---------- 🔒 permanent staff names + PINs ---------- */
+var DEF_STAFF={REC1:'Reception',T1:'Technician 1',T2:'Technician 2',T3:'Technician 3',T4:'Technician 4',T5:'Technician 5',STK1:'Stock Updater',QB1:'Quick Billing',MM1:'Mobile Manager'};
+var VAULT=null,VAULT_ON=0;
+function vaultDoc(){return FB.db.collection('c_'+CID()+'_vault').doc('main');}
+function isDefName(s){return !s||!s.name||DEF_STAFF[s.id]===s.name||/^Technician \d$/.test(s.name);}
+function vaultMerge(){var V=(VAULT&&VAULT.staff)||[],by={},out=[];V.forEach(function(x){if(x&&x.id)by[x.id]=x;});
+  (DB.staff||[]).forEach(function(s){var v=by[s.id]||{},pinOff=Math.max(+s.pinOff||0,+v.pinOff||0);
+    var name=!isDefName(s)?s.name:(v.name&&!isDefName(v)?v.name:s.name);
+    var pin=s.pin||((+v.pinUp||0)>pinOff?v.pin:'')||'';
+    out.push({id:s.id,name:name,role:s.role||v.role||'',pin:pin,pinUp:s.pin?(+s.pinUp||+v.pinUp||now()):(+v.pinUp||0),pinOff:pinOff,active:s.active!==false&&s.active!==0?1:0});delete by[s.id];});
+  Object.keys(by).forEach(function(k){out.push(by[k]);});return out;}
+function vaultSave(force){try{if(!FB.db||FB.gate||!FB.metaReady)return;var L=vaultMerge(),useful=L.some(function(x){return x.pin||!isDefName(x);})||(DB.settings||{}).ccH;if(!useful)return;
+  var body={staff:L,ccH:(DB.settings||{}).ccH||(VAULT&&VAULT.ccH)||'',up:now(),by:USER?me().name:'',dev:DEV},mk=sha256hex(JSON.stringify([L,body.ccH]));
+  if(!force&&localStorage.getItem('SSM_WOS_VAULT_W')===CID()+'|'+mk)return;vaultDoc().set(body).then(function(){try{localStorage.setItem('SSM_WOS_VAULT_W',CID()+'|'+mk);}catch(e){}},function(){});}catch(e){}}
+function vaultHeal(){try{if(!VAULT||!VAULT.staff)return false;var by={},ch=0;VAULT.staff.forEach(function(x){if(x&&x.id)by[x.id]=x;});
+  (DB.staff||[]).forEach(function(s){var v=by[s.id];if(!v)return;
+    if(isDefName(s)&&v.name&&!isDefName(v)){s.name=v.name;s.up=now();ch++;}
+    if(!s.pin&&v.pin&&(+v.pinUp||0)>Math.max(+s.pinOff||0,+v.pinOff||0)){s.pin=v.pin;s.pinUp=v.pinUp;s.up=now();ch++;}});
+  if(!(DB.settings||{}).ccH&&VAULT.ccH){DB.settings.ccH=VAULT.ccH;ch++;}
+  if(ch){DB.audit.push({ts:now(),by:'system',jid:'—',a:'🔒 staff names / PINs restored from the permanent record ('+ch+')',f:'',t:''});try{metaSave();}catch(e){}try{render();}catch(e){}}return !!ch;}catch(e){return false;}}
+function vaultListen(){if(VAULT_ON||!FB.db||FB.gate||FB.mode==='phone')return;VAULT_ON=1;try{vaultDoc().onSnapshot(function(d){VAULT=d&&d.exists?d.data():{staff:[]};vaultHeal();vaultSave();},function(){VAULT_ON=0;});}catch(e){VAULT_ON=0;}}
+function vaultTick(k){k=k||0;try{if(FB.db&&!FB.gate&&FB.metaReady){vaultListen();vaultSave();}}catch(e){}setTimeout(function(){vaultTick(k+1);},k<20?3000:60000);}
+setTimeout(function(){vaultTick(0);},2500);
+metaMergeIn=(function(prev){return function(d){var r=prev.apply(this,arguments);try{if(vaultHeal())r=true;}catch(e){}return r;};})(metaMergeIn);
+fbPushMetaNow=(function(prev){return function(){var r=prev.apply(this,arguments);try{vaultSave();}catch(e){}return r;};})(fbPushMetaNow);
+/* clearing a PIN on purpose is remembered (so the permanent copy does not put it back) */
+stEdit=(function(prev){return function(i,k,el,fin){try{var s=DB.staff[i];if(s&&k==='pin'){if(el.value)s.pinUp=now();else s.pinOff=now();}}catch(e){}return prev.apply(this,arguments);};})(stEdit);
+/* Settings → Cloud sync: the company code row */
+function ccRow(){var hi=LANG==='hi',set=!!(DB.settings||{}).ccH;return '<div class="ccRow"><b>🔑 '+(hi?'कंपनी कोड (रिकवरी)':'COMPANY CODE (recovery)')+'</b> '+(set?'<span style="color:var(--grn)">✔ '+(hi?'सेट है':'set')+' · '+fmtD(+DB.settings.ccSetAt||now())+'</span>':'<span style="color:var(--red)">✘ '+(hi?'सेट नहीं':'not set')+'</span>')
+  +'<div class="anDim">'+(hi?'किसी भी फोन पर यह कोड डालते ही कंपनी और सारा डेटा वापस — फोन खो जाए, ऐप दोबारा डले, कुछ भी हो।':'Type this code on any phone and the company + all data come back — lost phone, reinstall, anything.')+'</div>'
+  +(role()==='owner'?'<button class="tab" onclick="ccSet()">🔑 '+(set?(hi?'कोड बदलें':'CHANGE CODE'):(hi?'कंपनी कोड सेट करें':'SET COMPANY CODE'))+'</button>':'')+'</div>';}
+syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments);try{if(FB.db&&!FB.gate&&USER)h=h.replace(/<\/div>$/,ccRow()+'</div>');}catch(e){}return h;};})(syncCountsHtml);
+/* Staff tab: join codes for each person */
+vStaff2=(function(prev){return function(v){prev(v);try{if(role()!=='owner')return;var hi=LANG==='hi',T=(DB.staff||[]).filter(function(s){return s.id!=='OWNER'&&s.active!==0&&s.active!==false;});
+  v.insertAdjacentHTML('afterbegin','<div class="panel ccInv"><h2>📲 '+(hi?'स्टाफ को जॉइन कोड भेजें':'SEND A JOIN CODE TO STAFF')+'</h2><div class="anDim">'+(hi?'किसी का फोन बदल गया या ऐप से निकल गया? नाम दबाएँ → 6 अंकों का कोड → व्हाट्सऐप पर भेजें।':'Someone changed phone or lost access? Tap the name → 6-digit code → send on WhatsApp.')+'</div><div class="mwOwn">'
+    +T.map(function(s){return '<button onclick="ccInvite(\''+s.id+'\')">📲 '+esc(s.name)+'</button>';}).join('')+'</div>'+ccRow()+'</div>');}catch(e){}};})(vStaff2);
+
+
+/* ======================================================================================
+   v9.53 — 🛡 company data can not be lost:
+   PHOTOS — every photo keeps a permanent cloud copy (they used to be deleted from the cloud once they were in
+   Telegram, so a missing Telegram setup made them unreachable). Photos already moved to Telegram are brought back
+   into the cloud automatically by any phone that has Telegram; photos still on a phone are uploaded again.
+   Fallbacks: this phone → cloud → Telegram.
+   DAILY BACKUP — once a day one connected phone writes a full backup of the company into the cloud (7 rotating days
+   + one per month), on top of the off-site backup the server makes every night.
+   SECURITY — a wrong company/join code locks for 15 min after 5 tries; every phone that gets in through a code is
+   announced to the owner (Telegram + in the app); the owner is asked to set an owner PIN when none is set.
+   ====================================================================================== */
+/* ---------- photos: never remove the cloud copy ---------- */
+phLocPrune=function(){};
+function phShrink(d,maxB){return new Promise(function(ok){try{if(!phIsData(d)||d.length<=maxB){ok(d);return;}var im=new Image();im.onload=function(){try{var s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.72,r=c.toDataURL('image/jpeg',q);while(r.length>maxB&&q>.3){q-=.1;r=c.toDataURL('image/jpeg',q);}ok(r);}catch(e){ok(d);}};im.onerror=function(){ok(d);};im.src=d;}catch(e){ok(d);}});}
+function phCloudPut(rid){var r=(DB.ph||{})[rid];if(!r||!phIsData(r.d))return Promise.resolve();return phShrink(r.d,700000).then(function(d){r.d=d;delete r.cs;delete r.loc;delete r.slim;r.up=now();try{if(IDB_OK)idbPutColl('ph',[rid]);}catch(e){}try{saveColl('ph',[rid]);}catch(e){}});}
+phTgLoad=(function(prev){return function(rid){return prev.apply(this,arguments).then(function(d){try{phCloudPut(rid);}catch(e){}return d;});};})(phTgLoad);
+/* bring every photo back into the cloud, a few at a time (keeps within the free cloud limits) */
+function phBackfill(){try{if(!FB.db||FB.gate||FB.mode==='phone')return;var ph=DB.ph||{},up=[],tg=[];
+  Object.keys(ph).forEach(function(k){var r=ph[k];if(!r)return;if(phIsData(r.d)&&(r.cs||r.loc||r.slim))up.push(k);else if(!phIsData(r.d)&&r.tg)tg.push(k);});
+  up.slice(0,20).forEach(function(k){phCloudPut(k);});
+  if(tgOn())tg.slice(0,6).forEach(function(k,i){setTimeout(function(){phTgLoad(k).catch(function(){});},i*1500);});
+  window._phBF={up:up.length,tg:tg.length};}catch(e){}}
+setInterval(phBackfill,60000);setTimeout(phBackfill,15000);
+/* ---------- daily full backup into the cloud (7 days rotating + monthly) ---------- */
+function bakColl(){return FB.db.collection('c_'+CID()+'_bak');}
+function bakData(){var o={v:APP_VER,ts:now(),cid:CID(),settings:DB.settings,staff:DB.staff};['jobs','sale','party','pay','prod','items','stock','subs','reg'].forEach(function(c){o[c]=DB[c]||{};});return JSON.stringify(o);}
+function bakPack(s){try{if(typeof CompressionStream!=='undefined'&&typeof Response!=='undefined'){var cs=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Response(cs).arrayBuffer().then(function(ab){var u=new Uint8Array(ab),b='';for(var i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return {z:1,data:btoa(b)};});}}catch(e){}
+  return Promise.resolve({z:0,data:s});}
+function bakRun(force){try{if(!FB.db||FB.gate||FB.mode==='phone'||!FB.metaReady||!USER)return;var day=new Date().toISOString().slice(0,10),k='SSM_WOS_BAK_'+CID();if(!force&&localStorage.getItem(k)===day)return;
+  if(syncCnt('jobs')+syncCnt('sale')<1)return;
+  bakColl().doc('lock').get().then(function(l){var x=l&&l.exists?l.data():null;if(!force&&x&&x.day===day&&x.dev!==DEV){localStorage.setItem(k,day);return;}
+    return bakColl().doc('lock').set({day:day,dev:DEV,ts:now()}).then(function(){return bakPack(bakData());}).then(function(p){
+      var CH=650000,n=Math.max(1,Math.ceil(p.data.length/CH)),wd='d'+new Date().getDay(),mo=new Date().getDate()===1?'m'+(new Date().getMonth()+1):'',ws=[];
+      for(var i=0;i<n;i++){var doc={day:day,i:i,n:n,z:p.z,data:p.data.slice(i*CH,(i+1)*CH),v:APP_VER,dev:DEV,ts:now(),jobs:syncCnt('jobs'),sale:syncCnt('sale')};ws.push(bakColl().doc(wd+'_'+i).set(doc));if(mo)ws.push(bakColl().doc(mo+'_'+i).set(doc));}
+      return Promise.all(ws).then(function(){localStorage.setItem(k,day);DB.settings.bakLast=now();try{meterAdd('w',ws.length+1);}catch(e){}});});}).catch(function(){});}catch(e){}}
+setInterval(bakRun,10*60000);setTimeout(bakRun,40000);
+/* ---------- security ---------- */
+ccEnter=(function(prev){return function(){var k='SSM_WOS_CCFAIL',f=[];try{f=JSON.parse(localStorage.getItem(k)||'[]').filter(function(t){return t>now()-15*6e4;});}catch(e){}
+  if(f.length>=5){toast('🔒 '+(LANG==='hi'?'बहुत बार गलत कोड — 15 मिनट बाद कोशिश करें':'Too many wrong codes — try again in 15 minutes'));return;}return prev.apply(this,arguments);};})(ccEnter);
+var _toast953=toast;toast=function(m){try{if(/wrong code|कोड गलत/.test(m||'')){var k='SSM_WOS_CCFAIL',f=JSON.parse(localStorage.getItem(k)||'[]');f.push(now());localStorage.setItem(k,JSON.stringify(f.slice(-10)));}}catch(e){}return _toast953.apply(this,arguments);};
+/* a phone that got in with a code announces itself (Telegram + the owner's app) */
+(function(){try{var j=localStorage.getItem('SSM_WOS_JOINNOTE');var tick=function(k){try{if(!FB.db||FB.gate||!FB.metaReady){if(k<60)setTimeout(function(){tick(k+1);},5000);return;}var d=(DB.devices||{})[DEV]||{},via=d.via||'';
+  if(localStorage.getItem('SSM_WOS_JOINNOTE_DONE')===DEV)return;if(via!=='companycode'&&via!=='joincode')return;localStorage.setItem('SSM_WOS_JOINNOTE_DONE',DEV);
+  var txt='🔐 '+(LANG==='hi'?'नया फोन कंपनी में जुड़ा':'New phone joined the company')+': '+(d.mdl||devModel())+' · '+(via==='joincode'?(LANG==='hi'?'जॉइन कोड':'join code')+' ('+(d.nm||'')+')':(LANG==='hi'?'कंपनी कोड':'company code'))+' · '+fmtDT(now());
+  try{msgSend({to:'OWNER',kind:'note',jid:'',text:txt});}catch(e){}try{if(tgOn())tgCall('sendMessage',{text:(DB.settings.shop||'')+' — '+txt});}catch(e){}
+  DB.audit.push({ts:now(),by:'system',jid:'—',a:txt,f:'',t:''});}catch(e){}};setTimeout(function(){tick(0);},8000);}catch(e){}})();
+/* the owner is asked for an owner PIN when none is set */
+function ownPinNag(){try{if(!USER||role()!=='owner'||sessionStorage.getItem('SSM_WOS_PINNAG'))return;var o=(DB.staff||[]).filter(function(s){return s.role==='owner';})[0];if(!o||o.pin)return;sessionStorage.setItem('SSM_WOS_PINNAG','1');var hi=LANG==='hi',pa=document.getElementById('popArea');if(!pa||pa.innerHTML)return;
+  pa.innerHTML='<div class="popCard" style="border-color:var(--red)"><h3 style="color:var(--red)">🔐 '+(hi?'मालिक का PIN सेट नहीं है':'No owner PIN is set')+'</h3><div class="pdim">'+(hi?'बिना PIN के कोई भी जुड़े हुए फोन से मालिक बनकर खोल सकता है। अभी PIN लगाएँ:':'Without a PIN anyone holding a connected phone can open the owner account. Set one now:')+'</div>'
+    +'<input id="opNew" class="oiIn" inputmode="numeric" type="password" autocomplete="new-password" placeholder="'+(hi?'नया PIN (4+ अंक)':'New PIN (4+ digits)')+'" style="margin:8px 0">'
+    +'<button class="bigBtn bAccept" onclick="ownPinSet()">🔐 '+(hi?'PIN सेव करें':'SAVE PIN')+'</button><button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">'+(hi?'बाद में':'LATER')+'</button></div>';}catch(e){}}
+function ownPinSet(){var v=(gv('opNew')||'').trim(),hi=LANG==='hi';if(v.length<4){toast('⚠ '+(hi?'कम से कम 4 अंक':'at least 4 digits'));return;}var i=DB.staff.findIndex(function(s){return s.role==='owner';});if(i<0)return;
+  DB.staff[i].pin=v;DB.staff[i].pinUp=now();delete DB.staff[i].pinOff;DB.staff[i].up=now();metaSave();try{vaultSave(1);}catch(e){}document.getElementById('popArea').innerHTML='';toast('🔐 '+(hi?'मालिक का PIN सेव — हर फोन पर, हमेशा के लिए':'Owner PIN saved — on every phone, permanently'));}
+setInterval(ownPinNag,4000);
+/* backup status in Settings → Cloud sync */
+syncCountsHtml=(function(prev){return function(){var h=prev.apply(this,arguments);try{var hi=LANG==='hi',b=window._phBF;h=h.replace(/<\/div>$/,'<div class="ccRow"><b>🛡 '+(hi?'बैकअप':'BACKUPS')+'</b><div class="anDim">'
+  +'☁ '+(hi?'रोज़ क्लाउड बैकअप':'daily cloud backup')+': '+((DB.settings||{}).bakLast?fmtDT(+DB.settings.bakLast):(hi?'आज होगा':'today'))+' · 🖥 '+(hi?'रात का सर्वर बैकअप':'nightly server backup')+' · ✈ Telegram: '+(tgOn()?'✔':'✘')
+  +(b?'<br>📷 '+(hi?'फोटो क्लाउड में वापस जा रहे':'photos going back to the cloud')+': '+(b.up+b.tg):'')+'</div></div></div>');}catch(e){}return h;};})(syncCountsHtml);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

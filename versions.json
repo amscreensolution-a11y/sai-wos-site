@@ -1,5 +1,17 @@
 [
  {
+  "v": "9.53",
+  "date": "2026-11-29",
+  "notes": "Photos are never deleted from the cloud any more (Telegram is an extra copy); photos come back into the cloud automatically; daily compressed cloud backup + nightly off-site backup; company code + join codes; PINs and Telegram kept permanently; wrong-code lockout and owner alerts",
+  "hi": "फोटो अब क्लाउड से कभी नहीं हटेंगी (टेलीग्राम अतिरिक्त कॉपी); फोटो अपने-आप क्लाउड में वापस; रोज़ क्लाउड बैकअप + रात का बाहरी बैकअप; कंपनी कोड + जॉइन कोड; PIN और टेलीग्राम हमेशा सुरक्षित; गलत कोड पर लॉक और मालिक को सूचना"
+ },
+ {
+  "v": "9.52",
+  "date": "2026-11-29",
+  "notes": "Company code brings everything back on any phone; staff join codes; permanent staff names/PINs",
+  "hi": "कंपनी कोड से किसी भी फोन पर सब वापस; स्टाफ जॉइन कोड; स्थायी नाम/PIN"
+ },
+ {
   "v": "9.51",
   "date": "2026-11-28",
   "notes": "Telegram setup saved permanently: own cloud record, never blanked, errors never break flow",
