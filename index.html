@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.56';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.57';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.57</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.58</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.57';
+var APP_VER='9.58';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -2034,7 +2034,7 @@ function updSafe(){try{
   if(document.hidden)return true;
   if(Date.now()-UPD_TOUCH<45000)return false;
   var pa=document.getElementById('popArea');if(pa&&pa.innerHTML.trim())return false;
-  var f=[].slice.call(document.querySelectorAll('#view input,#view textarea')).some(function(e){return e.type!=='checkbox'&&e.type!=='radio'&&!e.readOnly&&(''+e.value).trim()!==''&&e.id!=='techQ'&&e.id!=='trk_q';});
+  var f=[].slice.call(document.querySelectorAll('#view input,#view textarea')).some(function(e){return e.type!=='checkbox'&&e.type!=='radio'&&!e.readOnly&&(''+e.value).trim()!==''&&e.value!==e.defaultValue&&e.id!=='techQ'&&e.id!=='trk_q';});   /* a box that only shows a saved value is not "half-typed" */
   return !f;}catch(e){return false;}}
 function updAuto(v){if(window._updAutoV===v)return;window._updAutoV=v;
   var go=function(){if(window._updGoing)return;if(!updSafe())return;window._updGoing=1;
@@ -12015,7 +12015,7 @@ function vODisp(v){var hi=LANG==='hi';
 /* the tab, the login, the role */
 ALL_TABS.push('ODISP');tabLbl.ODISP='🖥 ORIGINAL DISPLAY';ROLE_IC.odisp='🖥';ACC_ROLES.push(['odisp','🖥 Original Display','ओरिजिनल डिस्प्ले']);DEF_STAFF.OD1='Original Display';
 tabListDef=(function(prev){return function(r){r=r||role();if(r==='odisp')return ['ODISP'];var L=prev.apply(this,arguments).slice();
-  if(r==='owner'||['reception','tech','stockman','billing','manager'].indexOf(r)<0){var i=L.indexOf('STOCK');if(L.indexOf('ODISP')<0)L.splice(i>=0?i+1:L.length,0,'ODISP');}return L;};})(tabListDef);
+  if(r==='owner'||['reception','tech','stockman','billing','manager'].indexOf(r)<0){var i=L.indexOf('TODAY');if(i<0)i=L.indexOf('DASH');if(L.indexOf('ODISP')<0)L.splice(i>=0?i+1:0,0,'ODISP');}return L;};})(tabListDef);
 function odEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaReady))return false;
   if(DB.staff.some(function(x){return x.id==='OD1'||x.role==='odisp';})||(DB.staffDel&&DB.staffDel.OD1))return true;
   var oi=-1;for(var i=0;i<DB.staff.length;i++){if(DB.staff[i].role==='owner'){oi=i;break;}}

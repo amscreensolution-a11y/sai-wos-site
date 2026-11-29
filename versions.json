@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.58",
+  "date": "2026-11-29",
+  "notes": "Original Display tab moved to the front (after TODAY); updates install even when a settings screen with saved values is open",
+  "hi": "ओरिजिनल डिस्प्ले टैब आगे (TODAY के बाद); सेटिंग्स खुली हों तब भी अपडेट अपने आप"
+ },
+ {
   "v": "9.57",
   "date": "2026-11-29",
   "notes": "Old photos come back: opened with the current OR an old bot token, PHOTO CHECK explains why a photo does not open; new Original Display login + section for display/combo stock (brand, model, quality, frame, qty, prices, rack, supplier, photos, sold/in, history, low stock, WhatsApp lists)",
