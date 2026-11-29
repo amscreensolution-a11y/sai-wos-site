@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.56",
+  "date": "2026-11-29",
+  "notes": "Telegram: a bot saved by mistake in the group box is detected and removed (USER_BOT_TO_BOT_DISABLED); the app goes back to finding the real group, token kept",
+  "hi": "टेलीग्राम: ग्रुप की जगह गलती से सेव बॉट पहचानकर हटाया जाता है; ऐप असली ग्रुप खुद ढूँढता है, टोकन सुरक्षित"
+ },
+ {
   "v": "9.55",
   "date": "2026-11-29",
   "notes": "Telegram doctor: one button finds what is wrong (token, group, bot removed, another program using the bot) and fixes it; group box accepts a message link or an id without -100",

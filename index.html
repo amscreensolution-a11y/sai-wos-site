@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.54';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.55';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.55</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.56</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.55';
+var APP_VER='9.56';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -11668,8 +11668,8 @@ function tgAutoFind(tok,quiet){tok=(tok||'').trim();if(!tgTokOk(tok)||TGA.busy)r
     function(e){TGA.busy=0;TGA.err=String((e&&e.message)||e);tgAutoHint();try{var f=document.getElementById('tgFound');if(f)f.innerHTML='';}catch(x){}return null;});}
 /* while the token is known but the group is not: look again every 2 minutes (any phone that is logged in) */
 function tgAutoTick(){try{var S=DB.settings||{};
-  if(USER&&!tgRemovedAt()&&!(S.tgTok&&S.tgChat)){
-    tgTokBack().then(function(tok){if(tok&&!(DB.settings.tgTok&&DB.settings.tgChat)&&now()-TGA.last>115000&&(typeof navigator==='undefined'||navigator.onLine!==false))tgAutoFind(tok,1);});}
+  if(USER&&!tgRemovedAt()&&!tgOn()){
+    tgTokBack().then(function(tok){if(tok&&!tgOn()&&now()-TGA.last>115000&&(typeof navigator==='undefined'||navigator.onLine!==false))tgAutoFind(tok,1);});}
 }catch(e){}setTimeout(tgAutoTick,30000);}
 setTimeout(tgAutoTick,8000);
 /* the token box: paste → saved at once → group searched at once */
@@ -11773,6 +11773,54 @@ function tgDoctor(){var hi=LANG==='hi',S=DB.settings||{},tok=((gv('s_tgtok')||''
 vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var f=document.getElementById('tgFound');if(f&&!document.getElementById('tgDocB')){
     f.insertAdjacentHTML('afterend',' <button id="tgDocB" class="tab" style="color:var(--cyn)" onclick="tgDoctor()">🩺 '+(LANG==='hi'?'टेलीग्राम जाँचें':'CHECK TELEGRAM')+'</button><div id="tgDoc"></div>');
     var c=document.getElementById('s_tgchat');if(c)c.placeholder=LANG==='hi'?'अपने आप भरेगा · या ग्रुप मैसेज का लिंक डालें':'fills by itself · or paste a group message link';}}catch(e){}return r;};})(vSettings);
+
+/* ======================================================================================
+   v9.56 — a BOT can never be saved as the "group". Telegram does not let one bot message another bot
+   (USER_BOT_TO_BOT_DISABLED). If that happens the app marks that chat as bad, keeps the token, goes back to
+   finding the real group by itself, and all waiting messages go out the moment the real group is set.
+   ====================================================================================== */
+var _tgBadC=null;
+function tgBadList(){if(_tgBadC)return _tgBadC;var L=[];try{L=JSON.parse(localStorage.getItem('SSM_WOS_TGBAD')||'[]')||[];}catch(e){}
+  var s=(DB.settings||{}).tgBad;if(Array.isArray(s))s.forEach(function(x){if(L.indexOf(String(x))<0)L.push(String(x));});_tgBadC=L;return L;}
+function tgBadAdd(c){c=String(c||'').trim();if(!c)return;_tgBadC=null;var L=tgBadList().slice();if(L.indexOf(c)<0)L.push(c);L=L.slice(-20);
+  try{localStorage.setItem('SSM_WOS_TGBAD',JSON.stringify(L));}catch(e){}var S=DB.settings||{};S.tgBad=L;_tgBadC=null;
+  try{DB.audit.push({ts:now(),by:'system',jid:'—',a:'✈ Telegram: '+c+' is a bot, not a group — ignored, looking for the real group',f:'',t:''});metaSave();}catch(e){}}
+function tgIsBad(c){c=String(c||'').trim();return !!c&&(/^@\w*bot$/i.test(c)||tgBadList().indexOf(c)>=0);}
+tgCfg=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(r&&r.chat&&tgIsBad(r.chat))return {tok:r.tok,chat:''};}catch(e){}return r;};})(tgCfg);
+/* a send that says "bot to bot" → that chat is a bot: mark it, never use it again */
+tgCall=(function(prev){return function(method){var ch='';try{ch=tgCfg().chat;}catch(e){}
+  return prev.apply(this,arguments).then(function(r){try{if(r&&!r.ok&&ch&&/USER_BOT_TO_BOT|bots can.t send messages to bots/i.test(r.desc||'')){tgBadAdd(ch);TGA.last=0;tgAutoHint();try{tgAutoFind(tgCfg().tok,1);}catch(e){}}}catch(e){}return r;});};})(tgCall);
+/* the group finder never accepts a bot */
+tgChatResolve=(function(prev){return function(tok,x){var C=tgChatCands(x),i=0,last=null,bot=null;
+  var next=function(){if(i>=C.length)return Promise.resolve({ok:false,err:last,bot:bot});var c=C[i++];
+    return tgApi(tok,'getChat',{chat_id:c}).then(function(j){
+      if(j.ok&&j.result){var R=j.result;
+        if(R.type==='private'&&/bot$/i.test(R.username||'')){bot={id:String(R.id),name:'@'+R.username};return next();}
+        return {ok:true,id:String(R.id),title:R.title||R.first_name||R.username||'',type:R.type};}
+      var p=j.parameters||{};if(p.migrate_to_chat_id){C.splice(i,0,String(p.migrate_to_chat_id));}
+      last=j;if(j.net)return {ok:false,err:j,net:1};return next();});};
+  return next();};})(tgChatResolve);
+/* SAVE: a bot typed in the group box is refused with a clear reason */
+tgSaveTest=(function(prev){return function(ok){var self=this,args=arguments,nt=(gv('s_tgtok')||'').trim(),el=document.getElementById('s_tgchat'),nc=(el&&el.value||'').trim(),hi=LANG==='hi';
+  if(el&&nc&&(tgIsBad(nc)||/^@?\w*bot$/i.test(nc)||/t\.me\/\w*bot\b/i.test(nc))){el.value='';
+    tgDocShow([['bad',(hi?esc(nc)+' एक बॉट है, ग्रुप नहीं। एक बॉट दूसरे बॉट को मैसेज नहीं भेज सकता।':esc(nc)+' is a BOT, not a group. One bot cannot send messages to another bot.')],['tip',tgTipJoin()]]);
+    if(tgTokOk(nt)){tgTokKeep(nt);DB.settings.tgTok=nt;TGA.last=0;tgAutoFind(nt,1);}return;}
+  return prev.apply(self,args);};})(tgSaveTest);
+/* the doctor: a saved bot "group" is detected, dropped, and the search restarts */
+tgDoctor=(function(prev){return function(){var S=DB.settings||{},hi=LANG==='hi',tok=((gv('s_tgtok')||'').trim()||S.tgTok||'').trim(),
+    el=document.getElementById('s_tgchat'),chat=((el&&el.value)||'').trim()||S.tgChat||'';
+  if(!tgTokOk(tok)||!chat||!/^\d+$/.test(chat)&&!/^@/.test(chat)&&!tgIsBad(chat))return prev.apply(this,arguments);
+  tgDocShow([['tip','⏳ '+(hi?'जाँच रहे…':'checking…')]]);
+  return tgApi(tok,'getMe').then(function(me){if(me&&me.ok&&me.result)TGA.bot=me.result.username||TGA.bot;return tgApi(tok,'getChat',{chat_id:chat});}).then(function(j){var R=j&&j.ok&&j.result;
+    if(tgIsBad(chat)||(R&&R.type==='private'&&/bot$/i.test(R.username||''))){var nm=R&&R.username?'@'+R.username:chat;tgBadAdd(chat);if(el)el.value='';
+      if(S.tgChat===chat){S.tgChat='';try{metaSave();}catch(e){}}
+      TGA.last=0;tgAutoFind(tok,1);
+      tgDocShow([['ok',(hi?'बॉट ठीक है':'Bot OK')+(TGA.bot?': @'+esc(TGA.bot):'')],
+        ['bad',(hi?'ग्रुप की जगह एक बॉट सेव था: ':'A BOT was saved instead of the group: ')+esc(nm)+(hi?' — एक बॉट दूसरे बॉट को मैसेज नहीं भेज सकता (USER_BOT_TO_BOT_DISABLED)। हटा दिया।':' — one bot cannot message another bot (USER_BOT_TO_BOT_DISABLED). Removed it.')],
+        ['ok',hi?'टोकन सुरक्षित है। ऐप अब असली ग्रुप अपने आप ढूँढ रहा है।':'Token kept safe. The app is now looking for the real group by itself.'],
+        ['tip',tgTipJoin()]]);
+      try{tgAutoHint();}catch(e){}return;}
+    return prev.apply(null,[]);});};})(tgDoctor);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
