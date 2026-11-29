@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.55",
+  "date": "2026-11-29",
+  "notes": "Telegram doctor: one button finds what is wrong (token, group, bot removed, another program using the bot) and fixes it; group box accepts a message link or an id without -100",
+  "hi": "टेलीग्राम जाँच: एक बटन से गड़बड़ी पता (टोकन, ग्रुप, बॉट हटाया, दूसरा प्रोग्राम) और ठीक; ग्रुप खाने में मैसेज लिंक या -100 के बिना id भी चलेगी"
+ },
+ {
   "v": "9.54",
   "date": "2026-11-29",
   "notes": "Telegram sets itself up: paste only the bot token — the app finds the group by itself and keeps both forever; the token alone is also saved permanently",

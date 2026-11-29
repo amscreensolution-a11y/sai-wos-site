@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.53';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.54';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.54</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.55</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.54';
+var APP_VER='9.55';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -11697,6 +11697,82 @@ tgSaveTest=(function(prev){return function(ok){var nt=(gv('s_tgtok')||'').trim()
   return prev.apply(this,arguments);};})(tgSaveTest);
 /* FIND MY GROUP: one group → saved straight away */
 tgFind=(function(prev){return function(){var tok=(gv('s_tgtok')||(DB.settings||{}).tgTok||'').trim();if(tgTokOk(tok)&&!tgOn()){tgTokKeep(tok);tgAutoFind(tok,0);return;}return prev.apply(this,arguments);};})(tgFind);
+
+/* ======================================================================================
+   v9.55 — 🩺 TELEGRAM DOCTOR: one button checks the bot, the group and the connection, says in plain words
+   what is wrong and fixes what it can. The group box also accepts a group/message LINK, @name, or an id
+   typed without "-100" — it is turned into the right id automatically.
+   ====================================================================================== */
+function tgApi(tok,m,b){return fetch('https://api.telegram.org/bot'+tok+'/'+m,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined)
+  .then(function(r){return r.json();},function(){return {ok:false,net:1,description:'no internet'};}).then(function(j){return j||{ok:false,description:'no answer'};},function(){return {ok:false,description:'bad answer'};});}
+/* whatever was typed in the group box → the real numeric group id (checked with Telegram) */
+function tgChatCands(x){x=(x||'').trim();var m;
+  if((m=x.match(/t\.me\/c\/(\d+)/i)))return ['-100'+m[1]];
+  if((m=x.match(/(?:t\.me\/|^@)([A-Za-z]\w{3,})/))&&!/^(joinchat|c|\+)$/i.test(m[1]))return ['@'+m[1]];
+  if((m=x.match(/^(-?)(\d{5,16})$/))){var a=m[2],L=[x];if(!m[1])L.push('-'+a);if(a.indexOf('100')!==0||a.length<13)L.push('-100'+a);else L.push('-'+a);
+    return L.filter(function(v,i){return L.indexOf(v)===i;});}
+  return x?[x]:[];}
+function tgChatResolve(tok,x){var C=tgChatCands(x),i=0,last=null;
+  var next=function(){if(i>=C.length)return Promise.resolve({ok:false,err:last});var c=C[i++];
+    return tgApi(tok,'getChat',{chat_id:c}).then(function(j){
+      if(j.ok&&j.result)return {ok:true,id:String(j.result.id),title:j.result.title||j.result.username||'',type:j.result.type};
+      var p=j.parameters||{};if(p.migrate_to_chat_id){C.splice(i,0,String(p.migrate_to_chat_id));}
+      last=j;if(j.net)return {ok:false,err:j,net:1};return next();});};
+  return next();}
+/* SAVE: fix the group id first, then the normal save */
+tgSaveTest=(function(prev){return function(ok){var self=this,args=arguments,nt=(gv('s_tgtok')||'').trim(),el=document.getElementById('s_tgchat'),nc=(el&&el.value||'').trim();
+  if(!el||!nc||!tgTokOk(nt)||/^-\d+$/.test(nc))return prev.apply(self,args);     /* a normal id saves straight away; links / @name / id without the minus are converted first */
+  toast('⏳ '+(LANG==='hi'?'ग्रुप जाँच रहे…':'checking the group…'));
+  return tgChatResolve(nt,nc).then(function(r){
+    if(r.ok){el.value=r.id;var f=document.getElementById('tgFound');if(f)f.innerHTML='✔ '+esc(r.title||r.id);return prev.apply(self,args);}
+    if(r.net)return prev.apply(self,args);
+    tgDocShow([['bad',LANG==='hi'?'यह ग्रुप बॉट को नहीं मिला: '+esc(nc):'The bot cannot see this group: '+esc(nc)],['tip',tgTipJoin()]]);
+    toast('⚠ '+(LANG==='hi'?'ग्रुप नहीं मिला — नीचे देखें':'group not found — see below'));});};})(tgSaveTest);
+function tgTipJoin(){var hi=LANG==='hi',bn=TGA.bot?'@'+esc(TGA.bot):(hi?'बॉट':'the bot');
+  return hi?'ग्रुप खोलें → नाम पर टैप → Add members → '+bn+' जोड़ें → फिर ग्रुप में <b>/start'+(TGA.bot?'@'+esc(TGA.bot):'')+'</b> भेजें। या ग्रुप के किसी मैसेज पर लंबा दबाकर <b>Copy link</b> करें और वह लिंक ग्रुप वाले खाने में डालें।'
+    :'Open the group → tap its name → Add members → add '+bn+' → then send <b>/start'+(TGA.bot?'@'+esc(TGA.bot):'')+'</b> in the group. Or long-press any message in the group → <b>Copy link</b> → paste that link in the group box.';}
+function tgDocShow(rows){var o=document.getElementById('tgDoc');if(!o)return;var col={ok:'var(--grn)',bad:'var(--red)',warn:'var(--amb)',tip:'var(--txt)'},ic={ok:'✅',bad:'❌',warn:'⚠',tip:'👉'};
+  o.innerHTML='<div style="border:1px solid var(--line2);border-radius:8px;padding:8px;margin-top:8px;font-size:12px;line-height:1.55">'+rows.map(function(r){return '<div style="color:'+col[r[0]]+';margin:3px 0">'+ic[r[0]]+' '+r[1]+'</div>';}).join('')+'</div>';}
+/* the doctor */
+function tgDoctor(){var hi=LANG==='hi',S=DB.settings||{},tok=((gv('s_tgtok')||'').trim()||S.tgTok||'').trim(),chat=((gv('s_tgchat')||'').trim()||S.tgChat||'').trim(),R=[];
+  var show=function(){tgDocShow(R);};
+  if(!tgTokOk(tok)){R.push(['bad',hi?'बॉट टोकन नहीं है या गलत लिखा है':'No bot token, or it is mistyped']);R.push(['tip',hi?'@BotFather में /mybots → बॉट → API Token, पूरा कॉपी करके यहाँ डालें':'In @BotFather: /mybots → your bot → API Token, copy it fully and paste here']);show();return Promise.resolve(R);}
+  R.push(['tip','⏳ '+(hi?'जाँच रहे…':'checking…')]);show();R=[];
+  return tgApi(tok,'getMe').then(function(me){
+    if(me.net){R.push(['bad',hi?'इंटरनेट नहीं है या टेलीग्राम खुल नहीं रहा':'No internet, or Telegram is blocked on this network']);show();return R;}
+    if(!me.ok){R.push(['bad',(hi?'टोकन गलत या बदल दिया गया है':'Token is wrong or was changed (revoked)')+' — '+esc(me.description||'')]);R.push(['tip',hi?'@BotFather से नया टोकन कॉपी करके यहाँ डालें':'Copy the current token from @BotFather and paste it here']);show();return R;}
+    var bot=me.result||{};TGA.bot=bot.username||TGA.bot;R.push(['ok',(hi?'बॉट ठीक है: ':'Bot OK: ')+'@'+esc(bot.username||'')]);
+    if(tgTokOk(tok))tgTokKeep(tok);
+    return tgApi(tok,'getWebhookInfo').then(function(wh){var hook=wh.ok&&wh.result&&wh.result.url;
+      if(hook){var host='';try{host=new URL(hook).host;}catch(e){host=hook.slice(0,40);}
+        R.push(['warn',(hi?'यह बॉट किसी दूसरे प्रोग्राम से भी जुड़ा है (':'This bot is also connected to another program (')+esc(host)+(hi?')। भेजना चलेगा, पर ग्रुप अपने आप नहीं मिलेगा।':'). Sending still works, but the group cannot be found automatically.')]);}
+      var afterChat=function(c){
+        if(!c){return tgApi(tok,'getUpdates').then(function(u){
+          if(!u.ok&&/conflict/i.test(u.description||'')){R.push(['warn',hi?'कोई दूसरा प्रोग्राम इस बॉट के मैसेज पढ़ रहा है — इसलिए ग्रुप अपने आप नहीं मिल रहा।':'Another program is reading this bot\'s messages — that is why the group is not found automatically.']);
+            R.push(['tip',(hi?'सबसे आसान: ग्रुप के किसी मैसेज पर लंबा दबाएँ → Copy link → ग्रुप वाले खाने में डालें → SAVE। या दुकान के लिए अलग नया बॉट बनाएँ।':'Easiest: long-press any message in the group → Copy link → paste it in the group box → SAVE. Or make a separate new bot just for the shop.')]);show();return R;}
+          var L=[];try{var seen={};(u.result||[]).forEach(function(x){[x.message,x.my_chat_member,x.channel_post].forEach(function(m){var ch=m&&m.chat;if(ch&&ch.type!=='private'&&!seen[ch.id]){seen[ch.id]=1;L.push(ch);}});});}catch(e){}
+          if(L.length){var g=L[L.length-1];R.push(['ok',(hi?'ग्रुप मिला: ':'Group found: ')+esc(g.title||g.id)]);tgAutoApply(tok,{id:String(g.id),title:g.title||''});show();return R;}
+          R.push(['bad',hi?'ग्रुप अभी तक नहीं मिला — बॉट ने ग्रुप से कोई मैसेज नहीं देखा':'Group not found yet — the bot has not seen any message from your group']);R.push(['tip',tgTipJoin()]);show();return R;});}
+        return tgChatResolve(tok,c).then(function(r){
+          if(!r.ok){R.push(['bad',(hi?'बॉट इस ग्रुप को नहीं देख पा रहा: ':'The bot cannot see this group: ')+esc(c)+(r.err&&r.err.description?' ('+esc(r.err.description)+')':'')]);R.push(['tip',tgTipJoin()]);show();return R;}
+          if(r.id!==S.tgChat||tok!==S.tgTok){var el=document.getElementById('s_tgchat');if(el)el.value=r.id;
+            if(!(S.tgTok&&S.tgChat&&tgOn())||!S.tgChat){tgAutoApply(tok,{id:r.id,title:r.title});R.push(['ok',(hi?'ग्रुप सही किया और सेव किया: ':'Group id corrected and saved: ')+esc(r.title||r.id)]);}
+            else R.push(['warn',(hi?'सही ग्रुप id: ':'Correct group id: ')+esc(r.id)+(hi?' — बदलने के लिए SAVE दबाएँ (मालिक PIN)':' — tap SAVE to switch (owner PIN)')]);}
+          else R.push(['ok',(hi?'ग्रुप ठीक है: ':'Group OK: ')+esc(r.title||r.id)]);
+          return tgApi(tok,'getChatMember',{chat_id:r.id,user_id:bot.id}).then(function(mb){var st=mb.ok&&mb.result&&mb.result.status;
+            if(st==='left'||st==='kicked'){R.push(['bad',hi?'बॉट ग्रुप से निकाल दिया गया है':'The bot was removed from the group']);R.push(['tip',tgTipJoin()]);show();return R;}
+            if(st==='restricted'&&mb.result.can_send_messages===false){R.push(['bad',hi?'ग्रुप में बॉट को मैसेज भेजने की इजाज़त नहीं है':'The bot is not allowed to send messages in this group']);R.push(['tip',hi?'ग्रुप → Permissions में बॉट को भेजने दें, या बॉट को admin बनाएँ':'Group → Permissions: allow the bot to send, or make the bot an admin']);show();return R;}
+            if(st)R.push(['ok',(hi?'बॉट ग्रुप में है':'Bot is in the group')+' ('+esc(st)+')']);
+            return tgApi(tok,'sendMessage',{chat_id:r.id,text:'🩺 '+(S.shop||'SAI WORKSHOP OS')+' — '+(hi?'टेलीग्राम जाँच ठीक ✅':'Telegram check OK ✅')+'\n'+fmtDT(now())}).then(function(sm){
+              if(sm.ok){R.push(['ok',hi?'टेस्ट मैसेज ग्रुप में चला गया — सब ठीक है':'Test message reached the group — everything works']);try{tgStat(true,'');window._tgBusy=0;tgFlush();}catch(e){}}
+              else R.push(['bad',(hi?'भेजना नहीं हुआ: ':'Sending failed: ')+esc(sm.description||'')]);
+              var q=0;try{q=tgQueue().length;}catch(e){}if(q)R.push(['tip',q+' '+(hi?'पुराने मैसेज कतार में थे — अब भेजे जा रहे हैं':'waiting messages are being sent now')]);
+              show();return R;});});});};
+      return afterChat(chat);});});}
+/* Settings: the doctor button + result box */
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var f=document.getElementById('tgFound');if(f&&!document.getElementById('tgDocB')){
+    f.insertAdjacentHTML('afterend',' <button id="tgDocB" class="tab" style="color:var(--cyn)" onclick="tgDoctor()">🩺 '+(LANG==='hi'?'टेलीग्राम जाँचें':'CHECK TELEGRAM')+'</button><div id="tgDoc"></div>');
+    var c=document.getElementById('s_tgchat');if(c)c.placeholder=LANG==='hi'?'अपने आप भरेगा · या ग्रुप मैसेज का लिंक डालें':'fills by itself · or paste a group message link';}}catch(e){}return r;};})(vSettings);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
