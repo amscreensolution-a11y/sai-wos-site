@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.59';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.60';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.60</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.61</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.60';
+var APP_VER='9.61';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -12114,6 +12114,72 @@ vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);tr
       +'<button class="tab" style="color:'+(actOn()?'var(--grn)':'var(--dim)')+';font-weight:700" onclick="actToggle()">📡 '+(actOn()?(hi?'हर गतिविधि टेलीग्राम पर: चालू':'Every activity to Telegram: ON'):(hi?'हर गतिविधि टेलीग्राम पर: बंद':'Every activity to Telegram: OFF'))+'</button>'
       +'<div class="hint" style="margin-top:4px">'+(hi?'हर जॉब स्टेप, पार्ट, पेमेंट, स्टॉक, टीम चैट और वॉकी — हर मिनट एक लिस्ट में ग्रुप पर। लॉक कोड कभी नहीं जाता।':'Every job step, part, payment, stock change, team chat and walkie — sent to the group as one list every minute. Lock codes are never sent.')
       +(q?' · ⏳ '+q+' '+(hi?'भेजने को':'waiting'):'')+'</div></div>');}}catch(e){}return r;};})(vSettings);
+
+/* ======================================================================================
+   v9.61 — 📡 LIVE TELEGRAM: everything reaches the group within seconds.
+   • every PICTURE taken anywhere (job back photo, stock/register, product, original display, old phones…)
+     that no other message carried goes on its own, with what it belongs to
+   • every RECEIPT that is printed (check-in slip, job card, delivery, hand-over sheet, payment receipt…)
+     goes as a picture of the receipt — sale invoices go as their bill image (never twice)
+   • REPORTS: technician day-end, shared analytics and an automatic day report every evening
+   • the activity list now goes every few seconds instead of every minute
+   Lock codes / patterns / PINs are never sent.
+   ====================================================================================== */
+var TGSENT_PID={};
+tgPush=(function(prev){return function(item){var r=prev.apply(this,arguments);try{(item&&item.pids||[]).forEach(function(id){if(id)TGSENT_PID[id]=now();});}catch(e){}return r;};})(tgPush);
+/* ---- pictures ---- */
+var PHMUTE=0;
+vaultMigrate=(function(prev){return function(){PHMUTE++;try{return prev.apply(this,arguments);}finally{PHMUTE--;}};})(vaultMigrate);
+slimJob=(function(prev){return function(){PHMUTE++;try{return prev.apply(this,arguments);}finally{PHMUTE--;}};})(slimJob);
+function phWhere(ref){var hi=LANG==='hi';try{
+  var J=DB.jobs||{};for(var k in J){var j=J[k];if(!j)continue;if(j.pF===ref)return {t:'📸 '+(hi?'आगे की फोटो':'front photo'),l:tgJobLine(j)};if(j.pB===ref)return {t:'📸 '+(hi?'पीछे की फोटो':'back photo'),l:tgJobLine(j)};
+    var p=(j.photos||[]).filter(function(x){return x&&x.d===ref;})[0];if(p)return {t:'📸 '+(p.t||''),l:tgJobLine(j)};}
+  var S=DB.sale||{};for(var s in S){var x=S[s];if(x&&x.photo===ref)return {t:'📷 '+(hi?'बिल फोटो':'bill photo'),l:s+(x.cust?' · '+x.cust:'')+(x.model?' · '+x.model:'')};}
+  var P=DB.prod||{};for(var q in P){var y=P[q];if(y&&(y.photo===ref||(y.phs||[]).indexOf(ref)>=0))return {t:y.od?'🖥 '+(hi?'ओरिजिनल डिस्प्ले':'ORIGINAL DISPLAY'):'🛒 '+(hi?'प्रोडक्ट':'product'),l:(y.name||odName(y))+' · '+(hi?'स्टॉक ':'stock ')+(y.qty||0)};}
+  for(var cn of ['stock','reg']){var C=DB[cn]||{};for(var z in C){var w=C[z];if(w&&(w.photo===ref||w.photoOut===ref))return {t:'📦 '+(cn==='reg'?(hi?'रजिस्टर':'register'):(hi?'स्टॉक':'stock')),l:[w.id||z,w.name||w.model||w.item||'',w.party||w.from||''].filter(Boolean).join(' · ')};}}
+  if(typeof OD!=='undefined'&&OD.f&&(OD.f.phs||[]).indexOf(ref)>=0)return {t:'🖥 '+(hi?'ओरिजिनल डिस्प्ले':'ORIGINAL DISPLAY'),l:[OD.f.brand,OD.f.model].filter(Boolean).join(' ')};
+}catch(e){}return {t:'🖼 '+(hi?'फोटो':'photo'),l:(tabLbl[curTab]||curTab||'')};}
+phSave=(function(prev){return function(d,by){var ref=prev.apply(this,arguments);try{if(!PHMUTE&&phIsData(d)&&phIsRef(ref)&&USER){var id=ref.slice(PHPX.length);
+    setTimeout(function(){try{if(!tgOn()||TGSENT_PID[id])return;var r=(DB.ph||{})[id];if(!r||r.tg||!phIsData(r.d))return;
+      var w=phWhere(ref);TGSENT_PID[id]=now();tgPush({text:w.t+(w.l?'\n'+w.l:'')+'\n'+tgStamp(),photo:r.d,pids:[id]});}catch(e){}},9000);}}catch(e){}return ref;};})(phSave);
+/* ---- receipts ---- */
+var PRCTX=null,PRSKIP=0,PRSEEN={};
+function rcScrub(t){return String(t||'').split('\n').map(function(l){return /\b(pin|pattern|lock|password|पैटर्न|लॉक)\b/i.test(l)?l.replace(/[:：].*$/,': •••'):l;}).join('\n');}
+function rcImage(txt){try{var L=String(txt||'').replace(/\r/g,'').split('\n');while(L.length&&!L[L.length-1].trim())L.pop();if(!L.length)return '';
+  var fs=22,lh=28,W=600,c=document.createElement('canvas');c.width=W;c.height=Math.min(8000,40+L.length*lh);var g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#111';g.font=fs+'px "Courier New",monospace';g.textBaseline='top';
+  L.forEach(function(l,i){g.fillText(l,16,20+i*lh);});return c.toDataURL('image/jpeg',0.85);}catch(e){return '';}}
+var PR_NAMES={checkin:['🧾 CHECK-IN RECEIPT','🧾 जमा रसीद'],journey:['🧾 JOB CARD','🧾 जॉब कार्ड'],full:['🧾 FULL JOB RECEIPT','🧾 पूरी रसीद'],handover:['📋 HAND-OVER SHEET','📋 हैंडओवर शीट']};
+function rcSend(d){try{if(!tgOn()||PRSKIP||!d||!d.txt||d.target==='label')return;var ctx=PRCTX||{};if(/sticker|tag|label/i.test(ctx.type||''))return;
+  var txt=rcScrub(d.txt),key=txt.length+'|'+txt.slice(0,120)+'|'+txt.slice(-80);if(PRSEEN[key]&&now()-PRSEEN[key]<120000)return;PRSEEN[key]=now();
+  var hi=LANG==='hi',nm=PR_NAMES[ctx.type]?(hi?PR_NAMES[ctx.type][1]:PR_NAMES[ctx.type][0]):'🧾 '+(hi?'रसीद':'RECEIPT')+(ctx.type?' · '+String(ctx.type).toUpperCase():'');
+  var j=ctx.id&&DB.jobs&&DB.jobs[ctx.id],cap=nm+(j?'\n'+tgJobLine(j):(ctx.id&&ctx.id!=='—'?' · '+ctx.id:''))+'\n🖨 '+tgStamp(),img=rcImage(txt);
+  tgPush(img?{text:cap,photo:img,pids:[null]}:{text:cap+'\n\n'+txt.slice(0,3500)});}catch(e){}}
+sendRaw=(function(prev){return function(d){var r=prev.apply(this,arguments);try{rcSend(d);}catch(e){}return r;};})(sendRaw);
+doPrint=(function(prev){return function(type,id){var o=PRCTX;PRCTX={type:type,id:id};try{return prev.apply(this,arguments);}finally{PRCTX=o;}};})(doPrint);
+printHandover=(function(prev){return function(){var o=PRCTX;PRCTX={type:'handover',id:'—'};try{return prev.apply(this,arguments);}finally{PRCTX=o;}};})(printHandover);
+/* a printed sale bill: its invoice image already goes by itself — make sure it did, never send it twice */
+printSale=(function(prev){return function(sid){PRSKIP++;try{try{var sl=DB.sale[sid];if(sl&&!sl.tgAt)tgBillAuto(sid);}catch(e){}return prev.apply(this,arguments);}finally{PRSKIP--;}};})(printSale);
+['printQTag','printLabel','ipPrint'].forEach(function(n){try{var f=window[n];if(typeof f==='function')window[n]=function(){PRSKIP++;try{return f.apply(this,arguments);}finally{PRSKIP--;}};}catch(e){}});
+try{if(typeof oiPrint==='function')oiPrint=(function(prev){return function(){PRSKIP++;try{return prev.apply(this,arguments);}finally{PRSKIP--;}};})(oiPrint);}catch(e){}
+/* ---- reports ---- */
+eodSend=(function(prev){return function(){var D=null,n='';try{D=eodData();n=(gv('eodN')||'').trim();}catch(e){}var r=prev.apply(this,arguments);
+  try{if(tgOn()&&D)tgPush({text:'🏁 '+(LANG==='hi'?'दिन का हिसाब':'DAY-END REPORT')+' · '+me().name+' · '+fmtD(now())+'\n✔ '+(LANG==='hi'?'पूरे':'Done')+' '+D.done.length+': '+D.done.map(function(j){return j.id+' '+((j.c||{}).model||'');}).join(', ')
+    +'\n⏳ '+(LANG==='hi'?'बाकी':'Left')+' '+D.open.length+': '+D.open.map(function(j){return j.id+' ('+stName(j.st)+')';}).join(', ')+(n?'\n📝 '+n:'')});}catch(e){}return r;};})(eodSend);
+anWa=(function(prev){return function(){try{if(tgOn())tgPush({text:'📊 '+anReportText()+'\n'+tgStamp()});}catch(e){}return prev.apply(this,arguments);};})(anWa);
+function repDayText(){var o=AN.p,of=AN.from,ot=AN.to;try{AN.p='today';return anReportText();}finally{AN.p=o;AN.from=of;AN.to=ot;}}
+function repAuto(){try{if(!USER||!tgOn()||FB.gate)return;var S=DB.settings||{};if(S.tgRep===0||S.tgRep==='0')return;
+  var d=new Date(),hr=(S.repHour===''||S.repHour==null)?21:+S.repHour,key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(d.getHours()<hr)return;
+  if(S.tgRepDay===key||localStorage.getItem('SSM_WOS_REPDAY')===key)return;
+  var r=role();if(!(r==='owner'||r==='reception'||r==='manager'||r==='billing'))return;      /* a counter / owner phone sends it, once a day */
+  S.tgRepDay=key;try{localStorage.setItem('SSM_WOS_REPDAY',key);metaSave();}catch(e){}
+  tgPush({text:'🌙 '+(LANG==='hi'?'आज की रिपोर्ट':'TODAY\'S REPORT')+' · '+(S.shop||'')+'\n'+repDayText()+'\n'+tgStamp()});}catch(e){}}
+setInterval(repAuto,60000);setTimeout(repAuto,30000);
+function repSendNow(){if(!tgOn()){toast('⚠ Telegram');return;}tgPush({text:'📊 '+anReportText()+'\n'+tgStamp()});toast('✈ ✔');}
+vReports=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(tgOn()&&!v.querySelector('#repTgB'))v.insertAdjacentHTML('afterbegin','<button id="repTgB" class="tab" style="color:var(--cyn);margin:6px 0" onclick="repSendNow()">✈ '+(LANG==='hi'?'रिपोर्ट टेलीग्राम पर भेजें':'SEND REPORT TO TELEGRAM')+'</button>');}catch(e){}return r;};})(vReports);
+/* ---- the activity list goes every few seconds ---- */
+actFlush=(function(prev){return function(force){if(!force){try{var q=actQ();if(q.length&&(q.length>=8||now()-(q[0].t||now())>=4000))return prev(1);}catch(e){}return;}return prev(force);};})(actFlush);
+setInterval(function(){actFlush(0);},3000);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
