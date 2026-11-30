@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.66';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.67';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.67</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.68</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.67';
+var APP_VER='9.68';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -12525,6 +12525,114 @@ function rcamPhoneNo(){var x=RCP.cur;if(x)rcamColl().doc(x.id).update({st:'NO',u
    Reception phones open on 🏠 COUNTER once after this update.
    ====================================================================================== */
 (function(){var t0=Date.now();(function deskOnce(){try{if(Date.now()-t0>12000)return;if(USER&&role()==='reception'){if(!localStorage.getItem('SSM_WOS_DESK2')){localStorage.setItem('SSM_WOS_DESK2','1');if(curTab!=='DESK'){curTab='DESK';render();}}return;}}catch(e){}setTimeout(deskOnce,700);})();})();
+
+/* ======================================================================================
+   v9.68 — (1) PHONE STORAGE NEVER FULL: big leftovers move from the small browser storage into the phone
+   database by themselves ("exceeded the quota" errors stop). (2) TELEGRAM = ONLY MOBILE DETAILS: no more
+   app-error messages, no walkie / chat lines; a new job arrives as ONE message with photo + receipt, a
+   delivery with hand-over photo + receipt; the activity list only has job steps done on that phone.
+   (3) Old phones: "came on" date starts as NOT KNOWN. (4) COMPACT screens for technician, mobile manager
+   and counter, with a size control (S / M / L) — more jobs on one screen, faster work.
+   ====================================================================================== */
+/* ---------- (1) storage keeper ---------- */
+var LEG_DB=null;
+function legDb(){if(LEG_DB)return Promise.resolve(LEG_DB);return new Promise(function(ok,no){try{var r=indexedDB.open('SSM_LEGACY',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('kv');}catch(e){}};r.onsuccess=function(){LEG_DB=r.result;ok(LEG_DB);};r.onerror=function(){no(r.error);};}catch(e){no(e);}});}
+function legPut(k,v){return legDb().then(function(db){return new Promise(function(ok,no){try{var t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){ok(1);};t.onerror=function(){no(t.error);};}catch(e){no(e);}});});}
+function lsStat(){var n=0,top=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k)||'';n+=k.length+v.length;top.push([k,v.length]);}}catch(e){}
+  top.sort(function(a,b){return b[1]-a[1];});return {n:n,top:top.slice(0,6)};}
+var LSF_T=0;
+function lsFree(force){try{if(!force&&now()-LSF_T<60000)return;LSF_T=now();var s=lsStat();if(!force&&s.n<1800000)return s;
+  /* a) the very old full copy of the shop data (already inside the phone database) → keep it safe in the database, free the space */
+  var r=null;try{r=localStorage.getItem(LSK);}catch(e){}
+  if(r&&r.length>20000&&IDB_OK)legPut('SSM_WOS_v1@'+now(),r).then(function(){try{localStorage.removeItem(LSK);}catch(e){}},function(){});
+  /* b) Telegram waiting list: only a light copy here, the full one lives in the database */
+  try{if(TGQM)tgSaveQ(TGQM);else{var q=tgqLs();if(JSON.stringify(q).length>150000){tgqStore(q);localStorage.setItem('SSM_WOS_TGQ',JSON.stringify(q.map(function(x){var y=Object.assign({},x);if(y.photo||y.photos){y._ph=1;delete y.photo;delete y.photos;}return y;})));}}}catch(e){}
+  /* c) small logs trimmed */
+  try{var a=JSON.parse(localStorage.getItem(ACT_LS)||'[]');if(a.length>120)localStorage.setItem(ACT_LS,JSON.stringify(a.slice(-120)));}catch(e){}
+  try{var l=JSON.parse(localStorage.getItem('SSM_WOS_ERRLOG')||'[]');if(l.length>15)localStorage.setItem('SSM_WOS_ERRLOG',JSON.stringify(l.slice(-15)));}catch(e){}
+  /* d) any other big app leftover (> 300 KB) that the app does not read every second → into the database */
+  s.top.forEach(function(t){var k=t[0];if(t[1]<300000||!/^SSM_/.test(k)||/^SSM_WOS_(OUT_|TGQ|DEV|FB|PHMAP_|MH_)/.test(k)||k===LSK)return;
+    var v=localStorage.getItem(k);legPut(k+'@'+now(),v).then(function(){try{localStorage.removeItem(k);}catch(e){}},function(){});});
+  return lsStat();}catch(e){}}
+function isQuota(m){return /exceeded the quota|QuotaExceeded|quota.*exceed/i.test(String(m||''));}
+window.addEventListener('error',function(e){try{if(isQuota(e&&(e.message||e.error)))lsFree(1);}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){try{if(isQuota(e&&e.reason&&(e.reason.message||e.reason)))lsFree(1);}catch(x){}});
+setTimeout(function(){lsFree(0);},6000);setInterval(function(){lsFree(0);},10*60000);
+errRec=(function(prev){return function(msg){try{if(isQuota(msg)){lsFree(1);}}catch(e){}return prev.apply(this,arguments);};})(errRec);
+/* the phone's storage + last errors go into its status report (for the owner / support — not into Telegram) */
+setInterval(function(){try{if(!FB.db||FB.gate||FB.mode==='phone')return;var s=lsStat(),e=[];try{e=JSON.parse(localStorage.getItem('SSM_WOS_ERRLOG')||'[]').slice(-3).map(function(x){return (x.n>1?x.n+'× ':'')+String(x.m).slice(0,120);});}catch(x){}
+  tgvColl().doc('st_'+DEV).set({ls:s.n,lsTop:s.top.map(function(t){return t[0]+':'+Math.round(t[1]/1024)+'K';}).join(' '),errs:e.join(' | '),lsUp:now()},{merge:true}).catch(function(){});}catch(x){}},10*60000);
+/* ---------- (2) Telegram: only what matters about the mobiles ---------- */
+tgPush=(function(prev){return function(item){try{if(item&&/^⚠ APP ERROR/.test(item.text||''))return;}catch(e){}return prev.apply(this,arguments);};})(tgPush);
+/* receipts never show the unlock section */
+rcScrub=function(t){var out=[],skip=0;String(t||'').split('\n').forEach(function(l){
+  if(/UNLOCK|\bPIN\b|PASSWORD|PATTERN|पैटर्न|लॉक/i.test(l)){if(!skip)out.push('UNLOCK: •••');skip=1;return;}
+  if(skip){if(/^\s*[-=_*]{6,}\s*$/.test(l)||/^[A-Z][A-Z .]{3,}:/.test(l.trim())){skip=0;out.push(l);}return;}
+  out.push(l);});return out.join('\n');};
+var ACT_BURST=[];
+actFromAudit=(function(prev){return function(e){try{if(!e||!e.a)return;var t=+e.ts||0;if(now()-t>180000)return;               /* only fresh events */
+    if(USER&&e.by&&e.by!==me().name)return;                                                                                   /* done on this phone */
+    if(!(e.jid&&e.jid!=='—'&&((DB.jobs&&DB.jobs[e.jid])||(DB.sale&&DB.sale[e.jid]))))return;                                  /* about a mobile / bill */
+    if(/^(🔄|✈|📡|🖥 ORIGINAL|⏪|📋|🔎)/.test(e.a))return;
+    ACT_BURST=ACT_BURST.filter(function(x){return now()-x<2000;});ACT_BURST.push(now());if(ACT_BURST.length>6)return;          /* a bulk change (repair / migration) is not news */
+  }catch(x){return;}return prev.apply(this,arguments);};})(actFromAudit);
+actAdd=(function(prev){return function(line){if(/^(💬|🎙)/.test(String(line||'')))return;return prev.apply(this,arguments);};})(actAdd);
+actFlush=(function(prev){return function(force){if(!force){try{var q=actQ();if(q.length&&(q.length>=12||now()-(q[0].t||now())>=60000))return prev(1);}catch(e){}return;}return prev(force);};})(actFlush);
+/* new job: ONE message = photo(s) + receipt picture + the details */
+var RCDONE={};
+tgJob=function(id,photo){if(!tgOn())return;var j=DB.jobs[id];if(!j)return;var c=j.c||{},hi=LANG==='hi';
+  var txt='📱 '+(hi?'नया जॉब':'NEW JOB')+' · '+j.id+' · '+fmtDT(j.createdAt)+'\n👤 '+(c.name||'')+' '+(c.mob||'')+'\n📞 '+((c.brand||'')+' '+(c.model||'')+' '+(c.color||'')).trim()
+    +'\n⚠ '+(c.prob||'')+'\n💰 Est Rs.'+(c.est||0)+' | Adv Rs.'+(c.adv||0)+(c.acc?'\n🎒 '+c.acc:'')+(j.tech?'\n🧑‍🔧 '+techName(j.tech):'')+(c.del?'\n⏰ '+c.del:'');
+  var fr=phIsRef(j.pF)?j.pF:(((j.photos||[])[0]||{}).d||''),pid=function(v){return phIsRef(v)?v.slice(PHPX.length):null;};
+  var P=[[photo||phLocal(fr)||'',pid(fr)],[phLocal(j.pB)||'',pid(j.pB)]].filter(function(x){return x[0]&&x[0].indexOf('data:')===0;});
+  var rc='';try{rc=rcImage(rcScrub(buildCheckin(j).txt));}catch(e){}if(rc)P.push([rc,null]);RCDONE[id+'|checkin']=now();
+  tgPush(P.length?{text:txt,photos:P.map(function(x){return x[0];}),pids:P.map(function(x){return x[1];})}:{text:txt});};
+/* delivered: hand-over photo + final receipt + money */
+tgDeliver=function(j){try{if(!tgOn())return;var p=j.pay||{},hi=LANG==='hi';
+  var txt='✅ '+(hi?'ग्राहक को दिया':'DELIVERED')+' · '+tgJobLine(j)+'\n💰 Bill Rs.'+(p.amt||0)+' | Paid Rs.'+(p.paid||0)+(p.due?' | Baki Rs.'+p.due:'')+' · '+(p.mode||'')
+    +(j.warr?'\n🛡 '+(hi?'वारंटी ':'warranty till ')+fmtD(j.warr.till):'')+(j.tech?'\n🧑‍🔧 '+techName(j.tech):'')+'\n'+tgStamp();
+  var P=[];try{var d=window._dlvPh||'';if(!d){var L=(j.photos||[]).filter(function(x){return x&&x.d;});var last=L[L.length-1];d=last?phLocal(last.d):'';}if(d&&d.indexOf('data:')===0)P.push(d);}catch(e){}
+  var rc='';try{rc=rcImage(rcScrub(buildFull(j).txt));}catch(e){}if(rc)P.push(rc);RCDONE[j.id+'|full']=now();RCDONE[j.id+'|journey']=now();
+  tgPush(P.length?{text:txt,photos:P,pids:P.map(function(){return null;})}:{text:txt});}catch(e){}};
+/* a printed receipt that already went with its job message is not sent again */
+rcSend=(function(prev){return function(d){try{var ctx=PRCTX||{},j=ctx.id&&DB.jobs&&DB.jobs[ctx.id];
+    if(j&&ctx.type==='checkin'&&(RCDONE[j.id+'|checkin']||now()-(j.createdAt||0)<120000))return;
+    if(j&&(ctx.type==='full'||ctx.type==='journey')&&(RCDONE[j.id+'|'+ctx.type]&&now()-RCDONE[j.id+'|'+ctx.type]<600000||j.st==='DELIVERED'&&now()-((j.tm||{}).delivered||0)<120000))return;}catch(e){}
+  return prev.apply(this,arguments);};})(rcSend);
+/* ---------- (3) old phones: date starts as "not known" ---------- */
+try{OI.f.unk=1;OI.f.day=0;OI.f.ts=0;}catch(e){}
+/* ---------- (4) compact screens + size ---------- */
+function cmpGet(){try{var v=localStorage.getItem('SSM_WOS_CMP');if(v!==null)return v==='1';}catch(e){}var r=role();return r==='tech'||r==='manager'||r==='reception';}
+function cmpSet(v){try{localStorage.setItem('SSM_WOS_CMP',v?'1':'0');}catch(e){}cmpApply();render(1);}
+function szGet(){try{return localStorage.getItem('SSM_WOS_SZ')||'m';}catch(e){return 'm';}}
+function szSet(v){try{localStorage.setItem('SSM_WOS_SZ',v);}catch(e){}cmpApply();}
+function cmpApply(){try{var b=document.body;if(!b)return;b.classList.toggle('cmpOn',!!(USER&&cmpGet()));['s','m','l'].forEach(function(z){b.classList.toggle('sz_'+z,szGet()===z);});}catch(e){}}
+setInterval(cmpApply,1500);setTimeout(cmpApply,300);
+function cmpBar(){var hi=LANG==='hi',c=cmpGet(),z=szGet();return '<div class="cmpBar"><button class="'+(c?'on':'')+'" onclick="cmpSet('+(c?0:1)+')">'+(c?'▤ '+(hi?'छोटी लिस्ट':'Compact'):'▦ '+(hi?'बड़े कार्ड':'Big cards'))+'</button><span>📏</span>'
+  +['s','m','l'].map(function(k){return '<button class="'+(z===k?'on':'')+'" onclick="szSet(\''+k+'\')">'+k.toUpperCase()+'</button>';}).join('')+'</div>';}
+function cmpInject(sel){try{var r=document.querySelector(sel);if(r&&!r.querySelector('.cmpBar'))r.insertAdjacentHTML('afterbegin',cmpBar());}catch(e){}}
+vTechFast=(function(prev){return function(v){var r=prev.apply(this,arguments);cmpInject('#tfV');return r;};})(vTechFast);
+vMobiles=(function(prev){return function(v){var r=prev.apply(this,arguments);cmpInject('#mmV');return r;};})(vMobiles);
+vDesk=(function(prev){return function(v){var r=prev.apply(this,arguments);cmpInject('#dkV');return r;};})(vDesk);
+tfArr=(function(prev){return function(j){if(!cmpGet())return prev.apply(this,arguments);return '⏳ '+insH(now()-(j.createdAt||now()));};})(tfArr);
+(function(){var st=document.createElement('style');st.textContent=
+ '.cmpBar{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:2px 0 6px;font-size:12px}.cmpBar button{border:1px solid var(--line2);background:var(--panel);color:var(--txt);border-radius:16px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700}.cmpBar button.on{background:var(--cyn);color:#fff;border-color:var(--cyn)}'
+/* sizes: the whole work screen grows / shrinks */
++'body.sz_s #tfV,body.sz_s #mmV,body.sz_s #dkV{zoom:.86}body.sz_l #tfV,body.sz_l #mmV,body.sz_l #dkV{zoom:1.14}'
+/* technician — compact rows */
++'body.cmpOn #tfV .tfR{gap:8px;padding:6px 2px}body.cmpOn #tfV .tfR img,body.cmpOn #tfV .tfR .twNoP{width:46px!important;height:46px!important;border-radius:9px}'
++'body.cmpOn #tfV .tfRt{font-size:13px;line-height:1.3}body.cmpOn #tfV .tfRp{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.cmpOn #tfV .tfRs{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'body.cmpOn #tfV .tfRb .tkB{padding:8px 10px;font-size:13px;min-height:38px}body.cmpOn #tfV .panel{padding:8px 10px;margin:6px 0}body.cmpOn #tfV .panel h2{font-size:13px;margin:2px 0 4px}'
++'body.cmpOn #tfV .tfFocus{padding:8px;border-width:2px;border-radius:14px;margin:4px 0 8px}body.cmpOn #tfV .tfFocus img{max-height:120px;object-fit:cover}body.cmpOn #tfV .tfTakeOld{padding:10px;font-size:14px}'
++'body.cmpOn #tfV .tfOld{font-size:10px;padding:0 5px}body.cmpOn #tfV .tfHead h2{font-size:16px;margin:2px 0}'
+/* mobile manager — compact cards */
++'body.cmpOn #mmV .mmCard{padding:6px 8px;margin:5px 0}body.cmpOn #mmV .mmModel{font-size:14px}body.cmpOn #mmV .mmCust,body.cmpOn #mmV .mmWhere{font-size:11px}'
++'body.cmpOn #mmV .mmMain{gap:8px;margin-top:3px}body.cmpOn #mmV .mmMain .tkThumbs{max-width:22%}body.cmpOn #mmV .mmMain .tkThumbs img{max-height:52px}body.cmpOn #mmV .mmBtns .bigBtn{padding:9px;font-size:13px;margin:4px 0 0}'
++'body.cmpOn #mmV .mmKpis b{font-size:18px}body.cmpOn #mmV .mmKpis>div{padding:6px}body.cmpOn #mmV .mmBig{padding:10px;font-size:13px}body.cmpOn #mmV .panel{padding:8px 10px;margin:6px 0}body.cmpOn #mmV .panel h2{font-size:13px}'
+/* counter — compact rows */
++'body.cmpOn #dkV .panel{padding:8px 10px;margin:6px 0}body.cmpOn #dkV .tdR{padding:5px 0}body.cmpOn #dkV .tdR img{width:42px;height:42px}body.cmpOn #dkV .tkB{padding:8px 10px;font-size:12px;min-height:36px}body.cmpOn #dkV .tkB.go{min-width:72px}'
++'body.cmpOn #dkV .dkSH{margin-bottom:4px}body.cmpOn #dkV .dkIc{flex-basis:28px;height:28px;font-size:15px}body.cmpOn #dkV .dkSH small{display:none}body.cmpOn #dkV .dkFlow a{padding:5px 3px}body.cmpOn #dkV .dkFlow a b{font-size:18px}body.cmpOn #dkV .dkQuick button{padding:7px 3px}';
+ document.head.appendChild(st);})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.68",
+  "date": "2026-11-30",
+  "notes": "Phone storage never full (fixes 'exceeded the quota' errors); Telegram only mobile details — new job = photo + receipt, delivery = hand-over photo + receipt, no error / walkie / chat spam; old phones start as 'date not known'; compact technician / mobile manager / counter screens with size S-M-L",
+  "hi": "फोन स्टोरेज कभी नहीं भरेगा; टेलीग्राम पर सिर्फ मोबाइल की ज़रूरी जानकारी — नया जॉब = फोटो + रसीद, डिलीवरी = फोटो + रसीद; पुराने फोन की तारीख 'पता नहीं'; टेक्नीशियन/मोबाइल मैनेजर/काउंटर छोटी लिस्ट + साइज़"
+ },
+ {
   "v": "9.67",
   "date": "2026-11-30",
   "notes": "Hand-over: the photo is required, the sticker scan is optional (no more 'scan to hand' block); reception opens on 🏠 COUNTER",
