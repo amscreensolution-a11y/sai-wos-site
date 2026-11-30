@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.64';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.65';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.65</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.66</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.65';
+var APP_VER='9.66';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -12435,6 +12435,91 @@ sysNotify=(function(prev){return function(title,body,o){var self=this,args=argum
         if(canImg){try{window.SaiNative.notifyImg(''+title,''+body,'',sm.split(',')[1],!!o.alert);return;}catch(e){}}
         if(!native&&nfWeb(title,body,o,sm))return;prev.apply(self,args);});return;}}catch(e){}
   return prev.apply(self,args);};})(sysNotify);
+
+/* ======================================================================================
+   v9.66 — 📱 PHONE AS THE LAPTOP'S CAMERA. On a laptop / PC, every "take photo" (new job front/back, bill
+   photo, stock, register, product, original display, parts, keep-in-rack…) can be taken on a chosen phone
+   (e.g. the owner's Pixel 10): the phone pops up "📷 Laptop needs a photo", you click it there, and it lands
+   on the laptop in a second — the rest of the form is filled on the laptop.
+   ====================================================================================== */
+var RCAM_LS='SSM_WOS_RCAM';
+function rcamColl(){return FB.db.collection('c_'+CID()+'_cam');}
+function rcamTarget(){try{return localStorage.getItem(RCAM_LS)||'';}catch(e){return '';}}
+function rcamSetTarget(v){try{localStorage.setItem(RCAM_LS,v||'');}catch(e){}}
+function rcamOk(){return !!(FB.db&&!FB.gate&&FB.mode!=='phone'&&USER);}
+function rcamOn(){var t=rcamTarget();return !TOUCHUI&&rcamOk()&&t&&t!=='local'&&t!==DEV;}
+/* phones that can be chosen */
+function rcamPhones(){return devColl().get().then(function(sn){var L=(sn.docs||[]).map(function(d){var x=d.data()||{};x.id=x.id||d.id;return x;})
+  .filter(function(x){return x.id!==DEV&&x.st==='ALLOWED'&&!/Windows|Mac|Linux PC|PC$/i.test(x.mdl||'');});
+  return tgvColl().get().then(function(s2){var who={};(s2.docs||[]).forEach(function(d){var y=d.data()||{};if(y.dev)who[y.dev]=y;});
+    L.forEach(function(x){var w=who[x.id];if(w){x.who=w.nm||'';x.seen=Math.max(+x.u||0,+w.up||0);}else x.seen=+x.u||0;});
+    return L.sort(function(a,b){return (b.seen||0)-(a.seen||0);});},function(){return L;});},function(){return [];});}
+/* ---------- laptop side ---------- */
+var RC={inp:null,rid:'',unsub:null,t0:0,bypass:0};
+function rcamTitle(inp){try{var l=inp.closest('label'),f=inp.closest('.field'),t='';if(f){var lb=f.querySelector('label');if(lb)t=lb.textContent;}if(!t&&l)t=l.textContent;
+  var jid=(document.querySelector('#ovl .jid')||{}).textContent||'';return ((t||'').replace(/\s+/g,' ').trim().slice(0,60)||(LANG==='hi'?'फोटो':'Photo'))+(jid?' · '+jid:'')+' · '+(tabLbl[curTab]||curTab);}catch(e){return 'Photo';}}
+function rcamPop(h){var o=document.getElementById('rcamOvl');if(!o){o=document.createElement('div');o.id='rcamOvl';document.body.appendChild(o);}o.innerHTML='<div class="rcCard">'+h+'</div>';}
+function rcamClose(){var o=document.getElementById('rcamOvl');if(o)o.remove();if(RC.unsub){try{RC.unsub();}catch(e){}RC.unsub=null;}clearInterval(RC.tk);}
+function rcamAsk(inp){var hi=LANG==='hi',to=rcamTarget(),rid='C'+now().toString(36)+Math.random().toString(36).slice(2,5),title=rcamTitle(inp);RC.inp=inp;RC.rid=rid;RC.t0=now();
+  rcamPop('<div class="rcBig">📱</div><b>'+(hi?'फोन पर फोटो लें':'Take the photo on the phone')+'</b><div class="rcSt" id="rcSt">⏳ '+(hi?'फोन को भेज रहे…':'asking the phone…')+'</div><div class="rcT">'+esc(title)+'</div>'
+    +'<button class="bigBtn bGhost" onclick="rcamLocal()">💻 '+(hi?'इसी कंप्यूटर से चुनें':'Use this computer instead')+'</button><button class="bigBtn bGhost" onclick="rcamCancel()">'+(hi?'रद्द':'Cancel')+'</button>');
+  rcamColl().doc(rid).set({id:rid,to:to,from:DEV,fromName:USER?me().name:'',fromMdl:(typeof devModel==='function'?devModel():''),title:title,st:'ASK',ts:now(),up:now()}).then(function(){
+    RC.unsub=rcamColl().doc(rid).onSnapshot(function(d){var x=d&&d.exists?d.data():null;if(!x||RC.rid!==rid)return;var s=document.getElementById('rcSt');
+      if(x.st==='SEEN'&&s)s.innerHTML='📷 '+(hi?'फोन पर कैमरा खुला — फोटो लें':'Phone is open — take the photo there');
+      if(x.st==='NO'){if(s)s.innerHTML='✋ '+(hi?'फोन पर "अभी नहीं" दबाया':'The phone said "not now"');}
+      if(x.st==='DONE'&&x.d){var dd=x.d;rcamColl().doc(rid).update({st:'USED',d:'',up:now()}).catch(function(){});rcamClose();rcamDeliver(RC.inp,dd);toast('📱 ✔ '+(hi?'फोटो आ गई':'photo received'));}},function(){});},
+    function(e){var s=document.getElementById('rcSt');if(s)s.innerHTML='⚠ '+esc(String((e&&e.message)||e));});
+  clearInterval(RC.tk);RC.tk=setInterval(function(){var s=document.getElementById('rcSt');if(!s){clearInterval(RC.tk);return;}var sec=Math.round((now()-RC.t0)/1000);
+    if(sec>=25&&/asking/.test(s.textContent||'')||sec>=25&&/भेज रहे/.test(s.textContent||''))s.innerHTML='⚠ '+(hi?'फोन जवाब नहीं दे रहा — क्या उस पर SAI WOS खुला है?':'The phone is not answering — is SAI WOS open on it?');
+    if(sec>=240){rcamCancel();}},1000);}
+function rcamCancel(){try{if(RC.rid)rcamColl().doc(RC.rid).update({st:'CANCEL',up:now()}).catch(function(){});}catch(e){}RC.rid='';rcamClose();}
+function rcamLocal(){var inp=RC.inp;rcamCancel();if(!inp)return;RC.bypass=1;try{if(!inp.isConnected){inp.style.display='none';document.body.appendChild(inp);}inp.click();}catch(e){}setTimeout(function(){RC.bypass=0;},500);}
+/* hand the photo to the form exactly as if it had been picked on this computer */
+function rcamDeliver(inp,d){try{var bin=atob(d.split(',')[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var f=new File([u],'phone-photo.jpg',{type:'image/jpeg'}),dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));}
+  catch(e){toast('⚠ '+String(e&&e.message||e));}}
+/* every "take photo" box on this computer goes to the phone */
+document.addEventListener('click',function(e){try{var t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||RC.bypass)return;if(!/image/.test(t.accept||''))return;
+  if(rcamOn()){e.preventDefault();e.stopPropagation();rcamAsk(t);return;}
+  if(!TOUCHUI&&rcamOk()&&!rcamTarget()&&!RC.asked){RC.asked=1;e.preventDefault();e.stopPropagation();rcamChooser(t);}}catch(x){}},true);
+function rcamChooser(inp){var hi=LANG==='hi';RC.inp=inp;rcamPop('<div class="rcBig">📷</div><b>'+(hi?'फोटो किससे लें?':'Take photos with…')+'</b><div id="rcList" class="rcT">⏳</div>'
+  +'<button class="bigBtn bGhost" onclick="rcamSetTarget(\'local\');rcamLocal()">💻 '+(hi?'यही कंप्यूटर':'This computer')+'</button>');
+  rcamPhones().then(function(L){var o=document.getElementById('rcList');if(!o)return;o.innerHTML=L.length?L.slice(0,6).map(function(x){return '<button class="bigBtn bAccept" style="margin:4px 0" onclick="rcamSetTarget(\''+x.id+'\');rcamAsk(RC.inp)">📱 '+esc(x.mdl||x.id)+(x.who?' · '+esc(x.who):'')+'</button>';}).join(''):(hi?'कोई फोन नहीं मिला':'No phone found');});}
+/* Settings: choose the phone */
+function rcamSettingsHtml(){var hi=LANG==='hi',t=rcamTarget();return '<div class="panel" id="rcamSet"><h2>📱 '+(hi?'लैपटॉप का कैमरा = फोन':'Laptop camera = phone')+'</h2>'
+  +'<div class="hint">'+(hi?'इस कंप्यूटर पर जब भी फोटो लेनी हो, चुने हुए फोन पर कैमरा खुलेगा। फोटो वहाँ लें, बाकी यहीं भरें।':'Whenever this computer needs a photo, the chosen phone opens its camera. Click the photo there, fill the rest here.')+'</div>'
+  +'<div id="rcamOpts" style="margin-top:8px">⏳</div></div>';}
+function rcamSettingsFill(){var o=document.getElementById('rcamOpts');if(!o)return;var t=rcamTarget(),hi=LANG==='hi';
+  rcamPhones().then(function(L){o.innerHTML='<button class="tab'+(t==='local'||!t?' on':'')+'" onclick="rcamSetTarget(\'local\');rcamSettingsFill()">💻 '+(hi?'यही कंप्यूटर':'This computer')+'</button> '
+    +L.slice(0,8).map(function(x){return '<button class="tab'+(t===x.id?' on':'')+'" style="'+(t===x.id?'color:var(--grn);font-weight:800':'')+'" onclick="rcamSetTarget(\''+x.id+'\');rcamSettingsFill()">📱 '+esc(x.mdl||x.id)+(x.who?' · '+esc(x.who):'')+(x.seen?' · '+insH(now()-x.seen):'')+'</button>';}).join(' ')
+    +(t&&t!=='local'?'<div style="margin-top:8px"><button class="tab" style="color:var(--cyn)" onclick="rcamTest()">🧪 '+(hi?'टेस्ट फोटो':'Test photo')+'</button></div>':'');});}
+function rcamTest(){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';inp.onchange=function(){var f=inp.files[0];if(f)phCompress(f,function(d){rcamPop('<b>✔ '+(LANG==='hi'?'फोन से फोटो आई':'Photo from the phone')+'</b><img src="'+d+'" style="width:100%;border-radius:10px;margin:8px 0"><button class="bigBtn bGhost" onclick="rcamClose()">OK</button>');},900,.8);};document.body.appendChild(inp);rcamAsk(inp);}
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(!TOUCHUI&&rcOkSet()&&!document.getElementById('rcamSet')){v.insertAdjacentHTML('afterbegin',rcamSettingsHtml());rcamSettingsFill();}}catch(e){}return r;};})(vSettings);
+function rcOkSet(){return !!(FB.db&&!FB.gate);}
+/* ---------- phone side ---------- */
+var RCP={unsub:null,seen:{},cur:null};
+function rcamListen(){try{if(!TOUCHUI||!FB.db||FB.gate||FB.mode==='phone'||RCP.unsub)return;
+  RCP.unsub=rcamColl().where('to','==',DEV).onSnapshot(function(sn){(sn.docs||[]).forEach(function(d){var x=d.data()||{};if(x.st!=='ASK'||now()-(+x.ts||0)>180000||RCP.seen[x.id])return;RCP.seen[x.id]=1;rcamPhoneShow(x);});
+    (sn.docChanges?sn.docChanges():[]).forEach(function(c){var x=c.doc.data()||{};if(RCP.cur&&x.id===RCP.cur.id&&x.st==='CANCEL'){RCP.cur=null;var o=document.getElementById('rcamPh');if(o)o.remove();toast('✋ '+(LANG==='hi'?'लैपटॉप ने रद्द किया':'cancelled on the laptop'));}});},function(){RCP.unsub=null;});}catch(e){}}
+setInterval(rcamListen,5000);setTimeout(rcamListen,2500);
+function rcamPhoneShow(x){var hi=LANG==='hi';RCP.cur=x;rcamColl().doc(x.id).update({st:'SEEN',up:now()}).catch(function(){});
+  try{sysNotify('📷 '+(hi?'लैपटॉप को फोटो चाहिए':'Laptop needs a photo'),(x.title||'')+' — '+(x.fromName||''),{urgent:1,alert:1});}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+  var o=document.getElementById('rcamPh');if(o)o.remove();o=document.createElement('div');o.id='rcamPh';
+  o.innerHTML='<div class="rcCard"><div class="rcBig">💻➜📷</div><b>'+(hi?'लैपटॉप को फोटो चाहिए':'The laptop needs a photo')+'</b><div class="rcT">'+esc(x.title||'')+'<br>👤 '+esc(x.fromName||'')+' · '+esc(x.fromMdl||'')+'</div>'
+    +'<label class="snapBig">📷 '+(hi?'कैमरा खोलें':'OPEN CAMERA')+'<input type="file" accept="image/*" capture="environment" onchange="rcamPhoneGot(this)"></label>'
+    +'<label class="snapGal">🖼 '+(hi?'गैलरी से':'From gallery')+'<input type="file" accept="image/*" onchange="rcamPhoneGot(this)"></label>'
+    +'<button class="snapSkip" onclick="rcamPhoneNo()">'+(hi?'अभी नहीं':'Not now')+'</button></div>';
+  document.body.appendChild(o);}
+function rcamPhoneGot(inp){var f=inp.files&&inp.files[0],x=RCP.cur;if(!f||!x)return;var st=document.querySelector('#rcamPh .rcT');if(st)st.innerHTML='⏫ '+(LANG==='hi'?'लैपटॉप को भेज रहे…':'sending to the laptop…');
+  var send=function(d){rcamColl().doc(x.id).update({st:'DONE',d:d,by:USER?me().name:'',at:now(),up:now()}).then(function(){var o=document.getElementById('rcamPh');if(o)o.remove();RCP.cur=null;toast('✔ '+(LANG==='hi'?'फोटो लैपटॉप पर गई':'photo sent to the laptop'));},
+    function(e){toast('⚠ '+String((e&&e.message)||e));});};
+  phCompress(f,function(d){if(d.length>800000)phCompress(f,send,1000,.6);else send(d);},1400,.78);}
+function rcamPhoneNo(){var x=RCP.cur;if(x)rcamColl().doc(x.id).update({st:'NO',up:now()}).catch(function(){});RCP.cur=null;var o=document.getElementById('rcamPh');if(o)o.remove();}
+(function(){var st=document.createElement('style');st.textContent='#rcamOvl,#rcamPh{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}'
+ +'.rcCard{background:var(--panel);color:var(--txt);border-radius:16px;padding:18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}.rcCard b{font-size:17px;display:block;margin:4px 0}'
+ +'.rcBig{font-size:46px;line-height:1.1}.rcT{color:var(--dim);font-size:13px;margin:8px 0 12px}.rcSt{font-weight:700;margin:8px 0;color:var(--amb)}.rcCard .bigBtn{margin-top:6px}'
+ +'#rcamPh .snapBig,#rcamPh .snapGal{display:block;position:relative;overflow:hidden}#rcamPh .snapBig input,#rcamPh .snapGal input{position:absolute;inset:0;opacity:0}';document.head.appendChild(st);})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
