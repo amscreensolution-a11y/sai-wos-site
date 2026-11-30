@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.60';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.61';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.61</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.62</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.61';
+var APP_VER='9.62';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -7730,14 +7730,13 @@ function dataUrlToBlob(d){try{var p=d.split(','),m=(p[0].match(/:(.*?);/)||[])[1
   return new Blob([u],{type:m});}catch(e){return null;}}
 function tgFlush(){
   if(window._tgBusy||!tgOn())return;var q=tgQueue();if(!q.length)return;
-  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
-  window._tgBusy=1;var it=q[0];
+  window._tgBusy=1;window._tgBusyT=now();var it=q[0];   /* v9.62: no 'offline' guess — the phone may say offline while it is online; a failed send simply waits */
   var map=null;
   var done=function(r){window._tgBusy=0;
     if(r.ok&&it.pids&&r.res){try{tgPhotoIds(map?map.map(function(k){return it.pids[k];}):it.pids,r.res);}catch(e){}}
     if(r.ok||r.kind==='item'){
       if(r.kind==='item')DB.audit.push({ts:now(),by:'system',jid:'—',a:'✈ Telegram refused one message ('+(r.desc||'')+') — skipped, the rest continue',f:'',t:''});
-      var q2=tgQueue();q2.shift();tgSaveQ(q2);if(q2.length)setTimeout(tgFlush,400);}
+      var q2=tgQueue(),ix=-1;for(var k=0;k<q2.length;k++){if(it._i?q2[k]._i===it._i:q2[k].text===it.text){ix=k;break;}}if(ix>=0)q2.splice(ix,1);tgSaveQ(q2);if(q2.length)setTimeout(tgFlush,400);}
     else{window._tgBusy=1;setTimeout(function(){window._tgBusy=0;if(r.kind==='retry'&&r.wait)tgFlush();},r.wait||20000);}};
   try{
     if(it.photos&&it.photos.length>1){
@@ -12180,6 +12179,65 @@ vReports=(function(prev){return function(v){var r=prev.apply(this,arguments);try
 /* ---- the activity list goes every few seconds ---- */
 actFlush=(function(prev){return function(force){if(!force){try{var q=actQ();if(q.length&&(q.length>=8||now()-(q[0].t||now())>=4000))return prev(1);}catch(e){}return;}return prev(force);};})(actFlush);
 setInterval(function(){actFlush(0);},3000);
+
+/* ======================================================================================
+   v9.62 — TELEGRAM DELIVERY YOU CAN TRUST
+   • the Telegram outbox lives in the phone's database (no 5 MB limit) — a bill photo can never be
+     silently dropped because phone storage was full
+   • every phone reports its Telegram state (on / waiting / last error / last delivered) to the cloud,
+     and the owner sees every phone's state in Settings → Telegram
+   • the bill screen says the truth: "⏳ waiting (reason)" or "✔ delivered", not just "sent"
+   ====================================================================================== */
+var TGQM=null,TGQ_DB=null;
+function tgqDb(){if(TGQ_DB)return Promise.resolve(TGQ_DB);return new Promise(function(res,rej){try{var r=indexedDB.open('SSM_TGQ',1);
+  r.onupgradeneeded=function(){try{r.result.createObjectStore('q');}catch(e){}};r.onsuccess=function(){TGQ_DB=r.result;res(TGQ_DB);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
+function tgqLoadIdb(){return tgqDb().then(function(db){return new Promise(function(res){try{var g=db.transaction('q','readonly').objectStore('q').get('main');g.onsuccess=function(){res(g.result||[]);};g.onerror=function(){res([]);};}catch(e){res([]);}});});}
+function tgqStore(q){tgqDb().then(function(db){try{db.transaction('q','readwrite').objectStore('q').put(q,'main');}catch(e){}},function(){});}
+function tgqLs(){try{return JSON.parse(localStorage.getItem('SSM_WOS_TGQ')||'[]')||[];}catch(e){return [];}}
+function tgqKey(x){return (x&&x._i)||((x&&x.text||'').slice(0,160)+'|'+(x&&x.photo?1:0)+(x&&x.photos?x.photos.length:0));}
+tgQueue=(function(prev){return function(){if(TGQM)return TGQM.slice();return prev.apply(this,arguments);};})(tgQueue);
+tgSaveQ=(function(prev){return function(q){if(!TGQM)return prev.apply(this,arguments);q=(q||[]).slice(-400);TGQM=q;tgqStore(q);
+  /* a light copy (text only) in localStorage as a second safety net */
+  try{localStorage.setItem('SSM_WOS_TGQ',JSON.stringify(q.map(function(x){var y=Object.assign({},x);if(y.photo||y.photos){y._ph=1;delete y.photo;delete y.photos;}return y;})));}catch(e){}};})(tgSaveQ);
+tgPush=(function(prev){return function(item){try{if(item&&!item._i)item._i=now().toString(36)+Math.random().toString(36).slice(2,7);}catch(e){}return prev.apply(this,arguments);};})(tgPush);
+(function tgqBoot(){try{if(typeof indexedDB==='undefined')return;
+  tgqLoadIdb().then(function(saved){var ls=tgqLs(),seen={},out=[];
+    (saved||[]).forEach(function(x){var k=tgqKey(x);if(!seen[k]){seen[k]=1;out.push(x);}});
+    ls.forEach(function(x){var k=tgqKey(x);if(seen[k])return;seen[k]=1;if(x._ph){delete x._ph;x.text=(x.text||'')+'\n📷 ('+(LANG==='hi'?'फोटो ऐप में है':'photo kept in the app')+')';}out.push(x);});
+    TGQM=out;tgqStore(out);setTimeout(function(){window._tgBusy=0;tgFlush();},500);},function(){});}catch(e){}})();
+/* last delivery time */
+tgStat=(function(prev){return function(ok){var r=prev.apply(this,arguments);try{if(ok)localStorage.setItem('SSM_WOS_TGOK',String(now()));}catch(e){}return r;};})(tgStat);
+/* every phone reports its Telegram state (small doc, only when it changes, at most once a minute) */
+var TGST_SIG='',TGST_T=0;
+function tgStReport(){try{if(!FB.db||FB.gate||FB.mode==='phone'||!USER)return;var q=tgQueue(),st=tgStatGet()||{},c=tgCfg(),ok=+(localStorage.getItem('SSM_WOS_TGOK')||0);
+  var d={dev:DEV,nm:me().name,role:role(),v:APP_VER,on:tgOn()?1:0,chat:c.chat||'',q:q.length,qph:q.filter(function(x){return x.photo||x.photos;}).length,
+    head:q[0]?String(q[0].text||'').split('\n')[0].slice(0,70):'',ok:st.ok?1:0,err:st.ok?'':String(st.d||'').slice(0,160),errT:+st.t||0,lastOk:ok,
+    net:(typeof navigator!=='undefined'&&navigator.onLine===false)?0:1,busy:window._tgBusy?1:0,act:(typeof actQ==='function'?actQ().length:0),mdl:(typeof devModel==='function'?devModel():'')};
+  var sig=JSON.stringify([d.on,d.chat,d.q,d.ok,d.err,d.v,d.net,d.nm,Math.floor(d.lastOk/6e5)]);if(sig===TGST_SIG&&now()-TGST_T<15*60000)return;if(now()-TGST_T<60000&&sig!==TGST_SIG&&TGST_T)return;
+  TGST_SIG=sig;TGST_T=now();d.up=now();tgvColl().doc('st_'+DEV).set(d).catch(function(){TGST_SIG='';});}catch(e){}}
+setInterval(tgStReport,20000);setTimeout(tgStReport,8000);
+/* owner: every phone's Telegram state */
+function tgPhones(){var hi=LANG==='hi',o=document.getElementById('tgPh');if(!o||!FB.db)return;o.innerHTML='⏳';
+  tgvColl().get().then(function(sn){var L=(sn.docs||[]).map(function(d){return d.data();}).filter(function(x){return x&&x.dev&&x.up;}).sort(function(a,b){return b.up-a.up;});
+    o.innerHTML=L.length?L.map(function(x){var bad=!x.on||(!x.ok&&x.err)||x.q>3,col=bad?'var(--red)':'var(--grn)';
+      return '<div style="font-size:12px;border-bottom:1px solid var(--line2);padding:5px 0"><b style="color:'+col+'">'+(bad?'❌':'✅')+' '+esc(x.nm||'')+'</b> · '+esc(x.mdl||x.dev)+' · v'+esc(x.v||'')
+        +'<br>'+(x.on?'':'⚠ '+(hi?'टेलीग्राम बंद':'Telegram off')+' · ')+(hi?'इंतज़ार में: ':'waiting: ')+x.q+(x.lastOk?' · '+(hi?'आख़िरी बार गया: ':'last delivered: ')+fmtDT(x.lastOk):'')
+        +(x.err?'<br><span style="color:var(--red)">'+esc(x.err)+'</span>':'')+'<br><span class="tt">'+(hi?'रिपोर्ट: ':'reported: ')+fmtDT(x.up)+'</span></div>';}).join(''):'<div class="hint">—</div>';},function(){o.innerHTML='⚠';});}
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var d=document.getElementById('tgDoc');if(d&&!document.getElementById('tgPhB')&&role()==='owner'){
+    d.insertAdjacentHTML('afterend','<button id="tgPhB" class="tab" style="color:var(--cyn);margin-top:6px" onclick="tgPhones()">📱 '+(LANG==='hi'?'हर फोन का टेलीग्राम हाल':'Telegram on every phone')+'</button><div id="tgPh"></div>');}}catch(e){}return r;};})(vSettings);
+/* the bill screen: the real state */
+function tgSaleState(sid){var q=tgQueue(),i=-1;for(var k=0;k<q.length;k++){if(String(q[k].text||'').indexOf(sid)>=0){i=k;break;}}
+  if(i<0)return {ok:1};var st=tgStatGet()||{};return {ok:0,pos:i+1,n:q.length,err:st.ok?'':(st.d||''),net:(typeof navigator!=='undefined'&&navigator.onLine===false)};}
+function tgSaleBadge(sid){var hi=LANG==='hi',s=tgSaleState(sid);
+  if(s.ok)return '✈ ✔ '+(hi?'टेलीग्राम पर पहुँच गया':'DELIVERED TO TELEGRAM');
+  return '⏳ '+(hi?'टेलीग्राम पर भेज रहे':'SENDING TO TELEGRAM')+' ('+s.pos+'/'+s.n+')'+(s.net?' · '+(hi?'इंटरनेट नहीं':'no internet'):s.err?' · ⚠ '+esc(s.err).slice(0,80):'');}
+billDone=(function(prev){return function(sid){var r=prev.apply(this,arguments);try{if(!tgOn())return r;var pa=document.getElementById('popArea');if(!pa)return r;
+  var el=[].slice.call(pa.querySelectorAll('.bigBtn')).filter(function(b){return /SENT TO TELEGRAM|टेलीग्राम पर अपने आप गया/.test(b.textContent);})[0];if(!el)return r;
+  el.id='tgSaleBadge';el.innerHTML=tgSaleBadge(sid);clearInterval(window._tgSB);window._tgSB=setInterval(function(){var e=document.getElementById('tgSaleBadge');if(!e){clearInterval(window._tgSB);return;}e.innerHTML=tgSaleBadge(sid);
+    var s=tgSaleState(sid);e.style.background=s.ok?'':'var(--amb)';},1500);}catch(e){}return r;};})(billDone);
+
+/* v9.62: a Telegram request that never answers can not block the outbox */
+setInterval(function(){try{if(window._tgBusy&&window._tgBusyT&&now()-window._tgBusyT>90000){window._tgBusy=0;window._tgBusyT=0;}if(!window._tgBusy&&tgQueue().length&&tgOn())tgFlush();}catch(e){}},15000);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

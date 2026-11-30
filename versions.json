@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.62",
+  "date": "2026-11-30",
+  "notes": "Telegram delivery you can trust: outbox kept in the phone database (never dropped when storage is full), stuck requests can't block it, every phone reports its Telegram state, bill screen shows waiting/delivered",
+  "hi": "टेलीग्राम पक्का: भेजने की कतार फोन के डेटाबेस में (भरने पर भी कुछ नहीं छूटेगा), अटकी रिक्वेस्ट से रुकेगा नहीं, हर फोन का हाल दिखेगा"
+ },
+ {
   "v": "9.61",
   "date": "2026-11-30",
   "notes": "Live Telegram: every picture, every printed receipt (as an image), every invoice, every repair part and reports (day-end, automatic evening report, shared analytics) reach the group within seconds",
