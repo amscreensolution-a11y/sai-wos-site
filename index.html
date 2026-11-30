@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.65';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.66';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.66</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.67</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.66';
+var APP_VER='9.67';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -3209,13 +3209,11 @@ function _act(id,a){var j=DB.jobs[id];if(!j)return;var f=j.st;
     if(a==='finish')askPhoto(id,'REPAIR COMPLETE');
     if(a==='ready')askPhoto(id,'AT COUNTER / RACK '+(j.tray||''));}}
 function deliverJob(id){var j=DB.jobs[id];
-  if(DB.settings.strict&&!window._dlvPh){
-    toast('📸 '+(LANG==='hi'?'डिलीवरी फोटो पहले — ग्राहक के साथ':'delivery photo first — with customer'));
-    snapPhoto(function(d){window._dlvPh=d;deliverJob(id);});return;}
-  if(!(j.chk&&j.chk.hand)){
-    if(role()==='owner'){if(!confirm((LANG==='hi'?'⚠ हैंडओवर स्कैन नहीं हुआ! फिर भी डिलीवर करें?':'⚠ No handover scan! Deliver anyway?')))return;
-      logA(j,'⚠ DELIVERED WITHOUT HANDOVER SCAN (owner override)','','');}
-    else{toast('⚠ '+(LANG==='hi'?'पहले SCAN टैब में ✓ HANDOVER VERIFY करें — बिना स्कैन डिलीवरी नहीं':'Scan-verify required first — SCAN tab → ✓ HANDOVER VERIFY'));return;}}
+  /* v9.67: the hand-over PHOTO is the proof (a sticker scan is optional — barcodes don't always read) */
+  if(!window._dlvPh){
+    toast('📸 '+(LANG==='hi'?'ग्राहक को देते समय फोटो लें':'take the hand-over photo — phone with the customer'));
+    snapPhoto(function(d){if(!d)return;window._dlvPh=d;deliverJob(id);},{title:(LANG==='hi'?'ग्राहक को देते समय फोटो':'Hand-over photo')+' — '+id,req:1});return;}
+  if(!(j.chk&&j.chk.hand)){j.chk=j.chk||{};j.chk.hand={ts:now(),by:me().name,via:'photo'};logA(j,'📸 HANDOVER CONFIRMED WITH A PHOTO','','');}
   var pend=(j.c.req||[]).filter(function(q,i){return !(j.reqDone&&j.reqDone[i]);});
   if(pend.length&&!confirm((LANG==='hi'?'⚠ खास काम बाकी है: ':'⚠ Special work pending: ')+pend.join(', ')+(LANG==='hi'?' — फिर भी डिलीवर करें?':' — deliver anyway?')))return;
   var amt,mode;
@@ -3573,7 +3571,7 @@ function vScan(v){v.innerHTML='<div class="panel"><h2>📷 '+T('SCAN & CHECK')+'
   +'<input id="scin" placeholder="'+T('ScanPH')+'" style="font-size:18px;padding:14px" '
   +'onkeydown="if(event.key===\'Enter\')scanGo2()" autocomplete="off">'
   +'<button class="mmScanB wide" onclick="scanCam(function(t){var e=document.getElementById(\'scin\');if(e){e.value=t;scanGo2();}})">📷 '+(LANG==='hi'?'कैमरे से स्कैन करें':'SCAN WITH THE CAMERA')+'</button>'
-  +'<div class="hint">'+(LANG==='hi'?'बारकोड गन से स्कैन करें या R-0001 टाइप करके Enter दबाएँ। हर टिक का समय हमेशा के लिए दर्ज होता है। बिना ✓ HANDOVER स्कैन के डिलीवरी नहीं होगी।':'Scan with barcode gun or type R-0001 + Enter. Every tick is time-stamped permanently. Delivery is blocked without the ✓ HANDOVER scan.')+'</div>'
+  +'<div class="hint">'+(LANG==='hi'?'बारकोड गन से स्कैन करें या R-0001 टाइप करके Enter दबाएँ। हर टिक का समय हमेशा के लिए दर्ज होता है। ग्राहक को देते समय फोटो ज़रूरी है (स्कैन चाहें तो)।':'Scan with barcode gun or type R-0001 + Enter. Every tick is time-stamped permanently. Hand-over needs a photo (the scan is optional).')+'</div>'
   +'<div id="scout" style="margin-top:12px"></div></div>';
   var i=document.getElementById('scin');i&&i.focus();}
 function scanBill(id){var sl=DB.sale[id],o=document.getElementById('scout');if(!sl||!o)return;
@@ -8910,10 +8908,10 @@ function mmHandover(id){var j=DB.jobs[id];if(!j)return;var hi=LANG==='hi',c=j.c|
   if(j.st==='DONE'){toast('⚠ '+(hi?'पहले काउंटर पर लें':'receive it at the counter first'));mmReceive(id);return;}
   window._dlvPh=null;window._hoSkip=0;
   document.getElementById('popArea').innerHTML='<div class="popCard" style="border-color:var(--grn);max-height:90vh;overflow:auto"><h3 style="color:var(--grn)">🤝 '+(hi?'ग्राहक को दें':'HAND OVER')+' — '+esc(id)+'</h3>'+mmCard(j,'')
-    +'<div class="kpStep"><b>1</b> '+(hi?'जाँच: फोन का स्टिकर स्कैन करें या नंबर लिखें':'Check: scan the phone\'s sticker or type its number')+'</div>'
+    +'<div class="kpStep"><b>1</b> 📸 '+(hi?'ग्राहक को देते समय फोटो लें — ज़रूरी':'Take a photo while handing it over — required')+'</div>'+phField('_dlvPh',hi?'फोटो लें':'TAKE PHOTO','_hoUpd')
+    +'<div class="kpStep" style="opacity:.8"><b>2</b> '+(hi?'चाहें तो: स्टिकर स्कैन करें या नंबर लिखें (ज़रूरी नहीं)':'Optional: scan the sticker or type its number')+'</div>'
     +'<div class="mmSrch"><input id="mmChk" autocomplete="off" placeholder="'+esc(id)+(j.billed?' / '+esc(j.billed):'')+'" style="font-size:20px" oninput="mmHoUpd(\''+id+'\')"><button class="mmScanB" onclick="scanCam(function(t){var e=document.getElementById(\'mmChk\');if(!e)return;var r=scanFind(t);e.value=(r&&r.j&&r.j.id===\''+id+'\')?\''+id+'\':t;mmHoUpd(\''+id+'\');if(!mmChkOk(\''+id+'\',e.value))toast(\'⚠ \'+esc(t)+\' ≠ '+id+'\');})">📷</button></div>'
-    +'<div class="kpStep"><b>2</b> '+(hi?'ग्राहक को देते समय फोटो लें':'Take a photo while handing it over')+'</div>'+phField('_dlvPh',hi?'फोटो लें':'TAKE PHOTO','_hoUpd')
-    +(role()==='owner'?'<div style="text-align:center"><a class="tab" style="opacity:.7" onclick="window._hoSkip=1;mmHoUpd(\''+id+'\')">'+(hi?'बिना फोटो (मालिक)':'no photo (owner)')+'</a></div>':'')
+
     +(j.billed?'<div class="urgInfo" style="border-color:var(--grn)">🧾 '+(hi?'बिल':'Billed on')+' <b>'+esc(j.billed)+'</b>'+(sb?' · '+money(sb.total)+(+sb.due?' · <b style="color:var(--red)">'+(hi?'बाकी':'due')+' '+money(sb.due)+'</b>':' · '+(hi?'पूरा भुगतान':'paid')):'')+'</div>'
       :'<div class="kpStep"><b>3</b> '+(hi?'पैसे':'Payment')+'</div><div class="grid3"><div class="field"><label>'+T('Final Amount')+' ₹</label><input id="d_amt" inputmode="numeric" value="'+(j.pay.amt||c.est||'')+'"></div><div class="field"><label>'+T('Paid Now')+' ₹ (adv '+money(c.adv)+')</label><input id="d_paid" inputmode="numeric"></div>'
        +'<div class="field"><label>Mode</label><select id="d_mode"><option>CASH</option><option>UPI</option><option>CARD</option><option>UDHAAR</option></select></div></div>')
@@ -8921,12 +8919,13 @@ function mmHandover(id){var j=DB.jobs[id];if(!j)return;var hi=LANG==='hi',c=j.c|
     +'<button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';
   window._hoId=id;mmHoUpd(id);}
 function _hoUpd(){if(window._hoId)mmHoUpd(window._hoId);}
-function mmHoUpd(id){var e=document.getElementById('mmChk'),g=document.getElementById('mmGo');if(!e||!g)return;var ok=mmChkOk(id,e.value),ph=!!(window._dlvPh||window._hoSkip),hi=LANG==='hi';
-  e.style.borderColor=ok?'var(--grn)':'';g.disabled=!(ok&&ph);
-  g.innerHTML='🤝 '+(ok&&ph?(hi?'दे दिया — डिलीवर':'HANDED OVER — DELIVER'):(!ok?(hi?'पहले स्टिकर जाँचें':'check the sticker first'):(hi?'पहले फोटो लें':'take the photo first')));}
-function mmDeliver(id){var j=DB.jobs[id];if(!j)return;if(!mmChkOk(id,gv('mmChk'))){toast('⚠ '+(LANG==='hi'?'नंबर मेल नहीं खाता':'number does not match'));return;}
-  if(!window._dlvPh&&!window._hoSkip){toast('📷 '+(LANG==='hi'?'पहले फोटो लें':'take the handover photo first'));return;}
-  j.chk=j.chk||{};j.chk.hand={ts:now(),by:me().name,via:'mobile manager'};j.mm=j.mm||{};j.mm.out={ts:now(),by:me().name,rack:j.tray||''};
+function mmHoUpd(id){var e=document.getElementById('mmChk'),g=document.getElementById('mmGo');if(!g)return;var v=e?(''+e.value).trim():'',ok=v&&mmChkOk(id,v),bad=v&&!ok,ph=!!window._dlvPh,hi=LANG==='hi';
+  if(e)e.style.borderColor=ok?'var(--grn)':(bad?'var(--amb)':'');g.disabled=!ph;
+  g.innerHTML='🤝 '+(ph?(hi?'दे दिया — डिलीवर':'HANDED OVER — DELIVER')+(ok?' ✔':''):(hi?'पहले फोटो लें':'take the photo first'))+(bad?'<br><small>⚠ '+(hi?'नंबर मेल नहीं खाता — फोन जाँच लें':'number does not match — check the phone')+'</small>':'');}
+function mmDeliver(id){var j=DB.jobs[id];if(!j)return;var v=(''+(gv('mmChk')||'')).trim(),ok=v&&mmChkOk(id,v);
+  if(!window._dlvPh){toast('📷 '+(LANG==='hi'?'पहले फोटो लें':'take the handover photo first'));return;}
+  if(v&&!ok&&!confirm((LANG==='hi'?'⚠ लिखा नंबर '+v+' इस फोन ('+id+') से मेल नहीं खाता। फिर भी दें?':'⚠ The number '+v+' does not match this phone ('+id+'). Hand over anyway?')))return;
+  j.chk=j.chk||{};j.chk.hand={ts:now(),by:me().name,via:ok?'photo + sticker':'photo'};j.mm=j.mm||{};j.mm.out={ts:now(),by:me().name,rack:j.tray||''};
   logA(j,'🤝 HANDOVER CHECKED by '+me().name+(j.tray?' (from '+j.tray+')':''),'','');window._hoSkip=0;window._hoId='';
   window._mmAfter=id;deliverJob(id);}
 
@@ -12520,6 +12519,12 @@ function rcamPhoneNo(){var x=RCP.cur;if(x)rcamColl().doc(x.id).update({st:'NO',u
  +'.rcCard{background:var(--panel);color:var(--txt);border-radius:16px;padding:18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}.rcCard b{font-size:17px;display:block;margin:4px 0}'
  +'.rcBig{font-size:46px;line-height:1.1}.rcT{color:var(--dim);font-size:13px;margin:8px 0 12px}.rcSt{font-weight:700;margin:8px 0;color:var(--amb)}.rcCard .bigBtn{margin-top:6px}'
  +'#rcamPh .snapBig,#rcamPh .snapGal{display:block;position:relative;overflow:hidden}#rcamPh .snapBig input,#rcamPh .snapGal input{position:absolute;inset:0;opacity:0}';document.head.appendChild(st);})();
+
+/* ======================================================================================
+   v9.67 — 🤝 HAND-OVER: the PHOTO is the proof, the sticker scan is optional (barcodes don't always read).
+   Reception phones open on 🏠 COUNTER once after this update.
+   ====================================================================================== */
+(function(){var t0=Date.now();(function deskOnce(){try{if(Date.now()-t0>12000)return;if(USER&&role()==='reception'){if(!localStorage.getItem('SSM_WOS_DESK2')){localStorage.setItem('SSM_WOS_DESK2','1');if(curTab!=='DESK'){curTab='DESK';render();}}return;}}catch(e){}setTimeout(deskOnce,700);})();})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
