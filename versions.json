@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.64",
+  "date": "2026-11-30",
+  "notes": "New 🏠 COUNTER front screen for reception: parts asked, phones back from repair, keep in rack, tell customer, hand over, ask customer, one-tap best technician, live lanes In repair / At counter / Ready / Waiting, search+scan, daily jobs; tidy store map / aging panels; walkie pill can be dragged",
+  "hi": "रिसेप्शन के लिए नया 🏠 काउंटर स्क्रीन: पार्ट माँगा, रिपेयर से वापस, रैक में रखें, ग्राहक को बताएँ, ग्राहक को दें, एक टैप में टेक्नीशियन, लाइव लेन; वॉकी बटन खिसका सकते हैं"
+ },
+ {
   "v": "9.63",
   "date": "2026-11-30",
   "notes": "Telegram on weak network: pictures shrunk before sending, bill text goes first if the picture is slow, stuck uploads retried after 60 s",
