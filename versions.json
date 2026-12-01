@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.70",
+  "date": "2026-12-01",
+  "notes": "📷 Photos can not be lost: photos show from the cloud first (after a company switch old photos stayed '…'), every phone checks its photos against the cloud and uploads full copies, the phone's safe copy brings back photos and records the cloud lacks, switching company secures all photos first and returning restores everything. ADMIN → DATA SAFETY shows photos safe / waiting / missing and which phone still holds unsaved photos. Nightly: Telegram-only photos are put back into the cloud, then every company and every photo is copied off-site.",
+  "hi": "📷 फोटो कभी नहीं खोएँगी: फोटो पहले क्लाउड से दिखेगी, हर फोन अपनी फोटो क्लाउड से मिलाकर पूरी कॉपी भेजेगा, फोन की सेफ-कॉपी से गायब फोटो और रिकॉर्ड वापस, कंपनी बदलने से पहले सारी फोटो क्लाउड में सुरक्षित और लौटने पर सब वापस। ADMIN → डेटा सुरक्षा: कितनी फोटो सुरक्षित / बाकी / गायब, किस फोन में बिना-सेव फोटो। हर रात: सिर्फ टेलीग्राम वाली फोटो क्लाउड में, फिर हर कंपनी और हर फोटो की ऑफ-साइट कॉपी।"
+ },
+ {
   "v": "9.69",
   "date": "2026-12-01",
   "notes": "🛡 ADMIN tab: see live which screen every phone / technician is on, their errors, wrong PINs, no internet, unsent work, old version — restart a phone's app or remove its access. 🔑 Change company code + remove all other phones in one step (old code, join codes stop). 🏢 Create a new company with its own code; entering a code opens that company with all its data (a phone holding another company starts clean, old one stays safe). ☰ GO: every screen grouped by process, search any job / bill, recent, pin favourites, Ctrl+K, Alt+1…9, Alt+N new job, Alt+B new bill.",

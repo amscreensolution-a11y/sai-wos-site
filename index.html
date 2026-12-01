@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.68';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.69';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.69</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.70</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.69';
+var APP_VER='9.70';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -13090,6 +13090,158 @@ document.addEventListener('keydown',function(e){try{if(!USER||!DB)return;var k=e
 +'.coSw{display:flex;align-items:center;gap:8px;margin:10px 0}.coSw>div{flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:11px;color:var(--dim)}'
 +'.coSw b{display:block;color:var(--tx);font-size:14px;margin:2px 0}.coSw small{color:var(--dim)}.coSw .coArr{flex:0 0 auto;background:none;border:0;font-size:22px;color:var(--amb)}'
 +'body.light .qsBtn{color:#111}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.70 — 📷 PHOTOS CAN NOT BE LOST
+   (1) a photo is shown from the cloud first (it used to wait for Telegram whenever the phone also knew a
+       Telegram copy — after a company switch every old photo stayed "…").
+   (2) PHOTO GUARD on every phone: each photo this phone holds is checked against the cloud; a missing or
+       smaller cloud copy is replaced by the full one (confirmed by the cloud, then marked safe).
+   (3) the safe copies kept on this phone (company switch / storage moves / Telegram outbox) are used to put
+       back every photo the cloud is missing — for this company AND for any other company on this phone.
+   (4) switching company: every photo of this phone is secured in the cloud first; coming back restores the
+       photos + any record the cloud does not have from this phone's safe copy.
+   (5) 🛡 ADMIN → DATA SAFETY: photos safe / waiting / missing, which phone still holds unsaved photos,
+       one tap "secure all" and "bring back". Nightly (server): photos only in Telegram are put back in the
+       cloud, then everything is copied off-site.
+   ====================================================================================== */
+var PHC={},PHC_T=0;
+function phRenderSoon(){if(PHC_T)return;PHC_T=setTimeout(function(){PHC_T=0;try{if(!(typeof isTyping==='function'&&isTyping(document.activeElement)))render();}catch(e){}},600);}
+function phColl(cid){return FB.db.collection('c_'+(cid||CID())+'_ph');}
+/* (1) cloud first */
+function phCloudGet(id){try{return phColl().doc(id).get().then(function(doc){try{meterAdd('r',1);}catch(e){}
+    var d=doc&&doc.exists?fbClean(doc.data()):null,r=(DB.ph||{})[id]||{id:id};
+    if(d&&phIsData(d.d)){var n=Object.assign({},r,d,{id:id});if(!d.tg&&r.tg){n.tg=r.tg;n.tgm=r.tgm||0;}
+      if(!d.slim){n.cf=now();delete n.slim;}DB.ph=DB.ph||{};DB.ph[id]=n;try{if(IDB_OK)idbPutColl('ph',[id]);}catch(e){}return true;}
+    if(d&&d.tg&&!r.tg){r.tg=d.tg;r.tgm=d.tgm||0;DB.ph[id]=r;}
+    return false;},function(){return false;});}catch(e){return Promise.resolve(false);}}
+imgSrc=(function(prev){return function(v){try{if(phIsRef(v)&&FB.db&&!FB.gate&&!phLocal(v)){var id=v.slice(PHPX.length),r=(DB.ph||{})[id],st=PHC[id];
+    if(r){if(st==='busy')return PH_BLANK;
+      if(!(st>now()-10*6e4)){PHC[id]='busy';phCloudGet(id).then(function(ok){PHC[id]=ok?0:now();if(ok)phRenderSoon();});return PH_BLANK;}}}}catch(e){}
+  return prev(v);};})(imgSrc);
+/* the cloud was just asked by the normal fetch and had no picture: go on to Telegram without asking again (for 2 min) */
+phFetch=(function(prev){return function(ref,cb){var id=String(ref||'').slice(PHPX.length);return prev.call(this,ref,function(v){try{if(!v&&!(PHC[id]>now()-6e5))PHC[id]=now()-8*6e4;}catch(e){}if(cb)cb(v);});};})(phFetch);
+/* our own markers never go to the cloud */
+cwDoc=(function(prev){return function(coll,id){var o=prev.apply(this,arguments);try{if(o&&coll==='ph'){delete o.cf;delete o.cfl;}}catch(e){}return o;};})(cwDoc);
+
+/* (2) PHOTO GUARD */
+var PG={busy:0,last:0,up:0,err:''};
+function pgLocal(){var ph=DB.ph||{};return Object.keys(ph).filter(function(k){var r=ph[k];return r&&phIsData(r.d)&&!r.slim&&!r.cf;});}
+function pgOne(id,cid){var r=(DB.ph||{})[id];if(!r||!phIsData(r.d)||!FB.db||FB.gate||FB.mode==='phone')return Promise.resolve(0);
+  return phColl(cid).doc(id).get().then(function(doc){try{meterAdd('r',1);}catch(e){}var c=doc&&doc.exists?doc.data():null;
+    if(c&&phIsData(c.d)&&!c.slim&&c.d.length>=Math.min(r.d.length*0.6,600000)){r.cf=now();if(c.tg&&!r.tg){r.tg=c.tg;r.tgm=c.tgm||0;}try{if(IDB_OK)idbPutColl('ph',[id]);}catch(e){}return 0;}
+    return phShrink(r.d,700000).then(function(d){var o={id:id,d:d,ts:r.ts||now(),by:r.by||'',dev:r.dev||DEV,up:now()},tg=r.tg||(c&&c.tg);if(tg){o.tg=tg;o.tgm=r.tgm||(c&&c.tgm)||0;}
+      var s=supv();if(s)o.sup=s;
+      return phColl(cid).doc(id).set(o,{merge:true}).then(function(){try{meterAdd('w',1);}catch(e){}r.d=d;r.cf=now();delete r.cs;delete r.loc;delete r.slim;PG.up++;
+        try{if(IDB_OK)idbPutColl('ph',[id]);}catch(e){}return 1;});});},function(e){PG.err=String((e&&e.message)||e||'').slice(0,80);return 0;});}
+function pgTick(n){if(PG.busy||!DB||!FB.db||FB.gate||FB.mode==='phone'||window._coWipe)return Promise.resolve(0);
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(0);
+  var L=pgLocal();if(!L.length)return Promise.resolve(0);PG.busy=1;var ids=L.slice(0,n||6),k=0;
+  return Promise.all(ids.map(function(id){return pgOne(id).then(function(x){k+=x;});})).then(function(){PG.busy=0;PG.last=now();return k;},function(){PG.busy=0;return k;});}
+setInterval(function(){pgTick();},45000);setTimeout(function(){pgTick();},20000);
+/* every new photo goes up at once (not only through the normal queue) */
+phSave=(function(prev){return function(d,by){var r=prev.apply(this,arguments);try{if(phIsRef(r)){var id=r.slice(PHPX.length);setTimeout(function(){pgOne(id).catch(function(){});},4000);}}catch(e){}return r;};})(phSave);
+/* a photo pulled back from Telegram is secured too */
+phTgLoad=(function(prev){return function(rid){return prev.apply(this,arguments).then(function(d){try{var r=DB.ph[rid];if(r)delete r.cf;setTimeout(function(){pgOne(rid).catch(function(){});},1500);}catch(e){}return d;});};})(phTgLoad);
+
+/* (3) the safe copies on this phone */
+function legKeys(){return legDb().then(function(db){return new Promise(function(ok){try{var g=db.transaction('kv').objectStore('kv').getAllKeys();g.onsuccess=function(){ok(g.result||[]);};g.onerror=function(){ok([]);};}catch(e){ok([]);}});},function(){return [];});}
+function legGet(k){return legDb().then(function(db){return new Promise(function(ok){try{var g=db.transaction('kv').objectStore('kv').get(k);g.onsuccess=function(){ok(g.result);};g.onerror=function(){ok(null);};}catch(e){ok(null);}});},function(){return null;});}
+var PHREF_RE=/ph:(PH-[a-z0-9]+-[a-z0-9]+)/g;
+function phRefsIn(o){var S={},m;try{var s=JSON.stringify(o||{});PHREF_RE.lastIndex=0;while((m=PHREF_RE.exec(s)))S[m[1]]=1;}catch(e){}return S;}
+function phRefsAll(){var S={};['jobs','sale','stock','reg','items','prod'].forEach(function(c){Object.assign(S,phRefsIn(DB[c]));});return S;}
+function phMissing(){var R=phRefsAll(),ph=DB.ph||{};return Object.keys(R).filter(function(id){var r=ph[id];return !(r&&phIsData(r.d)&&!r.slim);});}
+var RESC={on:0,last:null,got:0,cloud:0,recs:0};
+function rescDone(){try{return JSON.parse(localStorage.getItem('SSM_WOS_RESCDONE')||'{}')||{};}catch(e){return {};}}
+function rescMark(k,v){var o=rescDone();o[k]=v;try{localStorage.setItem('SSM_WOS_RESCDONE',JSON.stringify(o));}catch(e){}}
+function phRescue(force){if(RESC.on||!DB||window._coWipe)return Promise.resolve(0);if(!FB.db||FB.gate||FB.mode==='phone')return Promise.resolve(0);
+  RESC.on=1;var cid=CID(),refs=phRefsAll(),done=rescDone(),got=0,cl=0,recs=0;
+  return legKeys().then(function(K){K=(K||[]).filter(function(k){return typeof k==='string'&&(/^co_[A-Za-z0-9_-]+@\d+$/.test(k)||/^SSM_WOS_v1@/.test(k)||/^tgq_/.test(k));});
+    var chain=Promise.resolve();
+    K.forEach(function(k){var bc=(k.match(/^co_([A-Za-z0-9_-]+)@/)||[])[1]||'',mine=!bc||bc===cid;
+      if(!force&&done[k]==='ok'&&(!mine||!phMissing().length))return;
+      chain=chain.then(function(){return legGet(k).then(function(v){if(!v)return;try{if(typeof v==='string')v=JSON.parse(v);}catch(e){return;}
+        var P={};   /* id -> {d,meta} */
+        if(Array.isArray(v))v.forEach(function(x){if(x&&x.pids&&x.photos)x.pids.forEach(function(id,i){if(phIsData(x.photos[i]))P[id]={d:x.photos[i]};});});
+        else Object.keys(v.ph||{}).forEach(function(id){var r=v.ph[id];if(r&&phIsData(r.d)&&!r.slim)P[id]={d:r.d,m:{ts:r.ts,by:r.by,dev:r.dev,tg:r.tg,tgm:r.tgm}};});
+        var ids=Object.keys(P),work=Promise.resolve(),allOk=true;
+        if(mine){ids.forEach(function(id){if(!refs[id]&&bc!==cid)return;var r=DB.ph[id];if(r&&phIsData(r.d)&&!r.slim&&r.d.length>=P[id].d.length)return;
+            var n=Object.assign({},r||{},P[id].m||{},{id:id,d:P[id].d});delete n.slim;delete n.cf;DB.ph[id]=n;got++;try{if(IDB_OK)idbPutColl('ph',[id]);}catch(e){}});
+          if(bc===cid&&!Array.isArray(v))work=work.then(function(){return recRestore(v).then(function(n){recs+=n;});});}
+        else{/* another company's photos: straight into that company's cloud, never shown here */
+          ids.forEach(function(id){work=work.then(function(){return phColl(bc).doc(id).get().then(function(doc){var c=doc&&doc.exists?doc.data():null;
+              if(c&&phIsData(c.d))return;var o=Object.assign({},P[id].m||{},{id:id,d:P[id].d,up:now(),rsc:now()});Object.keys(o).forEach(function(x){if(o[x]===undefined)delete o[x];});
+              return phShrink(o.d,700000).then(function(d){o.d=d;return phColl(bc).doc(id).set(o,{merge:true}).then(function(){cl++;});});},function(){allOk=false;});});});}
+        return work.then(function(){if(allOk)rescMark(k,'ok');});});});});
+    return chain;})
+  .then(function(){RESC.on=0;RESC.last=now();RESC.got+=got;RESC.cloud+=cl;RESC.recs+=recs;
+    if(got){DB.audit.push({ts:now(),by:'system',jid:'—',a:'📷 '+got+' photos put back from this phone\'s safe copy',f:'',t:''});try{persist([]);}catch(e){}pgTick(12);phRenderSoon();}
+    return got+cl;},function(){RESC.on=0;return got+cl;});}
+/* records of this company that the cloud does not have (checked one by one) come back from the safe copy */
+function recRestore(v){var cols=['jobs','sale','party','pay','prod','items','stock','subs','reg','msg'],cand=[],n=0;
+  cols.forEach(function(c){var src=v[c];if(!src||typeof src!=='object'||Array.isArray(src))return;DB[c]=DB[c]||{};
+    Object.keys(src).forEach(function(id){if(!DB[c][id]&&src[id]&&typeof src[id]==='object'&&src[id].arch!==2)cand.push([c,id]);});});
+  cand=cand.slice(0,80);var chain=Promise.resolve();
+  cand.forEach(function(x){chain=chain.then(function(){var c=x[0],id=x[1];return FB.db.collection('c_'+CID()+'_'+c).doc(id).get().then(function(doc){try{meterAdd('r',1);}catch(e){}
+      if(doc&&doc.exists)return;if(DB[c][id])return;var rec=JSON.parse(JSON.stringify(v[c][id]));
+      if(c==='jobs'){DB.jobs[id]=migrate(rec);fbPush([id]);try{idbPut([id]);}catch(e){}}else{DB[c][id]=rec;cw(c,[id]);try{if(IDB_OK)idbPutColl(c,[id]);}catch(e){}}
+      n++;},function(){});});});
+  return chain.then(function(){if(n){DB.audit.push({ts:now(),by:'system',jid:'—',a:'🛟 '+n+' records put back from this phone\'s safe copy',f:'',t:''});try{persist([]);render();}catch(e){}}return n;});}
+/* when: soon after the shop's data has arrived, then twice a day */
+(function rescTick(k){try{if(DB&&FB.db&&!FB.gate&&FB.metaReady&&FB.lastIn&&USER!==undefined){phRescue().then(function(){setTimeout(function(){rescTick(0);},12*36e5);});return;}}catch(e){}
+  setTimeout(function(){rescTick(k+1);},k<40?15000:60000);})(0);
+
+/* (4) company switch: secure every photo first */
+ccSwitchGo=(function(prev){return function(force){var hi=LANG==='hi',S=window._ccSw;if(!S)return;var n=0;try{n=outCount();}catch(e){}
+  if(force===2||n||window._pgOkFor===S.c)return prev.apply(this,arguments);
+  var L=pgLocal().length;if(!L||!FB.db||FB.gate){window._pgOkFor=S.c;return prev.apply(this,arguments);}
+  var tries=0,last=L;ccMsg('📷 '+(hi?'फोटो क्लाउड में सुरक्षित हो रही हैं… ':'Securing photos in the cloud… ')+L+' '+(hi?'बाकी':'left'));
+  var step=function(){pgTick(10).then(function(){var m=pgLocal().length;if(!m){window._pgOkFor=S.c;ccMsg('✅ '+(hi?'सारी फोटो क्लाउड में सुरक्षित':'All photos are safe in the cloud'));ccSwitchGo(force);return;}
+    if(m<last){last=m;tries=0;}else tries++;ccMsg('📷 '+(hi?'फोटो सुरक्षित हो रही हैं… ':'Securing photos… ')+m+' '+(hi?'बाकी':'left'));
+    if(tries<4){setTimeout(step,1200);return;}
+    ccMsg('⚠ '+m+' '+(hi?'फोटो अभी क्लाउड में नहीं गईं — इंटरनेट चेक करें।':'photos could not reach the cloud yet — check the internet.')
+      +'<br><button class="tab" style="margin-top:8px;color:var(--red)" onclick="ccSwitchGo(2)">'+(hi?'फिर भी बदलें (फोटो इस फोन की कॉपी में रहेंगी और वापस आने पर लौटेंगी)':'Switch anyway (they stay in this phone\'s safe copy and come back when you return)')+'</button>',1);});};
+  step();};})(ccSwitchGo);
+
+/* (5) the owner sees it */
+var PHA={t:0,full:0,thumb:0,miss:0,tg:0,local:0,busy:0,list:[]};
+function phAudit(){if(PHA.busy||!FB.db||FB.gate)return Promise.resolve();PHA.busy=1;var R=phRefsAll(),ids=Object.keys(R),ph=DB.ph||{},res={full:0,thumb:0,miss:0,tg:0,local:0,list:[]},chain=Promise.resolve(),chg=[];
+  var adSet=function(){var el=document.getElementById('dsBody');if(el)el.innerHTML=dsBody();};
+  ids.forEach(function(id,i){chain=chain.then(function(){var r=ph[id];if(r&&r.cf){res.full++;return;}
+    return phColl().doc(id).get().then(function(doc){try{meterAdd('r',1);}catch(e){}var c=doc&&doc.exists?doc.data():null;
+      if(c&&phIsData(c.d)&&!c.slim){res.full++;if(r&&phIsData(r.d)&&c.d.length>=r.d.length*0.6){r.cf=now();chg.push(id);}else if(!r||!phIsData(r.d)){DB.ph[id]=Object.assign({},r||{},fbClean(c),{id:id,cf:now()});chg.push(id);}return;}
+      if(r&&phIsData(r.d)){res.local++;return pgOne(id).then(function(x){if(x){res.local--;res.full++;}});}
+      if(c&&phIsData(c.d)){res.thumb++;return;}
+      var tg=(r&&r.tg)||(c&&c.tg);if(tg){res.tg++;if(r&&!r.tg){r.tg=tg;}if(!r)DB.ph[id]={id:id,tg:tg};}else{res.miss++;res.list.push(id);}},function(){});}).then(function(){if(i%10===9){PHA=Object.assign(PHA,res,{t:now()});adSet();}});});
+  return chain.then(function(){PHA=Object.assign(PHA,res,{t:now(),busy:0});try{if(IDB_OK&&chg.length)idbPutColl('ph',chg);}catch(e){}adSet();},function(){PHA.busy=0;});}
+function dsJobOf(pid){var hit='';['jobs','sale'].some(function(c){return Object.keys(DB[c]||{}).some(function(k){if(JSON.stringify(DB[c][k]).indexOf('ph:'+pid)>=0){hit=k;return true;}return false;});});return hit;}
+function dsBody(){var hi=LANG==='hi',R=phRefsAll(),tot=Object.keys(R).length,loc=pgLocal().length,out=0;try{out=outCount();}catch(e){}
+  var phones=Object.keys(LV.L||{}).map(function(k){return LV.L[k];}).filter(function(d){return d.dev!==DEV&&(+d.phw||0)>0;});
+  var a=PHA.t?('✅ '+PHA.full+' '+(hi?'क्लाउड में पूरी':'full copy in the cloud')+(PHA.local?' · ⏳ '+PHA.local+' '+(hi?'इस फोन से जा रहीं':'going up from this phone'):'')+(PHA.tg?' · 📨 '+PHA.tg+' '+(hi?'सिर्फ टेलीग्राम में (रात में क्लाउड में आएँगी)':'only in Telegram (put in the cloud tonight)'):'')
+      +(PHA.thumb?' · 🔹 '+PHA.thumb+' '+(hi?'छोटी कॉपी':'small copy only'):'')+(PHA.miss?' · <b style="color:var(--red)">❌ '+PHA.miss+' '+(hi?'कहीं नहीं मिलीं':'not found anywhere')+'</b>':'')
+      +' <small>('+fmtT(PHA.t)+')</small>'):(hi?'जाँच के लिए "सभी फोटो जाँचें" दबाएँ':'tap CHECK ALL PHOTOS for the full picture');
+  return '<div class="dsRow"><b>📷 '+tot+' '+(hi?'फोटो रिकॉर्ड में':'photos in records')+'</b><div>'+a+'</div>'
+    +(PHA.miss?'<div class="anDim">'+PHA.list.slice(0,8).map(function(id){var j=dsJobOf(id);return esc(j||id);}).join(', ')+(hi?' — शायद किसी दूसरे फोन में हैं; वह फोन खुलते ही अपने आप क्लाउड में चली जाएँगी।':' — probably still on another phone; they go to the cloud by themselves as soon as that phone opens the app.')+'</div>':'')+'</div>'
+    +'<div class="dsRow"><b>📱 '+(hi?'यह फोन':'This phone')+'</b><div>'+(loc?'⏳ '+loc+' '+(hi?'फोटो क्लाउड में जा रही हैं':'photos going to the cloud'):'✅ '+(hi?'इस फोन की हर फोटो क्लाउड में सुरक्षित':'every photo on this phone is safe in the cloud'))+' · '+(out?'⏳ '+out+' '+(hi?'बदलाव अपलोड बाकी':'changes uploading'):'✅ '+(hi?'सारे रिकॉर्ड क्लाउड में':'all records in the cloud'))+'</div></div>'
+    +(phones.length?'<div class="dsRow"><b>⚠ '+(hi?'दूसरे फोन में बिना-सेव फोटो':'Unsaved photos on other phones')+'</b><div>'+phones.map(function(d){return esc(d.nm||d.mdl||d.dev)+' ('+esc(d.mdl||'')+'): '+d.phw;}).join(' · ')+'</div></div>':'')
+    +(RESC.last?'<div class="dsRow"><b>🛟 '+(hi?'इस फोन की सेफ-कॉपी':'This phone\'s safe copy')+'</b><div>'+(RESC.got+RESC.cloud)+' '+(hi?'फोटो वापस डाली':'photos put back')+(RESC.recs?' · '+RESC.recs+' '+(hi?'रिकॉर्ड':'records'):'')+' <small>('+fmtT(RESC.last)+')</small></div></div>':'')
+    +'<div class="dsRow"><b>🗄 '+(hi?'बैकअप':'Backups')+'</b><div>'+(hi?'हर फोटो: क्लाउड + टेलीग्राम · रोज़ क्लाउड बैकअप · हर रात ऑफ-साइट कॉपी (प्राइवेट) · कंपनी बदलने पर फोन में पूरी कॉपी':'every photo: cloud + Telegram · daily cloud backup · nightly off-site copy (private) · full copy on the phone when switching company')+'</div></div>';}
+function dsPanel(){var hi=LANG==='hi';return '<div class="panel adP dsP"><h2>🛡 '+(hi?'डेटा सुरक्षा':'DATA SAFETY')+'</h2><div id="dsBody">'+dsBody()+'</div>'
+  +'<div class="coBtns"><button class="cb1" onclick="dsCheck()">🔎 '+(hi?'सभी फोटो जाँचें':'CHECK ALL PHOTOS')+'</button><button onclick="dsSecure()">⬆ '+(hi?'अभी सब सुरक्षित करें':'SECURE EVERYTHING NOW')+'</button><button onclick="dsBring()">⬇ '+(hi?'गायब फोटो वापस लाएँ':'BRING MISSING PHOTOS BACK')+'</button></div></div>';}
+function dsCheck(){toast('🔎 '+(LANG==='hi'?'जाँच रहे हैं…':'Checking…'));phAudit().then(function(){toast('✅ '+PHA.full+'/'+Object.keys(phRefsAll()).length);});}
+function dsSecure(){var hi=LANG==='hi';try{cwFlush();}catch(e){}var n=pgLocal().length;toast('⬆ '+n+' '+(hi?'फोटो':'photos'));
+  var loop=function(k){pgTick(10).then(function(){var el=document.getElementById('dsBody');if(el)el.innerHTML=dsBody();if(pgLocal().length&&k<30)setTimeout(function(){loop(k+1);},1000);else toast('✅ '+(hi?'सुरक्षित':'secured'));});};loop(0);}
+function dsBring(){var hi=LANG==='hi';toast('⬇ '+(hi?'वापस ला रहे हैं…':'Bringing back…'));
+  phRescue(1).then(function(n){var M=phMissing(),i=0;M.forEach(function(id){PHC[id]=0;});
+    var step=function(){if(i>=M.length){toast('⬇ '+(n||0)+' + '+(hi?'क्लाउड/टेलीग्राम से':'from cloud / Telegram'));phRenderSoon();var el=document.getElementById('dsBody');if(el)el.innerHTML=dsBody();return;}
+      var id=M[i++];phCloudGet(id).then(function(ok){if(ok)return;var r=DB.ph[id];if(r&&r.tg&&tgToks().length)return phTgLoad(id).catch(function(){});}).then(function(){setTimeout(step,250);});};step();});}
+vAdmin=(function(prev){return function(v){prev.apply(this,arguments);try{if(role()!=='owner')return;var w=v.querySelector('.adW');if(w&&!v.querySelector('.dsP')){var p=v.querySelector('.coP');var h=document.createElement('div');h.innerHTML=dsPanel();
+    if(p)w.insertBefore(h.firstChild,p);else w.appendChild(h.firstChild);}if(!PHA.t&&!PHA.busy)setTimeout(function(){if(curTab==='ADMIN')phAudit();},1500);}catch(e){}};})(vAdmin);
+/* each phone tells the owner how many of its photos are not yet in the cloud */
+lvDoc=(function(prev){return function(){var d=prev.apply(this,arguments);try{d.phw=pgLocal().length;}catch(e){d.phw=0;}return d;};})(lvDoc);
+lvIssues=(function(prev){return function(d){var I=prev.apply(this,arguments);try{if((+d.phw||0)>0&&now()-(+d.up||0)<864e5)I.push(['a','📷 '+d.phw+' '+(LANG==='hi'?'फोटो अभी सिर्फ इस फोन में':'photos only on this phone')]);}catch(e){}return I;};})(lvIssues);
+(function(){try{var s=document.createElement('style');s.textContent='.dsRow{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line2);font-size:12px;line-height:1.55}.dsRow small{color:var(--dim)}'
+  +'@media(max-width:520px){.dsRow{grid-template-columns:1fr;gap:2px}}.dsP{border-color:var(--grn)}';document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
