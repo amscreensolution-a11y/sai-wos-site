@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.69",
+  "date": "2026-12-01",
+  "notes": "🛡 ADMIN tab: see live which screen every phone / technician is on, their errors, wrong PINs, no internet, unsent work, old version — restart a phone's app or remove its access. 🔑 Change company code + remove all other phones in one step (old code, join codes stop). 🏢 Create a new company with its own code; entering a code opens that company with all its data (a phone holding another company starts clean, old one stays safe). ☰ GO: every screen grouped by process, search any job / bill, recent, pin favourites, Ctrl+K, Alt+1…9, Alt+N new job, Alt+B new bill.",
+  "hi": "🛡 एडमिन टैब: हर फोन / टेक्नीशियन अभी किस स्क्रीन पर है, एरर, गलत PIN, इंटरनेट नहीं, बाकी अपलोड, पुराना वर्ज़न — लाइव। फोन का ऐप रीस्टार्ट या एक्सेस हटाएँ। 🔑 कंपनी कोड बदलें + बाकी सभी फोन एक बार में हटाएँ। 🏢 नई कंपनी अपने कोड के साथ; कोड डालते ही वह कंपनी और सारा डेटा। ☰ GO: सारी स्क्रीन प्रोसेस के हिसाब से, किसी भी जॉब / बिल की खोज, हाल के, पसंदीदा आगे, Ctrl+K, Alt+N नया जॉब, Alt+B नया बिल।"
+ },
+ {
   "v": "9.68",
   "date": "2026-11-30",
   "notes": "Phone storage never full (fixes 'exceeded the quota' errors); Telegram only mobile details — new job = photo + receipt, delivery = hand-over photo + receipt, no error / walkie / chat spam; old phones start as 'date not known'; compact technician / mobile manager / counter screens with size S-M-L",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.67';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.68';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.68</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.69</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.68';
+var APP_VER='9.69';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -8664,7 +8664,7 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
     if(curTab==='NEWJOB'||curTab==='SETTINGS'){
       if(curTab==='NEWJOB'){var sw=document.getElementById('sbWrap');if(sw)sw.innerHTML=subsBanner();}
       if(ovlJob)openJob(ovlJob,true);return;}}
-  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,DESK:vDesk,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
+  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,DESK:vDesk,ADMIN:vAdmin,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
   if(f){if(typing)swapKeep(v,f);else f(v);_renderedTab=curTab;} if(ovlJob)openJob(ovlJob,true);}
 function bilDraw(){var v=document.getElementById('view');if(!v)return;var fn=curTab==='BILLER'?vBiller:curTab==='QBILL'?vQuickBill:curTab==='OLDIN'?vOldIn:null;if(!fn)return;
   var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,fn);else fn(v);}
@@ -12633,6 +12633,463 @@ tfArr=(function(prev){return function(j){if(!cmpGet())return prev.apply(this,arg
 +'body.cmpOn #dkV .panel{padding:8px 10px;margin:6px 0}body.cmpOn #dkV .tdR{padding:5px 0}body.cmpOn #dkV .tdR img{width:42px;height:42px}body.cmpOn #dkV .tkB{padding:8px 10px;font-size:12px;min-height:36px}body.cmpOn #dkV .tkB.go{min-width:72px}'
 +'body.cmpOn #dkV .dkSH{margin-bottom:4px}body.cmpOn #dkV .dkIc{flex-basis:28px;height:28px;font-size:15px}body.cmpOn #dkV .dkSH small{display:none}body.cmpOn #dkV .dkFlow a{padding:5px 3px}body.cmpOn #dkV .dkFlow a b{font-size:18px}body.cmpOn #dkV .dkQuick button{padding:7px 3px}';
  document.head.appendChild(st);})();
+
+/* ======================================================================================
+   v9.69 — 🛡 ADMIN + ☰ QUICK GO
+   (1) 📡 LIVE: every phone tells the owner which screen it is on, which job is open, its errors,
+       wrong PINs at login, no internet, unsent work, Telegram waiting, old version — owner sees it live in 🛡 ADMIN.
+       Owner can restart a phone's app or remove its access from there.
+   (2) 🔑 CHANGE COMPANY CODE + remove every other phone in one step (old code, old join codes and the
+       6-digit code stop at once; removed phones keep their unsent work and need the new code / ALLOW).
+   (3) 🏢 NEW COMPANY: name + code → a separate company in the cloud. Any phone: 🔑 Enter company code
+       → that company and all its data. A phone holding another company opens the new one clean
+       (the old company stays safe in its own cloud + a copy on the phone).
+   (4) ☰ QUICK GO: one button (and Ctrl+K) for every screen grouped by process, search any job / bill,
+       recent, pin favourite screens to the front, Alt+1…9, Alt+N new job, Alt+B new bill.
+   ====================================================================================== */
+function lvReload(ms){setTimeout(function(){try{location.reload();}catch(e){}},ms||0);}
+function coSafeId(id){return /^[A-Za-z0-9_-]{1,40}$/.test(String(id||''))?String(id):'';}
+
+/* ---------- (1) 📡 live presence ---------- */
+var LV={sig:'',t:0,tm:0,L:{},unsub:null};
+function lvColl(){return FB.db.collection('c_'+CID()+'_live');}
+function lvErrs(){var l=[];try{l=JSON.parse(localStorage.getItem('SSM_WOS_ERRLOG')||'[]')||[];}catch(e){}var d0=dayStart(),t=l.filter(function(x){return x&&x.t>d0;}),last=t[t.length-1];
+  return {n:t.reduce(function(a,x){return a+(x.n||1);},0),m:last?String(last.m||'').slice(0,160):'',t:last?last.t:0,w:last?String(last.w||'').slice(0,40):''};}
+function lvJob(){try{var id=ovlJob||'';if(!id)return '';var j=DB.jobs[id],c=(j&&j.c)||{};return j?(id+' · '+((c.brand||'')+' '+(c.model||'')).trim()).slice(0,60):String(id).slice(0,20);}catch(e){return '';}}
+function lvLgf(){try{var f=JSON.parse(localStorage.getItem('SSM_WOS_LGF')||'null');if(f&&f.t&&now()-f.t<36e5)return f;}catch(e){}return null;}
+function lvDoc(){var e=lvErrs(),q=0,out=0,ls=0,dv=(DB&&DB.devices&&DB.devices[DEV])||{},who=null,f=lvLgf();
+  try{q=tgQueue().length;}catch(x){}try{out=outCount();}catch(x){}try{if(!LV.lsT||now()-LV.lsT>6e5){LV.ls=Math.round(lsStat().n/52000);LV.lsT=now();}ls=LV.ls||0;}catch(x){}try{who=USER?me():null;}catch(x){}
+  return {dev:DEV,mdl:devModel(),lab:dv.label||'',nm:who?(who.name||''):'',sid:USER||'',role:who?(who.role||''):'',
+    tab:FB.gate?'WAITING':(USER?(curTab||''):'LOGIN'),job:USER?lvJob():'',v:APP_VER,vis:(typeof document!=='undefined'&&document.hidden)?0:1,
+    net:(typeof navigator!=='undefined'&&navigator.onLine===false)?0:1,errN:e.n,err:e.m,errT:e.t,errW:e.w,tgq:q,out:out,ls:ls,
+    lgf:f?f.n:0,lgfW:f?String(f.w||'').slice(0,30):'',lgfT:f?f.t:0,app:window.SaiNative?1:0,up:now()};}
+function lvCan(){try{return !!(DB&&FB.db&&cloudOn()&&FB.mode!=='phone'&&!window._coWipe);}catch(e){return false;}}
+/* a write only when something changed (max one every 6 s) + a heartbeat every 4 min while the app is open */
+function lvPush(force){try{if(!lvCan())return;var d=lvDoc(),sig=[d.sid,d.tab,d.job,d.vis,d.net,d.errN,d.lgf,d.tgq>5?1:0,d.out>10?1:0,d.v].join('|'),t=now();
+  if(!force&&sig===LV.sig&&t-LV.t<(d.vis?240000:900000))return;
+  var gap=force?2000:6000;if(t-LV.t<gap){if(!LV.tm)LV.tm=setTimeout(function(){LV.tm=0;lvPush(force);},gap-(t-LV.t)+50);return;}
+  LV.sig=sig;LV.t=t;try{meterAdd('w',1);}catch(x){}
+  lvColl().doc(DEV).set(d).catch(function(){LV.sig='';});}catch(e){}}
+setInterval(function(){lvPush();},3000);
+try{document.addEventListener('visibilitychange',function(){lvPush(1);});}catch(e){}
+/* wrong PINs at the login screen are an "issue" the owner should see */
+doLogin=(function(prev){return function(){try{var s=selStaff&&(DB.staff||[]).filter(function(x){return x.id===selStaff;})[0],pi=document.getElementById('pinInp');
+    if(s&&s.pin&&pi&&pi.value!==s.pin){var f=lvLgf()||{n:0};f.n=(f.n||0)+1;f.t=now();f.w=s.name||'';localStorage.setItem('SSM_WOS_LGF',JSON.stringify(f));LV.sig='';}}catch(e){}
+  var r=prev.apply(this,arguments);try{if(USER)localStorage.removeItem('SSM_WOS_LGF');}catch(e){}return r;};})(doLogin);
+/* this phone reacts to the owner: access removed / restart asked */
+devEvent=(function(prev){return function(id,was,d,first){try{if(id===DEV&&d)lvSelf(was,d,first);}catch(e){}return prev.apply(this,arguments);};})(devEvent);
+function lvSelf(was,d,first){
+  if(d.st==='PENDING'&&d.rev&&!FB.gate&&!document.getElementById('lvRev')){lvRevoked();return;}
+  var ct=+d.cmdT||0,seen=0;try{seen=+(localStorage.getItem('SSM_WOS_CMDT')||0);}catch(e){}
+  if(d.cmd==='reload'&&ct>seen){try{localStorage.setItem('SSM_WOS_CMDT',''+ct);}catch(e){}
+    if(now()-ct<15*60000){var busy=false;try{busy=(typeof bilBusy==='function'&&bilBusy())||isTyping(document.activeElement);}catch(e){}
+      try{persist([]);}catch(e){}toast('🔄 '+(LANG==='hi'?'मालिक ने ऐप रीस्टार्ट करवाया':'The owner asked to restart the app')+(busy?' · 20s':''));lvReload(busy?20000:1800);}}}
+function lvRevoked(){var hi=LANG==='hi';try{persist([]);}catch(e){}try{sessionStorage.removeItem('SSM_WOS_USER');}catch(e){}
+  try{var o=document.createElement('div');o.id='lvRev';o.style.cssText='position:fixed;inset:0;z-index:9800;background:#0b0e13;color:#cdd6e4;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:monospace';
+    o.innerHTML='<div><div style="font-size:54px">🔒</div><h2 style="color:#ffb300;letter-spacing:.15em;margin:12px 0">'+(hi?'मालिक ने इस फोन का एक्सेस हटा दिया':'ACCESS REMOVED BY THE OWNER')+'</h2><div style="font-size:13px;line-height:1.8;color:#8b97ab">'+(hi?'नया कंपनी कोड / जॉइन कोड डालकर या मालिक के ALLOW करने पर फिर खुलेगा।<br>इस फोन का बिना-भेजा काम सुरक्षित है।':'It opens again with the new company code / a join code, or when the owner taps ALLOW.<br>Unsent work on this phone is kept safe.')+'</div></div>';
+    document.body.appendChild(o);}catch(e){}
+  lvReload(2500);}
+/* owner side */
+function lvListen(){if(LV.unsub||!FB.db||FB.gate)return;try{LV.unsub=lvColl().onSnapshot(function(s){var L={};
+    (s.docs||[]).forEach(function(x){var d=x.data();if(d&&coSafeId(x.id))L[x.id]=Object.assign({},d,{dev:x.id});});LV.L=L;
+    try{meterAdd('r',Math.max(1,s.docChanges?s.docChanges().length:1));}catch(e){}if(curTab==='ADMIN')adDraw();},function(){LV.unsub=null;});}catch(e){LV.unsub=null;}}
+setInterval(function(){try{if(curTab==='ADMIN'&&USER)adDraw();else if(LV.unsub){LV.unsub();LV.unsub=null;}}catch(e){}},15000);
+function lvAgo(t){var s=Math.max(0,Math.round((now()-(+t||0))/1000)),hi=LANG==='hi';if(s<60)return s+'s';if(s<3600)return Math.round(s/60)+'m';if(s<86400)return Math.round(s/3600)+'h';return Math.round(s/86400)+(hi?' दिन':'d');}
+function lvState(d){var a=now()-(+d.up||0);if(d.vis&&a<6*60000)return 'on';if(!d.vis&&a<30*60000)return 'bg';return 'off';}
+function vCmp(a,b){a=String(a||'0').split('.').map(Number);b=String(b||'0').split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x<y?-1:1;}return 0;}
+function lvIssues(d){var hi=LANG==='hi',I=[];
+  if(d.errN>0&&(+d.errT||0)>dayStart())I.push(['r','⚠ '+d.errN+' '+(hi?'एरर आज':(d.errN>1?'errors today':'error today'))]);
+  if(d.lgf>=2&&(+d.lgfT||0)>now()-36e5)I.push(['r','🔐 '+d.lgf+' '+(hi?'गलत PIN':'wrong PINs')+(d.lgfW?' · '+esc(d.lgfW):'')]);
+  if(d.tab==='WAITING')I.push(['a','⏳ '+(hi?'मंज़ूरी / कोड का इंतज़ार':'waiting for approval / code')]);
+  if(d.net===0)I.push(['a','📵 '+(hi?'इंटरनेट नहीं':'no internet')]);
+  if(d.out>10)I.push(['a','☁ '+d.out+' '+(hi?'बदलाव अपलोड बाकी':'changes not uploaded')]);
+  if(d.tgq>5)I.push(['a','📨 '+d.tgq+' '+(hi?'टेलीग्राम में बाकी':'waiting for Telegram')]);
+  if(d.ls>=85)I.push(['a','💾 '+(hi?'स्टोरेज ':'storage ')+d.ls+'%']);
+  if(d.v&&vCmp(d.v,APP_VER)<0)I.push(['a','⬆ v'+esc(d.v)+' '+(hi?'पुराना वर्ज़न':'old version')]);
+  return I;}
+function lvScr(d){var hi=LANG==='hi',t=d.tab||'';
+  var L=t==='LOGIN'?'🔐 '+(hi?'लॉगिन स्क्रीन':'login screen'):t==='WAITING'?'⏳ '+(hi?'जॉइन स्क्रीन':'join screen'):(tabLbl[t]?T(tabLbl[t]):esc(t||'—'));
+  var jid=String(d.job||'').split(' · ')[0];
+  return '<b>'+L+'</b>'+(d.job?' · <span class="adJob"'+(DB.jobs&&DB.jobs[jid]?' onclick="openJob(\''+esc(jid).replace(/[^A-Za-z0-9_-]/g,'')+'\')"':'')+'>🔧 '+esc(d.job)+'</span>':'');}
+var ROLE_NM={owner:['Owner','मालिक'],reception:['Reception','रिसेप्शन'],tech:['Technician','टेक्नीशियन'],stockman:['Stock','स्टॉक'],billing:['Quick Billing','क्विक बिलिंग'],manager:['Mobile Manager','मोबाइल मैनेजर'],odisp:['Original Display','ओरिजिनल डिस्प्ले']};
+function adCard(d){var hi=LANG==='hi',id=coSafeId(d.dev),dv=(DB.devices||{})[id]||{},st=lvState(d),I=lvIssues(d),mine=id===DEV,rn=ROLE_NM[d.role];
+  var who=d.nm?esc(d.nm)+' <small>'+(ROLE_IC[d.role]||'')+' '+(rn?rn[hi?1:0]:esc(d.role||''))+'</small>':'<i>'+(hi?'कोई लॉगिन नहीं':'nobody logged in')+'</i>';
+  return '<div class="adC st_'+st+(I.some(function(x){return x[0]==='r';})?' bad':'')+'">'
+    +'<div class="adH"><span class="adDot"></span><b class="adN">'+who+'</b>'+(mine?'<span class="adMe">'+(hi?'यह फोन':'THIS PHONE')+'</span>':'')
+    +'<span class="adAgo">'+(st==='on'?'LIVE':st==='bg'?(hi?'बैकग्राउंड':'background'):(hi?'ऑफलाइन':'offline'))+' · '+lvAgo(d.up)+'</span></div>'
+    +'<div class="adS">📍 '+lvScr(d)+'</div>'
+    +'<div class="adM">📱 '+esc(dv.label||d.lab||d.mdl||id)+' · v'+esc(d.v||'?')+(d.app?' · 📲 app':' · 🌐 browser')
+      +(dv.st&&dv.st!=='ALLOWED'?' · <b class="adPend">'+(dv.st==='PENDING'?(hi?'एक्सेस नहीं':'NO ACCESS'):esc(dv.st))+'</b>':'')+'</div>'
+    +(I.length?'<div class="adI">'+I.map(function(x){return '<span class="adX '+x[0]+'">'+x[1]+'</span>';}).join('')+'</div>':'')
+    +(d.err&&(+d.errT||0)>dayStart()?'<div class="adE">“'+esc(d.err)+'” <small>'+fmtT(d.errT)+(d.errW?' · '+esc(d.errW):'')+'</small></div>':'')
+    +(mine||!id?'':'<div class="adB"><button onclick="adCmd(\''+id+'\')">🔄 '+(hi?'ऐप रीस्टार्ट':'Restart app')+'</button>'
+      +(dv.st==='ALLOWED'?'<button class="rd" onclick="coRevoke(\''+id+'\')">⛔ '+(hi?'एक्सेस हटाएँ':'Remove access')+'</button>'
+        :(dv.st==='PENDING'?'<button class="gr" onclick="devSetSt(\''+id+'\',\'ALLOWED\')">✓ ALLOW</button>':''))+'</div>')
+    +'</div>';}
+function adDraw(){var hi=LANG==='hi',el=document.getElementById('adList');if(!el)return;
+  var L=Object.keys(LV.L).map(function(k){return LV.L[k];}).filter(function(d){return now()-(+d.up||0)<3*864e5;});
+  var rank=function(d){var I=lvIssues(d),s=lvState(d);return (I.some(function(x){return x[0]==='r';})&&s!=='off'?0:10)+(s==='on'?0:s==='bg'?1:3);};
+  L.sort(function(a,b){return rank(a)-rank(b)||String(a.nm||'~').localeCompare(String(b.nm||'~'));});
+  var on=L.filter(function(d){return lvState(d)==='on';}).length,bg=L.filter(function(d){return lvState(d)==='bg';}).length,off=L.length-on-bg,
+    bad=L.filter(function(d){return lvState(d)!=='off'&&lvIssues(d).some(function(x){return x[0]==='r';});}).length,wait=devPendingList().length;
+  var sm=document.getElementById('adSum');
+  if(sm)sm.innerHTML='<span class="g">● '+on+' '+(hi?'लाइव':'live')+'</span><span class="a">◐ '+bg+' '+(hi?'बैकग्राउंड':'background')+'</span><span class="o">○ '+off+' '+(hi?'ऑफलाइन':'offline')+'</span>'
+    +(bad?'<span class="r">⚠ '+bad+' '+(hi?'में दिक्कत':'with a problem')+'</span>':'')+(wait?'<span class="a">⏳ '+wait+' '+(hi?'इंतज़ार में':'waiting')+'</span>':'');
+  var seen={};L.forEach(function(d){seen[d.dev]=1;});
+  var old=Object.keys(DB.devices||{}).filter(function(k){var d=DB.devices[k];return !seen[k]&&d&&d.st==='ALLOWED'&&coSafeId(k);});
+  el.innerHTML=(L.length?L.map(adCard).join(''):'<div class="anDim">'+(hi?'अभी कोई फोन रिपोर्ट नहीं कर रहा — फोन में ऐप खुलते ही यहाँ दिखेगा।':'No phone is reporting yet — each one shows up here as soon as the app is open on it.')+'</div>')
+    +(old.length?'<details class="adOld"><summary>'+old.length+' '+(hi?'फोन अभी रिपोर्ट नहीं कर रहे (पुराना ऐप या बंद)':'phones not reporting (older app or not opened)')+'</summary>'
+      +old.map(function(k){var d=DB.devices[k];return '<div class="adOr"><b>'+esc(d.label||d.mdl||k)+'</b> · '+esc(d.nm||'—')+' · v'+esc(d.v||'?')+' · '+(hi?'आखिरी बार ':'last seen ')+fmtDT(d.t)
+        +' <button class="rd" onclick="coRevoke(\''+k+'\')">⛔</button></div>';}).join('')+'</details>':'');
+  var w=document.getElementById('adWait');
+  if(w){var P=devPendingList().filter(coSafeId);w.style.display=P.length?'':'none';
+    w.innerHTML=P.length?'<h2>⏳ '+(hi?'जुड़ना चाहते हैं':'WANT TO JOIN')+' ('+P.length+')</h2>'+P.map(function(k){var d=DB.devices[k];
+      return '<div class="adOr"><b>'+esc(d.label||d.mdl||k)+'</b> · '+esc(d.nm||d.first||'—')+' · '+fmtDT(d.req||d.u||d.t)+(d.rev?' · <small>'+(hi?'एक्सेस हटाया गया':'access was removed')+'</small>':'')
+        +' <button class="gr" onclick="devSetSt(\''+k+'\',\'ALLOWED\')">✓ ALLOW</button> <button class="rd" onclick="devSetSt(\''+k+'\',\'BLOCKED\')">🚫</button></div>';}).join(''):'';}}
+function adCmd(id){var hi=LANG==='hi',d=(DB.devices||{})[id]||{},l=LV.L[id]||{};if(!coSafeId(id))return;
+  if(!confirm((hi?'इस फोन का ऐप रीस्टार्ट करें: ':'Restart the app on: ')+(l.nm||d.nm||'')+' · '+(d.label||d.mdl||id)+'?'))return;
+  devWrite(id,{cmd:'reload',cmdT:now()});DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🔄 APP RESTART asked: '+(d.mdl||id),f:'',t:''});
+  toast('🔄 '+(hi?'रीस्टार्ट भेजा':'Restart sent'));}
+function vAdmin(v){var hi=LANG==='hi';if(role()!=='owner'){v.innerHTML='<div class="panel">'+(hi?'सिर्फ मालिक':'Owner only')+'</div>';return;}
+  lvListen();lvPush(1);
+  v.innerHTML='<div class="adW">'
+    +'<div class="panel adP"><h2>🛡 '+(hi?'एडमिन — कौन कहाँ है (लाइव)':'ADMIN — who is where (live)')+'</h2><div id="adSum" class="adSum"></div><div id="adList" class="adList">⏳</div></div>'
+    +'<div class="panel adP" id="adWait" style="display:none"></div>'
+    +coPanel()+'</div>';
+  adDraw();}
+
+/* ---------- (2) 🔑 access: remove one phone / every other phone ---------- */
+function coRevoke(id){var hi=LANG==='hi',d=(DB.devices||{})[id];if(!d||id===DEV||!coSafeId(id))return;
+  if(!confirm('⛔ '+(hi?'एक्सेस हटाएँ: ':'Remove access: ')+(d.label||d.mdl||id)+(d.nm?' ('+d.nm+')':'')+'?\n'+(hi?'वह फोन तुरंत बंद होगा। नया कोड या ALLOW से फिर खुलेगा। उसका डेटा नहीं मिटेगा।':'That phone locks at once and opens again only with a code or ALLOW. Nothing is wiped.')))return;
+  var t=now(),by=me().name;DEV_ALERTED[id+'@0']=1;d.st='PENDING';d.u=t;d.rev=t;d.req=0;d.by=by;devWrite(id,{st:'PENDING',u:t,rev:t,req:0,by:by});
+  DB.audit.push({ts:t,by:by,jid:'—',a:'⛔ ACCESS REMOVED: '+(d.mdl||'')+' ('+id+')',f:'',t:''});metaSave();toast('⛔ '+esc(d.label||d.mdl||id));render();}
+function coRevokeOthers(){var t=now(),by=me().name,n=0;
+  Object.keys(DB.devices||{}).forEach(function(id){var d=DB.devices[id];if(id===DEV||!d||d.st!=='ALLOWED')return;
+    DEV_ALERTED[id+'@0']=1;d.st='PENDING';d.u=t;d.rev=t;d.req=0;d.by=by;devWrite(id,{st:'PENDING',u:t,rev:t,req:0,by:by});n++;});
+  DB.settings.openJoin=0;
+  try{if(FB.db){var c=jcGen(JC.code);JC.code=c;JC.ts=t;JC.by=by;codeDoc().set({code:c,ts:t,by:by,used:(JC.used||[]).slice(-20)}).catch(function(){});}}catch(e){}
+  ccInvRevokeAll();return n;}
+/* every staff join code is remembered, so a code change can stop the ones not used yet */
+fsSet=(function(prev){return function(path,obj,merge){try{if(/^wos_codes\//.test(path)&&obj&&obj.kind==='join'&&!merge&&DB&&DB.settings){
+    var L=(DB.settings.ccInv||[]).filter(function(x){return x&&x.exp>now();});L.push({p:path,exp:+obj.exp||now()+864e5});DB.settings.ccInv=L.slice(-40);try{metaSave();}catch(e){}}}catch(e){}
+  return prev.apply(this,arguments);};})(fsSet);
+function ccInvRevokeAll(){var L=(DB.settings.ccInv||[]).filter(function(x){return x&&x.exp>now()&&/^wos_codes\/[0-9a-f]+$/.test(x.p);});
+  L.forEach(function(x){fsSet(x.p,{revoked:now()},true).catch(function(){});});DB.settings.ccInv=[];return L.length;}
+
+/* ---------- popups ---------- */
+function coPop(html,cls){var o=document.getElementById('coOvl');if(!o){o=document.createElement('div');o.id='coOvl';document.body.appendChild(o);}
+  o.onclick=function(e){if(e.target===o)coClose();};o.innerHTML='<div class="coBox '+(cls||'')+'">'+html+'<button class="bigBtn bGhost" onclick="coClose()">✕ '+(LANG==='hi'?'बंद':'CLOSE')+'</button></div>';
+  setTimeout(function(){var e=o.querySelector('input');if(e)try{e.focus();}catch(x){}},60);}
+function coClose(){var o=document.getElementById('coOvl');if(o)o.remove();}
+function coMsg(t,bad){var e=document.getElementById('coMsg');if(e){e.innerHTML=t;e.className='coMsg'+(bad?' bad':'');}else toast(t);}
+function coCodeOk(c){return c.length>=6&&!/^(.)\1+$/.test(c)&&['123456','1234567','12345678','000000','111111','654321','ABCDEF','QWERTY','PASSWORD'].indexOf(c)<0;}
+
+/* ---------- company panel (ADMIN tab + Settings) ---------- */
+function coPanel(){var hi=LANG==='hi',S=DB.settings||{},cf=fbCfg(),set=!!S.ccH,M=(S.coMade||[]).slice(-6).reverse();
+  return '<div class="panel adP coP"><h2>🏢 '+(hi?'कंपनी':'COMPANY')+'</h2>'
+    +'<div class="coRowI"><b>'+esc(S.shop||cf.cname||'—')+'</b> <small>· ID '+esc(CID())+'</small> · '+(set?'<span style="color:var(--grn)">🔑 '+(hi?'कोड सेट':'code set')+' '+fmtD(+S.ccSetAt||0)+'</span>':'<span style="color:var(--red)">🔑 '+(hi?'कोड सेट नहीं':'no code yet')+'</span>')+'</div>'
+    +'<div class="coBtns">'
+    +'<button class="cb1" onclick="coCodePop()">🔑 '+(set?(hi?'कोड बदलें / फोन हटाएँ':'CHANGE CODE / REMOVE PHONES'):(hi?'कंपनी कोड सेट करें':'SET COMPANY CODE'))+'</button>'
+    +'<button onclick="coNewPop()">🏢 '+(hi?'नई कंपनी बनाएँ':'NEW COMPANY')+'</button>'
+    +'<button onclick="ccPop()">🔁 '+(hi?'दूसरी कंपनी खोलें (कोड)':'OPEN ANOTHER COMPANY (code)')+'</button>'
+    +'<button onclick="cfFind()">🔎 '+(hi?'मेरा डेटा कहाँ है?':'WHERE IS MY DATA?')+'</button>'
+    +'<button onclick="curTab=\'STAFF\';render()">📲 '+(hi?'स्टाफ को जॉइन कोड':'JOIN CODE FOR STAFF')+'</button></div>'
+    +(M.length?'<div class="coMade">'+(hi?'यहाँ से बनी कंपनियाँ':'Companies made here')+': '+M.map(function(m){return '<span>'+esc(m.cname)+' <small>'+esc(m.cid)+' · '+fmtD(m.t)+'</small></span>';}).join('')+'</div>':'')
+    +'<div class="anDim">'+(hi?'किसी भी फोन पर 🔑 कंपनी कोड डालें → वह कंपनी और उसका सारा डेटा। कोड बदलते ही पुराना कोड बंद।':'Any phone: 🔑 Enter company code → that company with all its data. Changing the code stops the old one at once.')+'</div></div>';}
+/* Settings / Staff: the code row now opens the same tools */
+ccRow=function(){var hi=LANG==='hi',S=DB.settings||{},set=!!S.ccH;return '<div class="ccRow"><b>🔑 '+(hi?'कंपनी कोड (रिकवरी)':'COMPANY CODE (recovery)')+'</b> '
+  +(set?'<span style="color:var(--grn)">✔ '+(hi?'सेट है':'set')+' · '+fmtD(+S.ccSetAt||now())+'</span>':'<span style="color:var(--red)">✘ '+(hi?'सेट नहीं':'not set')+'</span>')
+  +'<div class="anDim">'+(hi?'किसी भी फोन पर यह कोड डालते ही कंपनी और सारा डेटा वापस — फोन खो जाए, ऐप दोबारा डले, कुछ भी हो।':'Type this code on any phone and the company + all data come back — lost phone, reinstall, anything.')+'</div>'
+  +(role()==='owner'?'<button class="tab" onclick="coCodePop()">🔑 '+(set?(hi?'कोड बदलें / फोन हटाएँ':'CHANGE CODE / REMOVE PHONES'):(hi?'कंपनी कोड सेट करें':'SET COMPANY CODE'))+'</button> <button class="tab" onclick="coNewPop()">🏢 '+(hi?'नई कंपनी':'NEW COMPANY')+'</button> <button class="tab" onclick="curTab=\'ADMIN\';render()">🛡 ADMIN</button>':'')+'</div>';};
+
+/* ---------- 🔑 change company code ---------- */
+function coCodePop(){var hi=LANG==='hi';if(!USER||role()!=='owner'){toast('⚠ '+(hi?'सिर्फ मालिक':'owner only'));return;}if(!FB.db||FB.gate){cloudConnPop();return;}
+  var n=Object.keys(DB.devices||{}).filter(function(k){return k!==DEV&&DB.devices[k]&&DB.devices[k].st==='ALLOWED';}).length,set=!!(DB.settings||{}).ccH;
+  coPop('<h3>🔑 '+(set?(hi?'कंपनी कोड बदलें':'CHANGE COMPANY CODE'):(hi?'कंपनी कोड सेट करें':'SET COMPANY CODE'))+'</h3>'
+    +'<div class="pdim">'+(set?(hi?'सेव करते ही पुराना कोड काम करना बंद कर देगा।':'The old code stops working the moment you save.'):(hi?'इस कोड से किसी भी फोन पर कंपनी और सारा डेटा खुलेगा।':'This code opens the company and all its data on any phone.'))+'</div>'
+    +'<label>'+(hi?'नया कोड (कम से कम 6 अक्षर/अंक)':'New code (at least 6 letters / digits)')+'</label><input id="coC1" autocomplete="off" autocapitalize="characters" spellcheck="false">'
+    +'<label>'+(hi?'वही कोड दोबारा':'Same code again')+'</label><input id="coC2" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key===\'Enter\')coCodeSave()">'
+    +(n?'<label class="coChk"><input type="checkbox" id="coRev" checked> <span>⛔ '+(hi?'बाकी सभी '+n+' फोन से एक्सेस हटाएँ — वे नया कोड / जॉइन कोड डालकर या आपके ALLOW करने पर ही खुलेंगे':'Remove access from the other '+n+' phones — they open again only with the new code / a join code, or when you tap ALLOW')+'</span></label>':'')
+    +'<button class="bigBtn bAccept" onclick="coCodeSave()">✔ '+(hi?'नया कोड सेव करें':'SAVE NEW CODE')+'</button><div id="coMsg" class="coMsg"></div>'
+    +'<div class="anDim">'+(hi?'हटाए गए फोन का बिना-भेजा काम उन्हीं में सुरक्षित रहता है और दोबारा अनुमति मिलते ही अपलोड हो जाता है। 6 अंकों का जॉइन कोड और पुराने स्टाफ जॉइन कोड भी बदल जाएँगे। जिसे मालिक का PIN पता है वह फिर भी खोल सकता है — ज़रूरत हो तो PIN भी बदलें।':'Removed phones keep their unsent work and upload it once you let them back. The 6-digit join code and unused staff join codes are replaced too. Anyone who knows the owner PIN can still open — change the PIN too if needed.')+'</div>','coW');}
+function coCodeSave(){var hi=LANG==='hi',c=ccNorm(gv('coC1')),c2=ccNorm(gv('coC2')),rb=document.getElementById('coRev'),rev=!!(rb&&rb.checked);
+  if(!coCodeOk(c)){coMsg('⚠ '+(hi?'कम से कम 6 अक्षर/अंक, आसान कोड नहीं (123456 / 111111)':'at least 6 letters / digits, not an easy one (123456 / 111111)'),1);return;}
+  if(c!==c2){coMsg('⚠ '+(hi?'दोनों कोड अलग हैं':'the two codes do not match'),1);return;}
+  var go=function(){coCodeApply(c,rev);};
+  if(rev){if(ownerPins().length)pinGate(hi?'सभी फोन से एक्सेस हटाना':'Remove access from all other phones',go);
+    else if(confirm(hi?'सभी दूसरे फोन से एक्सेस हटाएँ?':'Remove access from all other phones?'))go();}else go();}
+function coCodeApply(c,rev){var hi=LANG==='hi',h=ccHash(c),old=(DB.settings||{}).ccH;
+  if(!document.getElementById('coMsg'))coCodePop();coMsg('⏳ '+(hi?'सेव हो रहा है…':'Saving…'));
+  fsGet('wos_codes/'+h).then(function(x){if(x&&!x.revoked&&x.cid&&x.cid!==CID())throw {used:1};
+      var cf=fbCfg();return fsSet('wos_codes/'+h,{kind:'company',cid:CID(),cname:cf.cname||DB.settings.shop||'',proj:ccCfg().projectId,by:me().name,up:now()});})
+    .then(function(){if(old&&old!==h)fsSet('wos_codes/'+old,{revoked:now()},true).catch(function(){});
+      DB.settings.ccH=h;DB.settings.ccSetAt=now();var n=rev?coRevokeOthers():0;
+      DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🔑 COMPANY CODE '+(old?'CHANGED':'SET')+(rev?' · access removed from '+n+' phones':''),f:'',t:''});
+      metaSave();try{vaultSave(1);}catch(e){}
+      coPop('<h3 style="color:var(--grn)">✅ '+(hi?'नया कंपनी कोड सेव':'NEW COMPANY CODE SAVED')+'</h3><div class="coBig">'+esc(c)+'</div>'
+        +'<div class="pdim">'+(hi?'इसे लिखकर रखें। पुराना कोड अब काम नहीं करेगा।':'Write it down. The old code no longer works.')+'</div>'
+        +(rev?'<div class="coOk">⛔ '+n+' '+(hi?'फोन से एक्सेस हटाया — 6 अंकों का जॉइन कोड भी बदला':'phones removed — the 6-digit join code changed too')+'</div>':'')
+        +'<div class="anDim">'+(hi?'किसी को वापस जोड़ना: 🛡 ADMIN में ✓ ALLOW, या स्टाफ टैब से उसे जॉइन कोड भेजें।':'To let someone back: ✓ ALLOW in 🛡 ADMIN, or send them a join code from the STAFF tab.')+'</div>','coW');
+      render();})
+    .catch(function(e){coMsg('⚠ '+(e&&e.used?(hi?'यह कोड दूसरी कंपनी में इस्तेमाल हो रहा है — दूसरा चुनें':'this code is used by another company — choose another'):(hi?'सेव नहीं हुआ — इंटरनेट चेक करें':'not saved — check the internet')),1);});}
+
+/* ---------- (3) 🏢 new company ---------- */
+function coNewPop(){var hi=LANG==='hi';if(!USER||role()!=='owner'){toast('⚠ '+(hi?'सिर्फ मालिक':'owner only'));return;}
+  coPop('<h3>🏢 '+(hi?'नई कंपनी बनाएँ':'CREATE A NEW COMPANY')+'</h3>'
+    +'<div class="pdim">'+(hi?'अलग दुकान / ब्रांच के लिए — उसका डेटा, स्टाफ और सेटिंग्स इस कंपनी से बिल्कुल अलग रहेंगे।':'For another shop / branch — its data, staff and settings stay completely separate from this company.')+'</div>'
+    +'<label>'+(hi?'कंपनी / दुकान का नाम':'Company / shop name')+'</label><input id="coN" maxlength="40" autocomplete="off">'
+    +'<label>'+(hi?'उसका कंपनी कोड (कम से कम 6 अक्षर/अंक)':'Its company code (at least 6 letters / digits)')+'</label><input id="coK1" autocomplete="off" autocapitalize="characters" spellcheck="false">'
+    +'<label>'+(hi?'वही कोड दोबारा':'Same code again')+'</label><input id="coK2" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key===\'Enter\')coCreate()">'
+    +'<button class="bigBtn bAccept" onclick="coCreate()">✔ '+(hi?'कंपनी बनाएँ':'CREATE COMPANY')+'</button><div id="coMsg" class="coMsg"></div>','coW');}
+function coGenCid(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=A.charAt(Math.floor(Math.random()*A.length));return s;}
+function coCreate(){var hi=LANG==='hi',nm=String(gv('coN')||'').replace(/\s+/g,' ').trim().slice(0,40),c=ccNorm(gv('coK1')),c2=ccNorm(gv('coK2'));
+  if(nm.length<2){coMsg('⚠ '+(hi?'नाम लिखें':'type the name'),1);return;}
+  if(!coCodeOk(c)){coMsg('⚠ '+(hi?'कम से कम 6 अक्षर/अंक, आसान कोड नहीं':'at least 6 letters / digits, not an easy one'),1);return;}
+  if(c!==c2){coMsg('⚠ '+(hi?'दोनों कोड अलग हैं':'the two codes do not match'),1);return;}
+  var h=ccHash(c),tries=0;coMsg('⏳ '+(hi?'बना रहे हैं…':'Creating…'));
+  var pick=function(){var cid=coGenCid();return fsGet('c_'+cid+'_meta/main').then(function(x){if(x){if(++tries>5)throw new Error('id');return pick();}return cid;});};
+  fsGet('wos_codes/'+h).then(function(x){if(x&&!x.revoked)throw {used:1};return pick();})
+    .then(function(cid){return fsSet('wos_codes/'+h,{kind:'company',cid:cid,cname:nm,proj:ccCfg().projectId,by:me().name,from:CID(),nw:1,up:now()}).then(function(){return cid;});})
+    .then(function(cid){DB.settings.coMade=(DB.settings.coMade||[]).concat([{cid:cid,cname:nm,t:now()}]).slice(-20);
+      try{var L=JSON.parse(localStorage.getItem('SSM_WOS_COS')||'[]')||[];L.push({cid:cid,cname:nm,ts:now()});localStorage.setItem('SSM_WOS_COS',JSON.stringify(L));}catch(e){}
+      DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🏢 NEW COMPANY created: '+nm+' ('+cid+')',f:'',t:''});metaSave();
+      window._coNewCode=c;
+      var msg=nm+' — SAI Workshop OS\n'+(hi?'कंपनी कोड':'Company code')+': '+c+'\n1) '+(hi?'ऐप खोलें':'Open the app')+': '+joinLink()+'\n2) 🔑 '+(hi?'"कंपनी कोड डालें" दबाएँ':'tap "Enter company code"')+'\n3) '+(hi?'यह कोड डालें — हो गया':'type this code — done');
+      coPop('<h3 style="color:var(--grn)">✅ '+esc(nm)+' '+(hi?'बन गई':'created')+'</h3><div class="pdim">'+(hi?'कंपनी कोड':'Company code')+'</div><div class="coBig">'+esc(c)+'</div>'
+        +'<div class="anDim">'+(hi?'उस दुकान के फोन पर: ऐप खोलें → 🔑 कंपनी कोड डालें → यह कोड। पहला फोन उसका मालिक फोन बनेगा; इस कोड वाले हर फोन पर उसका सारा डेटा आएगा।':'On that shop\'s phone: open the app → 🔑 Enter company code → this code. The first phone becomes its owner phone; every phone with this code gets all its data.')+'</div>'
+        +'<a class="bigBtn bAccept coWa" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">💬 '+(hi?'व्हाट्सऐप पर भेजें':'SEND ON WHATSAPP')+'</a>'
+        +'<button class="bigBtn bGhost" onclick="coClose();ccGo(window._coNewCode||\'\')">📲 '+(hi?'इसी फोन पर खोलें':'OPEN IT ON THIS PHONE')+'</button>','coW');})
+    .catch(function(e){coMsg('⚠ '+(e&&e.used?(hi?'यह कोड पहले से इस्तेमाल में है — दूसरा चुनें':'this code is already in use — choose another'):(hi?'नहीं बनी — इंटरनेट चेक करें':'not created — check the internet')),1);});}
+
+/* ---------- 🔑 enter a code: a proper box instead of a browser prompt ---------- */
+function ccPop(){var hi=LANG==='hi',o=document.getElementById('ccOvl');if(!o){o=document.createElement('div');o.id='ccOvl';document.body.appendChild(o);}
+  o.innerHTML='<div class="ccBox"><h3>🔑 '+(hi?'कंपनी कोड / जॉइन कोड':'COMPANY CODE / JOIN CODE')+'</h3>'
+    +'<div class="pdim">'+(hi?'कोड डालें — वह कंपनी और उसका सारा डेटा इस फोन पर खुल जाएगा।':'Type the code — that company and all its data open on this phone.')+'</div>'
+    +'<input id="ccIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••••" onkeydown="if(event.key===\'Enter\')ccGo(this.value)">'
+    +'<button class="bigBtn bAccept" onclick="ccGo(gv(\'ccIn\'))">✔ '+(hi?'खोलें':'OPEN')+'</button><div id="ccMsg" class="coMsg"></div>'
+    +'<button class="bigBtn bGhost" onclick="ccClose()">✕ '+(hi?'बंद':'CLOSE')+'</button></div>';
+  setTimeout(function(){var e=document.getElementById('ccIn');if(e)try{e.focus();}catch(x){}},60);}
+function ccClose(){var o=document.getElementById('ccOvl');if(o)o.remove();}
+function ccMsg(t,bad){var e=document.getElementById('ccMsg');if(e){e.innerHTML=t;e.className='coMsg'+(bad?' bad':'');}else toast(t);}
+ccBtn=function(){return '<button class="bigBtn ccBtn" onclick="ccPop()">🔑 '+(LANG==='hi'?'कंपनी कोड / जॉइन कोड डालें':'ENTER COMPANY CODE / JOIN CODE')+'</button>';};
+setInterval(function(){try{var b=document.querySelector('#ccLogin button');if(b&&!b._cc){b._cc=1;b.setAttribute('onclick','ccPop()');}}catch(e){}},1500);
+/* too many wrong codes → 15 minutes pause (kept from v9.53) */
+function ccFails(){try{return JSON.parse(localStorage.getItem('SSM_WOS_CCFAIL')||'[]').filter(function(t){return t>now()-15*6e4;});}catch(e){return [];}}
+function ccLocked(){if(ccFails().length<5)return false;ccMsg('🔒 '+(LANG==='hi'?'बहुत बार गलत कोड — 15 मिनट बाद कोशिश करें':'Too many wrong codes — try again in 15 minutes'),1);return true;}
+function ccFailAdd(){try{var f=ccFails();f.push(now());localStorage.setItem('SSM_WOS_CCFAIL',JSON.stringify(f.slice(-10)));}catch(e){}}
+ccEnter=function(){if(ccLocked())return;var hi=LANG==='hi',c=prompt(hi?'🔑 कंपनी कोड या जॉइन कोड डालें:':'🔑 Enter the company code or join code:','');if(c===null)return;ccGo(c);};
+/* this phone is a working member of another company (or holds its records) */
+function ccHasData(){try{var n=Object.keys(DB.jobs||{}).length+Object.keys(DB.sale||{}).length+Object.keys(DB.prod||{}).length+Object.keys(DB.party||{}).length;if(n)return true;
+  var m=(DB.devices||{})[DEV];return !!(m&&m.st==='ALLOWED'&&m.via!=='local'&&cloudOn()&&FB.db&&!FB.gate);}catch(e){return false;}}
+function ccGo(raw){var hi=LANG==='hi',c=ccNorm(raw);if(ccLocked())return;if(c.length<4){ccMsg('⚠ '+(hi?'कोड छोटा है':'code too short'),1);return;}
+  if(!document.getElementById('ccOvl')&&typeof document!=='undefined'&&document.body&&document.body.appendChild&&!window._ccNoPop)try{ccPop();var ci=document.getElementById('ccIn');if(ci)ci.value=c;}catch(e){}
+  ccMsg('⏳ '+(hi?'कोड जाँच रहे हैं…':'Checking the code…'));
+  fsGet('wos_codes/'+ccHash(c)).then(function(d){
+    if(!d||d.revoked||!d.cid){if(document.getElementById('ccMsg'))ccFailAdd();ccMsg('⚠ '+(hi?'कोड गलत है या बदल दिया गया है':'wrong code, or it was changed'),1);return;}
+    if(d.kind==='join'){if((+d.exp||0)<now()){ccMsg('⚠ '+(hi?'कोड की मियाद खत्म — मालिक से नया कोड लें':'code expired — ask the owner for a new one'),1);return;}
+      if(d.used&&d.used!==DEV){ccMsg('⚠ '+(hi?'यह कोड दूसरे फोन पर इस्तेमाल हो चुका':'code already used on another phone'),1);return;}}
+    if(!coSafeId(d.cid)){ccMsg('⚠ '+(hi?'कोड गलत है':'wrong code'),1);return;}
+    var other=d.cid!==CID();
+    if(other&&ccHasData()){ccSwitchAsk(d,c);return;}
+    return ccJoin(d,c,other?'fresh':'');})
+  .catch(function(e){ccMsg('⚠ '+(hi?'इंटरनेट चेक करें':'check the internet')+' ('+esc(e&&e.message||'')+')',1);});}
+function ccSwitchAsk(d,c){var hi=LANG==='hi',cur=(DB.settings&&DB.settings.shop)||fbCfg().cname||CID(),nj=Object.keys(DB.jobs||{}).length,ns=Object.keys(DB.sale||{}).length,o=document.getElementById('ccOvl');
+  if(!o){o=document.createElement('div');o.id='ccOvl';document.body.appendChild(o);}
+  window._ccSw={d:d,c:c};
+  o.innerHTML='<div class="ccBox"><h3>🔁 '+(hi?'कंपनी बदलें?':'SWITCH COMPANY?')+'</h3>'
+    +'<div class="coSw"><div>'+(hi?'अभी इस फोन पर':'This phone now has')+'<b>'+esc(cur)+'</b><small>🔧 '+nj+' · 🧾 '+ns+'</small></div><div class="coArr">→</div><div>'+(hi?'खोलना है':'Open')+'<b>'+esc(d.cname||d.cid)+'</b><small>ID '+esc(d.cid)+'</small></div></div>'
+    +'<div class="pdim" style="line-height:1.7">'+(hi?'यह फोन '+esc(d.cname||d.cid)+' के लिए साफ़ शुरू होगा और उसका सारा डेटा क्लाउड से आएगा। <b>'+esc(cur)+'</b> का डेटा उसके क्लाउड में सुरक्षित रहता है (और एक कॉपी इस फोन में) — उसका कंपनी कोड डालकर कभी भी वापस।':'This phone starts clean for '+esc(d.cname||d.cid)+' and all its data comes from the cloud. <b>'+esc(cur)+'</b> stays safe in its own cloud (plus a copy on this phone) — its company code brings it back any time.')+'</div>'
+    +'<button class="bigBtn bAccept" onclick="ccSwitchGo()">✔ '+(hi?'खोलें':'OPEN')+' '+esc(d.cname||d.cid)+'</button><div id="ccMsg" class="coMsg"></div>'
+    +'<button class="bigBtn bGhost" onclick="ccClose()">✕ '+(hi?'रद्द':'CANCEL')+'</button></div>';}
+function ccSwitchGo(force){var hi=LANG==='hi',S=window._ccSw;if(!S)return;var n=0;try{n=outCount();}catch(e){}
+  if(n&&!force){try{cwFlush();}catch(e){}var k=0;ccMsg('⏳ '+n+' '+(hi?'बदलाव अभी अपलोड हो रहे हैं — इंटरनेट चालू रखें…':'changes still uploading — keep the internet on…'));
+    var w=function(){var m=0;try{m=outCount();}catch(e){}if(!m){ccSwitchGo(1);return;}
+      if(++k<16){if(k%4===0)try{cwFlush();}catch(e){}setTimeout(w,1500);return;}
+      ccMsg('⚠ '+m+' '+(hi?'बदलाव अभी अपलोड नहीं हुए। इंटरनेट से जोड़कर दोबारा कोशिश करें।':'changes are not uploaded yet. Connect to the internet and try again.')
+        +'<br><button class="tab" style="margin-top:8px;color:var(--red)" onclick="ccSwitchGo(2)">'+(hi?'फिर भी बदलें (कॉपी इस फोन में रहेगी)':'Switch anyway (a copy stays on this phone)')+'</button>',1);};
+    setTimeout(w,1500);return;}
+  ccMsg('⏳ '+(hi?'कंपनी बदल रहे हैं…':'Switching company…'));
+  try{fbPushMetaNow();}catch(e){}
+  setTimeout(function(){ccJoin(S.d,S.c,'clean');},force===2?200:1200);}
+function ccJoin(d,c,mode){var hi=LANG==='hi',t=now(),mdl='';try{mdl=devModel();}catch(e){}
+  var nm=d.kind==='join'?(d.staffName||''):(hi?'मालिक (कंपनी कोड)':'Owner (company code)');
+  var rec={id:DEV,mdl:mdl,ua:(navigator.userAgent||'').slice(0,60),t:t,v:APP_VER,st:'ALLOWED',via:d.kind==='join'?'joincode':'companycode',u:t,req:t,nm:nm};
+  return fsSet('c_'+d.cid+'_dev/'+DEV,rec,true).then(function(){
+    if(d.kind==='join')fsSet('wos_codes/'+ccHash(c),{used:DEV,usedAt:t},true).catch(function(){});
+    var fin=function(){try{if(mode)cfRemember();}catch(e){}
+      var cf=fbCfg();cf.enabled=1;cf.cid=d.cid;cf.cname=d.cname||(mode?'':cf.cname)||'';if(!cf.config)cf.config=JSON.stringify(DEFAULT_FB);delete cf.jk;lsSet(FBK,JSON.stringify(cf));
+      try{localStorage.removeItem('SSM_WOS_BLOCKED');}catch(e){}
+      if(mode==='clean'){try{localStorage.setItem('SSM_WOS_DEVREC',JSON.stringify(rec));}catch(e){}}
+      else{DB.devices=DB.devices||{};if(mode==='fresh')DB.devices={};DB.devices[DEV]=Object.assign({},mode==='fresh'?{}:(DB.devices[DEV]||{}),rec);try{devStash();}catch(e){}try{syncResetMarks();}catch(e){}}
+      if(d.kind==='join'&&d.staff){try{localStorage.setItem('SSM_WOS_AUTOSTAFF',d.staff);}catch(e){}}
+      try{localStorage.setItem('SSM_WOS_CCJOIN',JSON.stringify({cid:d.cid,h:d.kind==='company'?ccHash(c):'',cname:d.cname||'',kind:d.kind||'',nw:d.nw?1:0}));}catch(e){}
+      if(mode!=='clean'){try{persist([]);}catch(e){}}
+      ccMsg('✔ '+(hi?'कंपनी मिल गई — सारा डेटा आ रहा है':'Company found — bringing all data')+(d.cname?' · '+esc(d.cname):''));lvReload(900);};
+    if(mode==='clean')return coWipe().then(fin,fin);
+    fin();});}
+/* start clean for another company: keep a full copy on this phone, then forget this company's data here */
+persist=(function(prev){return function(){if(window._coWipe)return;return prev.apply(this,arguments);};})(persist);
+function coWipe(){var from=CID(),t=now();FB.gate=true;window._coWipe=1;
+  var keep=function(k,v){try{return legPut(k,v).catch(function(){try{return legPut(k,JSON.stringify(v));}catch(e){return 0;}});}catch(e){return Promise.resolve(0);}};
+  var P=[keep('co_'+from+'@'+t,DB)];try{if(TGQM&&TGQM.length)P.push(keep('tgq_'+from+'@'+t,TGQM));}catch(e){}
+  return Promise.all(P).then(function(){},function(){}).then(function(){
+    try{if(typeof IDB!=='undefined'&&IDB&&IDB.close)IDB.close();}catch(e){}try{IDB_OK=false;}catch(e){}
+    try{if(TGQ_DB&&TGQ_DB.close)TGQ_DB.close();}catch(e){}try{TGQ_DB=null;TGQM=[];}catch(e){}
+    try{indexedDB.deleteDatabase('SSM_WOS_DB');}catch(e){}try{indexedDB.deleteDatabase('SSM_TGQ');}catch(e){}
+    try{syncResetMarks();}catch(e){}
+    var rm=[LSK,'SSM_WOS_TGQ',TGTOK_LS,TGTOK_LS+'_W',TGOLD_LS,'SSM_WOS_TGOK','SSM_WOS_TGSTAT','SSM_WOS_TGLINK','SSM_WOS_TGBAD',ACT_LS,ACT_SENT_LS,'SSM_WOS_ERRLOG','SSM_WOS_ERRTG',
+      'SSM_WOS_LASTROLE','SSM_WOS_TOUCH','SSM_WOS_AUDIT','SSM_WOS_AUDIT_LAST','SSM_WOS_BRING','SSM_WOS_PINFAIL','SSM_WOS_PINLOCK','SSM_WOS_DEVREC','SSM_WOS_LGF','SSM_WOS_CCJOIN','SSM_WOS_AUTOSTAFF'];
+    try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(/^SSM_WOS_(MSYNC_|MH_|QS)/.test(k||''))rm.push(k);}}catch(e){}
+    rm.forEach(function(k){try{if(k)localStorage.removeItem(k);}catch(e){}});
+    try{sessionStorage.removeItem('SSM_WOS_USER');}catch(e){}});}
+/* first start in a company opened with its code: remember the code; a brand-new company gets its own name */
+(function coFirst(k){try{var f=JSON.parse(localStorage.getItem('SSM_WOS_CCJOIN')||'null');if(!f)return;
+  if(f.cid!==CID()){localStorage.removeItem('SSM_WOS_CCJOIN');return;}
+  if(!(DB&&FB.db&&!FB.gate&&FB.metaReady)){if(k<100)setTimeout(function(){coFirst(k+1);},3000);return;}
+  setTimeout(function(){try{var S=DB.settings,ch=0;
+    if(f.kind==='company'&&f.h&&!S.ccH){S.ccH=f.h;S.ccSetAt=now();ch++;}
+    if(f.nw&&f.cid!==DEFAULT_CID&&f.cname&&(!S.shop||S.shop==='SHRI SAI MOBILE')){S.shop=f.cname;ch++;
+      if(S.addr==='Lohara Road, Kawardha (C.G.)')S.addr='';['ph','recWa','stockWa'].forEach(function(x){if(S[x]==='7879513233')S[x]='';});}
+    if(ch){metaSave();try{render();}catch(e){}}localStorage.removeItem('SSM_WOS_CCJOIN');}catch(e){}},4000);}catch(e){}})(0);
+
+/* ---------- register the ADMIN tab (owner only) ---------- */
+tabLbl.ADMIN='🛡 ADMIN';
+tabListFor=(function(prev){return function(r,id){var L=prev.apply(this,arguments).slice();if(r!=='owner'||L.indexOf('ADMIN')>=0)return L;
+  var i=L.indexOf('DESK');L.splice(i>=0?i+1:Math.min(1,L.length),0,'ADMIN');return L;};})(tabListFor);
+
+/* ---------- (4) ☰ QUICK GO ---------- */
+var QS={on:0,q:'',last:'',sel:0};
+var QS_G=[['📥','RECEIVE MOBILE','मोबाइल लेना',['DESK','EXPRESS','NEWJOB','OLDIN','QUICK','SCAN']],
+  ['🛠','REPAIR','रिपेयर',['JOBS','BOARD','LIVE','TEAM','TRACK']],
+  ['🤝','COUNTER · HAND OVER','काउंटर · डिलीवरी',['MOBILES','DESK','SCAN','TRACK']],
+  ['🧾','BILLING','बिलिंग',['BILLER','QBILL','FASTBILL','QUICK','DAYBOOK','RATES']],
+  ['📦','STOCK','स्टॉक',['STOCK','ITEMS','SHOP','ODISP','REGISTER','PHOTOS']],
+  ['📊','REPORTS','रिपोर्ट',['TODAY','DASH','ANALYTICS','INSIGHTS','REPORTS','AUDIT','PRINTS','SEARCH']],
+  ['🛡','ADMIN','एडमिन',['ADMIN','STAFF','SETTINGS']]];
+function qsK(s){return 'SSM_WOS_QS'+s+'_'+(USER||'');}
+function qsGet(s){try{return JSON.parse(localStorage.getItem(qsK(s))||'[]')||[];}catch(e){return [];}}
+function qsPut(s,L){try{localStorage.setItem(qsK(s),JSON.stringify(L));}catch(e){}}
+function qsPins(){return qsGet('PIN');}
+function qsPin(id,ev){try{if(ev)ev.stopPropagation();}catch(e){}var L=qsPins(),i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);qsPut('PIN',L.slice(0,8));
+  try{renderTabs();}catch(e){}qsDraw();toast(i>=0?'☆':'★ '+(LANG==='hi'?'आगे लगा दिया':'moved to the front'));}
+function qsRecent(k,id){if(!USER||!id)return;var L=qsGet('REC').filter(function(x){return !(x&&x.k===k&&x.id===id);});L.unshift({k:k,id:id});qsPut('REC',L.slice(0,10));}
+/* pinned screens first in the tab bar */
+tabList=(function(prev){return function(){var L=prev.apply(this,arguments);try{var P=qsPins().filter(function(t){return L.indexOf(t)>=0;});if(P.length)L=P.concat(L.filter(function(t){return P.indexOf(t)<0;}));}catch(e){}return L;};})(tabList);
+setInterval(function(){try{if(USER&&curTab&&curTab!==QS.last){QS.last=curTab;qsRecent('t',curTab);}}catch(e){}},1000);
+openJob=(function(prev){return function(id,soft){try{if(!soft&&DB.jobs&&DB.jobs[id])qsRecent('j',id);}catch(e){}return prev.apply(this,arguments);};})(openJob);
+renderTabs=(function(prev){return function(){prev.apply(this,arguments);try{var t=document.getElementById('tabs');if(!t||t.querySelector('.qsBtn'))return;
+  var b=document.createElement('button');b.className='qsBtn';b.title='Ctrl+K';b.innerHTML='☰ '+(LANG==='hi'?'मेनू':'GO');b.onclick=function(){qsOpen();};t.insertBefore(b,t.firstChild);}catch(e){}};})(renderTabs);
+function qsLbl(id){return T(tabLbl[id]||id);}
+function qsCanBill(){var r=role();return r==='owner'||r==='reception'||r==='billing'||r==='manager';}
+function qsActs(){var hi=LANG==='hi',L=tabList(),has=function(a){for(var i=0;i<a.length;i++)if(L.indexOf(a[i])>=0)return a[i];return '';},A=[];
+  if(has(['EXPRESS','NEWJOB','DESK']))A.push(['new','＋',hi?'नया जॉब':'NEW JOB','Alt+N']);
+  if(has(['BILLER','QBILL','FASTBILL','QUICK']))A.push(['bill','🧾',hi?'नया बिल':'NEW BILL','Alt+B']);
+  if(has(['MOBILES']))A.push(['t:MOBILES','🤝',hi?'ग्राहक को देना':'HAND OVER','']);
+  if(has(['SCAN']))A.push(['t:SCAN','📷',hi?'स्कैन':'SCAN','']);
+  if(has(['JOBS']))A.push(['t:JOBS','🔧',hi?'मेरा काम':'MY WORK','']);
+  if(has(['TODAY']))A.push(['t:TODAY','📅',hi?'आज':'TODAY','']);
+  if(has(['ADMIN']))A.push(['t:ADMIN','🛡',hi?'कौन कहाँ':'WHO IS WHERE','']);
+  return A;}
+function qsAct(a){var L=tabList(),pick=function(arr){for(var i=0;i<arr.length;i++)if(L.indexOf(arr[i])>=0)return arr[i];return '';};
+  if(a.indexOf('t:')===0){qsGo(a.slice(2));return;}
+  if(a==='new'){var t=pick(['EXPRESS','NEWJOB','DESK']);if(t)qsGo(t);return;}
+  if(a==='bill'){var b=pick(['BILLER','QBILL','FASTBILL','QUICK']);if(!b)return;qsGo(b);
+    if(b==='BILLER'){try{if(!bilBusy())bilSaleStart();}catch(e){}}}}
+function qsGo(id){qsClose();if(tabList().indexOf(id)<0)return;curTab=id;try{if(ovlJob)closeOvl();}catch(e){}render();try{window.scrollTo(0,0);}catch(e){}}
+function qsOpen(){if(!USER)return;var hi=LANG==='hi',o=document.getElementById('qsOvl');if(!o){o=document.createElement('div');o.id='qsOvl';document.body.appendChild(o);}
+  QS.on=1;QS.q='';QS.sel=0;o.onclick=function(e){if(e.target===o)qsClose();};
+  o.innerHTML='<div class="qsBox"><div class="qsTop"><input id="qsIn" autocomplete="off" spellcheck="false" placeholder="🔍 '+(hi?'स्क्रीन, R-नंबर, नाम, मोबाइल, मॉडल…':'Screen, R-no, name, mobile, model…')+'" oninput="QS.q=this.value;QS.sel=0;qsDraw()" onkeydown="qsKeyIn(event)"><button onclick="qsClose()">✕</button></div><div id="qsBody"></div></div>';
+  qsDraw();setTimeout(function(){var e=document.getElementById('qsIn');if(e&&!TOUCHUI)try{e.focus();}catch(x){}},40);}
+function qsClose(){QS.on=0;var o=document.getElementById('qsOvl');if(o)o.remove();}
+function qsKeyIn(e){var R=document.querySelectorAll('#qsBody .qsRes');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!R.length)return;QS.sel=(QS.sel+(e.key==='ArrowDown'?1:-1)+R.length)%R.length;[].forEach.call(R,function(x,i){x.classList.toggle('sel',i===QS.sel);});return;}
+  if(e.key==='Enter'){e.preventDefault();var b=R[QS.sel]||R[0]||document.querySelector('#qsBody .qsTile');if(b)b.click();}
+  if(e.key==='Escape'){e.preventDefault();qsClose();}}
+function qsFind(q){var R=[],ql=q.toLowerCase().trim(),dg=q.replace(/\D/g,''),TL=tabList(),r=role(),tech=r==='tech';if(!ql)return R;
+  TL.forEach(function(id){var s=((tabLbl[id]||'')+' '+qsLbl(id)+' '+id).toLowerCase();if(s.indexOf(ql)>=0)R.push({k:'t',id:id});});
+  if(ql.length>=2){var J=[],nq=ql.replace(/^r-?(b-)?0*/,'');
+    jobsArr().forEach(function(j){if(!j||!j.id)return;var c=j.c||{},id=String(j.id).toLowerCase(),s=0;
+      if(id===ql)s=100;else if(dg&&dg.length<=6&&id.replace(/\D/g,'').replace(/^0+/,'')===dg.replace(/^0+/,''))s=90;else if(id.indexOf(ql)>=0)s=60;
+      else if(!tech&&dg.length>=4&&String(c.mob||'').replace(/\D/g,'').indexOf(dg)>=0)s=70;
+      else if(dg.length>=5&&String(c.imei||'').indexOf(dg)>=0)s=65;
+      else if(((c.name||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')).toLowerCase().indexOf(ql)>=0)s=40;
+      if(s){if(j.st!=='DELIVERED')s+=10;J.push({s:s,j:j});}});
+    J.sort(function(a,b){return b.s-a.s||(b.j.createdAt||0)-(a.j.createdAt||0);});J.slice(0,8).forEach(function(x){R.push({k:'j',id:x.j.id});});
+    if(!tech&&qsCanBill()&&DB.sale){var B=[];saleArr().forEach(function(s){if(!s||!s.id||s.ret)return;var id=String(s.id).toLowerCase(),sc=0;
+        if(id===ql)sc=100;else if(id.indexOf(ql)>=0)sc=60;else if(dg.length>=4&&String(s.mob||'').replace(/\D/g,'').indexOf(dg)>=0)sc=70;else if(String(s.cust||'').toLowerCase().indexOf(ql)>=0)sc=40;
+        if(sc)B.push({s:sc,x:s});});
+      B.sort(function(a,b){return b.s-a.s||(b.x.ts||0)-(a.x.ts||0);});B.slice(0,5).forEach(function(x){R.push({k:'b',id:x.x.id});});}}
+  return R;}
+function qsResHtml(x){var hi=LANG==='hi',id=String(x.id).replace(/[^A-Za-z0-9_-]/g,'');
+  if(x.k==='t')return '<button class="qsRes" onclick="qsGo(\''+id+'\')">'+qsLbl(x.id)+' <small>'+(hi?'स्क्रीन':'screen')+'</small></button>';
+  if(x.k==='j'){var j=DB.jobs[x.id];if(!j)return '';var c=j.c||{};
+    return '<button class="qsRes" onclick="qsClose();openJob(\''+id+'\')"><b>'+esc(j.id)+'</b> · '+esc(c.name||'')+' · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' <small>'+esc(stName(j.st))+(c.prob?' · '+esc(String(c.prob).slice(0,40)):'')+'</small></button>';}
+  if(x.k==='b'){var s=DB.sale[x.id];if(!s)return '';
+    return '<button class="qsRes" onclick="qsClose();bilOpenSaleSafe(\''+id+'\')">🧾 <b>'+esc(s.id)+'</b> · '+esc(s.cust||(hi?'नकद बिक्री':'Cash sale'))+' · ₹'+esc(Math.round(+s.total||0))+' <small>'+fmtD(s.ts)+'</small></button>';}
+  return '';}
+function qsDraw(){var b=document.getElementById('qsBody');if(!b)return;var hi=LANG==='hi',TL=tabList(),P=qsPins(),q=(QS.q||'').trim();
+  if(q){var R=qsFind(q);b.innerHTML=R.length?'<div class="qsR">'+R.map(qsResHtml).join('')+'</div>':'<div class="anDim" style="padding:14px">'+(hi?'कुछ नहीं मिला':'Nothing found')+'</div>';
+    var f=b.querySelector('.qsRes');if(f)f.classList.add('sel');return;}
+  var A=qsActs(),rec=qsGet('REC').filter(function(x){return x&&((x.k==='t'&&TL.indexOf(x.id)>=0&&x.id!==curTab)||(x.k==='j'&&DB.jobs[x.id]));}).slice(0,6);
+  var tile=function(id){var on=P.indexOf(id)>=0,sid=String(id).replace(/[^A-Za-z0-9_-]/g,'');return '<div class="qsTile'+(id===curTab?' on':'')+'" onclick="qsGo(\''+sid+'\')"><span>'+qsLbl(id)+'</span><b class="pin'+(on?' on':'')+'" title="pin" onclick="qsPin(\''+sid+'\',event)">'+(on?'★':'☆')+'</b></div>';};
+  var used={},G=QS_G.map(function(g){var L=g[3].filter(function(t){return TL.indexOf(t)>=0;});if(!L.length)return '';L.forEach(function(t){used[t]=1;});
+    return '<div class="qsG"><h4>'+g[0]+' '+(hi?g[2]:g[1])+'</h4><div class="qsT">'+L.map(tile).join('')+'</div></div>';}).join('');
+  var rest=TL.filter(function(t){return !used[t];});
+  b.innerHTML=(A.length?'<div class="qsAct">'+A.map(function(a){return '<button onclick="qsClose();qsAct(\''+a[0]+'\')"><i>'+a[1]+'</i>'+a[2]+(a[3]&&!TOUCHUI?'<small>'+a[3]+'</small>':'')+'</button>';}).join('')+'</div>':'')
+    +(rec.length?'<div class="qsG"><h4>🕘 '+(hi?'अभी खोले':'RECENT')+'</h4><div class="qsRec">'+rec.map(function(x){var sid=String(x.id).replace(/[^A-Za-z0-9_-]/g,'');
+      if(x.k==='t')return '<button onclick="qsGo(\''+sid+'\')">'+qsLbl(x.id)+'</button>';var j=DB.jobs[x.id],c=(j&&j.c)||{};return '<button onclick="qsClose();openJob(\''+sid+'\')">🔧 '+esc(x.id)+' <small>'+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</small></button>';}).join('')+'</div></div>':'')
+    +G+(rest.length?'<div class="qsG"><h4>• '+(hi?'और':'MORE')+'</h4><div class="qsT">'+rest.map(tile).join('')+'</div></div>':'')
+    +'<div class="qsKeys">☆ '+(hi?'दबाकर स्क्रीन को टैब-बार में सबसे आगे लगाएँ':'tap ☆ to put a screen at the front of the tab bar')+(TOUCHUI?'':' · Ctrl+K '+(hi?'खोलें':'open')+' · Alt+1…9 '+(hi?'टैब':'tabs')+' · Alt+N / Alt+B · Esc')+'</div>';}
+document.addEventListener('keydown',function(e){try{if(!USER||!DB)return;var k=e.key||'';
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k==='k'||k==='K')){e.preventDefault();if(QS.on)qsClose();else qsOpen();return;}
+  if(QS.on){if(k==='Escape'){e.preventDefault();qsClose();}return;}
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey){if(/^[1-9]$/.test(k)){var id=tabList()[+k-1];if(id){e.preventDefault();qsGo(id);}return;}
+    if(k==='n'||k==='N'){e.preventDefault();qsAct('new');return;}if(k==='b'||k==='B'){e.preventDefault();qsAct('bill');return;}}}catch(x){}},true);
+
+/* ---------- styles ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.qsBtn{flex:0 0 auto;position:sticky;left:-12px;z-index:3;background:linear-gradient(135deg,#ffb300,#f59e0b);color:#111;border:0;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.08em;white-space:nowrap;box-shadow:6px 0 10px var(--bg)}'
++'#qsOvl{position:fixed;inset:0;z-index:8800;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:10px}'
++'.qsBox{width:min(780px,100%);max-height:calc(100vh - 20px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.55)}'
++'.qsTop{display:flex;gap:8px;position:sticky;top:-12px;background:var(--panel);padding:2px 0 10px;z-index:1}.qsTop input{flex:1;font-size:16px;padding:12px;border-radius:10px}'
++'.qsTop button{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);padding:0 14px;font-size:16px;border-radius:10px}'
++'.qsAct{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:2px 0 12px}'
++'.qsAct button{padding:12px 6px;border-radius:12px;font-weight:800;font-size:12px;letter-spacing:.04em;background:var(--panel2);border:1px solid var(--line2);color:var(--tx);line-height:1.3}'
++'.qsAct button i{display:block;font-style:normal;font-size:22px;margin-bottom:3px}.qsAct button small{display:block;color:var(--dim);font-size:9px;font-weight:400}'
++'.qsG{margin:10px 0 4px}.qsG h4{margin:0 0 6px;font-size:10px;letter-spacing:.16em;color:var(--dim)}'
++'.qsT{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}'
++'.qsTile{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);font-size:12px;font-weight:700;color:var(--tx);cursor:pointer;letter-spacing:.04em}'
++'.qsTile.on{border-color:var(--amb);color:var(--amb)}.qsTile .pin{opacity:.45;font-size:16px;padding:0 2px 0 8px}.qsTile .pin.on{opacity:1;color:var(--amb)}'
++'.qsRec{display:flex;gap:6px;flex-wrap:wrap}.qsRec button{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);padding:8px 10px;border-radius:20px;font-size:11px}.qsRec small{color:var(--dim)}'
++'.qsR{display:flex;flex-direction:column;gap:5px}.qsRes{text-align:left;padding:11px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);color:var(--tx);font-size:13px;line-height:1.4}'
++'.qsRes small{color:var(--dim);margin-left:4px}.qsRes.sel{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb) inset}'
++'.qsKeys{font-size:10px;color:var(--dim);margin-top:12px;line-height:1.6}'
++'.adSum{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}.adSum span{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--panel2);border:1px solid var(--line2)}'
++'.adSum .g{color:var(--grn)}.adSum .a{color:var(--amb)}.adSum .o{color:var(--dim)}.adSum .r{color:#fff;background:var(--red);border-color:var(--red)}'
++'.adList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}'
++'.adC{border:1px solid var(--line2);border-left:4px solid var(--dim);border-radius:10px;padding:9px 10px;background:var(--panel2);font-size:12px;line-height:1.5}'
++'.adC.st_on{border-left-color:var(--grn)}.adC.st_bg{border-left-color:var(--amb)}.adC.st_off{opacity:.62}.adC.bad{border-color:var(--red);border-left-color:var(--red)}'
++'.adH{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.adDot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:0 0 auto}'
++'.st_on .adDot{background:var(--grn);box-shadow:0 0 6px var(--grn)}.st_bg .adDot{background:var(--amb)}.adN{font-size:13px}.adN small{color:var(--dim);font-weight:400}'
++'.adMe{font-size:9px;padding:1px 6px;border-radius:8px;background:var(--blu);color:#fff}.adAgo{margin-left:auto;font-size:10px;color:var(--dim)}.st_on .adAgo{color:var(--grn)}'
++'.adS{margin-top:3px;font-size:13px}.adS b{color:var(--amb)}.adJob{cursor:pointer;text-decoration:underline dotted}.adM{color:var(--dim);font-size:11px}.adPend{color:var(--red)}'
++'.adI{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.adX{font-size:10px;padding:2px 7px;border-radius:8px;border:1px solid var(--line2)}.adX.r{color:#fff;background:var(--red);border-color:var(--red)}.adX.a{color:var(--amb);border-color:var(--amb)}'
++'.adE{margin-top:4px;font-size:11px;color:var(--red);word-break:break-word}.adE small{color:var(--dim)}'
++'.adB{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.adB button,.adOr button{background:var(--panel);color:var(--tx);border:1px solid var(--line2);padding:6px 10px;font-size:11px;border-radius:7px}'
++'.adB .rd,.adOr .rd{color:var(--red);border-color:var(--red)}.adB .gr,.adOr .gr{color:var(--grn);border-color:var(--grn)}'
++'.adOld{margin-top:10px;font-size:12px}.adOld summary{cursor:pointer;color:var(--dim)}.adOr{padding:6px 0;border-bottom:1px dashed var(--line2);font-size:12px}'
++'.coBtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.coBtns button{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);padding:10px 12px;font-size:12px;font-weight:700;border-radius:9px;flex:1 1 220px}'
++'.coBtns .cb1{border-color:var(--amb);color:var(--amb)}.coRowI{font-size:13px}.coRowI small{color:var(--dim)}.coMade{font-size:11px;color:var(--dim);margin:4px 0 6px}.coMade span{display:inline-block;margin:2px 6px 2px 0;color:var(--tx)}'
++'#coOvl,#ccOvl{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}'
++'.coBox,.ccBox{background:var(--panel,#0e1219);color:var(--tx,#cdd6e4);border:2px solid #7c3aed;border-radius:14px;padding:16px;width:min(440px,100%);max-height:92vh;overflow:auto}'
++'.coBox h3,.ccBox h3{color:#b57bff;letter-spacing:.1em;margin-bottom:6px}.coBox label{margin-top:10px}.coBox .pdim,.ccBox .pdim{font-size:12px;line-height:1.6;margin-bottom:6px}'
++'#ccIn{font-size:24px;text-align:center;letter-spacing:.2em;text-transform:uppercase;margin:10px 0 2px}#coC1,#coC2,#coK1,#coK2{text-transform:uppercase;letter-spacing:.12em;font-size:16px}'
++'.coChk{display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:12px;color:var(--tx);margin-top:12px;line-height:1.5}.coChk input{width:auto;margin-top:3px}'
++'.coMsg{font-size:12px;margin-top:8px;line-height:1.6}.coMsg.bad{color:var(--red)}.coBig{font-size:30px;font-weight:900;letter-spacing:.18em;text-align:center;color:var(--grn);margin:8px 0;word-break:break-all}'
++'.coOk{color:var(--amb);font-size:12px;margin:6px 0}.coWa{display:block;text-decoration:none;text-align:center;color:#fff!important}'
++'.coSw{display:flex;align-items:center;gap:8px;margin:10px 0}.coSw>div{flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:11px;color:var(--dim)}'
++'.coSw b{display:block;color:var(--tx);font-size:14px;margin:2px 0}.coSw small{color:var(--dim)}.coSw .coArr{flex:0 0 auto;background:none;border:0;font-size:22px;color:var(--amb)}'
++'body.light .qsBtn{color:#111}';document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
