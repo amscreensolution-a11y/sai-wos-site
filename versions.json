@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.71",
+  "date": "2026-12-01",
+  "notes": "🗺 OVERVIEW — the whole shop on one screen: today in numbers (came, in the shop, in repair, need parts, ready, given, running late), every phone as a flow WAITING → IN REPAIR → PARTS → AT COUNTER → READY → GIVEN with one-tap next step, what each technician is doing right now, parts needed (grouped, ordered or not, send list to supplier), where phones are kept, what the counter must do now, stock at a glance and the last 7 days. First screen for the owner; after COUNTER for reception and mobile manager.",
+  "hi": "🗺 पूरी तस्वीर — पूरी दुकान एक स्क्रीन पर: आज के आँकड़े (आए, दुकान में, रिपेयर में, पार्ट चाहिए, तैयार, दिए, देर), हर फोन का रास्ता इंतज़ार → रिपेयर → पार्ट → काउंटर → तैयार → दिया, एक टैप में अगला काम, हर टेक्नीशियन अभी क्या कर रहा है, कौन से पार्ट चाहिए, फोन कहाँ रखे हैं, काउंटर पर अभी क्या करना है, स्टॉक और पिछले 7 दिन।"
+ },
+ {
   "v": "9.70",
   "date": "2026-12-01",
   "notes": "📷 Photos can not be lost: photos show from the cloud first (after a company switch old photos stayed '…'), every phone checks its photos against the cloud and uploads full copies, the phone's safe copy brings back photos and records the cloud lacks, switching company secures all photos first and returning restores everything. ADMIN → DATA SAFETY shows photos safe / waiting / missing and which phone still holds unsaved photos. Nightly: Telegram-only photos are put back into the cloud, then every company and every photo is copied off-site.",
