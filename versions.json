@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.72",
+  "date": "2026-12-02",
+  "notes": "🏠 COUNTER: the six daily jobs (part asked, back from repair, keep in rack, tell customer, hand over, ask customer) as big tiles that all fit on the screen with the oldest one shown — one tap shows only that list with its one-tap button; neater headings and rows. 🎤/💬 buttons: drag anywhere, '–' makes them small or hides them into a tab at the screen edge. 🖥 Original Display: barcode sticker pops up right after saving a new model or stock in (brand, model, quality, frame, colour, rack, barcode), 🏷 on every card reprints, scanning the sticker opens that display.",
+  "hi": "🏠 काउंटर: रोज़ के 6 काम (पार्ट माँगा, रिपेयर से वापस, रैक में रखें, ग्राहक को बताएँ, ग्राहक को दें, ग्राहक से पूछें) बड़े टाइल में, सबसे पुराना भी दिखे — एक टैप में सिर्फ वही लिस्ट। 🎤/💬 बटन: कहीं भी खींचें, '–' से छोटा या किनारे पर छिपाएँ। 🖥 ओरिजिनल डिस्प्ले: नया मॉडल सेव या स्टॉक आते ही बारकोड स्टिकर, हर कार्ड पर 🏷, स्टिकर स्कैन करते ही वही डिस्प्ले खुले।"
+ },
+ {
   "v": "9.71",
   "date": "2026-12-01",
   "notes": "🗺 OVERVIEW — the whole shop on one screen: today in numbers (came, in the shop, in repair, need parts, ready, given, running late), every phone as a flow WAITING → IN REPAIR → PARTS → AT COUNTER → READY → GIVEN with one-tap next step, what each technician is doing right now, parts needed (grouped, ordered or not, send list to supplier), where phones are kept, what the counter must do now, stock at a glance and the last 7 days. First screen for the owner; after COUNTER for reception and mobile manager.",

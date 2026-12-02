@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.70';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.71';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.71</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.72</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.71';
+var APP_VER='9.72';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -13382,6 +13382,151 @@ qsActs=(function(prev){return function(){var A=prev.apply(this,arguments);try{if
 +'@media(max-width:1100px){.ovKpi{grid-template-columns:repeat(4,minmax(0,1fr))}}'
 +'@media(max-width:600px){.ovKpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ovKpi b{font-size:24px}.ovCol{flex:0 0 78vw;min-width:78vw;max-height:56vh}.ovGrid{grid-template-columns:1fr}.ovArr{display:none}}'
 +'@media(min-width:1500px){.ovCol{flex:1 1 0}}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.72 — (1) 🏠 COUNTER front screen, cleaner + faster: the six daily jobs as big tiles that all fit on the
+   screen (no sideways scrolling) — 🧩 part asked · 📤 back from repair · 📍 keep in rack · 📲 tell customer ·
+   🤝 hand over · 🙋 ask customer — each shows how many and the oldest one; one tap shows ONLY that list with its
+   one-tap action. Neater headings and rows.
+   (2) 🎤 / 💬 floating buttons: still drag anywhere; a small "–" on each makes it SMALL or HIDES it into a tab at
+   the screen edge (tap the tab to bring it back). Remembered on this phone.
+   (3) 🖥 ORIGINAL DISPLAY barcode sticker: saving a new model (or stock in) offers its sticker at once — brand,
+   model, quality, frame, colour, rack and a barcode — printed on the sticker printer like the repair sticker.
+   🏷 on every display card prints it again. Scanning the sticker opens that display (sell / stock in / reprint).
+   ====================================================================================== */
+/* ---------- (1) COUNTER ---------- */
+DK.sec='';
+function dkOld(k,L){var o=L[k]&&L[k][0];if(!o)return '';if(k==='parts'){var c=o.j.c||{};return esc(o.p.name)+' · '+esc(o.j.id)+' · ⏳ '+dkAgo(o.p.ts);}
+  var j=o,c=j.c||{},t=k==='back'?(j.tm||{}).finished:k==='keep'?((j.mm||{}).counter||{}).ts:k==='give'||k==='tell'?((j.tm||{}).ready||(j.tm||{}).finished):j.createdAt;
+  return esc(j.id)+' · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+(t?' · ⏳ '+dkAgo(t):'');}
+dkGo=function(k){DK.sec=DK.sec===k?'':k;if(curTab!=='DESK')curTab='DESK';render(1);
+  setTimeout(function(){var e=document.getElementById(DK.sec?'dk2Focus':'dkV');if(e)try{e.scrollIntoView({behavior:'smooth',block:'start'});}catch(x){}},60);};
+vDesk=(function(prev){return function(v){prev.apply(this,arguments);try{dk2(v);}catch(e){}};})(vDesk);
+function dk2(v){var hi=LANG==='hi',L0=dkLists(),f=function(a){return (a||[]).filter(dkHit);};
+  var L={parts:L0.parts.filter(function(x){return dkHit(x.j);}),back:f(L0.back),keep:f(L0.keep),tell:f(L0.tell),give:f(L0.give),ask:f(L0.ask).concat(f(L0.rtn))};
+  var F=[['parts','🧩',hi?'पार्ट माँगा':'PART ASKED',hi?'पार्ट दें':'give the part','#dc2626'],['back','📤',hi?'रिपेयर से वापस':'BACK FROM REPAIR',hi?'फोन लें':'receive the phone','#0891b2'],
+    ['keep','📍',hi?'रैक में रखें':'KEEP IN RACK',hi?'जगह चुनें':'choose the place','#7c3aed'],['tell','📲',hi?'ग्राहक को बताएँ':'TELL CUSTOMER',hi?'फोन तैयार है':'phone is ready','#16a34a'],
+    ['give','🤝',hi?'ग्राहक को दें':'HAND OVER',hi?'ग्राहक आया':'customer came','#d97706'],['ask','🙋',hi?'ग्राहक से पूछें':'ASK CUSTOMER',hi?'हाँ / ना चाहिए':'needs OK','#db2777']];
+  var g='<div class="dk2Grid">'+F.map(function(x){var n=L[x[0]].length,hot=n&&(x[0]==='parts'||x[0]==='back');
+    return '<button class="dk2T'+(n?'':' zero')+(DK.sec===x[0]?' sel':'')+(hot?' hot':'')+'" style="--c:'+x[4]+'" onclick="dkGo(\''+x[0]+'\')"><span class="dk2I">'+x[1]+'</span><b>'+n+'</b><span class="dk2L">'+x[2]+'</span>'
+      +'<small>'+(n?dkOld(x[0],L):'✔ '+(hi?'कुछ नहीं':'nothing'))+'</small></button>';}).join('')+'</div>';
+  var dq=v.querySelector('#dkQ');if(dq)dq.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var p=odFindCode(this.value);if(p&&!scanFind(this.value)){e.preventDefault();this.value='';DK.q='';odScanPop(p);}});
+  var fl=v.querySelector('.dkFlow');if(fl)fl.outerHTML=g;else{var q=v.querySelector('.dkQuick');if(q)q.insertAdjacentHTML('afterend',g);}
+  if(DK.sec){var cur=F.filter(function(x){return x[0]===DK.sec;})[0]||F[0],n=L[DK.sec].length;
+    v.querySelectorAll('.dkSec').forEach(function(s){if(s.id!=='dk_'+DK.sec)s.style.display='none';});
+    ['.dkLanes','.dkDaily','#dkMap'].forEach(function(sl){var e=v.querySelector(sl);if(e)e.style.display='none';});
+    var gr=v.querySelector('.dk2Grid');if(gr)gr.insertAdjacentHTML('afterend','<div id="dk2Focus" class="dk2Focus" style="--c:'+cur[4]+'"><span>'+cur[1]+' <b>'+cur[2]+'</b> · '+n+'</span><button onclick="dkGo(\''+DK.sec+'\')">✕ '+(hi?'सब दिखाएँ':'SHOW ALL')+'</button></div>'
+      +(n?'':'<div class="panel dk2None">🎉 '+(hi?'इसमें अभी कुछ नहीं':'nothing here right now')+'</div>'));}}
+/* ---------- (2) floating 🎤 / 💬: small or hide ---------- */
+var FABS=[['wt','wtDock','🎤'],['chat','chatBall','💬']];
+function fabGet(){try{return JSON.parse(localStorage.getItem('SSM_WOS_FAB')||'{}')||{};}catch(e){return {};}}
+function fabSet(k,m){var S=fabGet();S[k]=m;try{localStorage.setItem('SSM_WOS_FAB',JSON.stringify(S));}catch(e){}fabMenuClose();fabApply();}
+function fabApply(){try{var S=fabGet();FABS.forEach(function(x){var el=document.getElementById(x[1]);if(!el)return;var m=S[x[0]]||'big';
+    el.classList.toggle('fabSm',m==='small');el.classList.toggle('fabHid',m==='hide');
+    if(!el.querySelector('.fabK')){var k=document.createElement('button');k.className='fabK';k.type='button';k.setAttribute('aria-label','small / hide');k.textContent='–';
+      var stop=function(e){e.stopPropagation();};['pointerdown','pointerup','pointermove','touchstart','touchend','mousedown','mouseup'].forEach(function(ev){k.addEventListener(ev,stop);});
+      k.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();fabMenu(x[0]);});el.appendChild(k);}});
+  fabEdge();}catch(e){}}
+function fabEdge(){var S=fabGet(),H=FABS.filter(function(x){return S[x[0]]==='hide'&&document.getElementById(x[1]);}),e=document.getElementById('fabEdge');
+  if(!H.length){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='fabEdge';(document.documentElement||document.body).appendChild(e);}
+  var cb=document.getElementById('chatBadge'),bd=cb?String(cb.textContent||'').trim():'';
+  var html=H.map(function(x){var b=x[0]==='chat'&&bd?'<span class="bd">'+esc(bd)+'</span>':'';return '<button onclick="fabSet(\''+x[0]+'\',fabGet()[\''+x[0]+'\'+\'_was\']||\'big\')" title="show">'+x[2]+b+'</button>';}).join('');
+  if(e.innerHTML!==html)e.innerHTML=html;}
+function fabMenu(k){fabMenuClose();var x=FABS.filter(function(y){return y[0]===k;})[0],el=x&&document.getElementById(x[1]);if(!el)return;var hi=LANG==='hi',r=el.getBoundingClientRect(),m=document.createElement('div');m.id='fabMenu';
+  var cur=fabGet()[k]||'big';
+  m.innerHTML='<button class="'+(cur==='big'?'on':'')+'" onclick="fabSet(\''+k+'\',\'big\')">⬤ '+(hi?'बड़ा':'Big')+'</button><button class="'+(cur==='small'?'on':'')+'" onclick="fabSet(\''+k+'\',\'small\')">• '+(hi?'छोटा':'Small')+'</button>'
+    +'<button onclick="fabHide(\''+k+'\')">⇥ '+(hi?'छिपाएँ (किनारे पर टैब)':'Hide (tab at the edge)')+'</button>';
+  (document.documentElement||document.body).appendChild(m);var mw=m.offsetWidth||170,mh=m.offsetHeight||120;
+  var lx=r.left>window.innerWidth/2?r.left-mw-8:r.right+8,ly=Math.max(8,Math.min(window.innerHeight-mh-8,r.top));m.style.left=Math.max(8,lx)+'px';m.style.top=ly+'px';
+  setTimeout(function(){document.addEventListener('pointerdown',fabOut,true);},0);}
+function fabHide(k){var S=fabGet();S[k+'_was']=S[k]==='small'?'small':'big';try{localStorage.setItem('SSM_WOS_FAB',JSON.stringify(S));}catch(e){}fabSet(k,'hide');
+  toast('⇥ '+(LANG==='hi'?'किनारे के टैब को दबाकर वापस लाएँ':'tap the tab at the screen edge to bring it back'));}
+function fabOut(e){var m=document.getElementById('fabMenu');if(m&&!m.contains(e.target))fabMenuClose();}
+function fabMenuClose(){var m=document.getElementById('fabMenu');if(m)m.remove();document.removeEventListener('pointerdown',fabOut,true);}
+setInterval(fabApply,1200);setTimeout(fabApply,300);
+/* ---------- (3) 🖥 ORIGINAL DISPLAY barcode sticker ---------- */
+function odQen(c){var q=OD_QUALS.filter(function(x){return x[0]===c;})[0];return q?q[1]:(c||'');}
+function odCode(p){return String(p.bc||p.id||'').toUpperCase();}
+function odLblPrice(){try{return localStorage.getItem('SSM_WOS_ODLP')==='1';}catch(e){return false;}}
+function buildOdLabel(p,price){var S=DB.settings||{},e='',t='',code=odCode(p);function b(x){e+=x;t+=x;}
+  e+=ESCP.INIT+ESCP.CENTER;b(A(S.shop||'').slice(0,24)+'\n');
+  e+=ESCP.B1;b('ORIGINAL DISPLAY\n');e+=ESCP.B0;
+  var nm=A(((p.brand||'')+' '+(p.model||'')).trim());e+=ESCP.B1+ESCP.BIG;b(nm.slice(0,16)+'\n');if(nm.length>16)b(nm.slice(16,32)+'\n');e+=ESCP.NORM+ESCP.B0;
+  b(A(odQen(p.qual)+(p.frame?' + FRAME':'')).slice(0,32)+'\n');if(p.color)b(A('Colour: '+p.color).slice(0,32)+'\n');
+  if(price&&+p.sell){e+=ESCP.B1;b('Rs.'+Math.round(+p.sell)+'\n');e+=ESCP.B0;}
+  e+=ebar(code,'6')+'\n';t+=ctr('['+code+']')+'\n';
+  b(code+(p.loc?'  '+A(p.loc).slice(0,12):'')+'\n');
+  e+=ESCP.CUT;return {esc:e,txt:t};}
+function odBarSvg(code){try{var w=c128(code),x=10,on=true,r='';for(var i=0;i<w.length;i++){var n=+w[i];if(on)r+='<rect x="'+x+'" y="0" width="'+n+'" height="44"/>';x+=n;on=!on;}
+  return '<svg class="odBar" viewBox="0 0 '+(x+10)+' 44" preserveAspectRatio="none">'+r+'</svg>';}catch(e){return '';}}
+function odLblPop(id,n,fresh){var p=DB.prod[id],hi=LANG==='hi';if(!p)return;n=Math.max(1,Math.min(50,Math.round(+n||1)));window._odLN=n;var pr=odLblPrice(),code=odCode(p);
+  var C=[1,2,5,10].concat(+p.qty>1&&[1,2,5,10].indexOf(+p.qty)<0&&+p.qty<=50?[+p.qty]:[]);
+  odPop('<h3 style="color:var(--cyn)">🏷 '+(fresh?(hi?'सेव हो गया — बारकोड स्टिकर':'Saved — barcode sticker'):(hi?'बारकोड स्टिकर':'Barcode sticker'))+'</h3>'
+    +'<div class="odLbl"><small>'+esc((DB.settings||{}).shop||'')+' · ORIGINAL DISPLAY</small><b>'+esc(((p.brand||'')+' '+(p.model||'')).trim())+'</b><span>'+esc(odQen(p.qual))+(p.frame?' + FRAME':'')+(p.color?' · '+esc(p.color):'')+'</span>'
+      +(pr&&+p.sell?'<span class="pr">Rs.'+Math.round(+p.sell)+'</span>':'')+odBarSvg(code)+'<code>'+esc(code)+(p.loc?' · 📍'+esc(p.loc):'')+'</code></div>'
+    +'<div class="odLN">'+(hi?'कितने स्टिकर':'How many')+': '+C.map(function(c){return '<button class="'+(c===n?'on':'')+'" onclick="window._odLN='+c+';[].forEach.call(this.parentNode.querySelectorAll(\'button\'),function(b){b.classList.remove(\'on\');});this.classList.add(\'on\');document.getElementById(\'odLGo\').textContent=\'🖨 '+(hi?'प्रिंट':'PRINT')+' \'+'+c+'">'+c+'</button>';}).join('')+'</div>'
+    +'<label class="coChk"><input type="checkbox" '+(pr?'checked':'')+' onchange="try{localStorage.setItem(\'SSM_WOS_ODLP\',this.checked?\'1\':\'0\');}catch(e){}odLblPop(\''+id+'\',window._odLN,'+(fresh?1:0)+')"> <span>'+(hi?'स्टिकर पर ग्राहक का दाम':'Customer price on the sticker')+'</span></label>'
+    +'<button id="odLGo" class="bigBtn bAccept" onclick="odLblPrint(\''+id+'\',window._odLN)">🖨 '+(hi?'प्रिंट':'PRINT')+' '+n+'</button>');}
+function odLblPrint(id,n,force){var p=DB.prod[id],hi=LANG==='hi';if(!p)return;n=Math.max(1,Math.min(50,Math.round(+n||1)));var d=buildOdLabel(p,odLblPrice()),via='';
+  if(DB.settings.preview&&!force){previewShow(d,function(){odLblPrint(id,n,1);},'🏷 ×'+n);return;}
+  for(var i=0;i<n;i++)via=sendRaw(d);DB.prints=DB.prints||[];DB.prints.push({ts:now(),by:me().name,jid:id,type:'odlabel',via:via,copies:n});
+  if(DB.prints.length>2000)DB.prints=DB.prints.slice(-2000);metaSave();var pa=document.getElementById('popArea');if(pa)pa.innerHTML='';
+  toast('🏷 '+n+' '+(hi?'स्टिकर प्रिंट':'stickers printed')+' · '+odCode(p));}
+/* saving a new display / stock in → the sticker comes up at once */
+odSave=(function(prev){return function(){var before={};odArr().forEach(function(p){before[p.id]=+p.qty||0;});var eid=OD.eid;var r=prev.apply(this,arguments);
+  try{if(OD.scr==='list'&&!OD.f){var A_=odArr(),hit=null,n=1;A_.forEach(function(p){if(!(p.id in before)){hit=p;n=+p.qty||1;}});
+      if(!hit)A_.forEach(function(p){var d=(+p.qty||0)-(before[p.id]||0);if(d>0&&!hit){hit=p;n=d;}});
+      if(hit)setTimeout(function(){odLblPop(hit.id,n,1);},150);}}catch(e){}return r;};})(odSave);
+odMove=(function(prev){return function(id,t,qq){var b=(DB.prod[id]||{}).qty;var r=prev.apply(this,arguments);try{var p=DB.prod[id];if(p&&t==='IN'&&(+p.qty||0)>(+b||0)){var d=(+p.qty||0)-(+b||0);
+    setTimeout(function(){odLblPop(id,d,1);},250);}}catch(e){}return r;};})(odMove);
+/* 🏷 on every card + the code shown */
+vODisp=(function(prev){return function(v){prev.apply(this,arguments);try{if(OD.scr&&OD.scr!=='list')return;
+  v.querySelectorAll('.odAct button[onclick^="odHist("]').forEach(function(b){var m=(b.getAttribute('onclick')||'').match(/odHist\('([A-Za-z0-9_-]+)'\)/);if(!m||b.parentNode.querySelector('.odLb'))return;
+    var x=document.createElement('button');x.className='odLb';x.title='barcode sticker';x.textContent='🏷';x.setAttribute('onclick','odLblPop(\''+m[1]+'\',1)');b.parentNode.insertBefore(x,b);
+    var card=b.closest('.odCard'),inf=card&&card.querySelector('.odInfo');if(inf&&!inf.querySelector('.odCd'))inf.insertAdjacentHTML('beforeend','<div class="odS odCd">🏷 '+esc(m[1])+'</div>');});}catch(e){}};})(vODisp);
+/* scanning a display sticker opens that display */
+function odScanPop(p){var hi=LANG==='hi',mon=odMoney();
+  odPop('<h3 style="color:var(--cyn)">🖥 '+esc(((p.brand||'')+' '+(p.model||'')).trim())+'</h3><div class="pdim">'+esc(odQ(p.qual))+(p.frame?' · 🖼 '+(hi?'फ्रेम':'frame'):'')+(p.color?' · '+esc(p.color):'')+(p.loc?' · 📍 '+esc(p.loc):'')+'</div>'
+    +'<div class="odSc"><div><b>'+(+p.qty||0)+'</b>'+(hi?'स्टॉक में':'in stock')+'</div>'+(p.sell?'<div><b>₹'+p.sell+'</b>'+(hi?'ग्राहक':'customer')+'</div>':'')+(mon&&p.dealer?'<div><b>₹'+p.dealer+'</b>'+(hi?'डीलर':'dealer')+'</div>':'')+'</div>'
+    +'<div class="odScB"><button class="bigBtn bAccept" '+((+p.qty||0)<=0?'disabled':'')+' onclick="odMovePop(\''+p.id+'\',\'OUT\')">🧾 '+(hi?'बेचा':'SOLD')+'</button><button class="bigBtn bGhost" onclick="odMovePop(\''+p.id+'\',\'IN\')">📥 '+(hi?'आया':'STOCK IN')+'</button>'
+    +'<button class="bigBtn bGhost" onclick="odLblPop(\''+p.id+'\',1)">🏷 '+(hi?'स्टिकर':'STICKER')+'</button>'+(tabList().indexOf('ODISP')>=0?'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\';curTab=\'ODISP\';OD.scr=\'list\';render()">🖥 '+(hi?'स्टॉक खोलें':'OPEN STOCK')+'</button>':'')+'</div>');}
+scanProd=(function(prev){return function(p){if(p&&p.od&&odCan()){try{beep();}catch(e){}odScanPop(p);return;}return prev.apply(this,arguments);};})(scanProd);
+/* ☰ GO search finds displays too (by model or by the sticker code) */
+qsFind=(function(prev){return function(q){var R=prev.apply(this,arguments);try{if(!odCan())return R;var ql=String(q||'').toLowerCase().trim(),Q=ql.toUpperCase();if(ql.length<2)return R;
+  odArr().filter(function(p){return odCode(p)===Q||((p.brand||'')+' '+(p.model||'')+' '+odCode(p)).toLowerCase().indexOf(ql)>=0;}).slice(0,5).forEach(function(p){R.push({k:'od',id:p.id});});}catch(e){}return R;};})(qsFind);
+qsResHtml=(function(prev){return function(x){if(x&&x.k==='od'){var p=DB.prod[x.id],hi=LANG==='hi';if(!p)return '';
+  return '<button class="qsRes" onclick="qsClose();odScanPop(DB.prod[\''+String(x.id).replace(/[^A-Za-z0-9_-]/g,'')+'\'])">🖥 <b>'+esc(((p.brand||'')+' '+(p.model||'')).trim())+'</b> · '+esc(odQ(p.qual))+' · '+(+p.qty||0)+' '+(hi?'पीस':'pcs')+' <small>'+esc(odCode(p))+'</small></button>';}
+  return prev.apply(this,arguments);};})(qsResHtml);
+/* the counter's search box (Enter) and 📷 camera also open a display sticker */
+function odFindCode(t){var Q=String(t||'').trim().toUpperCase();if(!Q||!odCan())return null;var p=DB.prod&&DB.prod[Q];if(p&&p.od&&!p.gone)return p;return odArr().filter(function(x){return odCode(x)===Q;})[0]||null;}
+techScan=(function(prev){return function(){if(curTab!=='DESK'||role()==='tech')return prev.apply(this,arguments);
+  scanCam(function(t){var r=scanFind(t);if(r&&r.j){openJob(r.j.id);return;}var p=odFindCode(t);if(p){odScanPop(p);return;}toast('⚠ '+(LANG==='hi'?'नहीं मिला':'Not found')+': '+esc(t));});};})(techScan);
+/* ---------- styles ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=''
++'#dkV .dk2Grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}@media(min-width:900px){#dkV .dk2Grid{grid-template-columns:repeat(6,minmax(0,1fr))}}'
++'#dkV .dk2T{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 10px 8px;border-radius:12px;border:1px solid var(--line2);border-top:5px solid var(--c);background:var(--panel);color:var(--tx);text-align:left;min-height:92px;font:inherit;cursor:pointer}'
++'#dkV .dk2T b{font-size:30px;line-height:1.05;color:var(--c);font-weight:900}#dkV .dk2I{position:absolute;right:8px;top:6px;font-size:18px}'
++'#dkV .dk2L{font-size:11px;font-weight:800;letter-spacing:.03em;line-height:1.25}#dkV .dk2T small{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:2px}'
++'#dkV .dk2T.zero{opacity:.5;border-top-color:var(--line2)}#dkV .dk2T.zero b{color:var(--dim)}#dkV .dk2T.sel{box-shadow:0 0 0 3px var(--c);opacity:1}'
++'#dkV .dk2T.hot{animation:dk2Hot 1.6s ease-in-out infinite}@keyframes dk2Hot{50%{box-shadow:0 0 0 3px var(--c)}}'
++'#dkV .dk2Focus{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:0 0 8px;border-radius:10px;background:var(--panel);border:2px solid var(--c);font-size:13px}#dkV .dk2Focus b{color:var(--c)}'
++'#dkV .dk2Focus button{background:var(--c);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px}#dkV .dk2None{text-align:center;color:var(--grn);font-weight:700}'
++'#dkV .dkSec{padding:10px 12px}#dkV .dkSH{display:flex;align-items:center;gap:10px;margin-bottom:6px}#dkV .dkSH .dkIc{flex:0 0 auto;width:34px;height:34px;font-size:18px;display:flex;align-items:center;justify-content:center;border-radius:9px}'
++'#dkV .dkSH h2{font-size:15px;line-height:1.3;margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}#dkV .dkSH small{display:block;font-size:11px;color:var(--dim);line-height:1.35}'
++'#dkV .dkRow,#dkV .tdRow{align-items:center;gap:8px}#dkV .dkB{display:flex;gap:6px;flex:0 0 auto}#dkV .dkB .tkB{min-width:44px;padding:9px 12px}'
++'#dkV .dkQuick{gap:8px}#dkV .dkSearch{margin-bottom:8px}#dkV .cmpBar{margin:0 0 4px;font-size:11px}#dkV .cmpBar button{padding:3px 9px;font-size:11px}'
++'#wtDock.fabSm,#chatBall.fabSm{zoom:.62}#wtDock.fabHid,#chatBall.fabHid{display:none!important}'
++'.fabK{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line2,#ccc);background:var(--panel,#fff);color:var(--tx,#222);font-size:15px;font-weight:900;line-height:20px;padding:0;z-index:5;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer}'
++'.fabSm .fabK{zoom:1.5}#fabEdge{position:fixed;right:0;bottom:190px;z-index:397;display:flex;flex-direction:column;gap:6px}'
++'#fabEdge button{position:relative;width:32px;height:44px;border-radius:12px 0 0 12px;border:1px solid var(--line2,#ccc);border-right:0;background:var(--panel,#fff);font-size:17px;padding:0;box-shadow:-2px 2px 8px rgba(0,0,0,.25)}'
++'#fabEdge .bd{position:absolute;top:-6px;left:-6px;background:var(--red,#dc2626);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;line-height:16px}'
++'#fabMenu{position:fixed;z-index:9300;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:var(--panel,#fff);border:1px solid var(--line2,#ccc);box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:170px}'
++'#fabMenu button{text-align:left;padding:10px 12px;border-radius:8px;border:0;background:transparent;color:var(--tx,#222);font-size:13px;font-weight:700}#fabMenu button.on{background:var(--panel2,#eee);color:var(--amb,#d97706)}'
++'.odLbl{margin:8px auto;max-width:280px;padding:10px 12px;border:2px dashed var(--line2);border-radius:10px;background:#fff;color:#111;text-align:center;font-family:monospace;display:flex;flex-direction:column;gap:2px}'
++'.odLbl small{font-size:10px;color:#555}.odLbl b{font-size:18px}.odLbl span{font-size:12px}.odLbl .pr{font-weight:900;font-size:15px}.odLbl code{font-size:12px;letter-spacing:.12em}.odBar{width:100%;height:46px;fill:#111;margin-top:4px}'
++'.odLN{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px}.odLN button{min-width:40px;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);font-weight:800}.odLN button.on{background:var(--cyn);color:#fff;border-color:var(--cyn)}'
++'.odSc{display:flex;gap:8px;margin:8px 0}.odSc div{flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:11px;color:var(--dim);text-align:center}.odSc b{display:block;font-size:22px;color:var(--tx)}'
++'#odV .odAct{grid-template-columns:1fr 1fr 42px 42px 42px}'+'.odScB{display:grid;grid-template-columns:1fr 1fr;gap:6px}.odScB .bigBtn{margin:0}.odCd{font-size:10px!important;letter-spacing:.06em}';document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
