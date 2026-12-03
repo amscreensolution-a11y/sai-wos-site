@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.71';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.72';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.72</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.73</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.72';
+var APP_VER='9.73';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -11128,9 +11128,9 @@ vOldIn=function(v){BIL.quick=1;if(!DB.party)DB.party={};if(!DB.pay)DB.pay={};
     +L.map(function(s){return '<div class="oiR"><div class="tdT"><div><b class="jid">'+esc(s.id)+'</b>'+(s.job?' · '+esc(s.job):'')+' · '+esc(s.cust||'')+(s.model?' · '+esc(s.model):'')+'</div><div class="tdS">⏪ '+(s.past.unk?(hi?'आने का दिन पता नहीं':'came: not known'):(hi?'आया ':'came ')+fmtD(s.ts))+' · ₹'+(+s.total||0)+(+s.due>0?' · due ₹'+(+s.due):'')+'</div></div><button class="tkB" onclick="blSheet(\''+s.id+'\')">🏷</button></div>';}).join('')+'</div>');}}}catch(e){}};
 function oiTodaySales(){var ds=dayStart();return saleArr().filter(function(s){return s.past&&s.past.ts>=ds;}).sort(function(a,b){return b.past.ts-a.past.ts;});}
 /* every new bill started in the OLD PHONES tab is an old-phone bill */
-var _bilSaleStart943=bilSaleStart;bilSaleStart=function(partyId,editId,noGo){var r=_bilSaleStart943.apply(this,arguments);try{if(curTab==='OLDIN'&&!editId)oiPastStart();}catch(e){}return r;};
+var _bilSaleStart943=bilSaleStart;bilSaleStart=function(partyId,editId,noGo){var r=_bilSaleStart943.apply(this,arguments);try{if(curTab==='OLDIN'&&!editId)oiPastStart();else if(BIL.oldNext&&!editId){BIL.oldNext=0;oiPastStart();if(BIL.f&&BIL.f.past)BIL.f.pastB=1;}}catch(e){}return r;};
 /* the bar on top of the bill */
-var _bilSale943=bilSale;bilSale=function(){var f=BIL.f;try{if(f&&f.past&&curTab!=='OLDIN'&&!bilHasData(f)){delete f.past;var d=new Date();f.date=d.getFullYear()+'-'+bilPad(d.getMonth()+1)+'-'+bilPad(d.getDate());f.time=bilPad(d.getHours())+':'+bilPad(d.getMinutes());}}catch(e){}
+var _bilSale943=bilSale;bilSale=function(){var f=BIL.f;try{if(f&&f.past&&curTab!=='OLDIN'&&!f.pastB&&!bilHasData(f)){delete f.past;var d=new Date();f.date=d.getFullYear()+'-'+bilPad(d.getMonth()+1)+'-'+bilPad(d.getDate());f.time=bilPad(d.getHours())+':'+bilPad(d.getMinutes());}}catch(e){}
   var h=_bilSale943();try{if(f&&f.past&&!f.edit){var i=h.indexOf('<div class="bInv">');h=i>=0?h.slice(0,i)+oiBar()+h.slice(i):oiBar()+h;}}catch(e){}return h;};
 /* saving: the bill + the job keep the old date, marked as an old entry */
 var _bilMakeJob943=bilMakeJob;bilMakeJob=function(sl,J){var id=_bilMakeJob943(sl,J);try{var P=window._oiPast,j=DB.jobs[id];if(P&&j){var t=Math.min(sl.ts||now(),now());j.createdAt=t;j.tm.created=t;j.past={ts:now(),by:me().name,unk:P.unk?1:0,bill:sl.id};
@@ -13527,6 +13527,60 @@ techScan=(function(prev){return function(){if(curTab!=='DESK'||role()==='tech')r
 +'.odLN{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px}.odLN button{min-width:40px;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);font-weight:800}.odLN button.on{background:var(--cyn);color:#fff;border-color:var(--cyn)}'
 +'.odSc{display:flex;gap:8px;margin:8px 0}.odSc div{flex:1;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:11px;color:var(--dim);text-align:center}.odSc b{display:block;font-size:22px;color:var(--tx)}'
 +'#odV .odAct{grid-template-columns:1fr 1fr 42px 42px 42px}'+'.odScB{display:grid;grid-template-columns:1fr 1fr;gap:6px}.odScB .bigBtn{margin:0}.odCd{font-size:10px!important;letter-spacing:.06em}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.73 — (1) ⏪ OLD PHONES inside BILLING (Vyapar style): a 4th tab "⏪ Old Phones" next to Parties /
+   Transactions / Items lists every customer phone that was already lying in the shop (searchable, came-date,
+   amount, status, 🏷 sticker). "＋ Old Phone" (also in the ＋ menu and on COUNTER) opens an old-phone bill inside
+   billing — the came-date starts as "not known"; after saving, 🏷 Sticker prints the barcode to paste on the phone
+   — it is the same quick bill as the ⏪ OLD PHONES tab: customer, model, problem, amount, "when did it come", and the
+   bill sticker (🏷) / print after saving.
+   (2) ⚡ ONE-TAP NEXT STEP from ☰ GO: find any phone by R-no / name / mobile / model and do its next step right in
+   the search result (give to technician, part given, received, keep in rack, tell, hand over…) — 2 taps from any
+   screen.
+   ====================================================================================== */
+function oldInShop(){return jobsArr().filter(function(j){return j&&j.past&&j.st!=='DELIVERED';});}
+function bilOldNew(){OI.f=Object.assign({},OI.f||{},{unk:1,ts:0});
+  if(tabList().indexOf('BILLER')<0){if(tabList().indexOf('OLDIN')>=0){curTab='OLDIN';render();}return;}
+  if(curTab!=='BILLER'){curTab='BILLER';render();}BIL.oldNext=1;bilSaleStart();BIL.oldNext=0;bilDraw();}
+/* "save & new" on an old-phone bill keeps entering old phones */
+bilSave=(function(prev){return function(andNew){var pb=BIL.f&&BIL.f.pastB&&curTab==='BILLER';if(pb&&andNew)BIL.oldNext=1;try{return prev.apply(this,arguments);}finally{BIL.oldNext=0;}};})(bilSave);
+function bilOldList(){var hi=LANG==='hi',q=(BIL.q||'').toLowerCase().trim(),A=oldInShop(),rd=A.filter(function(j){return j.st==='READY';}).length,amt=A.reduce(function(a,j){return a+(+(j.c||{}).est||0);},0);
+  var L=A.filter(function(j){var c=j.c||{};return !q||(j.id+' '+(c.name||'')+' '+(c.mob||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')+' '+(j.tray||'')).toLowerCase().indexOf(q)>=0;})
+    .sort(function(a,b){return ((b.past||{}).ts||0)-((a.past||{}).ts||0);});
+  return '<div class="bOldSum"><div><b>'+A.length+'</b>'+(hi?'पुराने फोन दुकान में':'old phones in the shop')+'</div><div><b>'+rd+'</b>'+(hi?'तैयार — देने हैं':'ready to hand over')+'</div><div><b>'+bilMoney(amt)+'</b>'+(hi?'कुल रकम':'total amount')+'</div></div>'
+    +(L.length?L.slice(0,300).map(function(j){var c=j.c||{};return '<div class="bRow" onclick="openJob(\''+j.id+'\')"><div><div class="bNm">'+esc(c.name||'—')+' · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</div>'
+      +'<div class="bDt"><b>'+esc(j.id)+'</b> · ⏪ '+oiCameTxt(j)+(c.prob?' · '+esc(c.prob):'')+'</div><div class="bDt">'+stName(j.st)+(j.tech?' · 🔧 '+esc(techName(j.tech)):'')+(j.tray?' · 📍'+esc(j.tray):'')+'</div></div>'
+      +'<div class="bAm">'+(+c.est?'<b>'+bilMoney(+c.est)+'</b>':'')+'<button class="bLblB" title="sticker" onclick="event.stopPropagation();auReprint(\''+j.id+'\')">🏷</button></div></div>';}).join('')
+      :'<div class="bEmpty">'+(A.length?(hi?'कुछ नहीं मिला':'Nothing found'):(hi?'कोई पुराना फोन नहीं — <b>＋ पुराना फोन</b> दबाएँ':'No old phones yet — tap <b>＋ Old Phone</b>'))+'</div>');}
+bilHome=(function(prev){return function(){var old=BIL.tab==='old';if(old)BIL.tab='items';var h=prev.apply(this,arguments);if(old)BIL.tab='old';
+  try{var hi=LANG==='hi',t=document.createElement('div');t.innerHTML=h;var pills=t.querySelector('.bPills');
+    if(pills){var b=document.createElement('button');b.className='bPill bPillOld'+(old?' on':'');b.setAttribute('onclick',"BIL.tab='old';BIL.q='';bilDraw()");b.textContent='⏪ '+(hi?'पुराने फोन':'Old Phones');pills.appendChild(b);
+      if(old)[].forEach.call(pills.querySelectorAll('.bPill'),function(x){if(x!==b)x.classList.remove('on');});}
+    if(old){var inp=t.querySelector('#bilQ');if(inp){inp.setAttribute('placeholder',hi?'पुराना फोन खोजें — R-नं, नाम, मोबाइल, मॉडल':'SEARCH OLD PHONE — R-no, name, mobile, model');
+        inp.setAttribute('onkeydown',"if(event.key==='Enter'){var v=this.value.trim().toUpperCase();if(DB.jobs[v]){this.value='';BIL.q='';openJob(v);}}");}
+      var sb=t.querySelector('.bSearch');if(sb){[].forEach.call(sb.querySelectorAll('.bNew'),function(x){x.remove();});sb.insertAdjacentHTML('beforeend','<button class="bNew" onclick="bilOldNew()">＋ '+(hi?'पुराना फोन':'Old Phone')+'</button>');}
+      var li=t.querySelector('.bList');if(li)li.innerHTML=bilOldList();}
+    return t.innerHTML;}catch(e){return h;}};})(bilHome);
+bilPlus=(function(prev){return function(){prev.apply(this,arguments);try{var s=document.querySelector('#popArea .bSheetIn');if(s&&!s.querySelector('.bSheetOld'))s.insertAdjacentHTML('beforeend','<button class="bSheetB bSheetOld" onclick="document.getElementById(\'popArea\').innerHTML=\'\';bilOldNew()"><span>⏪</span>'+(LANG==='hi'?'पुराना फोन (पहले से दुकान में)':'Old Phone (already in the shop)')+'</button>');}catch(e){}};})(bilPlus);
+/* COUNTER: one more quick button */
+vDesk=(function(prev){return function(v){prev.apply(this,arguments);try{var q=v.querySelector('.dkQuick');if(q&&!q.querySelector('.dkOld')&&(tabList().indexOf('BILLER')>=0||tabList().indexOf('OLDIN')>=0))
+  q.insertAdjacentHTML('beforeend','<button class="dkOld" onclick="bilOldNew()"><b>⏪</b>'+(LANG==='hi'?'पुराना फोन':'OLD PHONE')+'</button>');}catch(e){}};})(vDesk);
+qsActs=(function(prev){return function(){var A=prev.apply(this,arguments);try{var L=tabList();if(L.indexOf('BILLER')>=0||L.indexOf('OLDIN')>=0)A.push(['old','⏪',LANG==='hi'?'पुराना फोन':'OLD PHONE','']);}catch(e){}return A;};})(qsActs);
+qsAct=(function(prev){return function(a){if(a==='old'){qsClose();bilOldNew();return;}return prev.apply(this,arguments);};})(qsAct);
+/* ---------- (2) next step right in the ☰ GO result ---------- */
+function qsNext(j){var r=role(),hi=LANG==='hi';try{
+  if(j.st==='NEW'&&r!=='tech'){var bt=bestTechs(j)[0];if(bt)return ['jobAssign(\''+j.id+'\',\''+bt.id+'\')','🧑‍🔧 '+esc(bt.n)];}
+  var wp=(j.parts||[]).filter(function(p){return p&&p.status==='WAITING';});if(wp.length===1&&r!=='tech'){var i=(j.parts||[]).indexOf(wp[0]);return ['setPart(\''+j.id+'\','+i+',\'RECEIVED\')','✔ '+(hi?'पार्ट दिया':'PART GIVEN')];}
+  var n=jobNext(j);if(n&&n.btn&&n.a){if(r==='tech'&&j.tech&&j.tech!==USER)return null;return ['jobGo(\''+j.id+'\',\''+n.a+'\')',n.btn];}}catch(e){}return null;}
+qsResHtml=(function(prev){return function(x){var h=prev.apply(this,arguments);try{if(x&&x.k==='j'&&h){var j=DB.jobs[x.id];var n=j&&qsNext(j);
+    if(n)return '<div class="qsJ">'+h+'<button class="qsNx" onclick="event.stopPropagation();qsClose();'+n[0]+';render(1)">'+n[1]+'</button></div>';}}catch(e){}return h;};})(qsResHtml);
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.bPillOld{white-space:nowrap}.bOldSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}.bOldSum div{background:var(--panel2,#f4f6fa);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:11px;color:var(--dim);text-align:center}'
++'.bOldSum b{display:block;font-size:18px;color:var(--tx)}'
++'#dkV .dkQuick{grid-template-columns:repeat(5,minmax(0,1fr))}#dkV .dkQuick button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'.qsJ{display:flex;gap:6px;align-items:stretch}.qsJ .qsRes{flex:1;min-width:0}.qsNx{flex:0 0 auto;max-width:42%;padding:8px 10px;border-radius:10px;border:0;background:var(--blu,#2563eb);color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em;line-height:1.25}';
+document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
