@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.74",
+  "date": "2026-12-03",
+  "notes": "⚡ Say it / type it: in ☰ GO (Ctrl+K) or by voice 🎙, write what you want in plain words — 'R-0123 ready', 'R-0123 raj', 'R-0123 batao', 'R-0123 de do', 'new vivo y20 display 9876543210 ramesh 1500', 'old oppo a5 kamla', 'bill ramesh', 'pending', 'parts', 'raj' — the app shows exactly what it will do and Enter / one tap does it. The COUNTER search box understands the same commands. Every command is logged.",
+  "hi": "⚡ बोलो या लिखो: ☰ GO (Ctrl+K) या आवाज़ 🎙 से सीधे लिखें — 'R-0123 तैयार', 'R-0123 raj', 'R-0123 batao', 'R-0123 de do', 'new vivo y20 display 9876543210 ramesh 1500', 'old oppo a5 kamla', 'bill ramesh', 'pending', 'parts' — ऐप पहले दिखाएगा क्या करेगा, एक टैप में हो जाएगा। काउंटर का सर्च बॉक्स भी यही समझता है। हर काम लॉग में।"
+ },
+ {
   "v": "9.73",
   "date": "2026-12-03",
   "notes": "⏪ Old phones inside BILLING (Vyapar style): new 'Old Phones' tab next to Parties / Transactions / Items lists every customer phone already lying in the shop (search, came date, status, 🏷 sticker); '＋ Old Phone' (also in the ＋ menu, on COUNTER and ☰ GO) opens the old-phone bill right inside billing with the came-date set to 'not known', and after saving the 🏷 sticker gives the barcode to paste on the phone. ☰ GO: each phone found shows its next step as one button (give to technician, part given, received, keep in rack, tell, hand over).",
