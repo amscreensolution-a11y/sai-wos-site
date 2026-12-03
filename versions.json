@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.78",
+  "date": "2026-12-03",
+  "notes": "🤖 Autopilot: the shop's next tasks in the right order with the best person — one big button each (Enter on laptop), batch buttons, ready-time predictions",
+  "hi": "🤖 ऑटोपायलट: दुकान के अगले काम सही क्रम में, सही व्यक्ति के साथ — हर काम एक बड़ा बटन, एक साथ कई काम, तैयार होने का समय"
+ },
+ {
   "v": "9.77",
   "date": "2026-12-03",
   "notes": "✨ Smarter AI bill + questions: understands typos, Hindi script, voice numbers, many items without commas, usual prices from your bills, rates/stock/udhar questions; learns from your corrections",
