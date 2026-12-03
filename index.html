@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.73';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.74';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.74</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.75</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.74';
+var APP_VER='9.75';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -13690,6 +13690,79 @@ vDesk=(function(prev){return function(v){prev.apply(this,arguments);try{var q=v.
 +'.qsCk{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.06em;color:#111;background:var(--amb);border-radius:6px;padding:4px 7px}'
 +'.qsExL{display:flex;flex-wrap:wrap;gap:6px}.qsExL button{background:var(--panel2);color:var(--tx);border:1px dashed var(--amb);border-radius:16px;padding:6px 10px;font-size:11px;font-family:monospace}'
 +'.qsMic{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);border-radius:10px;padding:0 12px;font-size:18px}.qsMic.on{background:var(--red);color:#fff;animation:dk2Hot 1s infinite}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.75 — ⚡ the command box everywhere, and faster:
+   (1) ⚡ buttons: "⚡ SAY" in the tab bar next to ☰ GO, a floating ⚡ button (drag anywhere, "–" small / hide)
+       that opens the box and starts listening, and ⚡ next to the COUNTER search. F2 / Ctrl+K on a laptop.
+   (2) one phone found → its action buttons right there: next step · give to each technician · rack · tell ·
+       hand over · sticker → scan / say the R-number, tap once.
+   (3) many phones at once: "R-0101 R-0102 R-0103 raj" gives all three to Raj · "… received" receives all ·
+       "… sticker" prints all.
+   (4) your last commands as one-tap chips; voice can keep listening for the next command (hands-free mode).
+   ====================================================================================== */
+/* ---------- (3) many phones ---------- */
+function cmdJobIds(t){var R=[],re=/(?:^|\s)r\s?-?\s?(b-)?0*(\d{1,5})(?=\s|,|$)/gi,m;while((m=re.exec(t))){var id=(m[1]?'R-B-':'R-')+pad(+m[2],4);if(!DB.jobs[id])id=(m[1]?'R-B-':'R-')+m[2];if(DB.jobs[id]&&R.indexOf(id)<0)R.push(id);}return R;}
+function cmdRecvQuiet(id){var j=DB.jobs[id];if(!j||jsDone(j,'recv'))return false;j.mm=j.mm||{};j.mm.counter={ts:now(),by:me().name};logA(j,'📥 RECEIVED AT COUNTER from technician room by '+me().name,'','');save([id]);
+  try{if(j.tech)msgSend({to:'tech:'+j.tech,kind:'msg',jid:id,text:(LANG==='hi'?'फोन काउंटर पर मिल गया ✔':'Phone received at counter ✔'),lite:1});}catch(e){}return true;}
+cmdParse=(function(prev){return function(raw){var t=String(raw||'').trim(),tl=t.toLowerCase(),hi=LANG==='hi',r=role(),tech=r==='tech';
+  try{var ids=cmdJobIds(t);if(ids.length>=2&&!tech){var verb=cmdVerb(tl.replace(/r\s?-?\s?(b-)?\d+/gi,' ')),tk=cmdTech(tl),L=ids.map(function(id){return id;}).join(', ');
+      if(tk&&(!verb||verb==='take'||verb==='out'))return {ic:'🧑‍🔧',multi:ids,title:(hi?ids.length+' फोन → '+esc(tk.name)+' को दें':'Give '+ids.length+' phones to '+esc(tk.name)),sub:esc(L),run:function(){ids.forEach(function(id){if(DB.jobs[id].st!=='DELIVERED')jobAssign(id,tk.id);});toast('🧑‍🔧 '+ids.length+' → '+tk.name);}};
+      if(verb==='recv'||verb==='ready')return {ic:'📥',multi:ids,title:(hi?ids.length+' फोन काउंटर पर मिले':'Receive '+ids.length+' phones at the counter'),sub:esc(L)+' · '+(hi?'फिर काउंटर से रैक में रखें':'then keep them in rack from COUNTER'),run:function(){var n=0;ids.forEach(function(id){if(cmdRecvQuiet(id))n++;});toast('📥 '+n+' '+(hi?'मिले':'received'));render(1);}};
+      if(verb==='print')return {ic:'🏷',multi:ids,title:(hi?ids.length+' स्टिकर प्रिंट':'Print '+ids.length+' stickers'),sub:esc(L),run:function(){ids.forEach(function(id,i){setTimeout(function(){auReprint(id);},i*400);});}};
+      if(!verb)return {ic:'🔧',multi:ids,title:(hi?ids.length+' फोन':ids.length+' phones')+' — '+(hi?'आगे क्या करें? जैसे: raj / received / sticker':'what to do? e.g. raj / received / sticker'),sub:esc(L),run:function(){openJob(ids[0]);}};}}catch(e){}
+  var c=prev.apply(this,arguments);try{if(c&&!c.multi){var one=cmdJobIds(t);if(one.length===1)c.job=one[0];else{var id2=cmdJobId(t,'x');if(id2&&t.replace(/\s+/g,'').length<=8)c.job=id2;}}}catch(e){}return c;};})(cmdParse);
+/* ---------- (2) one phone → its buttons ---------- */
+function cmdChips(id){var j=DB.jobs[id];if(!j)return '';var hi=LANG==='hi',r=role(),tech=r==='tech',B=[],n=null;try{n=jobNext(j);}catch(e){}
+  var add=function(ic,txt,js,cls){B.push('<button class="'+(cls||'')+'" onclick="event.stopPropagation();cmdChipRun(\''+id+'\',function(){'+js+'})">'+ic+' '+txt+'</button>');};
+  if(tech&&j.tech&&j.tech!==USER)return '';
+  if(n&&n.a)add('⚡',esc(n.btn.replace(/^\S+\s/,'')),'jobGo(\''+id+'\',\''+n.a+'\')','nx');
+  if(!tech&&j.st!=='DELIVERED'){if(['NEW','ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0)cmdTechs().forEach(function(s){if(s.id!==j.tech)add('🧑‍🔧',esc(String(s.name).split(' ')[0]),'jobAssign(\''+id+'\',\''+s.id+'\')');});
+    var na=n&&n.a;if(na!=='keep')add('📍',hi?'रैक':'rack','mmKeep(\''+id+'\')');if(j.st==='READY'||j.st==='DONE'){if(na!=='tell')add('📲',hi?'बताएँ':'tell','jobTell(\''+id+'\')');if(na!=='out')add('🤝',hi?'दें':'hand over','mmHandover(\''+id+'\')');}
+    add('🏷',hi?'स्टिकर':'sticker','auReprint(\''+id+'\')');}
+  add('🔧',hi?'खोलें':'open','openJob(\''+id+'\')');
+  return B.length?'<div class="cmdChips">'+B.join('')+'</div>':'';}
+function cmdChipRun(id,fn){qsClose();try{fn();}catch(e){toast('⚠ '+esc(e.message||e));}cmdHist(id);try{DB.audit.push({ts:now(),by:me().name,jid:id,a:'⚡ tap: '+id,f:'',t:''});}catch(e){}try{render(1);}catch(e){}}
+qsResHtml=(function(prev){return function(x){var h=prev.apply(this,arguments);try{if(x&&x.k==='cmd'&&CMDR&&CMDR.job&&!CMDR.multi)h+=cmdChips(CMDR.job);}catch(e){}return h;};})(qsResHtml);
+/* the same phone is not listed twice under its own buttons */
+qsFind=(function(prev){return function(q){var R=prev.apply(this,arguments);try{if(CMDR&&CMDR.job)R=R.filter(function(x){return !(x.k==='j'&&x.id===CMDR.job);});}catch(e){}return R;};})(qsFind);
+/* ---------- (4) recent commands ---------- */
+function cmdHistGet(){try{return JSON.parse(localStorage.getItem('SSM_WOS_CMDH_'+(USER||''))||'[]')||[];}catch(e){return [];}}
+function cmdHist(t){t=String(t||'').trim();if(!t||t.length>120)return;var L=cmdHistGet().filter(function(x){return x.toLowerCase()!==t.toLowerCase();});L.unshift(t);try{localStorage.setItem('SSM_WOS_CMDH_'+(USER||''),JSON.stringify(L.slice(0,8)));}catch(e){}}
+qsCmdRun=(function(prev){return function(){try{var i=document.getElementById('qsIn');if(i)cmdHist(i.value);}catch(e){}var r=prev.apply(this,arguments);if(window._cmdLoop)setTimeout(function(){cmdOpen(1);},1200);return r;};})(qsCmdRun);
+cmdExamples=(function(prev){return function(){var hi=LANG==='hi',H=cmdHistGet().slice(0,6),h='';
+  if(H.length)h='<div class="qsG qsEx"><h4>🕘 '+(hi?'आपके पिछले कमांड':'YOUR LAST COMMANDS')+'</h4><div class="qsExL">'+H.map(function(e){return '<button class="hist" onclick="var i=document.getElementById(\'qsIn\');i.value=this.textContent;QS.q=i.value;QS.sel=0;qsDraw();i.focus()">'+esc(e)+'</button>';}).join('')+'</div></div>';
+  return h+prev.apply(this,arguments);};})(cmdExamples);
+/* ---------- (1) the buttons ---------- */
+function cmdOpen(voice){if(!USER)return;qsOpen();var hi=LANG==='hi';try{var b=document.querySelector('#qsOvl .qsBox');if(b)b.classList.add('cmdMode');
+    var top=document.querySelector('#qsOvl .qsTop');if(top&&!document.getElementById('cmdLoopB')){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){var l=document.createElement('button');l.id='cmdLoopB';l.className='qsMic'+(window._cmdLoop?' loopOn':'');l.title=hi?'लगातार सुनें':'keep listening';l.textContent='🔁';
+      l.onclick=function(){window._cmdLoop=!window._cmdLoop;l.classList.toggle('loopOn',!!window._cmdLoop);toast(window._cmdLoop?'🔁 '+(hi?'हर कमांड के बाद फिर सुनेगा':'listens again after every command'):'🔁 off');};top.insertBefore(l,top.lastChild);}}}catch(e){}
+  if(voice&&(window.SpeechRecognition||window.webkitSpeechRecognition))setTimeout(cmdVoice,150);else setTimeout(function(){var i=document.getElementById('qsIn');if(i)try{i.focus();}catch(e){}},60);}
+renderTabs=(function(prev){return function(){prev.apply(this,arguments);try{var t=document.getElementById('tabs');if(!t||t.querySelector('.cmdBtn'))return;var g=t.querySelector('.qsBtn');
+  var b=document.createElement('button');b.className='cmdBtn';b.title='F2';b.innerHTML='⚡ '+(LANG==='hi'?'बोलो':'SAY');b.onclick=function(){cmdOpen(1);};if(g&&g.nextSibling)t.insertBefore(b,g.nextSibling);else t.insertBefore(b,t.firstChild);}catch(e){}};})(renderTabs);
+/* floating ⚡ (drag anywhere; tap opens and listens) */
+function cmdFabPos(){try{return JSON.parse(localStorage.getItem('SSM_WOS_CMDPOS')||'null');}catch(e){return null;}}
+function cmdFab(){try{var f=document.getElementById('cmdFab');if(!USER||!DB){if(f)f.remove();return;}if(f)return;
+  f=document.createElement('div');f.id='cmdFab';f.innerHTML='<button id="cmdFabB" aria-label="command">⚡</button>';(document.documentElement||document.body).appendChild(f);
+  var P=cmdFabPos();if(P){f.style.left=Math.max(4,Math.min(window.innerWidth-60,P.x))+'px';f.style.top=Math.max(60,Math.min(window.innerHeight-70,P.y))+'px';f.style.bottom='auto';}
+  var b=f.querySelector('#cmdFabB'),sx=0,sy=0,ox=0,oy=0,drag=false,down=false;
+  b.addEventListener('pointerdown',function(e){down=true;drag=false;sx=e.clientX;sy=e.clientY;var r=f.getBoundingClientRect();ox=r.left;oy=r.top;try{b.setPointerCapture(e.pointerId);}catch(x){}});
+  b.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!drag&&Math.abs(dx)+Math.abs(dy)>10)drag=true;if(drag){f.style.left=Math.max(4,Math.min(window.innerWidth-60,ox+dx))+'px';f.style.top=Math.max(50,Math.min(window.innerHeight-60,oy+dy))+'px';f.style.bottom='auto';}});
+  b.addEventListener('pointerup',function(e){if(!down)return;down=false;if(drag){var r=f.getBoundingClientRect();try{localStorage.setItem('SSM_WOS_CMDPOS',JSON.stringify({x:r.left,y:r.top}));}catch(x){}return;}cmdOpen(1);});}catch(e){}}
+setInterval(cmdFab,1500);setTimeout(cmdFab,400);
+try{FABS.push(['cmd','cmdFab','⚡']);}catch(e){}
+/* ⚡ next to the COUNTER search */
+vDesk=(function(prev){return function(v){prev.apply(this,arguments);try{var s=v.querySelector('.dkSearch');if(s&&!s.querySelector('.dkCmd')){var b=document.createElement('button');b.className='dkCmd';b.title='say a command';b.textContent='⚡';b.onclick=function(){cmdOpen(1);};var cam=s.querySelector('button');if(cam)s.insertBefore(b,cam);else s.appendChild(b);}}catch(e){}};})(vDesk);
+/* F2 = speak a command (laptop) */
+document.addEventListener('keydown',function(e){try{if(e.key==='F2'&&USER){e.preventDefault();if(QS.on)cmdVoice();else cmdOpen(1);}}catch(x){}},true);
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.cmdBtn{flex:0 0 auto;position:sticky;left:64px;z-index:3;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:0;border-radius:7px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.08em;white-space:nowrap;box-shadow:6px 0 10px var(--bg)}'
++'#cmdFab{position:fixed;left:14px;bottom:96px;z-index:396}#cmdFabB{width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(37,99,235,.45);touch-action:none;cursor:pointer}'
++'#cmdFab.fabSm{zoom:.62}#cmdFab.fabHid{display:none!important}body.kbOpen #cmdFab{display:none}'
++'.cmdChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.cmdChips button{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);border-radius:18px;padding:9px 12px;font-size:12px;font-weight:700}'
++'.cmdChips button.nx{background:var(--amb);color:#111;border-color:var(--amb)}.qsExL .hist{border-style:solid;border-color:var(--line2)}'
++'.qsBox.cmdMode{border:2px solid #7c3aed}.qsMic.loopOn{background:#7c3aed;color:#fff}'
++'#dkV .dkSearch .dkCmd{flex:0 0 auto;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:22px;padding:0 14px;margin-right:6px}';document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

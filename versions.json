@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.75",
+  "date": "2026-12-03",
+  "notes": "⚡ Command box everywhere: '⚡ SAY' in the tab bar next to ☰ GO, a floating ⚡ button (drag anywhere, '–' to make it small or hide) and ⚡ next to the COUNTER search — tap and speak, or type. F2 on a laptop. Say/scan just an R-number and its buttons appear: next step, give to each technician, rack, tell, hand over, sticker. Many phones at once: 'R-0101 R-0102 R-0103 raj' gives all three to Raj, '… received' receives all, '… sticker' prints all. Your last commands come back as one-tap chips; 🔁 keeps listening for the next command.",
+  "hi": "⚡ कमांड बॉक्स हर जगह: टैब-बार में '⚡ बोलो', तैरता ⚡ बटन (कहीं भी खींचें, '–' से छोटा या छिपाएँ) और काउंटर सर्च के पास ⚡ — दबाएँ और बोलें या लिखें। लैपटॉप पर F2। सिर्फ R-नंबर बोलें/स्कैन करें — उसके बटन आ जाएँगे। कई फोन एक साथ: 'R-0101 R-0102 R-0103 raj' — तीनों राज को। पिछले कमांड एक टैप में; 🔁 से लगातार सुनता रहेगा।"
+ },
+ {
   "v": "9.74",
   "date": "2026-12-03",
   "notes": "⚡ Say it / type it: in ☰ GO (Ctrl+K) or by voice 🎙, write what you want in plain words — 'R-0123 ready', 'R-0123 raj', 'R-0123 batao', 'R-0123 de do', 'new vivo y20 display 9876543210 ramesh 1500', 'old oppo a5 kamla', 'bill ramesh', 'pending', 'parts', 'raj' — the app shows exactly what it will do and Enter / one tap does it. The COUNTER search box understands the same commands. Every command is logged.",
