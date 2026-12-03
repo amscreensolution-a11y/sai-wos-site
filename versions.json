@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.77",
+  "date": "2026-12-03",
+  "notes": "✨ Smarter AI bill + questions: understands typos, Hindi script, voice numbers, many items without commas, usual prices from your bills, rates/stock/udhar questions; learns from your corrections",
+  "hi": "✨ और समझदार AI बिल व सवाल: गलत स्पेलिंग, हिंदी लिपि, बोले गए नंबर, बिना कॉमा के कई आइटम, पिछले बिल से रेट, रेट/स्टॉक/उधार के सवाल; आपकी सुधार से सीखता है"
+ },
+ {
   "v": "9.76",
   "date": "2026-12-03",
   "notes": "✨ Smart bill: type like WhatsApp (Uday 9685968985 y20 combo change 800) and Enter fills the bill · Ask in Hinglish: 'Raju y20 rack mae rakhna hae', 'raj kya manga', 'aaj konsa kaam pending'",
