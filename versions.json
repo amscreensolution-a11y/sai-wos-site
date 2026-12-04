@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.85",
+  "date": "2026-12-04",
+  "notes": "Move from your old billing app: choose the .vyb backup — items, parties with exact balances, bills, purchases and payments come across (read on the computer, nothing uploaded); a new company can be made for it · 🛍 Accessories login: scan to bill, UPI / cash / udhaar, make barcodes + print labels, purchase bills (scan, type or paste) add stock and the supplier's due, every old bill and each party's statement",
+  "hi": "पुराने बिलिंग ऐप से डेटा: .vyb बैकअप चुनें — आइटम, पार्टी (सही बैलेंस के साथ), बिल, खरीद और पेमेंट आ जाते हैं (कंप्यूटर पर ही पढ़ा जाता है); इसके लिए नई कंपनी भी बन सकती है · 🛍 एक्सेसरीज़ लॉगिन: स्कैन करके बिल, UPI / नकद / उधार, बारकोड बनाएँ + लेबल छापें, खरीद बिल (स्कैन, लिखें या पेस्ट) से स्टॉक और सप्लायर का बाकी, हर पुराना बिल और पार्टी का खाता"
+ },
+ {
   "v": "9.84",
   "date": "2026-12-04",
   "notes": "Join requests tidy: minimise, deny old ones in one go, computers/robots must tap to ask · the phone's photo in every search (bill photo when there is no repair photo) · Keep in rack: next free place pre-picked, the photo saves it · Hand over: photo list, camera opens at once, a fully paid phone is handed over by the photo",
