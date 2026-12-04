@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.85';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.86';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.86</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.87</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.86';
+var APP_VER='9.87';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -15647,6 +15647,27 @@ vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);tr
 +'.aoLed{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:10px;margin:6px 0 10px}.aoLh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;margin-bottom:6px}.aoLt{max-height:44vh;overflow:auto}'
 +'.aoLr{display:grid;grid-template-columns:76px 1fr auto 90px;gap:8px;font-size:12px;border-top:1px solid var(--line);padding:5px 0;cursor:pointer}.aoLr i{font-style:normal}.aoLr i.g{color:var(--grn)}.aoLr i.r{color:var(--red)}.aoLr b{text-align:right}'
 +'.vySet{border-color:var(--cyn)!important}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.87 — a phone that just joined a company with its code
+   • login no longer breaks when the name picked on the login screen belonged to the old company
+     (the new company's staff list arrives a moment later) — it asks to tap the name again
+   • the company's old billing data starts downloading as soon as the phone is let in, even before
+     anyone logs in, so it is already there after login
+   ====================================================================================== */
+doLogin=(function(prev){return function(){var s=selStaff&&(DB.staff||[]).filter(function(x){return x&&x.id===selStaff;})[0];
+  if(selStaff&&!s){selStaff='';try{var pr=document.getElementById('pinRow');if(pr)pr.classList.add('hide');renderLogin();}catch(e){}
+    toast('👆 '+(LANG==='hi'?'अपना नाम फिर से चुनें':'Tap your name again'));return;}
+  return prev.apply(this,arguments);};})(doLogin);
+/* the login list follows the company's staff list as it arrives */
+setInterval(function(){try{if(USER)return;var lg=document.getElementById('login');if(!lg||lg.classList.contains('hide'))return;
+  var sig=(DB.staff||[]).map(function(x){return x&&x.id;}).join(',');if(sig===window._lgSig)return;window._lgSig=sig;
+  if(selStaff&&!(DB.staff||[]).some(function(x){return x&&x.id===selStaff;}))selStaff='';renderLogin();}catch(e){}},2000);
+/* download the packed data before login (only on a phone the company has let in) */
+vyTick=(function(prev){return function(){try{if(USER)return prev.apply(this,arguments);
+  var vb=(DB.settings||{}).vbase,me0=(DB.devices||{})[DEV];if(!vb||!vb.v||!vb.n||vyMark()===vb.v||window._vyBusy||!FB.db||!FB.metaReady||FB.mode==='phone'||FB.gate||!me0||me0.st!=='ALLOWED')return;
+  window._vyBusy=1;vyPackGet(vb).then(function(raw){var B=vyBuild(raw);vyApply(B);vyHistPut(raw);vyMarkSet(vb.v);window._vyBusy=0;},function(e){window._vyBusy=0;try{console.warn('vy pack',e);}catch(x){}});}catch(e){window._vyBusy=0;}};})(vyTick);
+setTimeout(function(){vyTick();},4000);setInterval(function(){vyTick();},9000);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

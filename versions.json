@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.87",
+  "date": "2026-12-04",
+  "notes": "A phone that joins with the company code: login no longer stops on a name from the old company, and the old billing data downloads right after joining",
+  "hi": "कंपनी कोड से जुड़ा फोन: पुरानी कंपनी के नाम पर लॉगिन नहीं अटकता, और पुराना बिलिंग डेटा जुड़ते ही आ जाता है"
+ },
+ {
   "v": "9.86",
   "date": "2026-12-04",
   "notes": "A new company for the old billing data can be made from any computer that is online",
