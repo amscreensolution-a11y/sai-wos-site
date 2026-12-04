@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.83",
+  "date": "2026-12-04",
+  "notes": "COUNTER fixed (blank screen with 'reading ts'), 📷 PHOTO button on the main screen, and on a computer every photo can be taken on any phone of the shop",
+  "hi": "COUNTER ठीक (खाली स्क्रीन 'ts' गड़बड़ी), मुख्य स्क्रीन पर 📷 फोटो बटन, और कंप्यूटर पर हर फोटो दुकान के किसी भी फोन से"
+ },
+ {
   "v": "9.82",
   "date": "2026-12-04",
   "notes": "Built for 1000 phones a day: opens in seconds, taps draw at once, long lists show the first rows, old photos leave the phone, and two counters can never get the same bill or job number",

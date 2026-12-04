@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.81';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.82';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.82</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.83</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.82';
+var APP_VER='9.83';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -12331,7 +12331,7 @@ function vDesk(v){var hi=LANG==='hi',L=dkLists(),t=now(),f=function(a){return a.
     P.some(function(x){return x.p.status==='WAITING'&&!x.p.ord;})?'<div class="dkX"><button class="tkB" onclick="tdPartsWa()">💬 '+(hi?'सप्लायर को लिस्ट':'List to supplier')+'</button></div>':'');
   /* 2 · back from repair */
   h+=dkSec('back','📤',hi?'रिपेयर से वापस आए फोन — लें':'Phones back from repair — receive',hi?'फोन हाथ में लें → 📥 मिल गया → फिर रैक चुनें':'Take the phone → 📥 RECEIVED → then choose the rack',BK.length,
-    capL('dkBK',BK,30).map(function(j){var sent=jsDone(j,'sent');return tdRow(j,(sent?'<b class="g">📤 '+(hi?'भेजा':'SENT')+' '+dkAgo(j.mm.sent.ts)+'</b> · ':'✔ '+dkAgo((j.tm||{}).finished)+' · ')+'🧑‍🔧 '+esc(techName(j.tech||'')),dkBtn('go','mmReceive(\''+j.id+'\')','📥 '+(hi?'मिल गया':'RECEIVED')));}).join('')+capMore('dkBK'),'#0891b2');
+    capL('dkBK',BK,30).map(function(j){var sent=jsDone(j,'sent');return tdRow(j,(sent?'<b class="g">📤 '+(hi?'भेजा':'SENT')+' '+dkAgo(((j.mm||{}).sent||{}).ts||(j.tm||{}).finished||now())+'</b> · ':'✔ '+dkAgo((j.tm||{}).finished)+' · ')+'🧑‍🔧 '+esc(techName(j.tech||'')),dkBtn('go','mmReceive(\''+j.id+'\')','📥 '+(hi?'मिल गया':'RECEIVED')));}).join('')+capMore('dkBK'),'#0891b2');
   /* 3 · keep */
   h+=dkSec('keep','📍',hi?'रैक / डिब्बे में रखें':'Keep in rack / box',hi?'फोटो लें + जगह चुनें — ग्राहक आए तो तुरंत मिलेगा':'Photo + choose the place — found in a second when the customer comes',KP.length,
     capL('dkKP',KP,30).map(function(j){return tdRow(j,'🛎 '+dkAgo(j.mm.counter.ts),dkBtn('go','mmKeep(\''+j.id+'\')','📍 '+(hi?'रखें':'KEEP')));}).join('')+capMore('dkKP'),'#7c3aed');
@@ -14751,7 +14751,7 @@ var RQ={t:0,last:0,dur:0,pend:0,n:0,bg:0,skip:0};
 function rqNow(){try{return performance.now();}catch(e){return Date.now();}}
 render=(function(prev){
   function run(self,args){if(RQ.t){clearTimeout(RQ.t);RQ.t=0;}RQ.pend=0;memoClear();var a=rqNow();
-    try{return prev.apply(self,args);}finally{RQ.dur=rqNow()-a;RQ.last=Date.now();RQ.n++;}}
+    try{return prev.apply(self,args);}catch(e){rqFail(e);}finally{RQ.dur=rqNow()-a;RQ.last=Date.now();RQ.n++;}}
   return function(force){
     /* only updates arriving from other phones are paced; taps, timers and screen changes draw at once */
     if(force||!USER||RQ.sync||userEv()||!applyingRemote||(typeof _renderedTab!=='undefined'&&curTab!==_renderedTab))return run(this,arguments);
@@ -14881,6 +14881,114 @@ if(typeof phRefsAll==='function'){phRefsAll=function(){if(PHRC.v&&now()-PHRC.t<6
 function ttlWrap(name,ms,copy,inner){if(typeof window[name]!=='function')return;window[name]=(function(prev){var v=null,t=0,k='';var f=function(){if(arguments.length)return prev.apply(this,arguments);var fp=dataFp();if(v!==null&&now()-t<ms&&k===fp)return copy?v.slice():v;try{if(inner)inner();}catch(e){}v=prev.apply(this,arguments);t=now();k=fp;return copy&&Array.isArray(v)?v.slice():v;};f.reset=function(){v=null;};return f;})(window[name]);}
 ttlWrap('cbMap',60000,false,function(){CB_C.t=0;});ttlWrap('utMap',120000,false,function(){UT_C.t=0;});ttlWrap('insRows',30000,true);ttlWrap('lbWeek',30000,false);ttlWrap('bestBase',30000,false,function(){BT_C.v=null;BT_C.k='';});
 anNm=(function(prev){var C={},n=0;return function(x){var k=''+(x==null?'':x),r=C[k];if(r!==undefined)return r;if(++n>20000){C={};n=0;}r=prev.apply(this,arguments);C[k]=r;return r;};})(anNm);
+
+/* ======================================================================================
+   v9.83 — 📷 CAMERA ON THE MAIN SCREEN · 💻 ANY SHOP PHONE AS THE COMPUTER'S CAMERA · 🛠 COUNTER FIX
+   • 📷 PHOTO next to GO / SAY on every screen: take the photo first, then tap where it goes —
+     the open job, any phone in the shop (search R-no, name, model), the bill being made, or a new bill
+   • on a laptop / PC every "take photo" now asks WHICH device: each shop phone / tablet / computer of this
+     company with "● open now" for the ones that answer at once, or "every phone — first to tap sends it";
+     while waiting you can switch to another phone in one tap; "this computer" is always there
+   • COUNTER went blank with "Cannot read … 'ts'" when a repaired phone was kept in the rack before anyone
+     pressed SENT — fixed; and a screen that ever fails now shows a "try again" card instead of a blank page
+   ====================================================================================== */
+/* ---------- a screen that fails shows a card, never a blank page ---------- */
+function rqFail(e){try{var v=document.getElementById('view'),hi=LANG==='hi',msg=String((e&&e.message)||e);
+    var card='<div class="panel rqFail"><h2>⚠ '+(hi?'यह स्क्रीन नहीं खुल पाई':'This screen could not open')+'</h2><div class="pdim">'+(hi?'बाकी ऐप ठीक चल रहा है, डेटा सुरक्षित है। गड़बड़ी मालिक के टेलीग्राम में भेज दी गई है।':'The rest of the app works and your data is safe. The problem was sent to the owner\'s Telegram.')+'</div>'
+      +'<div class="rqMsg">'+esc(msg.slice(0,160))+'</div><button class="bigBtn bAccept" onclick="render(1)">↻ '+(hi?'फिर कोशिश करें':'TRY AGAIN')+'</button>'
+      +'<button class="bigBtn bGhost" onclick="curTab=tabList()[0];render(1)">🏠 '+(hi?'पहली स्क्रीन':'FIRST SCREEN')+'</button></div>';
+    if(v&&(!v.innerHTML.trim()||curTab!==_renderedTab)){v.innerHTML=card;_renderedTab=curTab;}
+  }catch(x){}
+  setTimeout(function(){throw e;},0);}   /* still reported to the error log + Telegram like any other error */
+
+/* ---------- 📷 PHOTO on the main screen ---------- */
+renderTabs=(function(prev){return function(){prev.apply(this,arguments);try{var t=document.getElementById('tabs');if(!t||t.querySelector('.camBtn'))return;var g=t.querySelector('.cmdBtn')||t.querySelector('.qsBtn');
+  var b=document.createElement('button');b.className='camBtn';b.title=LANG==='hi'?'फोटो लें':'Take a photo';b.innerHTML='📷 '+(LANG==='hi'?'फोटो':'PHOTO');b.onclick=function(){camQuick();};
+  if(g&&g.nextSibling)t.insertBefore(b,g.nextSibling);else t.appendChild(b);}catch(e){}};})(renderTabs);
+var CAMQ={d:'',q:''};
+function camQuick(){var hi=LANG==='hi';snapPhoto(function(d){if(!d)return;CAMQ.d=d;CAMQ.q='';camWhere();},{title:hi?'📷 फोटो लें — फिर चुनें कहाँ लगानी है':'📷 Take the photo — then choose where it goes'});}
+function camJobs(q){var r=role(),tech=r==='tech',ds=dayStart(),ql=(q||'').toLowerCase().trim(),dg=ql.replace(/\D/g,'');
+  return jobsArr().filter(function(j){if(!j||!j.id)return false;if(tech&&!(j.tech===USER||j.st==='NEW'))return false;if(j.st==='DELIVERED'&&(+((j.tm||{}).delivered)||0)<ds&&!ql)return false;
+    if(!ql)return true;var c=j.c||{},hay=(j.id+' '+(c.name||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(j.tray||'')+' '+(j.billed||'')).toLowerCase();
+    return hay.indexOf(ql)>=0||(!tech&&dg.length>=4&&String(c.mob||'').indexOf(dg)>=0);})
+   .sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,ql?30:24);}
+function camWhere(){var hi=LANG==='hi',d=CAMQ.d;if(!d)return;var o=document.getElementById('camWh');if(!o){o=document.createElement('div');o.id='camWh';document.body.appendChild(o);}
+  var cur=ovlJob&&DB.jobs[ovlJob]?DB.jobs[ovlJob]:null,billing=!!(BIL.f&&(curTab==='BILLER'||curTab==='QBILL'||curTab==='OLDIN')&&BIL.scr==='sale'),canBill=role()!=='tech'&&tabList().indexOf('BILLER')>=0;
+  var jc=function(j){var c=j.c||{};return '<button class="camJob" onclick="camTo(\''+j.id+'\')"><b>'+esc(j.id)+'</b> <span class="pill p'+j.st+'">'+stName(j.st)+'</span><div>'+esc(((c.brand||'')+' '+(c.model||'')).trim())+(role()!=='tech'&&c.name?' · '+esc(c.name):'')+(j.tray?' · 📍'+esc(j.tray):'')+'</div></button>';};
+  o.innerHTML='<div class="camCard"><div class="camTop"><img src="'+d+'"><div><b>📷 '+(hi?'यह फोटो कहाँ लगाएँ?':'Where does this photo go?')+'</b><small>'+(hi?'एक टैप में':'one tap')+'</small></div></div>'
+    +(cur?'<button class="bigBtn bAccept" onclick="camTo(\''+cur.id+'\')">📎 '+esc(cur.id)+' — '+(hi?'जो जॉब खुली है':'the job that is open')+'</button>':'')
+    +(billing?'<button class="bigBtn bAccept" onclick="camBill()">🧾 '+(hi?'जो बिल बन रहा है उसमें':'Into the bill being made')+'</button>':'')
+    +'<input id="camQ" class="tkSearch" autocomplete="off" placeholder="🔎 '+(hi?'R-नं, नाम, मॉडल, रैक…':'R-no, name, model, rack…')+'" value="'+esc(CAMQ.q)+'" oninput="CAMQ.q=this.value;camList()">'
+    +'<div id="camL">'+camJobs(CAMQ.q).map(jc).join('')+'</div>'
+    +(canBill&&!billing?'<button class="bigBtn bGhost" onclick="camNewBill()">🧾 '+(hi?'इस फोटो से नया बिल':'New bill with this photo')+'</button>':'')
+    +'<button class="bigBtn bGhost" onclick="camClose()">'+(hi?'रद्द':'Cancel')+'</button></div>';
+  window._camJc=jc;}
+function camList(){var l=document.getElementById('camL');if(!l)return;var L=camJobs(CAMQ.q);l.innerHTML=L.length?L.map(window._camJc).join(''):'<div class="pdim" style="padding:10px">'+(LANG==='hi'?'कुछ नहीं मिला':'Nothing found')+'</div>';}
+function camClose(){var o=document.getElementById('camWh');if(o)o.remove();CAMQ.d='';}
+function camTo(id){var d=CAMQ.d,j=DB.jobs[id];if(!d||!j)return;camClose();addPhoto(id,'PHOTO',d);try{if(ovlJob===id)openJob(id,1);}catch(e){}}
+function camBill(){var d=CAMQ.d,f=BIL.f;if(!d||!f)return;camClose();f.photos=f.photos||[];if(!f.photo)f.photo=d;else f.photos.push(d);bilDraw();toast('📸 ✔ '+(LANG==='hi'?'बिल में लगी':'added to the bill'));}
+function camNewBill(){var d=CAMQ.d;if(!d)return;camClose();try{closeOvl();}catch(e){}if(!BIL.f&&BIL.scr==='sale')BIL.scr='home';curTab='BILLER';render(1);try{bilSaleStart();}catch(e){}if(BIL.f){BIL.f.photo=d;bilDraw();}toast('📸 ✔ '+(LANG==='hi'?'नया बिल — फोटो लग गई':'new bill — photo added'));}
+
+/* ---------- 💻 a computer's "take photo": choose ANY device of this company ---------- */
+var RCD={list:null,at:0,ping:'',pong:{},unsub:null};
+RC.asked=1;                          /* the old one-time chooser is replaced by the picker below */
+rcamOn=function(){return false;};    /* …and so is the fixed "always that phone" route */
+function rcamDevices(){if(RCD.list&&now()-RCD.at<60000)return Promise.resolve(RCD.list);
+  return devColl().get().then(function(sn){var L=(sn.docs||[]).map(function(d){var x=(typeof d.data==='function'?d.data():d.data)||{};x.id=x.id||d.id;return x;}).filter(function(x){return x.id&&x.id!==DEV&&x.st==='ALLOWED';});
+    return tgvColl().get().then(function(s2){var who={};(s2.docs||[]).forEach(function(d){var y=(typeof d.data==='function'?d.data():d.data)||{};if(y.dev)who[y.dev]=y;});
+      L.forEach(function(x){var w=who[x.id];x.who=(w&&w.nm)||x.nm||'';x.seen=Math.max(+x.t||0,+x.u||0,+(((x.use||{}).at))||0,w?+w.up||0:0);});return L;},function(){L.forEach(function(x){x.who=x.nm||'';x.seen=Math.max(+x.t||0,+x.u||0);});return L;});})
+  .then(function(L){L.forEach(function(x){x.pc=/Windows|Mac|Linux|PC$/i.test(x.mdl||'');});L.sort(function(a,b){return (a.pc?1:0)-(b.pc?1:0)||(b.seen||0)-(a.seen||0);});RCD.list=L;RCD.at=now();return L;},function(){return [];});}
+/* who is open right now: one small "anyone there?" note, open phones answer in a second */
+function rcamPing(){try{if(RCD.unsub){try{RCD.unsub();}catch(e){}RCD.unsub=null;}var pid='P'+now().toString(36)+Math.random().toString(36).slice(2,5);RCD.ping=pid;RCD.pong={};
+  rcamColl().doc(pid).set({id:pid,to:'*',st:'PING',from:DEV,fromName:USER?me().name:'',ts:now(),up:now()}).then(function(){
+    RCD.unsub=rcamColl().doc(pid).onSnapshot(function(d){var x=d&&d.exists?(typeof d.data==='function'?d.data():d.data):null;if(!x||RCD.ping!==pid)return;RCD.pong=x.pong||{};rcamMarks();},function(){});},function(){});}catch(e){}}
+function rcamPingEnd(){try{if(RCD.unsub){RCD.unsub();RCD.unsub=null;}if(RCD.ping)rcamColl().doc(RCD.ping).update({st:'END',up:now()}).catch(function(){});RCD.ping='';}catch(e){}}
+function rcamOnline(id){var p=RCD.pong&&RCD.pong[id];return !!(p&&now()-(+p.t||0)<120000);}
+function rcamMarks(){[].slice.call(document.querySelectorAll('[data-rcdev]')).forEach(function(b){var id=b.getAttribute('data-rcdev'),on=rcamOnline(id),s=b.querySelector('.rcOn');b.classList.toggle('on',on);if(s&&on)s.textContent='● '+(LANG==='hi'?'अभी खुला है':'open now');});}
+function rcamDevBtn(x,fn){var hi=LANG==='hi',on=rcamOnline(x.id),t=rcamTarget()===x.id;
+  return '<button class="rcDev'+(on?' on':'')+(t?' last':'')+'" data-rcdev="'+esc(x.id)+'" onclick="'+fn+'(\''+esc(x.id)+'\')">'+(x.pc?'💻':'📱')+' <b>'+esc(x.mdl||x.id)+'</b>'+(x.who?' · '+esc(x.who):'')
+    +'<span class="rcOn">'+(on?'● '+(hi?'अभी खुला है':'open now'):(x.seen?(hi?'देखा ':'seen ')+insH(now()-x.seen)+(hi?' पहले':' ago'):''))+'</span>'+(t?'<i>'+(hi?'पिछली बार':'last used')+'</i>':'')+'</button>';}
+function rcamPick(inp){var hi=LANG==='hi';RC.inp=inp;
+  rcamPop('<div class="rcBig">📷</div><b>'+(hi?'फोटो किससे लें?':'Take the photo with…')+'</b><div class="rcT">'+esc(rcamTitle(inp))+'</div><div id="rcList">⏳ '+(hi?'दुकान के फोन ढूँढ रहे…':'finding the shop\'s phones…')+'</div>'
+    +'<button class="bigBtn bAccept" onclick="rcamGo(\'*\')">📢 '+(hi?'हर फोन से पूछें — जो पहले टैप करे':'Ask every phone — first to tap sends it')+'</button>'
+    +'<button class="bigBtn bGhost" onclick="rcamPingEnd();rcamLocal()">💻 '+(hi?'यही कंप्यूटर':'This computer')+'</button><button class="bigBtn bGhost" onclick="rcamPingEnd();RC.rid=\'\';rcamClose()">'+(hi?'रद्द':'Cancel')+'</button>');
+  rcamPing();
+  rcamDevices().then(function(L){var o=document.getElementById('rcList');if(!o)return;o.innerHTML=L.length?L.slice(0,10).map(function(x){return rcamDevBtn(x,'rcamGo');}).join(''):'<div class="rcT">'+(hi?'इस कंपनी में कोई और फोन नहीं':'No other device in this company yet')+'</div>';rcamMarks();});}
+function rcamGo(id){var inp=RC.inp;if(!inp)return;rcamPingEnd();if(id!=='*')rcamSetTarget(id);RCD.to=id;rcamAsk(inp);}
+/* asking one device (or every phone): the waiting card lets you switch to another device */
+rcamAsk=(function(prev){return function(inp){var keep=rcamTarget(),to=RCD.to||keep;RCD.to='';try{localStorage.setItem(RCAM_LS,to);}catch(e){}
+  var r=prev.apply(this,arguments);try{if(to==='*'||!to)localStorage.setItem(RCAM_LS,to==='*'?keep:'');}catch(e){}
+  try{var hi=LANG==='hi',card=document.querySelector('#rcamOvl .rcCard'),L=RCD.list||[],dev=L.filter(function(x){return x.id===to;})[0];
+    if(card){var b=card.querySelector('b');if(b)b.textContent=to==='*'?(hi?'हर फोन से पूछ रहे — जो पहले फोटो भेजे':'Asking every phone — the first to send wins'):(hi?'फोटो इस पर लें: ':'Take the photo on: ')+(dev?(dev.mdl||'')+(dev.who?' · '+dev.who:''):(hi?'फोन':'the phone'));
+      var alt=L.filter(function(x){return x.id!==to;}).slice(0,6);
+      card.insertAdjacentHTML('beforeend','<div class="rcAlt"><small>'+(hi?'जवाब नहीं? दूसरा चुनें:':'No answer? Ask another:')+'</small>'+alt.map(function(x){return rcamDevBtn(x,'rcamSwitch');}).join('')+(to!=='*'?'<button class="rcDev" onclick="rcamSwitch(\'*\')">📢 '+(hi?'हर फोन':'Every phone')+'</button>':'')+'</div>');}}catch(e){}
+  return r;};})(rcamAsk);
+function rcamSwitch(id){var inp=RC.inp;if(!inp)return;try{if(RC.rid)rcamColl().doc(RC.rid).update({st:'CANCEL',up:now()}).catch(function(){});}catch(e){}RC.rid='';rcamClose();RC.inp=inp;rcamGo(id);}
+/* every "take photo" box on a computer: choose the device */
+document.addEventListener('click',function(e){try{var t=e.target;if(!t||t.tagName!=='INPUT'||t.type!=='file'||RC.bypass)return;if(!/image/.test(t.accept||''))return;
+  if(TOUCHUI||!rcamOk())return;e.preventDefault();e.stopPropagation();rcamPick(t);}catch(x){}},true);
+/* ---------- phones (and computers asked by name) answer ---------- */
+var RCS={unsub:null,unsub2:null,seen:{}};
+function rcamStarListen(){try{if(!FB.db||FB.gate||FB.mode==='phone'||!USER)return;
+  if(TOUCHUI&&!RCS.unsub)RCS.unsub=rcamColl().where('to','==','*').onSnapshot(function(sn){(sn.docChanges?sn.docChanges():(sn.docs||[]).map(function(d){return {doc:d};})).forEach(function(c){var x=(c.doc&&(typeof c.doc.data==='function'?c.doc.data():c.doc.data))||{};rcamStar(x);});},function(){RCS.unsub=null;});
+  if(!TOUCHUI&&!RCS.unsub2)RCS.unsub2=rcamColl().where('to','==',DEV).onSnapshot(function(sn){(sn.docs||[]).forEach(function(d){var x=(typeof d.data==='function'?d.data():d.data)||{};if(x.st!=='ASK'||now()-(+x.ts||0)>180000||RCS.seen[x.id])return;RCS.seen[x.id]=1;rcamPhoneShow(x);});},function(){RCS.unsub2=null;});}catch(e){}}
+function rcamStar(x){if(!x||!x.id||x.from===DEV)return;var fresh=now()-(+x.ts||0)<180000;
+  if(x.st==='PING'&&fresh&&now()-(+x.ts||0)<60000&&!(x.pong&&x.pong[DEV])){var up={up:now()};up['pong.'+DEV]={t:now(),nm:USER?me().name:'',m:(typeof devModel==='function'?devModel():'')};rcamColl().doc(x.id).update(up).catch(function(){});return;}
+  if(x.st==='ASK'&&fresh&&!RCS.seen[x.id]){RCS.seen[x.id]=1;rcamPhoneShow(x);return;}
+  if(RCP.cur&&RCP.cur.id===x.id&&/^(DONE|USED|CANCEL)$/.test(x.st)&&x.by!==(USER?me().name:'')){RCP.cur=null;var o=document.getElementById('rcamPh');if(o)o.remove();
+    toast(x.st==='CANCEL'?'✋ '+(LANG==='hi'?'कंप्यूटर ने रद्द किया':'cancelled on the computer'):'✔ '+(LANG==='hi'?'दूसरे फोन ने फोटो भेज दी':'another phone already sent it'));}}
+setInterval(rcamStarListen,5000);setTimeout(rcamStarListen,3000);
+
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.camBtn{flex:0 0 auto;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;border:0;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;margin-right:6px;cursor:pointer}'
++'#camWh{position:fixed;inset:0;z-index:99980;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}'
++'.camCard{background:var(--panel);color:var(--txt);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px 18px}'
++'.camTop{display:flex;gap:12px;align-items:center;margin-bottom:10px}.camTop img{width:72px;height:72px;object-fit:cover;border-radius:10px}.camTop b{display:block;font-size:16px}.camTop small{color:var(--dim)}'
++'.camCard .tkSearch{margin:8px 0}.camJob{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:5px 0;color:inherit;cursor:pointer}.camJob div{color:var(--dim);font-size:12.5px;margin-top:2px}'
++'.rcDev{display:block;width:100%;text-align:left;margin:5px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:13.5px}'
++'.rcDev .rcOn{display:block;font-size:11.5px;color:var(--dim)}.rcDev.on{border-color:var(--grn)}.rcDev.on .rcOn{color:var(--grn);font-weight:700}.rcDev i{float:right;font-style:normal;font-size:11px;color:var(--amb)}'
++'.rcAlt{margin-top:12px;text-align:left}.rcAlt small{color:var(--dim)}#rcList{text-align:left;margin:6px 0 8px;max-height:46vh;overflow:auto}'
++'.rqFail .rqMsg{font-family:monospace;font-size:12px;color:var(--dim);margin:8px 0;word-break:break-word}';document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
