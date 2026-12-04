@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.89",
+  "date": "2026-12-04",
+  "notes": "BILLER shows everything like the old app: every Sale, Purchase, Payment-In, Payment-Out, Credit Note, Debit Note, Estimate and opening balance — with a filter for each, Show more (no 250 limit) and each party's full statement",
+  "hi": "BILLER में पुराने ऐप जैसा सब कुछ: हर बिक्री, खरीद, पेमेंट-इन, पेमेंट-आउट, क्रेडिट नोट, डेबिट नोट, एस्टिमेट और शुरुआती बाकी — हर तरह का फिल्टर, 'और दिखाएँ' (250 की सीमा नहीं) और हर पार्टी का पूरा खाता"
+ },
+ {
   "v": "9.88",
   "date": "2026-12-04",
   "notes": "Old billing app: all bills on every phone (not only 31 days), the bills' photos come across and open with the bill, and the 🛍 counter fills the item's selling price (last sold price when the item record has ₹0)",
