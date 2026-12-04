@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.84",
+  "date": "2026-12-04",
+  "notes": "Join requests tidy: minimise, deny old ones in one go, computers/robots must tap to ask · the phone's photo in every search (bill photo when there is no repair photo) · Keep in rack: next free place pre-picked, the photo saves it · Hand over: photo list, camera opens at once, a fully paid phone is handed over by the photo",
+  "hi": "जुड़ने की रिक्वेस्ट छोटी: छोटा करें, पुरानी एक बार में मना, कंप्यूटर/रोबोट को बटन दबाना होगा · हर सर्च में फोन की फोटो (रिपेयर फोटो नहीं तो बिल की फोटो) · रैक में रखना: अगली खाली जगह पहले से चुनी, फोटो लेते ही सेव · देना: फोटो वाली लिस्ट, कैमरा तुरंत खुले, पूरा भुगतान वाला फोन फोटो से ही दे दिया"
+ },
+ {
   "v": "9.83",
   "date": "2026-12-04",
   "notes": "COUNTER fixed (blank screen with 'reading ts'), 📷 PHOTO button on the main screen, and on a computer every photo can be taken on any phone of the shop",
