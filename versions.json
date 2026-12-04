@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.88",
+  "date": "2026-12-04",
+  "notes": "Old billing app: all bills on every phone (not only 31 days), the bills' photos come across and open with the bill, and the 🛍 counter fills the item's selling price (last sold price when the item record has ₹0)",
+  "hi": "पुराना बिलिंग ऐप: हर फोन पर सारे बिल (सिर्फ 31 दिन नहीं), बिलों की फोटो भी आती हैं और बिल खोलते ही दिखती हैं, और 🛍 काउंटर में आइटम का बिक्री रेट अपने आप (₹0 वाले आइटम पर आखिरी बिका रेट)"
+ },
+ {
   "v": "9.87",
   "date": "2026-12-04",
   "notes": "A phone that joins with the company code: login no longer stops on a name from the old company, and the old billing data downloads right after joining",
