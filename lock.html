@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Phone lock for repair</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#14181f;--dim:#6b7280;--line:#e3e7ef;--acc:#4f46e5;--acc2:#2563eb;--ok:#16a34a;--bad:#dc2626;--dot:#cbd2e1}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#141a24;--tx:#e8ecf3;--dim:#93a0b5;--line:#232c3a;--dot:#3a4558}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif;font-size:15px;line-height:1.45;padding:16px 16px 40px;max-width:480px;margin:0 auto}
+.top{text-align:center;padding:10px 0 6px}.top b{display:block;font-size:18px;letter-spacing:.06em}.top small{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 6px 20px rgba(20,24,31,.05)}
+h1{font-size:20px;margin-bottom:4px}.sub{color:var(--dim);font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}
+.tabs button{border:1.5px solid var(--line);background:transparent;color:var(--tx);border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600}
+.tabs button.on{border-color:var(--acc);background:rgba(79,70,229,.1);color:var(--acc)}
+.pat{position:relative;width:min(300px,82vw);aspect-ratio:1;margin:8px auto 4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pat svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{text-align:center;color:var(--dim);font-size:13px;min-height:20px}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.btn:disabled{opacity:.45}.btn.g{background:transparent;color:var(--tx);border:1.5px solid var(--line);font-weight:600}
+label{display:block;font-size:13px;color:var(--dim);margin:12px 0 4px}
+input{width:100%;border:1.5px solid var(--line);background:transparent;color:var(--tx);border-radius:12px;padding:13px 12px;font-size:18px;outline:none}
+input:focus{border-color:var(--acc)}#pin{font-size:30px;letter-spacing:10px;text-align:center}
+.eye{float:right;color:var(--acc);font-size:13px;cursor:pointer}
+.none{text-align:center;padding:18px 0;color:var(--dim)}
+.priv{font-size:12px;color:var(--dim);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+.done{text-align:center;padding:30px 10px}.done .big{font-size:64px}.done h1{margin:10px 0 6px}
+.err{text-align:center;padding:40px 10px;color:var(--dim)}
+.opt{font-size:12px;color:var(--dim);font-weight:400}
+</style>
+</head>
+<body>
+<div id="app"><div class="err">⏳ खुल रहा है… Loading…</div></div>
+<script>
+(function(){
+var P=null;try{var h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(h.length%4)h+='=';P=JSON.parse(decodeURIComponent(escape(atob(h))));}catch(e){}
+var app=document.getElementById('app'),DOC=null,T='pattern',SEQ=[],DRAW=false,SHOW=false;
+function esc(s){return (s==null?'':''+s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fail(m){app.innerHTML='<div class="top"><b>'+esc((P&&P.s)||'')+'</b></div><div class="err">'+m+'</div>';}
+if(!P||!P.k||!P.p||!P.t){fail('⚠ यह लिंक सही नहीं है। दुकान से नया लिंक माँगें।<br><small>This link is not valid — ask the shop for a new one.</small>');return;}
+var URL0='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(P.p)+'/databases/(default)/documents/c_'+encodeURIComponent(P.c||'main')+'_lockreq/'+encodeURIComponent(P.t);
+function dec(x){if(!x)return null;if('stringValue' in x)return x.stringValue;if('integerValue' in x)return +x.integerValue;if('doubleValue' in x)return x.doubleValue;if('booleanValue' in x)return x.booleanValue;if('nullValue' in x)return null;
+  if(x.arrayValue)return (x.arrayValue.values||[]).map(dec);if(x.mapValue){var o={},f=x.mapValue.fields||{};for(var k in f)o[k]=dec(f[k]);return o;}return null;}
+function enc(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(Array.isArray(v))return {arrayValue:{values:v.map(enc)}};
+  if(typeof v==='object'){var f={};for(var k in v)f[k]=enc(v[k]);return {mapValue:{fields:f}};}return {stringValue:String(v)};}
+fetch(URL0+'?key='+encodeURIComponent(P.k)).then(function(r){if(r.status===404)return null;if(!r.ok)throw 0;return r.json();}).then(function(j){
+  if(!j||!j.fields){fail('⚠ यह लिंक नहीं मिला या पुराना हो गया।<br><small>Link not found or expired — ask the shop for a new one.</small>');return;}
+  DOC=dec({mapValue:{fields:j.fields}});
+  if(DOC.st!=='wait'){app.innerHTML=head()+'<div class="card done"><div class="big">✅</div><h1>पहले ही भेज दिया गया</h1><div class="sub">Already sent to the shop. Thank you!</div></div>';return;}
+  if(DOC.exp&&Date.now()>DOC.exp){fail('⌛ यह लिंक पुराना हो गया। दुकान से नया लिंक माँगें।<br><small>This link has expired.</small>');return;}
+  draw();
+}).catch(function(){fail('⚠ इंटरनेट चालू करके दोबारा खोलें।<br><small>No internet — please try again.</small>');});
+function head(){var D=DOC||{};return '<div class="top"><b>'+esc(D.shop||P.s||'')+'</b><small>🔒 '+esc('फोन का लॉक · Phone lock')+'</small></div>';}
+function draw(){var D=DOC||{};
+  var h=head()+'<div class="card"><h1>'+(D.cust?esc(D.cust)+' जी, ':'')+'अपने फोन का लॉक डालें</h1><div class="sub">'+(D.model?'📱 '+esc(D.model)+' · ':'')+'रिपेयर के बाद फोन चेक करने के लिए · so we can test your phone after the repair</div>'
+    +'<div class="tabs">'+[['pattern','पैटर्न','Pattern'],['pin','पिन','PIN'],['pwd','पासवर्ड','Password'],['none','कोई नहीं','No lock']].map(function(x){return '<button class="'+(T===x[0]?'on':'')+'" data-t="'+x[0]+'">'+x[1]+'<br><span class="opt">'+x[2]+'</span></button>';}).join('')+'</div><div id="body"></div></div>'
+    +'<div class="card"><label>📞 दूसरा नंबर (ज़रूरी नहीं) · Another number to contact <span class="opt">(optional)</span></label><input id="alt" inputmode="tel" maxlength="14" placeholder="98xxxxxxxx" autocomplete="tel">'
+    +'<label>किसका नंबर है? · Whose number <span class="opt">(optional)</span></label><input id="altn" maxlength="40" placeholder="जैसे: भाई, पापा · e.g. brother"></div>'
+    +'<button class="btn" id="send">🔒 दुकान को भेजें · Send to shop</button>'
+    +'<div class="priv">🛡 <span>यह सिर्फ '+esc(D.shop||'दुकान')+' को दिखेगा, WhatsApp पर नहीं जाता, और रिपेयर के बाद हटा दिया जाता है। · Only the shop sees this — it does not go through WhatsApp.</span></div>';
+  app.innerHTML=h;[].forEach.call(app.querySelectorAll('.tabs button'),function(b){b.onclick=function(){T=b.getAttribute('data-t');SEQ=[];draw();};});
+  document.getElementById('send').onclick=send;body();}
+function body(){var b=document.getElementById('body');if(!b)return;
+  if(T==='pattern'){b.innerHTML='<div class="pat" id="pat"></div><div class="hint" id="ph">उंगली से पैटर्न बनाएँ · Draw your pattern</div><div class="row"><button class="btn g" id="clr">↺ फिर से · Redo</button></div>';patInit();document.getElementById('clr').onclick=function(){SEQ=[];patDraw();upd();};}
+  else if(T==='pin'){b.innerHTML='<label>पिन · PIN <span class="eye" id="eye">👁 '+(SHOW?'छिपाएँ':'दिखाएँ')+'</span></label><input id="pin" type="'+(SHOW?'text':'password')+'" inputmode="numeric" pattern="[0-9]*" maxlength="16" autocomplete="off">';eye('pin');document.getElementById('pin').oninput=upd;}
+  else if(T==='pwd'){b.innerHTML='<label>पासवर्ड · Password <span class="eye" id="eye">👁 '+(SHOW?'छिपाएँ':'दिखाएँ')+'</span></label><input id="pwd" type="'+(SHOW?'text':'password')+'" maxlength="40" autocomplete="off">';eye('pwd');document.getElementById('pwd').oninput=upd;}
+  else b.innerHTML='<div class="none">📱 मेरे फोन में कोई लॉक नहीं है<br><small>My phone has no lock</small></div>';
+  upd();}
+function eye(id){var e=document.getElementById('eye');if(e)e.onclick=function(){var v=document.getElementById(id).value;SHOW=!SHOW;body();var i=document.getElementById(id);i.value=v;i.focus();};}
+function val(){if(T==='pattern')return SEQ.length>=3?SEQ.slice():null;if(T==='pin'){var v=(document.getElementById('pin')||{}).value||'';v=v.replace(/\D/g,'');return v.length>=3?v:null;}if(T==='pwd'){var w=((document.getElementById('pwd')||{}).value||'').trim();return w.length?w:null;}return 'none';}
+function upd(){var s=document.getElementById('send');if(s)s.disabled=!val();var ph=document.getElementById('ph');if(ph&&T==='pattern')ph.textContent=SEQ.length?('✔ '+SEQ.length+' बिंदु · dots'+(SEQ.length<4?' — कम से कम 4 · at least 4':'')):'उंगली से पैटर्न बनाएँ · Draw your pattern';}
+/* 3×3 pattern pad, Android-style (passing over a dot joins it) */
+var PTS=[];function patInit(){var el=document.getElementById('pat');PTS=[];for(var i=0;i<9;i++)PTS.push({x:(i%3)*50+25,y:Math.floor(i/3)*50+25});patDraw();
+  var at=function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*150,y=(e.clientY-r.top)/r.height*150;for(var i=0;i<9;i++){var dx=PTS[i].x-x,dy=PTS[i].y-y;if(dx*dx+dy*dy<15*15)return i;}return -1;};
+  var add=function(i){if(i<0||SEQ.indexOf(i)>=0)return;if(SEQ.length){var a=SEQ[SEQ.length-1],ax=a%3,ay=Math.floor(a/3),bx=i%3,by=Math.floor(i/3);if((ax+bx)%2===0&&(ay+by)%2===0){var m=((ay+by)/2)*3+(ax+bx)/2;if(SEQ.indexOf(m)<0)SEQ.push(m);}}SEQ.push(i);if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}};
+  el.onpointerdown=function(e){e.preventDefault();SEQ=[];DRAW=true;try{el.setPointerCapture(e.pointerId);}catch(x){}add(at(e));patDraw(e);};
+  el.onpointermove=function(e){if(!DRAW)return;e.preventDefault();add(at(e));patDraw(e);};
+  el.onpointerup=el.onpointercancel=function(){DRAW=false;patDraw();upd();};}
+function patDraw(e){var el=document.getElementById('pat');if(!el)return;var line='';SEQ.forEach(function(i,k){line+=(k?' L ':'M ')+PTS[i].x+' '+PTS[i].y;});
+  var tail='';if(DRAW&&e&&SEQ.length){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*150,y=(e.clientY-r.top)/r.height*150,l=PTS[SEQ[SEQ.length-1]];tail='<line x1="'+l.x+'" y1="'+l.y+'" x2="'+x+'" y2="'+y+'" stroke="#4f46e5" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>';}
+  el.innerHTML='<svg viewBox="0 0 150 150">'+(line?'<path d="'+line+'" fill="none" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".75"/>':'')+tail
+    +PTS.map(function(p,i){var k=SEQ.indexOf(i);return '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(k>=0?11:7)+'" fill="'+(k>=0?'#4f46e5':'var(--dot)')+'"/>'+(k>=0?'<text x="'+p.x+'" y="'+(p.y+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+(k+1)+'</text>':'');}).join('')+'</svg>';}
+function send(){var v=val();if(!v)return;var alt=((document.getElementById('alt')||{}).value||'').replace(/[^\d+]/g,''),an=((document.getElementById('altn')||{}).value||'').trim().slice(0,40);
+  if(alt&&alt.replace(/\D/g,'').length<10){alert('दूसरा नंबर 10 अंकों का डालें · Enter a 10-digit number');return;}
+  var b=document.getElementById('send');b.disabled=true;b.textContent='⏳ भेज रहे हैं…';
+  var body={st:'answered',ans:{t:T,v:T==='none'?'':v},alt:alt?{mob:alt.replace(/\D/g,'').slice(-10),name:an}:null,ansAt:Date.now(),ua:(navigator.userAgent||'').slice(0,80)};
+  var u=URL0+'?key='+encodeURIComponent(P.k)+'&updateMask.fieldPaths=st&updateMask.fieldPaths=ans&updateMask.fieldPaths=alt&updateMask.fieldPaths=ansAt&updateMask.fieldPaths=ua&currentDocument.exists=true';
+  fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:enc(body).mapValue.fields})}).then(function(r){if(!r.ok)throw 0;
+    app.innerHTML=head()+'<div class="card done"><div class="big">✅</div><h1>भेज दिया गया!</h1><div class="sub">'+esc((DOC&&DOC.shop)||'दुकान')+' को मिल गया। धन्यवाद 🙏<br>Sent to the shop. Thank you!</div></div>';
+  }).catch(function(){b.disabled=false;b.textContent='🔒 दुकान को भेजें · Send to shop';alert('⚠ भेज नहीं पाए — इंटरनेट देखें और दोबारा दबाएँ · Could not send, try again');});}
+})();
+window.addEventListener('hashchange',function(){location.reload();});
+</script>
+</body>
+</html>
