@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.84';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.85';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.85</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.86</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.85';
+var APP_VER='9.86';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -15382,7 +15382,7 @@ function vyGoNew(){var hi=LANG==='hi',nm=String(gv('vyNm')||'').replace(/\s+/g,'
   if(nm.length<2){vyMsg('⚠ '+(hi?'नाम लिखें':'type the name'),1);return;}
   if(!coCodeOk(c)){vyMsg('⚠ '+(hi?'कम से कम 6 अक्षर/अंक, आसान कोड नहीं':'at least 6 letters / digits, not an easy one'),1);return;}
   if(c!==c2){vyMsg('⚠ '+(hi?'दोनों कोड अलग हैं':'the two codes do not match'),1);return;}
-  if(!FB.db||FB.mode==='phone'){vyMsg('⚠ '+(hi?'नई कंपनी के लिए क्लाउड चालू होना चाहिए':'a new company needs the cloud — connect first'),1);return;}
+  if(FB.mode==='phone'||(typeof navigator!=='undefined'&&navigator.onLine===false)){vyMsg('⚠ '+(hi?'नई कंपनी के लिए इंटरनेट चाहिए':'a new company needs the internet'),1);return;}
   vyMsg('⏳ '+(hi?'कंपनी बना रहे…':'creating the company…'));
   vyCoCreate(nm,c).then(function(co){return vyStage({raw:VY.raw,cid:co.cid,name:nm,at:now()}).then(function(){return co;});})
     .then(function(co){if(co.cid===CID()){VY.target={cid:co.cid,name:nm};vyGoHere(1);return;}

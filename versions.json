@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.86",
+  "date": "2026-12-04",
+  "notes": "A new company for the old billing data can be made from any computer that is online",
+  "hi": "पुराने बिलिंग डेटा की नई कंपनी अब किसी भी ऑनलाइन कंप्यूटर से बन सकती है"
+ },
+ {
   "v": "9.85",
   "date": "2026-12-04",
   "notes": "Move from your old billing app: choose the .vyb backup — items, parties with exact balances, bills, purchases and payments come across (read on the computer, nothing uploaded); a new company can be made for it · 🛍 Accessories login: scan to bill, UPI / cash / udhaar, make barcodes + print labels, purchase bills (scan, type or paste) add stock and the supplier's due, every old bill and each party's statement",
