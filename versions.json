@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.80",
+  "date": "2026-12-04",
+  "notes": "🔧 Every bill item reaches the technician as tick-able work · REPAIR COMPLETE asks only 'was the work done?' (full check optional) · 🔊 job spoken in Hindi when a technician opens it · 📸 many photos per bill · fix: technician part request error",
+  "hi": "🔧 बिल का हर काम टेक्नीशियन को टिक के साथ · काम पूरा पर सिर्फ 'काम हुआ?' (पूरा चेक ज़रूरी नहीं) · 🔊 जॉब खोलते ही हिंदी में बोलेगा · 📸 एक बिल में कई फोटो · पार्ट माँगने की गलती ठीक"
+ },
+ {
   "v": "9.79",
   "date": "2026-12-04",
   "notes": "📱 Knows ~5,000 phone models: g45→Motorola, a5s→Oppo, v20→Vivo — brand fills itself on bills and jobs · 📊 new Brands & Models report (leaderboard, top models, faults, parts demand, technician×brand)",
