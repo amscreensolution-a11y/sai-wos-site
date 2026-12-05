@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.90';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.91';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.91</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.92</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.91';
+var APP_VER='9.92';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -2459,7 +2459,7 @@ function phFetch(ref,cb){ // pull one photo from the cloud, then cache it
   var done=function(v){var q=PHWAIT[id]||[];delete PHWAIT[id];
     q.forEach(function(f){try{f(v);}catch(e){}});};
   if(!FB.db){cb&&cb('');return;}
-  if(typeof PHMISS[id]==='number'&&PHMISS[id]>now()-120000){cb&&cb('');return;}
+  if(typeof PHMISS[id]==='number'&&PHMISS[id]>now()-1800000){cb&&cb('');return;}
   if(cb)(PHWAIT[id]=PHWAIT[id]||[]).push(cb);
   if(PHMISS[id]==='busy')return;              // already on its way — the callback waits
   PHMISS[id]='busy';
@@ -7829,7 +7829,7 @@ function phmapApply(docs){var ids=[];(docs||[]).forEach(function(x){var m={};try
     else if(!r.tg){r.tg=m[pid];ids.push(pid);}});});
   try{if(ids.length&&IDB_OK)idbPutColl('ph',ids);}catch(e){}return ids.length;}
 function phmapFind(id){var day=phDayOf(id);if(!day||!FB.db||typeof phmapColl().where!=='function')return Promise.resolve(false);
-  if(PHDAY[day]&&PHDAY[day]>now()-120000)return Promise.resolve(!!((DB.ph||{})[id]||{}).tg);
+  if(PHDAY[day]&&PHDAY[day]>now()-1800000)return Promise.resolve(!!((DB.ph||{})[id]||{}).tg);
   PHDAY[day]=now();
   return phmapColl().where('day','==',day).get().then(function(sn){var docs=(sn.docs||[]).map(function(d){return d.data();});
     meterAdd('r',Math.max(1,docs.length));phmapApply(docs);return !!((DB.ph||{})[id]||{}).tg;},function(){return false;});}
@@ -8169,7 +8169,7 @@ function phmapArchive(){var t=new Date(now()-(ARCH_DAYS+10)*864e5),lim=t.getFull
         d.ref?d.ref.set(tomb).then(function(){meterAdd('d',1);return d.ref.delete();}).catch(function(){}):phmapColl().doc(d.id).set(tomb).then(function(){meterAdd('d',1);return phmapColl().doc(d.id).delete();}).catch(function(){});});
         return fin();});});});}
 /* when a photo's day list is gone, look in that month's photo-link file */
-function phmapFromArchive(id){var day=phDayOf(id);if(!day||!FB.db)return Promise.resolve(false);var mon=day.slice(0,6);
+function phmapFromArchive(id){var day=phDayOf(id);if(!day||!FB.db)return Promise.resolve(false);var mon=day.slice(0,6);var AM=window.ARCHMISS=window.ARCHMISS||{};if(AM[mon]&&AM[mon]>now()-1800000)return Promise.resolve(!!((DB.ph||{})[id]||{}).tg);AM[mon]=now();
   return archColl().doc('P'+mon).get().then(function(d){meterAdd('r',1);var x=d&&d.exists?d.data():null;if(!x)return false;
     return archOpen(x).then(function(o){var ids=[];Object.keys(o.ph||{}).forEach(function(pid){if(!DB.ph[pid]){DB.ph[pid]={id:pid,tg:o.ph[pid],ts:parseInt((pid.split('-')[1]||'0'),36)||0};ids.push(pid);}});
       try{if(ids.length&&IDB_OK)idbPutColl('ph',ids);}catch(e){}return !!((DB.ph||{})[id]||{}).tg;});},function(){return false;});}
@@ -12886,7 +12886,7 @@ function ccGo(raw){var hi=LANG==='hi',c=ccNorm(raw);if(ccLocked())return;if(c.le
     var other=d.cid!==CID();
     if(other&&ccHasData()){ccSwitchAsk(d,c);return;}
     return ccJoin(d,c,other?'fresh':'');})
-  .catch(function(e){ccMsg('⚠ '+(hi?'इंटरनेट चेक करें':'check the internet')+' ('+esc(e&&e.message||'')+')',1);});}
+  .catch(function(e){var m=(e&&e.message)||'';ccMsg('⚠ '+(/429|quota|exhausted/i.test(m)?cloudQuotaTxt():(hi?'इंटरनेट चेक करें':'check the internet')+' ('+esc(m)+')'),1);});}
 function ccSwitchAsk(d,c){var hi=LANG==='hi',cur=(DB.settings&&DB.settings.shop)||fbCfg().cname||CID(),nj=Object.keys(DB.jobs||{}).length,ns=Object.keys(DB.sale||{}).length,o=document.getElementById('ccOvl');
   if(!o){o=document.createElement('div');o.id='ccOvl';document.body.appendChild(o);}
   window._ccSw={d:d,c:c};
@@ -15054,7 +15054,7 @@ function jobPic(j){if(!j)return '';var ps=photosOf(j);for(var i=0;i<ps.length;i+
   if(!s||!(s.photo||(s.photos&&s.photos.length))){var fp=dataFp();if(!PICSJ.m||PICSJ.fp!==fp){var m={};Object.keys(DB.sale||{}).forEach(function(k){var x=DB.sale[k];if(x&&x.job&&(x.photo||(x.photos&&x.photos.length)))m[x.job]=x;});PICSJ={fp:fp,m:m};}s=PICSJ.m[j.id]||s;}
   if(s){if(s.photo)return s.photo;if(s.photos&&s.photos.length)return s.photos[0];}return '';}
 var PICSJ={fp:'',m:null};   /* bill-photo-by-job map, rebuilt only when the data changes */
-function jobThumb(j,cls){var r=jobPic(j),src=r?imgSrc(r):'';return src?'<img class="'+(cls||'jTh')+'" src="'+src+'" alt="" loading="lazy">':'<span class="'+(cls||'jTh')+' jThNo">📱</span>';}
+function jobThumb(j,cls){var r=jobPic(j),src=r?thumbSrc(r,j):'';return src?'<img class="'+(cls||'jTh')+'" src="'+src+'" alt="" loading="lazy">':'<span class="'+(cls||'jTh')+' jThNo">📱</span>';}
 /* fill every "📵 no photo" box and add a small picture to rows that have none — whatever drew them */
 var PIC_PH='.twNoP,.bigNo,.stNo,.tkNoPh',PIC_ROW='#trres .partItem,#wList .wR,.ovC';
 function picIdIn(s){var re=/'([A-Za-z0-9_-]{2,30})'/g,m;while((m=re.exec(s||'')))if(DB.jobs[m[1]])return DB.jobs[m[1]];return null;}
@@ -15062,10 +15062,10 @@ function picJobOf(el){for(var n=el,k=0;n&&n.nodeType===1&&k<4;n=n.parentElement,
     var b=n.querySelectorAll('.jid');if(b.length>1)return null;if(b.length===1){var id=(b[0].textContent||'').trim();return DB.jobs[id]||null;}}return null;}
 function picFill(root){if(!root||root.nodeType!==1||!USER)return;try{
   var L=[].slice.call(root.querySelectorAll(PIC_PH));if(root.matches&&root.matches(PIC_PH))L.push(root);
-  L.forEach(function(ph){if((ph.textContent||'').indexOf('📵')<0)return;var j=picJobOf(ph),r=j&&jobPic(j),src=r&&imgSrc(r);if(!src)return;var el;
+  L.forEach(function(ph){if((ph.textContent||'').indexOf('📵')<0)return;var j=picJobOf(ph),r=j&&jobPic(j),src=r&&thumbSrc(r,j);if(!src)return;var el;
     if(ph.classList.contains('tkNoPh')){el=document.createElement('div');el.className='tkPh';el.innerHTML='<img src="'+src+'" alt="">';}else{el=document.createElement('img');el.src=src;el.alt='';el.className='picAlt';}ph.replaceWith(el);});
   var R=[].slice.call(root.querySelectorAll(PIC_ROW));if(root.matches&&root.matches(PIC_ROW))R.push(root);
-  R.forEach(function(row){if(row.querySelector('img'))return;var j=picJobOf(row),r=j&&jobPic(j),src=r&&imgSrc(r);if(!src)return;row.insertAdjacentHTML('afterbegin','<img class="pfTh" src="'+src+'" alt="" loading="lazy">');});
+  R.forEach(function(row){if(row.querySelector('img'))return;var j=picJobOf(row),r=j&&jobPic(j),src=r&&thumbSrc(r,j);if(!src)return;row.insertAdjacentHTML('afterbegin','<img class="pfTh" src="'+src+'" alt="" loading="lazy">');});
 }catch(e){}}
 if(typeof MutationObserver==='function'){try{window.PICMO=new MutationObserver(function(recs){window.PICMOn=(window.PICMOn||0)+1;if(!USER)return;for(var i=0;i<recs.length;i++){var a=recs[i].addedNodes;for(var k=0;k<a.length;k++)if(a[k].nodeType===1)picFill(a[k]);}})
   ;PICMO.observe(document.documentElement,{childList:true,subtree:true});}catch(e){}}
@@ -15296,7 +15296,7 @@ function vyTick(){try{var vb=(DB.settings||{}).vbase;if(!vb||!vb.v||!vb.n||vyMar
   vyPackGet(vb).then(function(raw){var B=vyBuild(raw),n=vyApply(B);vyHistPut(raw);vyMarkSet(vb.v);window._vyBusy=0;
       toast('✔ '+n.prod+' '+(LANG==='hi'?'आइटम':'items')+' · '+n.party+' '+(LANG==='hi'?'पार्टी':'parties')+' · '+n.sale+' '+(LANG==='hi'?'बिल':'bills'));render(1);},
     function(e){window._vyBusy=0;try{console.warn('vy pack',e);}catch(x){}});}catch(e){window._vyBusy=0;}}
-setTimeout(vyTick,7000);setInterval(vyTick,25000);
+setTimeout(function(){vyTick();},7000);setInterval(function(){vyTick();},25000);
 
 /* ---------- 🏢 a new company for the old data (or this company) ---------- */
 function vyCoCreate(name,code){var c=ccNorm(code),h=ccHash(c);
@@ -16064,6 +16064,37 @@ vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{i
 (function(){try{var s=document.createElement('style');s.textContent=''
 +'.lbWho{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lbWho label{display:flex;align-items:center;gap:6px;border:1px solid var(--line2,#ccd);border-radius:18px;padding:6px 12px;cursor:pointer;font-size:13px}.lbWho label.on{background:#e8f1ff;border-color:#1f6fe5;color:#0b4fb8;font-weight:700}';
 document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.92 — ☁ THE SHOP CLOUD'S FREE DAILY LIMIT
+   • pictures in lists and searches no longer pull photos from the cloud again and again: only phones that came
+     in during the last 3 days, each photo at most once, at most 150 a day per phone (older ones: open the job)
+   • a photo that is not in the cloud is not asked for again for 30 minutes (was 2)
+   • when the day's free limit is used up, the company code screen says so — and when it opens again —
+     instead of "check the internet (cloud 429)"; the old-data download waits 10 minutes between tries
+   ====================================================================================== */
+var THB={miss:{},busy:{},rt:0};
+function thbDay(){var o=null;try{o=JSON.parse(localStorage.getItem('SSM_WOS_THB')||'null');}catch(e){}var q=quotaDay();if(!o||o.day!==q)o={day:q,n:0};return o;}
+function thbUse(){var o=thbDay();o.n++;try{localStorage.setItem('SSM_WOS_THB',JSON.stringify(o));}catch(e){}}
+function thumbSrc(ref,j){if(!ref)return '';if(phIsData(ref))return ref;if(!phIsRef(ref))return ref;var d=phLocal(ref);if(d)return d;
+  var id=ref.slice(PHPX.length),r=(DB.ph||{})[id];if(r&&r.tg&&TGURL[r.tg])return TGURL[r.tg];
+  var t=j?(+j.createdAt||+(j.tm&&j.tm.created)||0):0;if(!t||t<now()-3*864e5)return '';
+  if(!FB.db||FB.gate||FB.mode==='phone')return '';try{if(meterGet().x)return '';}catch(e){}
+  if(THB.busy[id]||(THB.miss[id]&&THB.miss[id]>now()-6*36e5)||thbDay().n>=150)return '';
+  THB.busy[id]=1;thbUse();
+  try{FB.db.collection('c_'+CID()+'_ph').doc(id).get().then(function(doc){try{meterAdd('r',1);}catch(e){}delete THB.busy[id];var x=doc&&doc.exists?fbClean(doc.data()):null;
+      if(x&&x.d){x.id=x.id||id;DB.ph[id]=x;try{if(IDB_OK)idbPutColl('ph',[id]);}catch(e){}clearTimeout(THB.rt);THB.rt=setTimeout(function(){try{render();}catch(e){}try{picFill(document.body);}catch(e){}},500);}
+      else THB.miss[id]=now();},
+    function(e){delete THB.busy[id];THB.miss[id]=now();try{meterErr(e);}catch(x){}});}catch(e){delete THB.busy[id];}
+  return '';}
+/* when does the free limit open again (midnight in California = 1:30 PM in India in winter) */
+function cloudQuotaAt(){try{var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date(now())),g=function(k){return +((p.filter(function(x){return x.type===k;})[0]||{}).value||0);};
+  var left=((24-(g('hour')%24))*60-g('minute'))*60000;return fmtT(now()+left);}catch(e){return '1:30 PM';}}
+function cloudQuotaTxt(){var hi=LANG==='hi',at=cloudQuotaAt();
+  return hi?'शॉप क्लाउड की आज की फ्री सीमा खत्म हो गई — '+at+' के बाद फिर से कोड डालें। फोन का डेटा सुरक्षित है।':'The shop cloud\'s free limit for today is used up — type the code again after '+at+'. Data on the phones is safe.';}
+/* the old billing data download: after a failed try, wait 10 minutes */
+vyPackGet=(function(prev){return function(){return prev.apply(this,arguments).then(function(r){window._vyNext=0;return r;},function(e){window._vyNext=now()+6e5;try{meterErr(e);}catch(x){}throw e;});};})(vyPackGet);
+vyTick=(function(prev){return function(){if(window._vyNext&&now()<window._vyNext)return;return prev.apply(this,arguments);};})(vyTick);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

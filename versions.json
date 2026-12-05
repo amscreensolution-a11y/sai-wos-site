@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.92",
+  "date": "2026-12-05",
+  "notes": "Shop cloud's free daily limit: pictures in lists and searches no longer pull photos from the cloud again and again (only phones from the last 3 days, each photo once, max 150 a day per phone); a missing photo is not asked for again for 30 minutes; when the day's limit is used up the company-code screen says so and when it opens again",
+  "hi": "शॉप क्लाउड की रोज़ की फ्री सीमा: लिस्ट और खोज की फोटो अब बार-बार क्लाउड से नहीं आतीं (सिर्फ पिछले 3 दिन के फोन, हर फोटो एक बार, हर फोन पर दिन में 150 तक); जो फोटो क्लाउड में नहीं, उसे 30 मिनट तक दोबारा नहीं माँगते; सीमा खत्म होने पर कंपनी-कोड स्क्रीन साफ़ बताती है और कब फिर चालू होगा"
+ },
+ {
   "v": "9.91",
   "date": "2026-12-05",
   "notes": "Barcode labels: a code given to an item is saved at once and always prints (items without a code get one when their labels print); the preview shows the item you just added or tapped; only the owner, or staff ticked in 🛡 ADMIN, can make labels (they get a 🏷 BARCODE tab); staff never see purchase prices",
