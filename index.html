@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.88';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.89';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.89</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.90</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.89';
+var APP_VER='9.90';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -5352,12 +5352,12 @@ function vBiller(v){if(!DB.party)DB.party={};if(!DB.pay)DB.pay={};BIL.quick=(cur
 function bilGo(scr){BIL.scr=scr;BIL.sug=-1;bilDraw();try{document.getElementById('view').scrollTop=0;window.scrollTo(0,0);}catch(e){}}
 /* ---------------- HOME: Parties / Transactions / Items ---------------- */
 function bilHome(){var t=BIL.tab,q=(BIL.q||'').toLowerCase(),body='';
-  if(t==='parties'){var L=bilParties().filter(function(p){return !q||(p.name+' '+p.mob).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return b.last-a.last;});
+  if(t==='parties'){var L=bilParties().sort(function(a,b){return b.last-a.last;});if(q)L=fzFilter(L,q,function(p){return p.name+' '+p.mob;},{nocache:1});
     body=L.slice(0,bilLim(250)).map(function(p){return '<div class="bRow" onclick="BIL.pid=\''+p.id+'\';BIL.lq=\'\';bilGo(\'ledger\')"><div><div class="bNm">'+esc((p.mob&&p.name.indexOf(p.mob)<0?p.mob+' ':'')+p.name)+(p.type==='sup'?' <em>supplier</em>':'')+'</div><div class="bDt">'+bilD(p.last)+'</div></div><div class="bAm">'+bilBalTxt(p.bal)+'</div></div>';}).join('')+bilMoreBtn(L.length,250)
       ||'<div class="bEmpty">No parties yet — tap <b>+ New Party</b></div>';}
   else if(t==='txn'){var T=bilTxAll(q);
     body=T.slice(0,bilLim(250)).map(bilTxCard).join('')+bilMoreBtn(T.length,250)||'<div class="bEmpty">No transactions yet</div>';}
-  else{var P=prodArr().filter(function(p){return !q||(p.name+' '+(p.bc||'')+' '+(p.cat||'')).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return (''+a.name).localeCompare(b.name);});
+  else{var P=q?fzFilter(prodArr().filter(function(p){return !p.del;}),q,function(p){return p.name+' '+(p.bc||'')+' '+(p.cat&&p.cat!=='Other'?p.cat:'');},{tie:function(a,b){return (''+a.name).localeCompare(''+b.name);}}):prodArr().sort(function(a,b){return (''+a.name).localeCompare(b.name);});
     body=P.slice(0,bilLim(300)).map(function(p){return '<div class="bRow" onclick="BIL.pid=\''+p.id+'\';BIL.it=null;bilGo(\'item\')"><div><div class="bNm">'+esc(p.name)+'</div><div class="bDt">Sale Price <b>'+bilMoney(p.sell)+'</b> &nbsp; Purchase Price <b>'+bilMoney(p.buy)+'</b>'+(p.bc?' &nbsp; ▥ '+esc(p.bc):'')+'</div></div><div class="bAm"><span class="'+(p.qty<=p.min?'bR':'bG')+'">'+p.qty+'<i>In Stock</i></span><button class="bLblB" title="barcode labels" onclick="event.stopPropagation();bilLabelsStart(\''+p.id+'\')">🏷</button></div></div>';}).join('')+bilMoreBtn(P.length,300)||'<div class="bEmpty">No items — tap <b>+ New Item</b></div>';}
   var ph={parties:'SEARCH PARTY',txn:'SEARCH TRANSACTION',items:'SEARCH ITEM'}[t];
   var nb={parties:'<button class="bNew" onclick="BIL.npRet=\'\';bilNewPartyStart()">＋ New Party</button>',txn:'',items:'<button class="bNew bNewG" onclick="bilLabelsStart()">🏷 Barcode</button><button class="bNew" onclick="BIL.pid=\'\';BIL.it=null;bilGo(\'item\')">＋ New Item</button>'}[t];
@@ -5672,7 +5672,7 @@ function bilLedger(){var P=bilParty(BIL.pid);if(!P)return bilHome();var rows=[],
   if(P.ob&&bilLedObOk(P))rows.push({k:'ob',ts:P.rec?P.rec.ts||0:0,id:'',tot:Math.abs(P.ob),bal:P.ob});
   saleArr().forEach(function(s){if(s.ret)return;if((s.party&&s.party===P.id)||(P.mob&&bilMob(s.mob)===P.mob))rows.push({k:'sale',ts:s.ts,id:s.id,tot:+s.total||0,bal:+s.due||0,name:''});});
   payArr().forEach(function(y){if(y.party===P.id||(P.mob&&bilMob(y.mob)===P.mob))rows.push({k:y.kind==='in'?'pin':'pout',ts:y.ts,id:y.id,tot:+y.amt||0,bal:+y.unal||0,name:''});});
-  rows=rows.concat(bilVyRows(P));rows.sort(function(a,b){return b.ts-a.ts;});if(lq)rows=rows.filter(function(r){return (r.id+' '+r.k+' '+r.tot).toLowerCase().indexOf(lq)>=0;});
+  rows=rows.concat(bilVyRows(P));rows.sort(function(a,b){return b.ts-a.ts;});if(lq)rows=fzFilter(rows,lq,bilLedHay,{keep:1,nocache:1});
   var rec=P.bal>=0;
   return '<div class="bTop"><button class="bBack" onclick="bilGo(\'home\')">←</button><span class="bTitle2">Party Details</span>'+(P.rec?'<button class="bGear" onclick="BIL.npRet=\'\';bilNewPartyStart(\''+P.id+'\')">✎</button>':'')+'<button class="bGear" onclick="bilPartyMore()">⋮</button></div>'
   +'<div class="bLedBg"><div class="bPD"><div class="bPD1"><div><b>'+esc(P.name)+'</b><div class="bDt">'+(P.mob?esc(P.mob)+' <a href="tel:'+esc(P.mob)+'" class="bTel">📞</a>':'<a onclick="BIL.npRet=\'\';bilNewPartyStart(\''+(P.rec?P.id:'')+'\')" class="bLink" style="margin:0">Add Phone</a>')+'</div></div>'
@@ -15779,6 +15779,201 @@ function bilLedObOk(P){return !(P&&P.rec&&P.rec.vy&&vyHistNow());}
 +'.bTxF{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 4px;scrollbar-width:none}.bTxF button{flex:0 0 auto;border:1px solid #d0d7e2;background:#fff;color:#334;border-radius:16px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}.bTxF button.on{background:#1f6fe5;border-color:#1f6fe5;color:#fff}'
 +'.bMore{display:block;width:100%;margin:8px 0;border:1px dashed #9db4d6;background:#f4f8ff;color:#1f6fe5;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}.bMoreN{text-align:center;color:#8a94a6;font-size:12px;margin:6px 0}'
 +'.vyTC.t2 .bTC1 b,.vyTC.t23 .bTC1 b{color:#c26a00}.vyTC.t3 .bTC1 b{color:#16883a}.vyTC.t4 .bTC1 b,.vyTC.t21 .bTC1 b{color:#c62828}.vyTC.t27 .bTC1 b{color:#5b5bd6}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.90 — 🔎 SEARCH THAT FORGIVES · LIST UNDER THE LINE YOU TYPE · CARDS THAT MATCH THE OLD APP
+   • every billing search ignores capitals, spaces and punctuation ("kc20" = "KC 20" = "Kc-20"),
+     words in any order, and small typos ("samsng" finds Samsung) — best matches first
+   • while typing an item (or a party) the list opens right under that line — on a phone, when the
+     keyboard leaves no room below, it opens just above the line (like the old app); ↑ ↓ Enter work on a PC
+   • 🧾 BILLER home: You'll Get · Sale (month) · You'll Give · Purchase (month), worked out the old
+     app's way (sales minus credit notes, purchases minus debit notes) with the ↓/↑ % against last month
+   • updating from a newer backup replaces the imported data cleanly (entries deleted in the old app go),
+     shows what is new, and leaves out entries that were only typed into a test copy
+   ====================================================================================== */
+/* ---------- the matcher ---------- */
+var FZC=typeof WeakMap!=='undefined'?new WeakMap():null;
+function fzN(s){return (''+(s==null?'':s)).toLowerCase().replace(/['‘’`]/g,'').replace(/[^a-z0-9ऀ-ॿ]+/g,' ').trim();}
+function fzQ(q){var n=fzN(q);if(!n)return null;return {n:n,c:n.replace(/ /g,''),T:n.split(' ')};}
+function fzH(rec,src,nc){if(!nc&&FZC&&rec&&typeof rec==='object'){var c=FZC.get(rec);if(c&&c.s===src)return c;}
+  var n=fzN(src),h={s:src,n:' '+n,c:n.replace(/ /g,''),w:null};if(!nc&&FZC&&rec&&typeof rec==='object')FZC.set(rec,h);return h;}
+/* 1000 starts with what was typed · 950 the same without spaces ("kc20" ↔ "KC 20") · 900 a word starts with it · 700 inside a word · 500+ every word found (any order) · 0 no */
+function fzScore(Q,h){var s=fzScore0(Q,h);return s?s+Math.max(0,60-h.n.length)/20:0;}
+function fzScore0(Q,h){var n=h.n,i=n.indexOf(' '+Q.n);if(i===0)return 1000;if(Q.c.length>1&&Q.c!==Q.n&&h.c.indexOf(Q.c)===0)return 950;if(i>0)return 900;if(n.indexOf(Q.n)>=0)return 700;
+  if(Q.c.length>2&&h.c.indexOf(Q.c)===0)return 950;
+  var ws=0;for(var k=0;k<Q.T.length;k++){var t=Q.T[k];if(n.indexOf(' '+t)>=0)ws++;else if(n.indexOf(t)<0&&(t.length<3||h.c.indexOf(t)<0))return Q.c.length>2&&h.c.indexOf(Q.c)>=0?450:0;}
+  return 500+Math.min(9,ws)*10;}
+/* small typos: one wrong / missing / extra / swapped letter (two in long words) */
+function fzEd(a,b,mx){var la=a.length,lb=b.length;if(Math.abs(la-lb)>mx)return mx+1;var p2=null,p=[],c,i,j;for(j=0;j<=lb;j++)p.push(j);
+  for(i=1;i<=la;i++){c=[i];var lo=i;for(j=1;j<=lb;j++){var v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c.push(v);if(v<lo)lo=v;}if(lo>mx)return mx+1;p2=p;p=c;}return p[lb];}
+function fzTypo(Q,h){if(!h.w)h.w=h.n.trim().split(' ');var W=h.w,hit=0;
+  for(var k=0;k<Q.T.length;k++){var t=Q.T[k];if(h.n.indexOf(t)>=0||h.c.indexOf(t)>=0)continue;
+    if(t.length<4||!/[a-zऀ-ॿ]/.test(t))return 0;var mx=t.length>=8?2:1,ok=0;
+    for(var j=0;j<W.length&&!ok;j++){var w=W[j];if(w.length<3)continue;if(fzEd(t,w,mx)<=mx)ok=1;else if(w.length>t.length&&(fzEd(t,w.slice(0,t.length),mx)<=mx||fzEd(t,w.slice(0,t.length+1),mx)<=mx))ok=1;}
+    if(!ok)return 0;hit++;}
+  return hit?200:0;}
+/* filter + rank a list. opt.keep: keep the list's own order (strict matches first, typo matches after);
+   opt.tie(a,b): order among equally good matches (default: the list's order); opt.typo: try typos when fewer strict hits than this */
+function fzFilter(arr,q,src,opt){opt=opt||{};var Q=typeof q==='object'&&q?q:fzQ(q);if(!Q)return arr.slice();var S=[],miss=[],nc=!!opt.nocache;
+  for(var i=0;i<arr.length;i++){var r=arr[i];if(!r)continue;var h=fzH(r,src(r),nc),s=fzScore(Q,h);if(s)S.push([s,i,r]);else miss.push([i,r,h]);}
+  var strict=S.length;if(strict<(opt.typo==null?10:opt.typo))for(var j=0;j<miss.length;j++){var m=miss[j],s2=fzTypo(Q,m[2]);if(s2)S.push([s2+Math.max(0,60-m[2].n.length)/20,m[0],m[1]]);}
+  var tie=opt.tie;S.sort(opt.keep?function(a,b){return ((b[0]>=450)-(a[0]>=450))||a[1]-b[1];}
+    :function(a,b){return (b[0]-a[0])||(tie?tie(a[2],b[2]):0)||a[1]-b[1];});
+  window.fzLastS=S.map(function(x){return x[0];});return S.map(function(x){return x[2];});}
+/* bold the typed words inside a name (the name is escaped here) */
+function fzMark(txt,q){txt=''+(txt==null?'':txt);var Q=fzQ(q);if(!Q)return esc(txt);var lo=txt.toLowerCase(),R=[];
+  var add=function(t){if(!t)return;var i=lo.indexOf(t);if(i>=0)R.push([i,i+t.length]);};
+  var ph=(''+q).trim().toLowerCase();if(ph&&lo.indexOf(ph)>=0)add(ph);else Q.T.forEach(add);
+  if(!R.length&&Q.c.length>1){var map=[],cs='';for(var k=0;k<lo.length;k++){if(/[a-z0-9\u0900-\u097f]/.test(lo[k])){map.push(k);cs+=lo[k];}}var ci=cs.indexOf(Q.c);if(ci>=0)R.push([map[ci],map[ci+Q.c.length-1]+1]);}
+  if(!R.length)return esc(txt);R.sort(function(a,b){return a[0]-b[0];});var out='',at=0;
+  R.forEach(function(r){if(r[0]<at)r[0]=at;if(r[1]<=r[0])return;out+=esc(txt.slice(at,r[0]))+'<mark>'+esc(txt.slice(r[0],r[1]))+'</mark>';at=r[1];});return out+esc(txt.slice(at));}
+
+/* ---------- the list floats right under (or just above) the line being typed ---------- */
+function fzPlace(box,anchor,wide){if(!box)return;var dd=box.firstElementChild;if(!dd||!anchor||!anchor.getBoundingClientRect){box.classList.remove('fzFloat','fzUp');return;}
+  try{var par=box.parentElement;if(par&&getComputedStyle(par).position==='static')par.style.position='relative';
+    box.classList.add('fzFloat');box._fzA=anchor;box._fzW=wide||anchor;
+    var a=anchor.getBoundingClientRect(),w=(wide||anchor).getBoundingClientRect(),op=box.offsetParent||par,o=op.getBoundingClientRect();
+    var vv=window.visualViewport,vt=vv?vv.offsetTop:0,vb=vv?vv.offsetTop+vv.height:window.innerHeight,bars=fzBars(a.left+a.width/2,vt,vb,box);vt=bars[0];vb=bars[1];
+    dd.style.maxHeight='none';var h=dd.scrollHeight,below=vb-a.bottom-8,above=a.top-vt-8,up=below<Math.min(h,230)&&above>below;
+    var mh=Math.max(150,Math.floor(up?above:below));dd.style.maxHeight=mh+'px';var hh=Math.min(h,mh);
+    box.style.left=Math.round(w.left-o.left)+'px';box.style.width=Math.round(w.width)+'px';
+    box.style.top=Math.round((up?a.top-o.top-hh:a.bottom-o.top))+'px';box.classList.toggle('fzUp',up);}catch(e){}}
+/* the app's fixed top bar and the bottom Save bar are not room for the list */
+function fzBars(x,vt,vb,box){var W=window.innerWidth||800,top=vt,bot=vb;try{var f=function(y,isTop){(document.elementsFromPoint(x,y)||[]).some(function(el){if(box.contains(el))return false;
+    for(var e=el;e&&e!==document.body;e=e.parentElement){var cs=getComputedStyle(e);if(cs.position==='fixed'||cs.position==='sticky'){var r=e.getBoundingClientRect();if(r.width>=W*0.5){if(isTop)top=Math.max(top,r.bottom);else bot=Math.min(bot,r.top);return true;}}}return false;});};
+    f(vt+2,1);f(vb-2,0);}catch(e){}return [top,bot>top+120?bot:vb];}
+function fzReplace(){['bItemSug','bCustSug','bPSug'].forEach(function(id){var b=document.getElementById(id);if(b&&b.firstElementChild&&b._fzA&&document.body.contains(b._fzA))fzPlace(b,b._fzA,b._fzW);});}
+(function(){var t=0,go=function(){if(t)return;t=requestAnimationFrame(function(){t=0;fzReplace();});};
+  try{window.addEventListener('resize',go);window.addEventListener('scroll',go,true);if(window.visualViewport){visualViewport.addEventListener('resize',go);visualViewport.addEventListener('scroll',go);}}catch(e){}})();
+/* ↑ ↓ to move, Enter to take the highlighted line (a scanned barcode that matches an item exactly still wins) */
+function fzMove(box,d){var L=box?[].slice.call(box.querySelectorAll('[data-fz]')):[];if(!L.length)return false;var i=L.findIndex(function(x){return x.classList.contains('fzOn');});
+  if(!box._fzNav&&i===0&&d>0)i=-1;box._fzNav=1;i=i<0?(d>0?0:L.length-1):Math.max(0,Math.min(L.length-1,i+d));L.forEach(function(x,k){x.classList.toggle('fzOn',k===i);});try{L[i].scrollIntoView({block:'nearest'});}catch(e){}return true;}
+function fzTake(box){var x=box&&(box.querySelector('[data-fz].fzOn')||box.querySelector('[data-fz]'));if(!x)return false;
+  var ev;try{ev=new MouseEvent('mousedown',{bubbles:true,cancelable:true});}catch(e){ev=document.createEvent('MouseEvents');ev.initEvent('mousedown',true,true);}x.dispatchEvent(ev);return true;}
+document.addEventListener('keydown',function(e){var t=e.target,id=t&&t.id||'';if(!id)return;var box=/^bN\d+$/.test(id)?document.getElementById('bItemSug'):id==='bCust'?document.getElementById('bCustSug'):id==='bPCust'?document.getElementById('bPSug'):null;
+  if(!box||!box.querySelector('[data-fz]'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(fzMove(box,e.key==='ArrowDown'?1:-1)){e.preventDefault();e.stopPropagation();}return;}
+  if(e.key==='Escape'){box.innerHTML='';return;}
+  if(e.key==='Enter'){var v=(t.value||'').trim();if(!v)return;
+    if(!box._fzNav){   /* not chosen with the arrows: only a clear match is taken, never a guess */
+      if(id.charAt(1)!=='N')return;
+      if(DB.sale[v]||prodArr().some(function(p){return p.bc&&(''+p.bc)===v;}))return;   /* barcode / bill number: the normal path */
+      var f0=box.querySelector('[data-fz]');if(!f0||+f0.getAttribute('data-fz')<900||!/[a-zऀ-ॿ]/i.test(v))return;}
+    if(fzTake(box)){e.preventDefault();e.stopPropagation();}}},true);
+
+/* ---------- 🧾 BILLER: item list under the row ---------- */
+function bilPrice(p){return +p.sell||(p.vb&&+p.lr)||0;}   /* an imported item whose record says ₹0: the last price it was sold at */
+bilSug=function(i){var r=BIL.f&&BIL.f.rows[i],box=document.getElementById('bItemSug');if(!box||!r)return;var q=(''+r.name).trim();if(!q){box.innerHTML='';return;}
+  var L=fzFilter(prodArr().filter(function(p){return p&&!p.del;}),q,function(p){return p.name+' '+(p.bc||'');},{typo:6,tie:function(a,b){return ((+b.qty>0)-(+a.qty>0))||(''+a.name).localeCompare(''+b.name);}}).slice(0,8);
+  var SC=window.fzLastS||[];box._fzNav=0;
+  box.innerHTML='<div class="bSug bDD fzDD"><div class="bDDadd" onmousedown="event.preventDefault();bilAddItemFromSale('+i+')"><span>⊕</span> Add Product/Service</div>'
+    +L.map(function(p,k){var pr=bilPrice(p);return '<div data-fz="'+(SC[k]||1)+'" class="'+(k?'':'fzOn')+'" onmousedown="event.preventDefault();bilPick('+i+',\''+p.id+'\')"><div><b>'+fzMark(p.name,q)+'</b><small class="'+(p.qty>0?'bG':'bR')+'">In Stock: '+(+p.qty||0)+(p.bc?' · '+esc(p.bc):'')+'</small></div><span>'+(+p.sell||!pr?bilMoney(pr):'<small>last</small> '+bilMoney(pr))+'</span></div>';}).join('')
+    +(L.length?'':'<div class="bDDe">No item named "'+esc(q)+'" — tap ⊕ to add it</div>')+'</div>';
+  var inp=document.getElementById('bN'+i),tr=inp&&inp.closest?inp.closest('tr'):null,tb=tr&&tr.closest?tr.closest('table'):null;fzPlace(box,tr||inp,tb||inp);};
+bilPick=(function(prev){return function(i,pid){var p=DB.prod[pid];var r=prev.apply(this,arguments);
+  try{if(p&&p.vb&&!+p.sell&&+p.lr){var row=BIL.f.rows[i];if(row&&row.pid===pid&&!+row.rate){row.rate=''+(+p.lr);bilDraw();var e=document.getElementById('bQ'+i);if(e){e.focus();e.select();}}}}catch(e){}return r;};})(bilPick);
+/* customer / party name: saved parties under the box */
+bilCust=function(v){var f=BIL.f;f.cust=v;var box=document.getElementById('bCustSug');if(f.party){var P0=bilParty(f.party);if(!P0||P0.name!==v){f.party='';bilDraw();var e=document.getElementById('bCust');if(e){e.focus();e.setSelectionRange(v.length,v.length);}return;}}
+  if(!box)return;var q=(''+v).trim();if(f.party||!q){box.innerHTML='';return;}
+  var L=fzFilter(bilParties().sort(function(a,b){return b.last-a.last;}),q,function(p){return p.name+' '+p.mob;},{nocache:1,typo:6}).slice(0,8);box._fzNav=0;
+  box.innerHTML='<div class="bSug bDD fzDD"><div class="bDDh"><span>Showing Saved Parties</span><a onmousedown="event.preventDefault();BIL.npRet=\'sale\';bilNewPartyStart();BIL.np.name=BIL.f.cust;BIL.np.mob=BIL.f.mob||\'\';bilDraw()">Add new party</a></div>'
+    +L.map(function(p,k){var b=p.bal,nm=(p.mob&&p.name.indexOf(p.mob)<0?p.mob+' ':'')+p.name;return '<div data-fz="1" class="'+(k?'':'fzOn')+'" onmousedown="event.preventDefault();bilCustPick(\''+p.id+'\')"><div><b>'+fzMark(nm,q)+'</b>'+(p.mob?'<small>'+esc(p.mob)+'</small>':'')+'</div><span class="'+(b>0.004?'bG':b<-0.004?'bR':'bZ')+'">'+(b>0.004?'↓ ':b<-0.004?'↑ ':'')+Math.abs(b).toFixed(2)+' ›</span></div>';}).join('')
+    +(L.length?'':'<div class="bDDe">No saved party — a new party is made when you save</div>')+'</div>';
+  var inp=document.getElementById('bCust'),bo=inp&&inp.closest?inp.closest('.bOut'):inp;fzPlace(box,bo,bo);};
+bilPCust=function(v){var f=BIL.pf;f.cust=v;f.party='';var box=document.getElementById('bPSug');if(!box)return;var q=(''+v).trim();if(!q){box.innerHTML='';return;}
+  var L=fzFilter(bilParties().sort(function(a,b){return f.kind==='in'?b.bal-a.bal:a.bal-b.bal;}),q,function(p){return p.name+' '+p.mob;},{nocache:1,typo:6}).slice(0,8);box._fzNav=0;
+  box.innerHTML=L.length?'<div class="bSug fzDD">'+L.map(function(p,k){return '<div data-fz="1" class="'+(k?'':'fzOn')+'" onmousedown="event.preventDefault();BIL.pf.party=\''+p.id+'\';BIL.pf.cust=\''+esc(p.name).replace(/'/g,'\\\'')+'\';bilDraw();var e=document.getElementById(\'bPAmt\');if(e)e.focus()"><b>'+fzMark(p.name,q)+'</b><span>'+esc(p.mob||'')+' &nbsp; '+bilBalTxt(p.bal)+'</span></div>';}).join('')+'</div>':'';
+  var inp=document.getElementById('bPCust'),bo=inp&&inp.closest?inp.closest('.bOut'):inp;fzPlace(box,bo,bo);};
+/* the transactions list: every kind, matched the forgiving way, newest first */
+var BIL_TXK={sale:'Sale',pin:'Payment-In',pout:'Payment-Out',apur:'Purchase',ob:'Opening Balance'};
+function bilTxHay(x){return x.name+' '+x.id+' '+Math.round(x.tot)+' '+(x.k==='vy'?vyTyName(x.ty):BIL_TXK[x.k]||x.k)+' '+bilD(x.ts);}
+bilTxAll=(function(prev){return function(q){var T=prev.call(this,'');q=(q||'').trim();return q?fzFilter(T,q,bilTxHay,{keep:1,nocache:1}):T;};})(bilTxAll);
+function bilLedHay(r){return (r.id||'')+' '+(r.k==='vy'?vyTyName(r.ty):BIL_TXK[r.k]||r.k)+' '+Math.round(r.tot)+' '+bilD(r.ts);}
+
+/* ---------- 🛍 counter + 📚 old bills: the same matcher ---------- */
+axFind=function(q,lim){var raw=(''+(q||'')).trim();if(!fzN(raw))return [];var P=prodArr().filter(function(p){return p&&!p.del;}),ex=P.filter(function(p){return p.bc&&(''+p.bc)===raw;});
+  var R=fzFilter(P,raw,function(p){return p.name+' '+(p.bc||'')+' '+(p.loc||'')+' '+(p.cat&&p.cat!=='Other'?p.cat:'');},{typo:8,tie:function(a,b){return ((+b.qty>0)-(+a.qty>0))||((+b.up||0)-(+a.up||0));}});
+  return ex.concat(R.filter(function(p){return ex.indexOf(p)<0;})).slice(0,lim||40);};
+axOldRows=function(){var raw=VY.hist,ix=vyIdx(raw),Q=fzQ(AX.oq),f=AX.of,out=[],miss=[];
+  var hay=function(t){var N=ix.name[t.nm]||{};return vyBillNo(ix,t)+' '+t.ref+' '+(N.name||'')+' '+(N.mob||'')+' '+t.desc+' '+vyTyName(t.ty)+' '+Math.round(t.cash+t.bal)+' '+(ix.lines[t.id]||[]).map(function(l){return ix.item[l[1]]||'';}).join(' ');};
+  for(var i=ix.T.length-1;i>=0&&out.length<80;i--){var t=ix.T[i];if(f==='sale'&&t.ty!==1&&t.ty!==21)continue;if(f==='pur'&&t.ty!==2&&t.ty!==23)continue;if(f==='pay'&&t.ty!==3&&t.ty!==4)continue;if(f==='img'&&!t.img)continue;
+    if(AX.opid&&('VP'+t.nm)!==AX.opid)continue;
+    if(Q){var h=fzH(null,hay(t),1);if(!fzScore(Q,h)){if(miss.length<20000)miss.push([t,h]);continue;}}out.push(t);}
+  if(Q&&out.length<10)for(var j=0;j<miss.length&&out.length<80;j++)if(fzTypo(Q,miss[j][1]))out.push(miss[j][0]);
+  return out;};
+
+/* ---------- 🧾 BILLER home cards, the old app's way ---------- */
+function bilMonthNums(){var d=new Date(),m0=new Date(d.getFullYear(),d.getMonth(),1).getTime(),p0=new Date(d.getFullYear(),d.getMonth()-1,1).getTime();
+  var r={sale:0,saleP:0,pur:0,purP:0,nS:0,nP:0,mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()],hist:true};
+  var put=function(ts,k,a){if(ts>=m0)r[k]+=a;else if(ts>=p0)r[k+'P']+=a;};
+  saleArr().forEach(function(s){if(s.del||s.ts<p0)return;put(s.ts,'sale',+s.total||0);if(s.ts>=m0)r.nS++;});   /* returns are saved with a minus total */
+  Object.keys(DB.pay||{}).forEach(function(k){var y=DB.pay[k];if(!y||y.del||y.kind!=='pur'||(+y.ts||0)<p0)return;put(+y.ts,'pur',+y.total||0);if(y.ts>=m0)r.nP++;});
+  var raw=vyHistNow();if(raw){var ix=vyIdx(raw);for(var i=ix.T.length-1;i>=0;i--){var t=ix.T[i];if(t.ts<p0)break;var a=vyR2(t.cash+t.bal);
+      if(t.ty===21){put(t.ts,'sale',-a);if(t.ts>=m0)r.nS++;}else if(t.ty===2){put(t.ts,'pur',a);if(t.ts>=m0)r.nP++;}else if(t.ty===23){put(t.ts,'pur',-a);if(t.ts>=m0)r.nP++;}}}
+  else if(vyHasHist())r.hist=false;
+  ['sale','saleP','pur','purP'].forEach(function(k){r[k]=vyR2(r[k]);});return r;}
+function bilPct(cur,prev){if(!(prev>0))return '';var p=(cur-prev)/prev*100;if(!isFinite(p)||Math.abs(p)<0.005)return '';
+  return '<em class="'+(p<0?'dn':'up')+'">'+(p<0?'↓':'↑')+Math.abs(p).toFixed(2)+'%</em>';}
+function bilCardsHtml(){var get=0,give=0;bilParties().forEach(function(p){if(p.bal>0)get+=p.bal;else give-=p.bal;});var M=bilMonthNums(),w=M.hist?'':' <i class="bCw">⏳</i>';
+  var c=function(on,lab,v,cls){return '<div class="bCard'+(cls?' '+cls:'')+'" onclick="'+on+'"><small>'+lab+'</small><b>'+bilMoney(v)+'</b></div>';};
+  return '<div class="bCards">'+c("BIL.tab='parties';BIL.q='';bilDraw()",'<span class="bG">↙</span> You\'ll Get',get)
+    +c("BIL.tab='txn';BIL.txf='sale';BIL.q='';bilDraw()",'🧾 Sale ('+M.mon+') '+bilPct(M.sale,M.saleP)+w,M.sale,'bCs')
+    +c("BIL.tab='parties';BIL.q='';bilDraw()",'<span class="bR">↗</span> You\'ll Give',give)
+    +c("BIL.tab='txn';BIL.txf='pur';BIL.q='';bilDraw()",'🛒 Purchase ('+M.mon+')'+w,M.pur,'bCp')+'</div>';}
+function fzDivEnd(h,a){var re=/<div\b|<\/div>/g,d=0,m;re.lastIndex=a;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(!d)return re.lastIndex;}else d++;}return -1;}
+bilHome=(function(prev){return function(){var h=prev.apply(this,arguments),a=h.indexOf('<div class="bCards">'),e=a>=0?fzDivEnd(h,a):-1;   /* only the cards block — the held-bill strip after it stays */
+  if(e>a){try{h=h.slice(0,a)+bilCardsHtml()+h.slice(e);}catch(x){}}return h;};})(bilHome);
+
+/* ---------- 📥 a newer backup: what is new, clean replace, no test-copy entries ---------- */
+var VY_TEST=/offline backup copy|\btest[ -]?only\b|\btesting entry\b/i;
+function vyLast(raw){var m=0;(raw&&raw.T||[]).forEach(function(t){var c=vyTs(t[16]),u=vyTs(t[15]);if(c>m)m=c;if(u>m)m=u;});return m;}
+/* entries that were only typed into a test copy of the backup are left out (and the party balances put back without them) */
+function vyTestScan(raw){if(!raw||!Array.isArray(raw.T)||raw._tested)return;try{Object.defineProperty(raw,'_tested',{value:1,enumerable:false,configurable:true,writable:true});}catch(e){raw._tested=1;}
+  var bad=raw.T.filter(function(t){return VY_TEST.test(''+(t[13]||''));});if(bad.length<5)return;
+  var amt=0;bad.forEach(function(t){amt+=vyR2(t[5])+vyR2(t[6]);});
+  try{Object.defineProperty(raw,'_testRows',{value:bad,enumerable:false,configurable:true,writable:true});}catch(e){}
+  VY.test={n:bad.length,amt:vyR2(amt),desc:''+bad[0][13],skip:VY.test&&VY.test.raw===raw?VY.test.skip:true,raw:raw};
+  if(VY.test.skip)vyTestOut(raw,true);}
+function vyTestOut(raw,out){var bad=raw._testRows||[];if(!bad.length)return;var ids={};bad.forEach(function(t){ids[t[0]]=1;});var nmI={};(raw.names||[]).forEach(function(r,k){nmI[r[0]]=k;});
+  var adj=function(t,sg){var k=nmI[t[4]];if(k==null)return;var d=vyDelta({ty:+t[1],cash:vyR2(t[5]),bal:vyR2(t[6]),disc:vyR2(t[7])});raw.names[k][4]=vyR2((+raw.names[k][4]||0)+sg*d);};
+  if(out){if(raw.testOut)return;raw.T=raw.T.filter(function(t){return !ids[t[0]];});bad.forEach(function(t){adj(t,-1);});raw.testOut={n:bad.length,amt:VY.test?VY.test.amt:0};}
+  else{if(!raw.testOut)return;raw.T=raw.T.concat(bad);bad.forEach(function(t){adj(t,1);});delete raw.testOut;}
+  try{delete raw._ix;}catch(e){raw._ix=null;}}
+vyBuild=(function(prev){return function(raw){try{vyTestScan(raw);}catch(e){}return prev.apply(this,arguments);};})(vyBuild);
+function vyTestToggle(on){var raw=VY.raw;if(!raw||!VY.test)return;VY.test.skip=!!on;vyTestOut(raw,!!on);VY.B=vyBuild(raw);vyPop();}
+/* entries deleted in the old app since the last import go away — only when the new file is the same business
+   (most parties carry the same names); records changed here are never touched */
+function vySameBiz(B){var M=DB.party||{},c=0,m=0;Object.keys(B.party||{}).forEach(function(id){var o=M[id];if(!o||!o.vb)return;c++;if(fzN(o.name)===fzN(B.party[id].name))m++;});return c>=5&&m/c>=0.8;}
+vyApply=(function(prev){return function(B){var same=false;try{same=vySameBiz(B);}catch(e){}var n=prev.apply(this,arguments);if(!same)return n;try{var gone={prod:[],party:[],sale:[]};
+  ['prod','party','sale'].forEach(function(c){var M=DB[c]||{};Object.keys(M).forEach(function(id){var r=M[id];if(!r||!r.vb||r.vb===B.VB||B[c][id])return;if((+r.up||0)>(+r.vbu||0))return;delete M[id];gone[c].push(id);});
+    if(gone[c].length){try{idbDel(c,gone[c]);}catch(e){}}});n.gone=gone.prod.length+gone.party.length+gone.sale.length;if(n.gone){try{memoClear();}catch(e){}}}catch(e){}return n;};})(vyApply);
+vyImportHere=(function(prev){return function(raw,opt){var p=prev.apply(this,arguments);try{var S=DB.settings;if(S.vyInfo){S.vyInfo.last=vyLast(raw);S.vyInfo.nT=(raw.T||[]).length;if(raw.testOut)S.vyInfo.testOut=raw.testOut.n;}}catch(e){}return p;};})(vyImportHere);
+/* the summary screen: an update says what this file adds, and warns when it is older */
+vyPop=(function(prev){return function(){prev.apply(this,arguments);try{if(VY.st!=='sum')return;var o=document.getElementById('vyOvl');if(!o)return;var hi=LANG==='hi',raw=VY.raw,card=o.querySelector('.vyCard');if(!card||!raw)return;
+  var h='';if(VY.test&&VY.test.raw===raw)h+='<div class="vyTest"><b>⚠ '+VY.test.n.toLocaleString('en-IN')+' '+(hi?'एंट्री किसी टेस्ट कॉपी में डाली गई लगती हैं':'entries look like they were typed into a test copy')+'</b> — "'+esc(VY.test.desc.slice(0,70))+'" · ₹'+Math.round(VY.test.amt).toLocaleString('en-IN')
+    +'<label><input type="checkbox" '+(VY.test.skip?'checked':'')+' onchange="vyTestToggle(this.checked)"> '+(hi?'इन्हें छोड़ दें (सही)':'Leave them out (recommended)')+'</label></div>';
+  var I=DB.settings.vyInfo,cur=vyHistNow();if(I&&cur){var nowN=(cur.T||[]).length,nowL=I.last||vyLast(cur),fileN=(raw.T||[]).length,fileL=vyLast(raw),dN=fileN-nowN;
+    var older=fileL&&nowL&&fileL<nowL-60000;
+    h+='<div class="vyUpd '+(older?'old':'')+'"><b>'+(older?'⚠ ':'🔄 ')+(older?(hi?'यह फाइल कंपनी के डेटा से पुरानी है':'This file is OLDER than the data in this company'):(hi?'इस कंपनी में पहले से पुराना डेटा है — यह फाइल उसे नया करेगी':'This company already has old-app data — this file updates it'))+'</b>'
+      +'<div>'+(hi?'अभी कंपनी में':'In the company now')+': <b>'+nowN.toLocaleString('en-IN')+'</b> '+(hi?'एंट्री':'entries')+(nowL?' · '+(hi?'आखिरी':'last')+' '+fmtD(nowL)+' '+fmtT(nowL):'')+'</div>'
+      +'<div>'+(hi?'इस फाइल में':'In this file')+': <b>'+fileN.toLocaleString('en-IN')+'</b> '+(hi?'एंट्री':'entries')+(fileL?' · '+(hi?'आखिरी':'last')+' '+fmtD(fileL)+' '+fmtT(fileL):'')+(dN?' <span class="'+(dN>0?'g':'r')+'">('+(dN>0?'+':'')+dN.toLocaleString('en-IN')+')</span>':'')+'</div></div>';
+    var bt=[].slice.call(o.querySelectorAll('button')).filter(function(x){return /vyGoHere\(\)/.test(x.getAttribute('onclick')||'');})[0];
+    if(bt&&!older){bt.className='bigBtn bAccept';bt.innerHTML='🔄 '+(hi?'इस कंपनी को नया करें':'UPDATE THIS COMPANY');}}
+  if(h){var f=card.querySelector('.vyFile');if(f)f.insertAdjacentHTML('afterend',h);}}catch(e){}};})(vyPop);
+vyGoHere=(function(prev){return function(resumed){if(!resumed&&DB.settings.vyInfo&&vyHistNow()&&VY.raw){var I=DB.settings.vyInfo,cur=vyHistNow(),fl=vyLast(VY.raw),nl=I.last||vyLast(cur);
+    if(fl&&nl&&fl<nl-60000&&!confirm(LANG==='hi'?'यह फाइल कंपनी के डेटा से पुरानी है। फिर भी लगाएँ?':'This file is older than the data already in this company. Use it anyway?'))return;}
+  return prev.apply(this,arguments);};})(vyGoHere);
+
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.fzFloat{position:absolute!important;padding:0!important;margin:0!important;z-index:60}.fzFloat>.bSug{margin:0!important;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 10px 28px rgba(0,0,0,.22)!important}'
++'.fzFloat.fzUp>.bSug{display:flex;flex-direction:column}'
++'#bil .fzDD mark{background:#fff3b0;color:inherit;padding:0;border-radius:2px}#bil .fzDD>div.fzOn{background:#EAF3FF}#bil .fzDD>div[data-fz]:hover{background:#F2F8FF}#bil .bDD small small{display:inline;font-size:11px;color:#888}'
++'#bil .bCard small em{font-style:normal;font-size:11px;font-weight:600;margin-left:6px}#bil .bCard small em.dn{color:#e53935}#bil .bCard small em.up{color:#1a9b4b}#bil .bCard .bCw{font-style:normal;font-size:11px}'
++'#bil .bCards{scrollbar-width:none}#bil .bCard{min-width:150px}'
++'.vyTest{margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f5b94d;font-size:13px;color:#6b4300}.vyTest label{display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:700;cursor:pointer}'
++'.vyUpd{margin:8px 0;padding:10px 12px;border-radius:10px;background:#eef6ff;border:1px solid #9cc3f5;font-size:13px;line-height:1.55}.vyUpd.old{background:#fdecea;border-color:#f19a92}.vyUpd .g{color:#16883a;font-weight:700}.vyUpd .r{color:#c62828;font-weight:700}';
+document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

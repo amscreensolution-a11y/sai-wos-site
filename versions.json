@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.90",
+  "date": "2026-12-05",
+  "notes": "Search that forgives: any case, no spaces needed (kc20 = KC 20), words in any order and small typos; the item/party list opens right under the line you type (above it when the phone keyboard is up); BILLER cards like the old app — You'll Get, Sale (month, minus credit notes, ↓% vs last month), You'll Give, Purchase (month, minus debit notes); updating from a newer old-app backup replaces the data cleanly and leaves out test-copy entries",
+  "hi": "माफ़ करने वाली खोज: बड़े-छोटे अक्षर, स्पेस (kc20 = KC 20), शब्दों का क्रम और छोटी गलती — सब चलेगा; आइटम/पार्टी की लिस्ट उसी लाइन के ठीक नीचे खुलती है (फोन का कीबोर्ड हो तो ठीक ऊपर); BILLER कार्ड पुराने ऐप जैसे — लेना है, बिक्री (महीना, क्रेडिट नोट घटाकर, पिछले महीने से ↓%), देना है, खरीद (महीना, डेबिट नोट घटाकर); पुराने ऐप का नया बैकअप लगाने पर डेटा साफ़ बदलता है और टेस्ट-कॉपी की एंट्री छोड़ देता है"
+ },
+ {
   "v": "9.89",
   "date": "2026-12-04",
   "notes": "BILLER shows everything like the old app: every Sale, Purchase, Payment-In, Payment-Out, Credit Note, Debit Note, Estimate and opening balance — with a filter for each, Show more (no 250 limit) and each party's full statement",
