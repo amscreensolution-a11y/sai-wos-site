@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.91",
+  "date": "2026-12-05",
+  "notes": "Barcode labels: a code given to an item is saved at once and always prints (items without a code get one when their labels print); the preview shows the item you just added or tapped; only the owner, or staff ticked in 🛡 ADMIN, can make labels (they get a 🏷 BARCODE tab); staff never see purchase prices",
+  "hi": "बारकोड लेबल: आइटम को दिया कोड तुरंत सेव होता है और हमेशा छपता है (बिना कोड वाले आइटम को छापते समय कोड मिल जाता है); प्रीव्यू में अभी जोड़ा या टैप किया आइटम दिखता है; लेबल सिर्फ मालिक या 🛡 ADMIN में टिक किया स्टाफ बना सकता है (उन्हें 🏷 BARCODE टैब मिलता है); स्टाफ को खरीद रेट कभी नहीं दिखता"
+ },
+ {
   "v": "9.90",
   "date": "2026-12-05",
   "notes": "Search that forgives: any case, no spaces needed (kc20 = KC 20), words in any order and small typos; the item/party list opens right under the line you type (above it when the phone keyboard is up); BILLER cards like the old app — You'll Get, Sale (month, minus credit notes, ↓% vs last month), You'll Give, Purchase (month, minus debit notes); updating from a newer old-app backup replaces the data cleanly and leaves out test-copy entries",

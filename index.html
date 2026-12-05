@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.89';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.90';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.90</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.91</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.90';
+var APP_VER='9.91';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -4397,9 +4397,9 @@ function shareProdWa(pid){var p=DB.prod[pid];if(!p)return;
 function prodIn(pid){var p=DB.prod[pid];if(!p)return;var o=document.getElementById('popArea');
   o.innerHTML='<div class="popCard" style="border-color:var(--grn)"><h3 style="color:var(--grn)">📥 '+esc(p.name)+' — '+(LANG==='hi'?'माल आया':'STOCK IN')+'</h3>'
   +'<div class="grid2"><div class="field"><label>Qty</label><input id="pi_q" inputmode="numeric" value="10"></div>'
-  +'<div class="field"><label>₹ '+(LANG==='hi'?'खरीद (एक का)':'buy each')+'</label><input id="pi_c" inputmode="numeric" value="'+(p.buy||'')+'"></div></div>'
+  +(costOK()?'<div class="field"><label>₹ '+(LANG==='hi'?'खरीद (एक का)':'buy each')+'</label><input id="pi_c" inputmode="numeric" value="'+(p.buy||'')+'"></div>':'')+'</div>'
   +'<button class="bigBtn bAccept" onclick="(function(){var q=+gv(\'pi_q\')||0;if(!q)return;var p2=DB.prod[\''+pid+'\'];'
-  +'p2.qty+=q;var c2=+gv(\'pi_c\')||0;if(c2)p2.buy=c2;prodMove(p2,\'IN\',q,\'purchase\');'
+  +'p2.qty+=q;var c2=document.getElementById(\'pi_c\')?+gv(\'pi_c\')||0:0;if(c2)p2.buy=c2;prodMove(p2,\'IN\',q,\'purchase\');'
   +'DB.audit.push({ts:now(),by:me().name,jid:p2.id,a:\'🛒 IN +\'+q+\' \'+p2.name+\' @Rs.\'+c2,f:\'\',t:\'\'});'
   +'saveColl(\'prod\',[p2.id]);document.getElementById(\'popArea\').innerHTML=\'\';toast(\'📥 ✔\');})()">✔ IN</button>'
   +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';}
@@ -4417,10 +4417,10 @@ function phViewProd(pid){var p=DB.prod[pid];if(!p||!p.photo)return;var o=documen
 function prodEdit(pid){var p=DB.prod[pid];if(!p)return;var o=document.getElementById('popArea');
   o.innerHTML='<div class="popCard"><h3>✎ '+esc(p.name)+'</h3>'
   +'<div class="grid2"><div class="field"><label>₹ sell</label><input id="pe_s" inputmode="numeric" value="'+p.sell+'"></div>'
-  +'<div class="field"><label>₹ buy</label><input id="pe_b" inputmode="numeric" value="'+p.buy+'"></div>'
+  +(costOK()?'<div class="field"><label>₹ buy</label><input id="pe_b" inputmode="numeric" value="'+p.buy+'"></div>':'')
   +'<div class="field"><label>Min ('+(LANG==='hi'?'रीऑर्डर':'reorder')+')</label><input id="pe_m" inputmode="numeric" value="'+p.min+'"></div>'
   +'<div class="field"><label>'+(LANG==='hi'?'जगह':'Location')+'</label><input id="pe_l" value="'+esc(p.loc||'')+'"></div></div>'
-  +'<button class="bigBtn bDone" onclick="(function(){var p2=DB.prod[\''+pid+'\'];p2.sell=+gv(\'pe_s\')||0;p2.buy=+gv(\'pe_b\')||0;p2.min=+gv(\'pe_m\')||0;p2.loc=gv(\'pe_l\').toUpperCase();p2.up=now();saveColl(\'prod\',[p2.id]);document.getElementById(\'popArea\').innerHTML=\'\';toast(\'✔\');})()">SAVE</button>'
+  +'<button class="bigBtn bDone" onclick="(function(){var p2=DB.prod[\''+pid+'\'];p2.sell=+gv(\'pe_s\')||0;if(document.getElementById(\'pe_b\'))p2.buy=+gv(\'pe_b\')||0;p2.min=+gv(\'pe_m\')||0;p2.loc=gv(\'pe_l\').toUpperCase();p2.up=now();saveColl(\'prod\',[p2.id]);document.getElementById(\'popArea\').innerHTML=\'\';toast(\'✔\');})()">SAVE</button>'
   +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';}
 // ---- POS cart ----
 function quickSell(cat){window._cart=window._cart||[];
@@ -4534,7 +4534,7 @@ function priceTemplateCSV(catF){var list=prodArr().filter(function(p){return !ca
     .sort(function(a,b){return (a.cat||'').localeCompare(b.cat||'')||a.name.localeCompare(b.name);});
   if(!list.length){toast('⚠ '+(LANG==='hi'?'इस कैटेगरी में कुछ नहीं':'nothing in this category'));return;}
   var rows=[['ID','Name','Category','Qty','SELL_PRICE','BUY_PRICE']];
-  list.forEach(function(p){rows.push([p.id,p.name,p.cat||'',p.qty,p.sell||'',p.buy||'']);});
+  list.forEach(function(p){rows.push([p.id,p.name,p.cat||'',p.qty,p.sell||'',costOK()?p.buy||'':'']);});
   var csv=rows.map(function(r){return r.map(function(c){return '"'+(''+c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='SAI_PRICES_'+(catF&&catF!=='__ALL__'?catF.replace(/[^A-Za-z0-9]/g,'')+'_':'')+fmtD(now()).replace(/\//g,'-')+'.csv';a.click();
@@ -4570,9 +4570,9 @@ function poBuild(){var low=prodArr().filter(function(p){return p.qty<=p.min;});
   var lines=low.map(function(p){var need=Math.max((sold[p.id]||0),p.min*2)-p.qty;need=Math.max(need,p.min);
     return {p:p,need:Math.ceil(need)};});
   var txt='🛒 ORDER — '+DB.settings.shop+' ('+fmtD(now())+')\n\n'
-    +lines.map(function(l){return '• '+l.p.name+(l.p.size?' ['+l.p.size+']':'')+' — '+l.need+' pcs'+(l.p.buy?' @Rs.'+l.p.buy:'');}).join('\n')
+    +lines.map(function(l){return '• '+l.p.name+(l.p.size?' ['+l.p.size+']':'')+' — '+l.need+' pcs'+(l.p.buy&&costOK()?' @Rs.'+l.p.buy:'');}).join('\n')
     +'\n\n'+(LANG==='hi'?'कुल आइटम':'Total items')+': '+lines.length
-    +'\n'+(LANG==='hi'?'अनुमानित':'Approx')+': Rs.'+lines.reduce(function(x,l){return x+l.need*(l.p.buy||0);},0);
+    +(costOK()?'\n'+(LANG==='hi'?'अनुमानित':'Approx')+': Rs.'+lines.reduce(function(x,l){return x+l.need*(l.p.buy||0);},0):'');
   DB.audit.push({ts:now(),by:me().name,jid:'—',a:'📦 PURCHASE ORDER made: '+lines.length+' items',f:'',t:''});persist([]);
   var wa=DB.settings.supWa||'';
   var url=wa?waTo(wa,txt):('https://wa.me/?text='+encodeURIComponent(txt));
@@ -4600,7 +4600,7 @@ function scanInHit(code){var Q=(''+code).toUpperCase();
   toast('🆕 '+(LANG==='hi'?'नया बारकोड — नीचे नाम भरकर ADD करें':'new barcode — fill name below and ADD'));return false;}
 function prodCSV(){var rows=[['ID','Name','Category','Qty','Sell','Buy','StockValue','Min','Location','Barcode','LastUpdate','By']];
   prodArr().sort(function(a,b){return (a.cat||'').localeCompare(b.cat||'');}).forEach(function(p){
-    rows.push([p.id,p.name,p.cat||'',p.qty,p.sell||'',p.buy||'',p.qty*(p.buy||0),p.min,p.loc||'',p.bc||'',fmtDT(p.up),(p.mv&&p.mv.length?p.mv[p.mv.length-1].by:'')]);});
+    rows.push([p.id,p.name,p.cat||'',p.qty,p.sell||'',costOK()?p.buy||'':'',costOK()?p.qty*(p.buy||0):'',p.min,p.loc||'',p.bc||'',fmtDT(p.up),(p.mv&&p.mv.length?p.mv[p.mv.length-1].by:'')]);});
   var csv=rows.map(function(r){return r.map(function(c){return '"'+(''+c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='SAI_stock_'+fmtD(now()).replace(/\//g,'-')+'.csv';a.click();toast('⬇ CSV ✔');}
@@ -4660,14 +4660,14 @@ function vShop(v){var STKONLY=(role()==='stockman');var q=(window._pq||'').toLow
   v.innerHTML=stkHdr+'<div class="kpis">'
   +'<div class="kpi"><b>'+prodArr().length+'</b><span>'+(LANG==='hi'?'प्रोडक्ट (SKU)':'Products (SKU)')+'</span></div>'
   +'<div class="kpi"><b>'+prodArr().reduce(function(x,p){return x+p.qty;},0)+'</b><span>'+(LANG==='hi'?'कुल पीस':'Total pieces')+'</span></div>'
-  +(STKONLY?'':'<div class="kpi good"><b>'+money(val)+'</b><span>'+(LANG==='hi'?'स्टॉक की कीमत (लागत)':'Stock value (cost)')+'</span></div>')
+  +(STKONLY||!costOK()?'':'<div class="kpi good"><b>'+money(val)+'</b><span>'+(LANG==='hi'?'स्टॉक की कीमत (लागत)':'Stock value (cost)')+'</span></div>')
   +(STKONLY?'<div class="kpi good"><b>'+prodArr().filter(function(p){return p.mv&&p.mv.some(function(m){return m.ts>=dayStart();});}).length+'</b><span>'+(LANG==='hi'?'आज अपडेट किए':'Updated today')+'</span></div>':'<div class="kpi good"><b>'+money(sTot)+'</b><span>'+(LANG==='hi'?'आज काउंटर बिक्री':'Counter sale today')+' ('+sToday.length+')</span></div>')
   +'<div class="kpi '+(low.length?'bad':'')+'"><b>'+low.length+'</b><span>'+(LANG==='hi'?'रीऑर्डर अलार्म':'REORDER alarm')+'</span></div></div>'
   // category insights
   +'<div class="panel"><h2>🏷 '+(LANG==='hi'?'कैटेगरी इनसाइट्स — टैप करके छाँटें':'CATEGORY INSIGHTS — tap to filter')+'</h2>'
   +'<button class="tab'+(!catF?' on':'')+'" style="margin:2px" onclick="window._catF=\'\';render()">'+(LANG==='hi'?'सब':'ALL')+' ('+prodArr().length+')</button>'
   +cKeys.map(function(k){var mx=cKeys.length?cA[cKeys[0]].v||1:1;
-    return '<div class="bar" onclick="window._catF=(window._catF===\''+k.replace(/'/g,"")+'\'?\'\':\''+k.replace(/'/g,"")+'\');render()" style="'+(catF===k?'border-color:var(--amb);':'')+'"><i style="width:'+Math.max(4,Math.round(cA[k].v/mx*100))+'%;background:var(--cyn)"></i><span>'+esc(k)+' <b>'+cA[k].n+' SKU · '+cA[k].q+' pcs · '+money(cA[k].v)+'</b></span></div>';}).join('')
+    return '<div class="bar" onclick="window._catF=(window._catF===\''+k.replace(/'/g,"")+'\'?\'\':\''+k.replace(/'/g,"")+'\');render()" style="'+(catF===k?'border-color:var(--amb);':'')+'"><i style="width:'+Math.max(4,Math.round(cA[k].v/mx*100))+'%;background:var(--cyn)"></i><span>'+esc(k)+' <b>'+cA[k].n+' SKU · '+cA[k].q+' pcs'+(costOK()?' · '+money(cA[k].v):'')+'</b></span></div>';}).join('')
   +'<div class="hint">'+(LANG==='hi'?'बार की लंबाई = उस कैटेगरी में फँसा पैसा (लागत मूल्य)':'bar length = money tied up in that category (cost value)')+'</div></div>'
   // POS (hidden for stock-updater — they only add/update stock)
   +(STKONLY?'':'<div class="panel" style="border-color:var(--grn)"><h2 style="color:var(--grn)">🧾 '+(LANG==='hi'?'बिक्री (POS)':'QUICK SALE (POS)')+'</h2>'
@@ -4739,7 +4739,7 @@ function vShop(v){var STKONLY=(role()==='stockman');var q=(window._pq||'').toLow
   +'<div class="panel"><h2>📋 '+(LANG==='hi'?'प्रोडक्ट लिस्ट':'PRODUCTS')+(catF?' — 🏷 '+esc(catF):'')+(q?' — '+(LANG==='hi'?'खोज':'search'):'')+' ('+(q?hits.length:arr.length)+') <button class="tab" style="float:right" onclick="prodCSV()">⬇ CSV</button></h2>'
   +(q?hits:arr.sort(function(a,b){return b.up-a.up;}).slice(0,200)).map(function(p){
     return '<div class="partItem"><b style="color:var(--amb)">'+p.id+'</b> <b>'+esc(p.name)+'</b> <span class="tt">['+esc(p.cat||'')+']</span>'
-    +'<div class="tt">qty <b style="color:'+(p.qty<=p.min?'var(--red)':'var(--grn)')+'">'+p.qty+'</b>'+(STKONLY?(p.sell?' · ₹'+p.sell:''):' · ₹'+p.sell+' sell / ₹'+p.buy+' buy')+(p.loc?' · 📥 '+esc(p.loc):'')+'</div>'
+    +'<div class="tt">qty <b style="color:'+(p.qty<=p.min?'var(--red)':'var(--grn)')+'">'+p.qty+'</b>'+(STKONLY?(p.sell?' · ₹'+p.sell:''):' · ₹'+p.sell+' sell'+(costOK()?' / ₹'+p.buy+' buy':''))+(p.loc?' · 📥 '+esc(p.loc):'')+'</div>'
     +'<button class="tab" style="color:var(--grn)" onclick="prodIn(\''+p.id+'\')">📥 IN</button> '
     +(STKONLY?'':'<button class="tab" onclick="cartAdd(\''+p.id+'\')">🧾 '+(LANG==='hi'?'बेचें':'SELL')+'</button> ')
     +'<button class="tab" style="color:var(--grn);font-weight:700" onclick="labelAsk(\''+p.id+'\')">🏷 '+(LANG==='hi'?'लेबल':'LABEL')+'</button> '+'<button class="tab" style="color:var(--grn)" onclick="shareProdWa(\''+p.id+'\')">💬</button> '+(p.photo?'<button class="tab" onclick="phViewProd(\''+p.id+'\')">📸</button> ':'')+((role()==='owner')?'<button class="tab" onclick="prodEdit(\''+p.id+'\')">✎</button> <button class="tab" onclick="prodAdj(\''+p.id+'\')">⚖</button> ':'')
@@ -5358,7 +5358,7 @@ function bilHome(){var t=BIL.tab,q=(BIL.q||'').toLowerCase(),body='';
   else if(t==='txn'){var T=bilTxAll(q);
     body=T.slice(0,bilLim(250)).map(bilTxCard).join('')+bilMoreBtn(T.length,250)||'<div class="bEmpty">No transactions yet</div>';}
   else{var P=q?fzFilter(prodArr().filter(function(p){return !p.del;}),q,function(p){return p.name+' '+(p.bc||'')+' '+(p.cat&&p.cat!=='Other'?p.cat:'');},{tie:function(a,b){return (''+a.name).localeCompare(''+b.name);}}):prodArr().sort(function(a,b){return (''+a.name).localeCompare(b.name);});
-    body=P.slice(0,bilLim(300)).map(function(p){return '<div class="bRow" onclick="BIL.pid=\''+p.id+'\';BIL.it=null;bilGo(\'item\')"><div><div class="bNm">'+esc(p.name)+'</div><div class="bDt">Sale Price <b>'+bilMoney(p.sell)+'</b> &nbsp; Purchase Price <b>'+bilMoney(p.buy)+'</b>'+(p.bc?' &nbsp; ▥ '+esc(p.bc):'')+'</div></div><div class="bAm"><span class="'+(p.qty<=p.min?'bR':'bG')+'">'+p.qty+'<i>In Stock</i></span><button class="bLblB" title="barcode labels" onclick="event.stopPropagation();bilLabelsStart(\''+p.id+'\')">🏷</button></div></div>';}).join('')+bilMoreBtn(P.length,300)||'<div class="bEmpty">No items — tap <b>+ New Item</b></div>';}
+    body=P.slice(0,bilLim(300)).map(function(p){return '<div class="bRow" onclick="BIL.pid=\''+p.id+'\';BIL.it=null;bilGo(\'item\')"><div><div class="bNm">'+esc(p.name)+'</div><div class="bDt">Sale Price <b>'+bilMoney(p.sell)+'</b>'+(costOK()?' &nbsp; Purchase Price <b>'+bilMoney(p.buy)+'</b>':'')+(p.bc?' &nbsp; ▥ '+esc(p.bc):'')+'</div></div><div class="bAm"><span class="'+(p.qty<=p.min?'bR':'bG')+'">'+p.qty+'<i>In Stock</i></span><button class="bLblB" title="barcode labels" onclick="event.stopPropagation();bilLabelsStart(\''+p.id+'\')">🏷</button></div></div>';}).join('')+bilMoreBtn(P.length,300)||'<div class="bEmpty">No items — tap <b>+ New Item</b></div>';}
   var ph={parties:'SEARCH PARTY',txn:'SEARCH TRANSACTION',items:'SEARCH ITEM'}[t];
   var nb={parties:'<button class="bNew" onclick="BIL.npRet=\'\';bilNewPartyStart()">＋ New Party</button>',txn:'',items:'<button class="bNew bNewG" onclick="bilLabelsStart()">🏷 Barcode</button><button class="bNew" onclick="BIL.pid=\'\';BIL.it=null;bilGo(\'item\')">＋ New Item</button>'}[t];
   var get=0,give=0;bilParties().forEach(function(p){if(p.bal>0)get+=p.bal;else give-=p.bal;});
@@ -5698,11 +5698,11 @@ function bilPartyMore(){var P=bilParty(BIL.pid),o=document.getElementById('popAr
 /* ---------------- ITEM: new / edit ---------------- */
 function bilItem(){var p=BIL.pid&&DB.prod[BIL.pid],f=BIL.it&&BIL.it.id===(BIL.pid||'new')?BIL.it:(BIL.it={id:BIL.pid||'new',name:p?p.name:'',sell:p?''+p.sell:'',buy:p?''+p.buy:'',qty:p?''+p.qty:'',min:p?''+p.min:'2',bc:p?p.bc||'':'',cat:p?p.cat||'':'',mrp:p&&p.mrp?''+p.mrp:''});
   function inp(lbl,k,mode,i){return '<div class="bOut" style="margin-top:'+(i?16:0)+'px"><label>'+lbl+'</label><input id="bIt_'+k+'" '+(mode==='decimal'?'inputmode="decimal"':'')+' value="'+esc(f[k]||'')+'" oninput="BIL.it[\''+k+'\']=this.value"></div>';}
-  return '<div class="bTop"><button class="bBack" onclick="BIL.it=null;bilItemBack()">←</button><span class="bTitle2">'+(p?'Edit Item':'Add Item')+'</span>'+(p?'<button class="bGear" title="labels" onclick="bilLabelsStart(\''+p.id+'\')">🏷</button>':'')+'</div><div class="bSec">'
-  +inp('Item Name *','name','text',0)+inp('Sale Price ₹','sell','decimal',1)+inp('MRP ₹','mrp','decimal',1)+inp('Purchase Price ₹','buy','decimal',1)+inp(p?'Stock Quantity':'Opening Stock','qty','decimal',1)+inp('Low stock alert at','min','decimal',1)
-  +'<div style="display:flex;gap:10px;align-items:flex-end;margin-top:16px"><div class="bOut" style="flex:1"><label>Item Code / Barcode</label><input id="bIt_bc" value="'+esc(f.bc||'')+'" oninput="BIL.it.bc=this.value"></div><button class="bNew" onclick="BIL.it.bc=lblNextCode();document.getElementById(\'bIt_bc\').value=BIL.it.bc">Assign Code</button></div>'
+  return '<div class="bTop"><button class="bBack" onclick="BIL.it=null;bilItemBack()">←</button><span class="bTitle2">'+(p?'Edit Item':'Add Item')+'</span>'+(p?'<button class="bGear" title="labels" onclick="bilItemLabels(\''+p.id+'\')">🏷</button>':'')+'</div><div class="bSec">'
+  +inp('Item Name *','name','text',0)+inp('Sale Price ₹','sell','decimal',1)+inp('MRP ₹','mrp','decimal',1)+(costOK()?inp('Purchase Price ₹','buy','decimal',1):'')+inp(p?'Stock Quantity':'Opening Stock','qty','decimal',1)+inp('Low stock alert at','min','decimal',1)
+  +'<div style="display:flex;gap:10px;align-items:flex-end;margin-top:16px"><div class="bOut" style="flex:1"><label>Item Code / Barcode</label><input id="bIt_bc" value="'+esc(f.bc||'')+'" oninput="BIL.it.bc=this.value"></div><button class="bNew" onclick="bilItemCode()">Assign Code</button></div>'
   +inp('Category','cat','text',1)
-  +(p?'<button class="bNew" style="width:100%;margin-top:18px" onclick="bilLabelsStart(\''+p.id+'\')">🏷 Print barcode labels</button>':'')
+  +(p?'<button class="bNew" style="width:100%;margin-top:18px" onclick="bilItemLabels(\''+p.id+'\')">🏷 Print barcode labels</button>':'')
   +'</div><div style="height:90px"></div><div class="bSave"><button class="bS" style="flex:1" onclick="bilItemSave()">Save</button></div>';}
 function bilItemBack(){var r=BIL.ret;BIL.ret=null;if(r&&r.scr==='sale'&&BIL.f){bilGo('sale');return;}bilGo('home');}
 function bilItemSave(){var f=BIL.it,nm=(''+f.name).trim();if(!nm){toast('⚠ Item name is required');return;}
@@ -6106,7 +6106,7 @@ function lblCanvas(p,L){var dpm=L.dpi/25.4,W=Math.max(40,Math.round(L.w*dpm)),H=
   var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.textBaseline='top';var FF='Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif',pad=Math.round(dpm*1.2),IW=W-2*pad;
   var code=lblCode(p),S=DB.settings,lines=[],BOLD=L.bold!==0;function ft(t,x,y){c.fillText(t,x,y);if(BOLD){var m=/(\d+(?:\.\d+)?)px/.exec(c.font),z=m?+m[1]:16;c.lineWidth=Math.max(0.7,z*0.05);c.lineJoin='round';c.strokeStyle=c.fillStyle;c.strokeText(t,x,y);}}
   if(L.shop)lines.push({k:'shop',w:0.75});if(L.name)lines.push({k:'name',w:1});if(L.price||L.mrp)lines.push({k:'price',w:1.25});
-  if(L.bar&&code)lines.push({k:'bar',w:Math.max(1,(+L.barH||40)/16)});if(L.code&&code)lines.push({k:'code',w:0.7});if(L.cat||L.date)lines.push({k:'foot',w:0.7});
+  if(L.bar&&code)lines.push({k:'bar',w:Math.max(1,(+L.barH||40)/16)});if(L.code&&code)lines.push({k:'code',w:0.7});if(L.cat||L.date||lblRefOn(L,p))lines.push({k:'foot',w:0.7});
   var tw=0;lines.forEach(function(l){tw+=l.w;});var unit=(H-2*pad)/Math.max(1,tw),scale={s:0.85,m:1,l:1.15}[L.fs]||1,y=pad;
   function fit(t,sz,b,maxW){c.font=(BOLD?'900 ':(b?'bold ':''))+Math.round(sz)+'px '+FF;while(sz>6&&c.measureText(t).width>maxW){sz-=1;c.font=(BOLD?'900 ':(b?'bold ':''))+Math.round(sz)+'px '+FF;}
     if(c.measureText(t).width>maxW){while(t.length>2&&c.measureText(t+'…').width>maxW)t=t.slice(0,-1);t+='…';}return t;}
@@ -6120,7 +6120,8 @@ function lblCanvas(p,L){var dpm=L.dpi/25.4,W=Math.max(40,Math.round(L.w*dpm)),H=
       for(var i=0;i<wd.length;i++){var ww=+wd[i]*mw;if(on)c.fillRect(x,y+Math.round(h*0.03),ww,bh);x+=ww;on=!on;}l.tight=bw>IW;}
     else if(l.k==='code'){c.textAlign='center';ft(fit(code,sz,0,IW),W/2,y+(h-sz)/2);}
     else if(l.k==='foot'){var a=[];if(L.cat&&p.cat)a.push(p.cat);if(L.date){var d=new Date();a.push(bilPad(d.getDate())+'/'+bilPad(d.getMonth()+1)+'/'+(''+d.getFullYear()).slice(2));}
-      c.textAlign='left';ft(fit(a.join(' · '),sz,0,IW),pad,y+(h-sz)/2);}
+      var rf=lblRefOn(L,p)?lblRef(p):'',rw=0;if(rf){c.font=(BOLD?'900 ':'')+Math.round(sz)+'px '+FF;rw=c.measureText(rf).width;c.textAlign='right';ft(rf,W-pad,y+(h-sz)/2);}
+      if(a.length){c.textAlign='left';ft(fit(a.join(' · '),sz,0,IW-(rf?rw+pad*2:0)),pad,y+(h-sz)/2);}}
     y+=h;});
   c.textAlign='left';cv._tight=lines.some(function(l){return l.tight;});return cv;}
 function lblQueue(){var q=[];Object.keys(BIL.lb&&BIL.lb.sel||{}).forEach(function(pid){var n=+BIL.lb.sel[pid]||0,p=DB.prod[pid];if(p)for(var i=0;i<n;i++)q.push(p);});return q;}
@@ -8642,7 +8643,7 @@ var _rLater=0;
 try{document.addEventListener('focusout',function(){if(!_rLater)return;setTimeout(function(){if(!_rLater)return;var a=document.activeElement,v=document.getElementById('view'),o=document.getElementById('ovlBox');
   if(isTyping(a)&&((v&&v.contains(a))||(o&&o.contains(a))))return;_rLater=0;try{render();}catch(e){}},300);},true);}catch(e){}
 
-function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<0&&curTab!=='QBILL')curTab=_TL[0];buildVip();renderTabs();
+function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<0&&curTab!=='QBILL'&&!(curTab==='LABELS'&&canLabels()))curTab=_TL[0];buildVip();renderTabs();
   try{chatEnsure();}catch(e){}
   var v=document.getElementById('view'),a=document.activeElement,same=curTab===_renderedTab,typing=!!(same&&v&&a&&v.contains(a)&&isTyping(a)),user=!!force||userEv();
   /* a background sync while someone types: wait until they leave the box */
@@ -8653,11 +8654,11 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
       if((curTab==='BILLER'||curTab==='QBILL'||curTab==='OLDIN')&&bilBusy()){if(ovlJob)openJob(ovlJob,true);return;}   /* never wipe a half-made bill */
       if(curTab==='TEAM'&&teamBusy()){if(ovlJob)openJob(ovlJob,true);return;}
       if(curTab==='MOBILES'&&mmBusy()){if(ovlJob)openJob(ovlJob,true);return;}
-      if(curTab==='ODISP'&&typeof OD!=='undefined'&&OD.scr==='edit'){if(ovlJob)openJob(ovlJob,true);return;}if(curTab==='ACC'&&axBusy()){if(ovlJob)openJob(ovlJob,true);return;}}
+      if(curTab==='ODISP'&&typeof OD!=='undefined'&&OD.scr==='edit'){if(ovlJob)openJob(ovlJob,true);return;}if(curTab==='ACC'&&axBusy()){if(ovlJob)openJob(ovlJob,true);return;}if(curTab==='LABELS'){if(ovlJob)openJob(ovlJob,true);return;}}
     if(curTab==='NEWJOB'||curTab==='SETTINGS'){
       if(curTab==='NEWJOB'){var sw=document.getElementById('sbWrap');if(sw)sw.innerHTML=subsBanner();}
       if(ovlJob)openJob(ovlJob,true);return;}}
-  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
+  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
   if(f){if(typing)swapKeep(v,f);else f(v);_renderedTab=curTab;} if(ovlJob)openJob(ovlJob,true);}
 function bilDraw(){var v=document.getElementById('view');if(!v)return;var fn=curTab==='BILLER'?vBiller:curTab==='QBILL'?vQuickBill:curTab==='OLDIN'?vOldIn:null;if(!fn)return;
   var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,fn);else fn(v);}
@@ -15973,6 +15974,95 @@ vyGoHere=(function(prev){return function(resumed){if(!resumed&&DB.settings.vyInf
 +'#bil .bCards{scrollbar-width:none}#bil .bCard{min-width:150px}'
 +'.vyTest{margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f5b94d;font-size:13px;color:#6b4300}.vyTest label{display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:700;cursor:pointer}'
 +'.vyUpd{margin:8px 0;padding:10px 12px;border-radius:10px;background:#eef6ff;border:1px solid #9cc3f5;font-size:13px;line-height:1.55}.vyUpd.old{background:#fdecea;border-color:#f19a92}.vyUpd .g{color:#16883a;font-weight:700}.vyUpd .r{color:#c62828;font-weight:700}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.91 — 🏷 BARCODE LABELS
+   • the code given to an item is saved the moment it is given, and labels always print it
+     (an item still without a code gets one when its labels are printed — never the internal ID)
+   • the label preview shows the item you just added or changed; tap an item to preview it
+   • only the owner, or the people the owner ticks in 🛡 ADMIN, can make barcode labels
+     (they get a 🏷 BARCODE tab); purchase prices stay with the owner
+   ====================================================================================== */
+function costOK(){try{return role()==='owner';}catch(e){return false;}}
+function lblWho(){var A=(DB&&DB.settings&&DB.settings.access)||{};return A.lbl||{};}
+function canLabels(){try{if(role()==='owner')return true;var m=me();return !!(m&&lblWho()[m.id]);}catch(e){return false;}}
+var LB_K=[76,85,67,75,89,83,84,65,82],LB_Z=[68,90,80];
+function lblRef(p){var b=Math.round(+(p&&p.buy)||0);if(!(b>0))return '';var s=''+b,o='',z=0;for(var i=0;i<s.length;i++){var d=+s.charAt(i);o+=String.fromCharCode(d?LB_K[d-1]:LB_Z[(z++)%3]);}return o;}
+function lblRefOn(L,p){return !!(L&&L.ref&&lblRef(p));}
+LBL_DEF.ref=1;
+
+/* ---------- the tab for people allowed to make labels ---------- */
+tabLbl.LABELS='🏷 BARCODE';
+tabList=(function(prev){return function(){var L=prev.apply(this,arguments);try{if(role()!=='owner'&&canLabels()&&L.indexOf('LABELS')<0)L=L.concat(['LABELS']);}catch(e){}return L;};})(tabList);
+function vLabels(v){var hi=LANG==='hi';if(!canLabels()){v.innerHTML='<div class="panel">🔒 '+(hi?'बारकोड लेबल सिर्फ मालिक या जिसे मालिक अनुमति दे':'Barcode labels: only the owner, or people the owner allows')+'</div>';return;}
+  if(!DB.party)DB.party={};if(!DB.pay)DB.pay={};BIL.lb=BIL.lb||{sel:{},q:''};
+  var back=BIL.lbFrom&&tabList().indexOf(BIL.lbFrom)>=0?BIL.lbFrom:'';
+  var h=bilLabels().replace('<button class="bBack" onclick="bilGo(\'home\')">←</button>',back?'<button class="bBack" onclick="curTab=\''+back+'\';render(1)">←</button>':'<span style="width:12px"></span>');
+  v.innerHTML='<div id="bil">'+h+'</div>';bilAfter();}
+bilDraw=(function(prev){return function(){if(curTab==='LABELS'){var v=document.getElementById('view');if(!v)return;var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,vLabels);else vLabels(v);return;}return prev.apply(this,arguments);};})(bilDraw);
+function lblOpen(from){if(!canLabels())return;BIL.lb=BIL.lb||{sel:{},q:''};BIL.lbFrom=from||'';curTab='LABELS';_renderedTab='';render(1);try{window.scrollTo(0,0);document.body.scrollTop=0;}catch(e){}}
+/* every way into the labels screen checks who is asking */
+bilLabelsStart=(function(prev){return function(pid,n){if(!canLabels()){toast('🔒 '+(LANG==='hi'?'बारकोड लेबल: सिर्फ मालिक या जिसे अनुमति हो':'Barcode labels: owner or allowed staff only'));return;}
+  var r=prev.apply(this,arguments);if(pid)lblFront(pid);return r;};})(bilLabelsStart);
+/* the item just added / changed is shown in the preview */
+function lblFront(pid){var lb=BIL.lb;if(!lb||!lb.sel||!(lb.sel[pid]>0))return;var o={};o[pid]=lb.sel[pid];Object.keys(lb.sel).forEach(function(k){if(k!==pid)o[k]=lb.sel[k];});lb.sel=o;}
+lblN=(function(prev){return function(pid,n){var nn=Math.max(0,Math.min(999,parseInt(n,10)||0));
+  if(nn&&BIL.lb&&BIL.lb.sel){BIL.lb.sel[pid]=nn;lblFront(pid);}return prev.apply(this,arguments);};})(lblN);
+function lblPeek(pid){var lb=BIL.lb;if(!lb)return;if(!(lb.sel[pid]>0)){var p=DB.prod[pid];lb.sel[pid]=Math.max(1,Math.round(+(p&&p.qty)||1));}lblFront(pid);bilKeepDraw();}
+/* print: items still without a code get one first, so the printed barcode always scans */
+function lblFill(){var ids=[];Object.keys((BIL.lb&&BIL.lb.sel)||{}).forEach(function(k){var p=DB.prod[k];if(p&&BIL.lb.sel[k]>0&&!(''+(p.bc||'')).trim()){p.bc=lblNextCode();p.up=now();ids.push(k);}});
+  if(ids.length){saveColl('prod',ids);DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🏷 BARCODES MADE for '+ids.length+' items',f:'',t:''});}return ids.length;}
+lblPrint=(function(prev){return function(){if(!canLabels())return;try{lblFill();}catch(e){}return prev.apply(this,arguments);};})(lblPrint);
+lblAssign=(function(prev){return function(){var n=lblFill();if(n)toast('✔ '+n+' barcode(s) given');bilKeepDraw();};})(lblAssign);
+/* the labels screen: the warning says what happens; the owner gets one more choice */
+bilLabels=(function(prev){return function(){var h=prev.apply(this,arguments),L=lblS();
+  h=h.replace(/(\d+) item\(s\) have no barcode yet — <a onclick="lblAssign\(\)">give them codes now<\/a> \(otherwise the item ID is used\)/,'$1 item(s) have no barcode yet — they get one when you print · <a onclick="lblAssign()">give codes now</a>');
+  if(costOK())h=h.replace(/(<label class="lChip[^"]*"><input type="checkbox"[^>]*lblSet\('bold'[^>]*>Bold print<\/label>)/,'$1<label class="lChip'+(L.ref?' on':'')+'"><input type="checkbox" '+(L.ref?'checked':'')+' onchange="lblSet(\'ref\',this.checked?1:0);bilKeepDraw()">Ref</label>');
+  return h.replace(/<div class="bRow lRow( lOn)?"><div>([\s\S]*?)<span class="pStep"><button onclick="lblN\('([^']+)'/g,function(m,on,mid,pid){return '<div class="bRow lRow'+(on||'')+'"><div onclick="lblPeek(\''+pid+'\')" style="cursor:pointer;flex:1">'+mid+'<span class="pStep"><button onclick="lblN(\''+pid+'\'';});};})(bilLabels);
+/* scanning a label that was printed with the internal ID still finds the item */
+bilKey=(function(prev){return function(e,i){try{if(e.key==='Enter'){var r=BIL.f.rows[i],code=(''+(r&&r.name||'')).trim();
+  if(code&&DB.prod[code]&&!DB.sale[code]&&!prodArr().some(function(x){return x.bc&&(''+x.bc)===code;})){e.preventDefault();bilPick(i,code);return;}}}catch(x){}return prev.apply(this,arguments);};})(bilKey);
+
+/* ---------- the item screen: a given code is saved at once; the label buttons save first ---------- */
+function bilItemCode(){var f=BIL.it;if(!f)return;var c=lblNextCode();f.bc=c;var e=document.getElementById('bIt_bc');if(e)e.value=c;var p=f.id!=='new'&&DB.prod[f.id];
+  if(p){p.bc=c;p.up=now();saveColl('prod',[p.id]);DB.audit.push({ts:now(),by:me().name,jid:p.id,a:'🏷 CODE '+c+' given to '+p.name,f:'',t:''});toast('✔ '+(LANG==='hi'?'कोड सेव: ':'Code saved: ')+c);}}
+function bilItemDirty(f,p){if(!f||!p)return false;var s=function(x){return (''+(x==null?'':x)).trim();};
+  return s(f.name)!==s(p.name)||+f.sell!==+p.sell||(costOK()&&+f.buy!==+p.buy)||+(f.mrp||0)!==+(p.mrp||0)||+f.min!==+p.min||s(f.bc)!==s(p.bc)||(s(f.cat)&&s(f.cat)!==s(p.cat))||+f.qty!==+p.qty;}
+function bilItemLabels(pid){var f=BIL.it,p=DB.prod[pid];if(f&&p&&f.id===pid&&bilItemDirty(f,p)){bilItemSave();if(BIL.it)return;}bilLabelsStart(pid);}
+bilItem=(function(prev){return function(){var h=prev.apply(this,arguments);if(canLabels())return h;
+  return h.replace(/<button class="bGear" title="labels"[^>]*>🏷<\/button>/,'').replace(/<button class="bNew" style="width:100%;margin-top:18px"[^>]*>🏷 Print barcode labels<\/button>/,'').replace(/<button class="bNew" onclick="bilItemCode\(\)">Assign Code<\/button>/,'');};})(bilItem);
+/* BILLER home: barcode buttons only for those allowed; the purchase card and purchase entries only for the owner */
+bilHome=(function(prev){return function(){var h=prev.apply(this,arguments);
+  if(!canLabels())h=h.replace(/<button title="barcode labels" onclick="bilLabelsStart\(\)">🏷<\/button>/g,'').replace(/<button class="bNew bNewG" onclick="bilLabelsStart\(\)">🏷 Barcode<\/button>/g,'').replace(/<button class="bLblB"[^>]*bilLabelsStart[^>]*>🏷<\/button>/g,'');
+  if(!costOK())h=h.replace(/<div class="bCard bCp"[\s\S]*?<\/b><\/div>/,'');return h;};})(bilHome);
+function costHideTx(x){return x&&((x.k==='apur')||(x.k==='vy'&&(x.ty===2||x.ty===23)));}
+bilTxAll=(function(prev){return function(){var T=prev.apply(this,arguments);return costOK()?T:T.filter(function(x){return !costHideTx(x);});};})(bilTxAll);
+bilVyRows=(function(prev){return function(){var T=prev.apply(this,arguments);return costOK()?T:T.filter(function(x){return !costHideTx(x);});};})(bilVyRows);
+bilTxChips=(function(prev){return function(){var h=prev.apply(this,arguments);if(costOK())return h;if(BIL.txf==='pur'||BIL.txf==='dn')BIL.txf='all';
+  return h.replace(/<button class="[^"]*" onclick="BIL\.txf='(pur|dn)';bilDraw\(\)">[^<]*<\/button>/g,'');};})(bilTxChips);
+/* 🛍 counter: purchase entry and old purchase bills only for the owner; the barcode screen for those allowed */
+axTabs=(function(prev){return function(){var h=prev.apply(this,arguments);if(!costOK())h=h.replace(/<button class="[^"]*" onclick="AX\.scr='pur';render\(1\)">[\s\S]*?<\/button>/,'');
+  if(!canLabels())h=h.replace(/<button class="[^"]*" onclick="AX\.scr='bc';render\(1\)">[\s\S]*?<\/button>/,'');return h;};})(axTabs);
+vAcc=(function(prev){return function(v){try{if(AX.scr==='pur'&&!costOK())AX.scr='sell';if(AX.scr==='bc'&&!canLabels())AX.scr='sell';if(AX.of==='pur'&&!costOK())AX.of='all';}catch(e){}return prev.apply(this,arguments);};})(vAcc);
+axOldRows=(function(prev){return function(){var R=prev.apply(this,arguments);return costOK()?R:R.filter(function(t){return t.ty!==2&&t.ty!==23;});};})(axOldRows);
+axOldHtml=(function(prev){return function(){var h=prev.apply(this,arguments);return costOK()?h:h.replace(/<button class="[^"]*" onclick="AX\.of='pur';render\(1\)">[^<]*<\/button>/,'');};})(axOldHtml);
+axOldBill=(function(prev){return function(id){try{if(!costOK()&&VY.hist){var t=vyIdx(VY.hist).T.filter(function(x){return x.id===id;})[0];if(t&&(t.ty===2||t.ty===23)){toast('🔒 '+(LANG==='hi'?'खरीद बिल सिर्फ मालिक देख सकता है':'Purchase bills: owner only'));return;}}}catch(e){}return prev.apply(this,arguments);};})(axOldBill);
+axBcPrint=(function(prev){return function(){if(!canLabels())return;var r=prev.apply(this,arguments);return r;};})(axBcPrint);
+axBcMake=(function(prev){return function(){if(!canLabels())return;return prev.apply(this,arguments);};})(axBcMake);
+
+/* ---------- 🛡 ADMIN: who can make barcode labels ---------- */
+function lblWhoSet(id,on){var A=DB.settings.access=Object.assign({},DB.settings.access||{});A.lbl=Object.assign({},A.lbl||{});if(on)A.lbl[id]=1;else delete A.lbl[id];metaSave();
+  var s=(DB.staff||[]).filter(function(x){return x.id===id;})[0];toast('🏷 '+(s?s.name:id)+': '+(on?(LANG==='hi'?'बारकोड बना सकते हैं':'can make barcode labels'):(LANG==='hi'?'अब नहीं':'not any more')));}
+function lblAdminHtml(){var hi=LANG==='hi',W=lblWho(),P=(DB.staff||[]).filter(function(s){return s&&s.role!=='owner'&&s.active!==false;});
+  return '<div class="panel adP lbAd"><h2>🏷 '+(hi?'बारकोड लेबल':'BARCODE LABELS')+'</h2>'
+    +'<button class="bigBtn bAccept" style="margin:4px 0 10px" onclick="lblOpen(\'ADMIN\')">🏷 '+(hi?'बारकोड लेबल बनाएँ':'MAKE BARCODE LABELS')+'</button>'
+    +'<div class="pdim">'+(hi?'और कौन बना सकता है (उन्हें 🏷 BARCODE टैब मिलेगा; खरीद रेट उन्हें नहीं दिखेगा):':'Who else can make them (they get a 🏷 BARCODE tab; they never see purchase prices):')+'</div>'
+    +'<div class="lbWho">'+P.map(function(s){var on=!!W[s.id];return '<label class="'+(on?'on':'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="lblWhoSet(\''+s.id+'\',this.checked);this.parentNode.classList.toggle(\'on\',this.checked)"> '+(ROLE_IC[s.role]||'👤')+' '+esc(s.name)+'</label>';}).join('')+(P.length?'':'<span class="pdim">—</span>')+'</div></div>';}
+vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(role()==='owner'){var w=v.querySelector('.adW');if(w){var d=document.createElement('div');d.innerHTML=lblAdminHtml();var f=w.firstElementChild;w.insertBefore(d.firstElementChild,f?f.nextSibling:null);}}}catch(e){}return r;};})(vAdmin);
+
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.lbWho{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lbWho label{display:flex;align-items:center;gap:6px;border:1px solid var(--line2,#ccd);border-radius:18px;padding:6px 12px;cursor:pointer;font-size:13px}.lbWho label.on{background:#e8f1ff;border-color:#1f6fe5;color:#0b4fb8;font-weight:700}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
