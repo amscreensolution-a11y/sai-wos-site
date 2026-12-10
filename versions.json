@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.93",
+  "date": "2026-12-10",
+  "notes": "💬 REPAIR CHAT — a second way to run repairs, like WhatsApp: every phone is a chat (photo, model, status, latest event, unread count); open one to see its whole story and do the next step in one tap (take, start, part needed, done, ready, deliver, hand over), add photos, speak or type notes, use quick buttons and shortcuts, run tests; 📷 new phone in seconds with 'save & next phone'; smart views, /commands, select many → give to a technician or print stickers; technicians see only their own phones, never amounts or customer numbers",
+  "hi": "💬 रिपेयर चैट — WhatsApp जैसा रिपेयर चलाने का दूसरा तरीका: हर फोन एक चैट (फोटो, मॉडल, स्टेटस, आखिरी बात, नए मैसेज की गिनती); खोलें तो पूरी कहानी और अगला काम एक टैप में (लेना, शुरू, पार्ट चाहिए, हो गया, तैयार, डिलीवर, दूसरे को देना), फोटो, बोलकर या लिखकर नोट, जल्दी वाले बटन और शॉर्टकट, टेस्ट; 📷 नया फोन कुछ सेकंड में, 'सेव + अगला फोन'; स्मार्ट व्यू, /कमांड, कई चुनकर टेक्नीशियन को देना या स्टिकर छापना; टेक्नीशियन को सिर्फ अपने फोन, न रकम न ग्राहक का नंबर"
+ },
+ {
   "v": "9.92",
   "date": "2026-12-05",
   "notes": "Shop cloud's free daily limit: pictures in lists and searches no longer pull photos from the cloud again and again (only phones from the last 3 days, each photo once, max 150 a day per phone); a missing photo is not asked for again for 30 minutes; when the day's limit is used up the company-code screen says so and when it opens again",
