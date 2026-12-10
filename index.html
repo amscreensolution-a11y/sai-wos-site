@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.94';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.95';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.95</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.96</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.95';
+var APP_VER='9.96';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -8647,6 +8647,7 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
   try{chatEnsure();}catch(e){}
   var v=document.getElementById('view'),a=document.activeElement,same=curTab===_renderedTab,typing=!!(same&&v&&a&&v.contains(a)&&isTyping(a)),user=!!force||userEv();
   if(curTab==='RCHAT'&&same&&!force){try{rchRefresh();}catch(e){}if(ovlJob)openJob(ovlJob,true);return;}   /* 💬 chat: new messages appear, the box keeps what is typed */
+  if(curTab==='DCOPY'&&same&&!force){try{dcpRefresh();}catch(e){}if(ovlJob)openJob(ovlJob,true);return;}   /* 📒 day copy: the page updates, what is being written stays */
   /* a background sync while someone types: wait until they leave the box */
   if(typing&&!user){_rLater=1;if(ovlJob)openJob(ovlJob,true);return;}
   if(same&&!force){
@@ -8659,7 +8660,7 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
     if(curTab==='NEWJOB'||curTab==='SETTINGS'){
       if(curTab==='NEWJOB'){var sw=document.getElementById('sbWrap');if(sw)sw.innerHTML=subsBanner();}
       if(ovlJob)openJob(ovlJob,true);return;}}
-  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,RCHAT:vRChat,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
+  var f={MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,RCHAT:vRChat,DCOPY:vDCopy,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
   if(f){if(typing)swapKeep(v,f);else f(v);_renderedTab=curTab;} if(ovlJob)openJob(ovlJob,true);}
 function bilDraw(){var v=document.getElementById('view');if(!v)return;var fn=curTab==='BILLER'?vBiller:curTab==='QBILL'?vQuickBill:curTab==='OLDIN'?vOldIn:null;if(!fn)return;
   var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,fn);else fn(v);}
@@ -16600,6 +16601,437 @@ render=(function(prev){return function(){var r=prev.apply(this,arguments);try{do
 +'.rchPicO{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rchPicC{background:#fff;color:#111;border-radius:14px;overflow:hidden;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(0,0,0,.4)}'
 +'.rchPicH{padding:10px 14px;background:#008069;color:#fff;display:flex;flex-direction:column}.rchPicH small{opacity:.85}.rchPicC img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#111}.rchPicN{padding:60px 0;text-align:center;font-size:20px;color:#667781;background:#f0f2f5}'
 +'.rchPicB{display:flex;border-top:1px solid #e9edef}.rchPicB button{flex:1;border:0;background:#fff;padding:12px 6px;font:inherit;font-size:14px;color:#008069;font-weight:700;cursor:pointer}.rchPicB button+button{border-left:1px solid #e9edef}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.96 — 📒 DAY COPY: the whole working day on one page — like the shop's register copy, but digital
+   • the day as it moves: came in → not given → in work → waiting part → ready → delivered (tap one to see only those)
+   • the day's money: cash · UPI · card · udhaar · expenses · what should be in the drawer
+   • the page: every repair of the day as a numbered line — time, customer, phone, problem, technician,
+     estimate, advance, status. Tap any part of a line to change it; the next step is one tap on the line
+   • write the next line the way you write in the copy:  "Ramesh 98765 43210 Redmi Note 12 display 1500 adv 500"
+     → understood and saved as a repair.  "kharcha chai 40" → an expense
+   • phones still in the shop from earlier days stay on the page (carried forward, like copying them to the new page)
+   • start the day (opening cash) · close the day (count the drawer, send the day's report) · print the page
+   For the counter: owner, manager, reception (others only if the owner gives it in WHO SEES WHAT).
+   ====================================================================================== */
+ALL_TABS.push('DCOPY');tabLbl.DCOPY='📒 DAY COPY';
+var DCP_ROLES=['owner','manager','reception'];
+tabListDef=(function(prev){return function(r){var L=prev.apply(this,arguments).slice(),rr=r||role();if(L.indexOf('DCOPY')>=0||DCP_ROLES.indexOf(rr)<0)return L;
+  var i=L.indexOf('RCHAT');L.splice(i>=0?i+1:Math.min(1,L.length),0,'DCOPY');return L;};})(tabListDef);
+tabListFor=(function(prev){return function(r,id){var L=prev.apply(this,arguments);try{var A=(DB.settings&&DB.settings.access)||{};if(A.dcp||r==='owner'||DCP_ROLES.indexOf(r)<0)return L;
+  if(L.indexOf('DCOPY')<0){L=L.slice();var i=L.indexOf('RCHAT');L.splice(i>=0?i+1:Math.min(1,L.length),0,'DCOPY');}}catch(e){}return L;};})(tabListFor);
+accSave=(function(prev){return function(){var r=prev.apply(this,arguments);try{DB.settings.access=Object.assign({},DB.settings.access||{},{dcp:1});metaSave();}catch(e){}return r;};})(accSave);
+function dcpCan(){try{var r=role();return r!=='tech'&&r!=='rchat';}catch(e){return false;}}
+
+var DCP={d:'',f:'',q:'',old:0,oldLim:40,ph:'',tc:{},ed:null,flash:'',adm:'CASH',
+  prn:(function(){try{return localStorage.getItem('SSM_WOS_DCP_PRN')!=='0';}catch(e){return true;}})()};
+function dcpDay(){return DCP.d||fmtD(now());}
+function dcpToday(){return dcpDay()===fmtD(now());}
+
+/* ---------- the day's opening / closing (office list: synced between counter phones, never to technician phones) ---------- */
+if(META_LISTS.indexOf('dcop')<0)META_LISTS.push('dcop');
+var DCP_LD=(typeof WeakSet!=='undefined')?new WeakSet():null;
+function dcpLsk(){try{return 'SSM_WOS_DCOP_'+CID();}catch(e){return 'SSM_WOS_DCOP_main';}}
+function dcpRecs(){if(DCP_LD&&!DCP_LD.has(DB)){DCP_LD.add(DB);var loc=[];try{loc=JSON.parse(localStorage.getItem(dcpLsk())||'[]');}catch(e){}
+    var seen={};(Array.isArray(DB.dcop)?DB.dcop:[]).concat(Array.isArray(loc)?loc:[]).forEach(function(x){if(x&&x.ts&&x.d&&x.k){var k=x.ts+'|'+x.by+'|'+x.k;if(!seen[k])seen[k]=x;}});
+    DB.dcop=Object.keys(seen).map(function(k){return seen[k];}).sort(function(a,b){return a.ts-b.ts;});}
+  if(!Array.isArray(DB.dcop))DB.dcop=[];return DB.dcop;}
+var DCP_LSV='';
+function dcpLsSave(){try{var L=dcpRecs(),s=JSON.stringify(L.slice(-150));if(s===DCP_LSV)return;DCP_LSV=s;localStorage.setItem(dcpLsk(),s);}catch(e){}}
+listCloud=(function(prev){return function(k){if(k==='dcop'){try{dcpRecs();}catch(e){}}return prev.apply(this,arguments);};})(listCloud);
+persist=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(DB&&(DB.dcop||(DCP_LD&&DCP_LD.has(DB))))dcpLsSave();}catch(e){}return r;};})(persist);
+function dcpRec(d,k){var r=null;dcpRecs().forEach(function(x){if(x&&x.d===d&&x.k===k&&(!r||x.ts>=r.ts))r=x;});return r;}
+function dcpRecAdd(o){var L=dcpRecs();o.ts=now();o.by=me().name;L.push(o);if(L.length>150)L.splice(0,L.length-150);DB.dcop=L;
+  try{DB.audit.push({ts:o.ts,by:o.by,jid:'—',a:(o.k==='open'?'☀ DAY STARTED — opening cash ':'🌙 DAY CLOSED — counted ')+money(o.amt||0)+' ('+o.d+')',f:'',t:''});}catch(e){}metaSave();dcpLsSave();}
+
+/* ---------- money modes ---------- */
+function dcpMode(m){m=(''+(m||'')).toUpperCase();if(/UDH|CREDIT|BAKI|उधार/.test(m))return 'UDH';if(/UPI|GPAY|PHONE ?PE|PAYTM|ONLINE|BHIM|QR/.test(m))return 'UPI';if(/CARD|POS/.test(m))return 'CARD';return 'CASH';}
+
+/* ---------- everything the page needs, in one pass ---------- */
+function dcpSets(){var D=dcpDay(),R=dayRange(D),a0=R[0],a1=R[1],S={D:D,a0:a0,a1:a1,today:[],old:[],dl:[],hrIn:[],hrDl:[],xp:[],sales:[],
+    M:{CASH:0,UPI:0,CARD:0,UDH:0,adv:0,dlv:0,sale:0,xp:0,open:0,nS:0},n:{new:0,work:0,part:0,ready:0}};
+  for(var h=0;h<24;h++){S.hrIn[h]=0;S.hrDl[h]=0;}
+  jobsArr().forEach(function(j){if(!j||!j.c)return;var c=j.c,cr=+j.createdAt||0,dt=(j.tm&&+j.tm.delivered)||0,on=0;
+    if(cr>=a0&&cr<a1){S.today.push(j);on=1;S.hrIn[new Date(cr).getHours()]++;var a=+c.adv||0;if(a>0){S.M.adv+=a;var am=dcpMode(c.advMode||'CASH');S.M[am==='UDH'?'CASH':am]+=a;}}
+    else if(cr&&cr<a0&&(j.st!=='DELIVERED'||dt>=a0)){S.old.push(j);on=1;}
+    if(dt>=a0&&dt<a1){S.dl.push(j);S.hrDl[new Date(dt).getHours()]++;
+      if(!j.billed&&j.pay){var got=Math.max(0,(+j.pay.paid||0)-(+c.adv||0)),md=dcpMode(j.pay.mode);if(md==='UDH')md='CASH';S.M[md]+=got;S.M.dlv+=got;S.M.UDH+=(+j.pay.due||0);}}
+    if(on&&j.st!=='DELIVERED'){if(j.st==='NEW')S.n.new++;else if(j.st==='ASSIGNED'||j.st==='REPAIR')S.n.work++;else if(j.st==='PARTS')S.n.part++;else if(j.st==='DONE'||j.st==='READY')S.n.ready++;}});
+  S.today.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});S.old.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+  S.dl.sort(function(a,b){return (a.tm.delivered||0)-(b.tm.delivered||0);});
+  try{saleArr().forEach(function(x){if(x.ts>=a0&&x.ts<a1){S.sales.push(x);var md=dcpMode(x.mode);if(md==='UDH')md='CASH';S.M[md]+=(+x.paid||0);S.M.sale+=(+x.paid||0);S.M.UDH+=(+x.due||0);S.M.nS++;}});}catch(e){}
+  (DB.exp||[]).forEach(function(e){if(e&&e.ts>=a0&&e.ts<a1){S.xp.push(e);S.M.xp+=(+e.amt||0);}});
+  var op=dcpRec(D,'open');S.M.open=op?(+op.amt||0):0;S.open=op;S.close=dcpRec(D,'close');
+  S.M.inn=S.M.CASH+S.M.UPI+S.M.CARD;S.M.drawer=S.M.open+S.M.CASH-S.M.xp;S.inShop=S.n.new+S.n.work+S.n.part+S.n.ready;return S;}
+
+/* ---------- understanding a line written like in the copy ---------- */
+var DCP_BR=['APPLE','IPHONE','SAMSUNG','GALAXY','VIVO','OPPO','REALME','NARZO','XIAOMI','REDMI','POCO','MI','ONEPLUS','MOTOROLA','MOTO','NOKIA','IQOO','INFINIX','TECNO','ITEL','LAVA','HONOR','HUAWEI','GOOGLE','PIXEL','NOTHING','CMF','ASUS','LENOVO','JIO','KARBONN','MICROMAX','LG','SONY'];
+var DCP_MW=['GALAXY','NOTE','PRO','MAX','PLUS','ULTRA','LITE','MINI','NEO','PRIME','POWER','PLAY','FOLD','FLIP','SE','FE','5G','4G','TURBO','STAR','SMART','SPARK','POP','CAMON','HOT','ZERO','EDGE','NORD','GT','CE','PROMAX','A','M','F','S','Y','T','X','C','K','G','Z','E','J','V','U','R','I','P','+'];
+var DCP_FW=('display screen lcd oled combo folder touch glass charging charge charger jack port connector battery dead water wet speaker mic ringer camera network signal sim '
+  +'restart hang hanging software update lock locked pattern password frp flash boot logo back panel housing frame button key keys volume power face faceid finger fingerprint '
+  +'wifi bluetooth heat heating slow broken break crack cracked line lines green white black blank problem issue change replace ic board motherboard short ear earpiece '
+  +'vibration vibrator flex light torch proximity sensor audio sound keypad data recovery unlock otg tray damage damaged dull dim shadow spot ghost not no off auto').split(' ');
+var DCP_FH='खराब डिस्प्ले स्क्रीन चार्जिंग चार्ज बैटरी टच पानी स्पीकर माइक कैमरा नेटवर्क बंद टूटा टूटी ग्लास डेड लॉक सॉफ्टवेयर बटन फोल्डर कॉम्बो'.split(' ');
+var DCP_HI={'रेडमी':'REDMI','शाओमी':'XIAOMI','सैमसंग':'SAMSUNG','सैमसन्ग':'SAMSUNG','वीवो':'VIVO','विवो':'VIVO','ओप्पो':'OPPO','रियलमी':'REALME','आईफोन':'IPHONE','आइफोन':'IPHONE','नोकिया':'NOKIA','मोटो':'MOTO','पोको':'POCO','वनप्लस':'ONEPLUS','इनफिनिक्स':'INFINIX','टेक्नो':'TECNO','आईटेल':'ITEL','लावा':'LAVA','नोट':'NOTE','प्रो':'PRO','मैक्स':'MAX','प्लस':'PLUS'};
+var DCP_AB={CC:'Charging connector',DC:'Display change',BC:'Battery change',CN:'Connector change',SW:'Software',WD:'Water damage',ND:'No display',MB:'Motherboard',FID:'Face ID',TC:'Touch problem',SPK:'Speaker',RB:'Reballing',JMP:'Jumper'};
+function dcpAbbr(){var A=Object.assign({},DCP_AB);try{Object.assign(A,(DB.settings&&DB.settings.rchAbbr)||{});}catch(e){}return A;}
+function dcpTitle(s){return (''+(s||'')).trim().replace(/\s+/g,' ').replace(/(^|\s)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+function dcpTechOf(w){w=(''+w).replace(/^@/,'').toLowerCase();if(!w)return '';var T=(DB.staff||[]).filter(function(s){return s.role==='tech'&&s.active!==false;});
+  var t=T.filter(function(s){return (''+s.id).toLowerCase()===w;})[0]||T.filter(function(s){return (''+s.name).toLowerCase().split(/\s+/).indexOf(w)>=0;})[0]||T.filter(function(s){return (''+s.name).toLowerCase().indexOf(w)>=0;})[0];return t?t.id:'';}
+function dcpParse(txt){var o={name:'',mob:'',model:'',prob:'',est:'',adv:'',advMode:'',tech:'',exp:null},t=(''+(txt||'')).trim();if(!t)return o;
+  var xm=t.match(/^(?:kharcha|kharche|kharch|exp|expense|expenses|खर्चा|खर्चे|खर्च)(?=[\s:\-]|$)[\s:\-]*(.*)$/i);
+  if(xm){var rest=xm[1]||'',am=rest.match(/(?:₹|rs\.?\s*)?(\d{1,6})(?:\s*\/-)?/i);o.exp={amt:am?+am[1]:0,note:(am?rest.replace(am[0],' '):rest).replace(/\s+/g,' ').trim()};return o;}
+  var tk=t.split(/\s+/).map(function(w){w=w.replace(/[,;]+$/,'');return DCP_HI[w]||w;}).filter(Boolean),used=[],i,k,q;
+  /* mobile: 10 digits, written in one piece or in parts, with or without +91 / 0 */
+  for(i=0;i<tk.length&&!o.mob;i++){if(!/^\+?[\d-]+$/.test(tk[i]))continue;var s='';k=i;
+    while(k<tk.length&&/^\+?[\d-]+$/.test(tk[k])&&s.length<12){s+=tk[k].replace(/\D/g,'');k++;
+      var m10=(s.length===10&&/^[6-9]/.test(s))?s:((s.length===12&&/^91[6-9]/.test(s))?s.slice(2):((s.length===11&&/^0[6-9]/.test(s))?s.slice(1):''));
+      if(m10){o.mob=m10;o._m=[i,k-1];for(q=i;q<k;q++)used[q]=1;break;}}}
+  /* @technician */
+  for(i=0;i<tk.length;i++){if(!used[i]&&/^@\S+/.test(tk[i])){o.tech=dcpTechOf(tk[i]);used[i]=1;}}
+  /* advance: "adv 500", "advance 500 upi", "jama 200", "adv500" */
+  for(i=0;i<tk.length;i++){if(used[i])continue;var U=tk[i].toUpperCase(),am2=U.match(/^(?:ADV|ADVANCE|ADVNC|AD|JAMA|जमा|एडवांस)[:.\-]?₹?(\d{1,6})$/);
+    if(am2){o.adv=am2[1];used[i]=1;k=i+1;}else if(/^(?:ADV|ADVANCE|ADVNC|AD|JAMA|जमा|एडवांस)[:.\-]?$/.test(U)&&i+1<tk.length&&/^(?:₹|RS\.?)?\d{1,6}(?:\/-)?$/i.test(tk[i+1])){o.adv=tk[i+1].replace(/\D/g,'');used[i]=used[i+1]=1;k=i+2;}else continue;
+    if(k<tk.length&&!used[k]&&/^(UPI|ONLINE|GPAY|PHONEPE|PAYTM|QR)$/i.test(tk[k])){o.advMode='UPI';used[k]=1;}else if(k<tk.length&&!used[k]&&/^CASH$/i.test(tk[k])){o.advMode='CASH';used[k]=1;}break;}
+  /* a price written with ₹ / rs / -/ */
+  for(i=0;i<tk.length&&!o.est;i++){if(used[i])continue;var w=tk[i],pm=w.match(/^(?:₹|rs\.?|est[:.]?)(\d{2,6})(?:\/-)?$/i)||w.match(/^(\d{2,6})(?:\/-|₹)$/);
+    if(pm){o.est=pm[1];used[i]=1;}else if(/^(?:₹|rs\.?|est|estimate|rate|total)$/i.test(w)&&i+1<tk.length&&/^\d{2,6}(?:\/-)?$/.test(tk[i+1])){o.est=tk[i+1].replace(/\D/g,'');used[i]=used[i+1]=1;}}
+  var A=dcpAbbr(),isF=function(w){return DCP_FW.indexOf(w.toLowerCase())>=0||DCP_FH.indexOf(w)>=0;},isB=function(U){return DCP_BR.indexOf(U)>=0;},
+      plain=function(w){var U=w.toUpperCase();return /^[^\d@₹]+$/.test(w)&&!isB(U)&&!isF(w)&&!A[U]&&DCP_MW.indexOf(U)<0&&!/^IP\d/i.test(w)&&!/^(ADV|ADVANCE|JAMA|RS|EST|UPI|CASH|₹)$/i.test(w);};
+  /* a name written right next to the mobile number */
+  if(o._m){var nm=[];for(i=o._m[0]-1;i>=0&&nm.length<3&&!used[i]&&plain(tk[i]);i--)nm.unshift(i);
+    if(!nm.length)for(i=o._m[1]+1;i<tk.length&&nm.length<3&&!used[i]&&plain(tk[i]);i++)nm.push(i);
+    if(nm.length){o.name=dcpTitle(nm.map(function(x){return tk[x];}).join(' '));nm.forEach(function(x){used[x]=1;});}}
+  var mode='',modW=[],prW=[],nameW=[],free=[],hasD=function(){return modW.some(function(m){return /\d/.test(m);});};
+  for(i=0;i<tk.length;i++){if(used[i])continue;var w2=tk[i].replace(/[,;]+$/,''),U2=w2.toUpperCase();if(!w2)continue;
+    var ip=U2.match(/^IP(?:HONE)?(\d{1,2})(PRO|MAX|PROMAX|PLUS|MINI|E)?$/);
+    if(ip){modW=['IPHONE',ip[1]].concat(ip[2]?(ip[2]==='PROMAX'?['PRO','MAX']:[ip[2]]):[]);mode='model';continue;}
+    if(isB(U2)&&!modW.length){modW.push(U2);mode='model';continue;}
+    if(mode==='model'&&modW.length<6){if(/^\d{1,4}[A-Z]{0,4}$/.test(U2)&&!hasD()){modW.push(U2);continue;}if(/[A-Z]/.test(U2)&&/\d/.test(U2)&&!hasD()&&U2.length<=6){modW.push(U2);continue;}if(DCP_MW.indexOf(U2)>=0){modW.push(U2);continue;}}
+    if(A[U2]&&U2.length>=2){prW.push(A[U2]);mode='prob';continue;}
+    if(isF(w2)){prW.push(w2.toLowerCase());mode='prob';continue;}
+    if(/^[6-9]\d{4,8}$/.test(U2)&&!o.mob){o.mob=U2;continue;}   /* a mobile number not finished yet — the 10-digit check will ask */
+    if(/^\d{2,5}$/.test(U2)){if(!o.est&&+U2>=30){o.est=U2;if(mode==='model')mode='';continue;}free.push(w2);continue;}
+    if(!modW.length&&/^[A-Z]{1,3}\d{1,4}[A-Z]{0,4}$/.test(U2)){modW.push(U2);mode='model';continue;}
+    if(mode==='prob'){prW.push(w2);continue;}
+    if(!modW.length&&!prW.length&&!o.name){nameW.push(w2);mode='name';continue;}
+    if(mode==='name'&&!modW.length&&!prW.length){nameW.push(w2);continue;}
+    free.push(w2);mode='';}
+  if(!o.name&&nameW.length)o.name=dcpTitle(nameW.join(' '));else if(nameW.length)free=nameW.concat(free);
+  if(!o.name&&free.length&&free.length<=3&&free.every(function(w){return /^[^\d]+$/.test(w);})){o.name=dcpTitle(free.join(' '));free=[];}
+  if(free.length)prW=prW.concat(free);
+  if(modW.length){if(modW[0]==='GALAXY')modW.unshift('SAMSUNG');if(modW[0]==='NARZO')modW.unshift('REALME');o.model=modW.join(' ');}
+  if(prW.length){var p=prW.join(' ').replace(/\s+/g,' ').trim();o.prob=p.charAt(0).toUpperCase()+p.slice(1);}
+  delete o._m;return o;}
+/* brand + model from what was written (also "A15" → the brand from earlier repairs) */
+function dcpBM(s){var M=(''+(s||'')).trim().toUpperCase().replace(/\s+/g,' ');if(!M)return {brand:'',model:''};var p=M.split(' ');
+  if(p[0]==='GALAXY'){M='SAMSUNG '+M;p.unshift('SAMSUNG');}if(p[0]==='NARZO'){M='REALME '+M;p.unshift('REALME');}
+  if(/^IP(HONE)?\d/.test(p[0])){var x=p[0].match(/^IP(?:HONE)?(\d{1,2})(.*)$/);M='IPHONE '+x[1]+(x[2]?' '+x[2]:'')+(p.length>1?' '+p.slice(1).join(' '):'');p=M.split(' ');}
+  if(p[0]==='IPHONE')return {brand:'APPLE',model:M};if(p[0]==='MOTO')return {brand:'MOTOROLA',model:p.slice(1).join(' ')||M};
+  if(DCP_BR.indexOf(p[0])>=0)return {brand:p[0]==='APPLE'?'APPLE':p[0],model:p.slice(1).join(' ')||p[0]};
+  var J=jobsArr(),h=J.filter(function(j){return (j.c||{}).model===M&&j.c.brand;})[0];if(h)return {brand:h.c.brand,model:M};
+  h=J.filter(function(j){var md=(j.c||{}).model||'';return j.c.brand&&md&&(md.slice(-M.length-1)===' '+M);})[0];if(h)return {brand:h.c.brand,model:h.c.model};
+  if(/^Y\d/.test(M))return {brand:'VIVO',model:M};if(/^C\d{2}/.test(M))return {brand:'REALME',model:M};if(/^[MF]\d{2}/.test(M))return {brand:'SAMSUNG',model:'GALAXY '+M};
+  return {brand:'',model:M};}
+function dcpModelTxt(j){var c=j.c||{};return ((c.brand&&c.brand!=='APPLE'?c.brand+' ':'')+(c.model||'')).trim()||'—';}
+
+/* ---------- the page ---------- */
+function vDCopy(v){var hi=LANG==='hi';if(!dcpCan()){v.innerHTML='<div class="panel"><div class="hint">📒 '+(hi?'दिन की कॉपी काउंटर के लिए है':'The day copy is for the counter')+'</div></div>';return;}
+  DCP.ed=null;var S=dcpSets(),today=dcpToday();
+  v.innerHTML='<div id="dcp" class="dcp">'+dcpHead(S)+'<div id="dcpTop">'+dcpTopHtml(S)+'</div><div id="dcpPage" class="dcpPg">'+dcpPageHtml(S)+'</div>'
+    +(today?dcpComposer(S):'<div class="dcpOldPg">📖 '+(hi?'आप पुराना पन्ना देख रहे हैं':'You are looking at an old page')+' — <button onclick="DCP.d=\'\';DCP.f=\'\';_renderedTab=\'\';render(1)">'+(hi?'आज का पन्ना ▶':"today's page ▶")+'</button></div>')
+    +'</div>'+dcpLists();
+  var t=document.getElementById('dcpTop'),p=document.getElementById('dcpPage');if(t)t._h=DCPH.top;if(p)p._h=DCPH.page;
+  if(today){dcpWBind();try{if(window.matchMedia&&matchMedia('(pointer:fine)').matches&&!DCP.q){var w=document.getElementById('dcpWin'),y1=window.scrollY||0,y2=document.body.scrollTop||0;if(w){w.focus({preventScroll:true});window.scrollTo(0,y1);document.body.scrollTop=y2;}}}catch(e){}}}
+var DCPH={top:'',page:''};
+function dcpHead(S){var hi=LANG==='hi',d=new Date(S.a0),lbl='';try{lbl=d.toLocaleDateString(hi?'hi-IN':'en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){lbl=S.D;}
+  return '<div class="dcpHd"><div class="dcpTi"><small>📒 '+(hi?'दिन की कॉपी':'DAY COPY')+' · '+esc(DB.settings.shop||'')+'</small><b>'+esc(lbl)+(dcpToday()?' <i>'+(hi?'आज':'TODAY')+'</i>':'')+'</b></div>'
+    +'<div class="dcpNav"><button title="prev" onclick="dcpShift(-1)">◀</button><button onclick="DCP.d=\'\';DCP.f=\'\';_renderedTab=\'\';render(1)">'+(hi?'आज':'Today')+'</button><button '+(dcpToday()?'disabled':'')+' onclick="dcpShift(1)">▶</button></div>'
+    +'<input id="dcpQ" class="dcpQ" placeholder="🔎 '+(hi?'नाम, नंबर, मॉडल, R-नंबर — सारे पन्नों में':'name, number, model, R-no. — all pages')+'" value="'+esc(DCP.q)+'" oninput="DCP.q=this.value;dcpRefresh(1)">'
+    +'<div class="dcpHb"><button onclick="dcpPrint()" title="print">🖨</button><button onclick="dcpReport()" title="WhatsApp">💬</button><button onclick="dcpCloseSheet()" title="close the day">🌙</button></div></div>';}
+function dcpShift(n){var R=dayRange(dcpDay()),t=R[0]+n*864e5+12*36e5;if(dayStart(t)>dayStart(now()))return;DCP.d=fmtD(t)===fmtD(now())?'':fmtD(t);DCP.f='';_renderedTab='';render(1);}
+function dcpTopHtml(S){var hi=LANG==='hi',M=S.M,today=dcpToday(),h='';
+  if(S.close)h+='<div class="dcpCl">🔒 '+(hi?'दिन बंद':'Day closed')+' '+fmtT(S.close.ts)+' · '+esc(S.close.by||'')+' · '+(hi?'गिना':'counted')+' <b>'+money(S.close.amt)+'</b>'
+      +(S.close.diff?' · <b class="'+(S.close.diff<0?'neg':'pos')+'">'+(S.close.diff<0?(hi?'कम ':'short ')+money(-S.close.diff):(hi?'ज़्यादा ':'extra ')+money(S.close.diff))+'</b>':' · ✔ '+(hi?'मिलान':'matched'))+'</div>';
+  else if(today&&!S.open&&!dcpSkip())h+='<div class="dcpOpen">☀ '+(hi?'दिन शुरू करें — गल्ले में शुरू का कैश':'Start the day — cash in the drawer now')+' ₹<input id="dcpOpA" inputmode="numeric" placeholder="0"><button onclick="dcpOpenDay()">☀ '+(hi?'शुरू':'Start')+'</button><button class="x" onclick="dcpSkipSet()">✕</button></div>';
+  else if(S.open)h+='<div class="dcpOk">☀ '+(hi?'दिन शुरू':'Day started')+' '+fmtT(S.open.ts)+' · '+esc(S.open.by||'')+' · '+(hi?'शुरू का कैश':'opening cash')+' <b>'+money(S.open.amt)+'</b></div>';
+  var F=[['in','📥',hi?'आए':'Came in',S.today.length,'#d97706'],['new','⏳',hi?'किसी को नहीं दिया':'Not given',S.n.new,'#dc2626'],['work','🔧',hi?'काम में':'In work',S.n.work,'#2563eb'],
+    ['part','🧩',hi?'पार्ट का इंतज़ार':'Waiting part',S.n.part,'#7c3aed'],['ready','✅',hi?'तैयार':'Ready',S.n.ready,'#16a34a'],['dlv','🤝',hi?'दे दिए':'Delivered',S.dl.length,'#0f766e']];
+  h+='<div class="dcpFlow">'+F.map(function(f,i){return (i?'<i class="dcpAr">›</i>':'')+'<button class="dcpSt'+(DCP.f===f[0]?' on':'')+'" style="--c:'+f[4]+'" onclick="dcpFilter(\''+f[0]+'\')"><b>'+f[3]+'</b><span>'+f[1]+' '+f[2]+'</span></button>';}).join('')+'</div>';
+  var lo=24,hi2=0;for(var x=0;x<24;x++){if(S.hrIn[x]||S.hrDl[x]){if(x<lo)lo=x;if(x>hi2)hi2=x;}}lo=Math.min(lo,9);hi2=Math.max(hi2,21);var mx=1;for(x=lo;x<=hi2;x++)mx=Math.max(mx,S.hrIn[x],S.hrDl[x]);
+  var nh=new Date().getHours();h+='<div class="dcpDay"><div class="dcpSum">'+(today?(hi?'सुबह से':'Since morning'):(hi?'उस दिन':'That day'))+': <b>'+S.today.length+'</b> '+(hi?'आए':'came')+' · <b>'+S.dl.length+'</b> '+(hi?'दिए':'delivered')+' · <b>'+S.inShop+'</b> '+(hi?'अभी दुकान में':'in the shop now')+(S.n.ready?' · <b>'+S.n.ready+'</b> '+(hi?'ग्राहक को बताना है':'to tell the customer'):'')+'</div>'
+    +'<div class="dcpHr" title="📥 / 🤝">'+(function(){var o='';for(var y=lo;y<=hi2;y++){o+='<div class="'+(today&&y===nh?'now':'')+'"><i style="height:'+Math.round(S.hrIn[y]/mx*30)+'px" class="a"></i><i style="height:'+Math.round(S.hrDl[y]/mx*30)+'px" class="b"></i><small>'+((y%12)||12)+'</small></div>';}return o;})()+'</div></div>';
+  h+='<div class="dcpMo"><span class="c">💵 '+(hi?'कैश':'Cash')+' <b>'+money(M.CASH)+'</b></span><span class="u">📲 UPI <b>'+money(M.UPI)+'</b></span>'+(M.CARD?'<span class="u">💳 '+(hi?'कार्ड':'Card')+' <b>'+money(M.CARD)+'</b></span>':'')
+    +'<span class="d">🧾 '+(hi?'उधार':'Udhaar')+' <b>'+money(M.UDH)+'</b></span><span class="x">💸 '+(hi?'खर्च':'Expenses')+' <b>'+money(M.xp)+'</b></span><span class="g">🗄 '+(hi?'गल्ले में होना चाहिए':'Drawer should have')+' <b>'+money(M.drawer)+'</b></span></div>'
+    +'<div class="dcpMd">'+(hi?'एडवांस':'Advance')+' '+money(M.adv)+' · '+(hi?'डिलीवरी पर':'at delivery')+' '+money(M.dlv)+' · '+(hi?'काउंटर बिक्री':'counter sales')+' '+money(M.sale)+' ('+M.nS+')'+(M.open?' · '+(hi?'शुरू का कैश':'opening')+' '+money(M.open):'')+'</div>';
+  DCPH.top=h;return h;}
+function dcpSkip(){try{return localStorage.getItem('SSM_WOS_DCP_SKIP')===fmtD(now());}catch(e){return false;}}
+function dcpSkipSet(){try{localStorage.setItem('SSM_WOS_DCP_SKIP',fmtD(now()));}catch(e){}dcpRefresh(1);}
+function dcpOpenDay(){var a=+((document.getElementById('dcpOpA')||{}).value||'').replace(/\D/g,'')||0;dcpRecAdd({d:fmtD(now()),k:'open',amt:a});toast('☀ '+(LANG==='hi'?'दिन शुरू':'Day started')+' · '+money(a));dcpRefresh(1);}
+function dcpFilter(f){DCP.f=(DCP.f===f||f==='in')?'':f;DCP.q='';var q=document.getElementById('dcpQ');if(q)q.value='';dcpRefresh(1);try{var p=document.getElementById('dcpPage');if(p&&f!=='in')p.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}}
+function dcpHeadRow(){var hi=LANG==='hi';return '<div class="dcpL dcpLH"><span class="dN">#</span><span class="dTm">'+(hi?'समय':'Time')+'</span><span class="dPic"></span><span class="dCu">'+(hi?'ग्राहक':'Customer')+'</span><span class="dPh">'+(hi?'फोन':'Phone')+'</span><span class="dPr">'+(hi?'खराबी':'Problem')+'</span><span class="dTe">'+(hi?'टेक्नीशियन':'Technician')+'</span><span class="dEs">₹ '+(hi?'अंदाज़':'Est.')+'</span><span class="dAd">₹ '+(hi?'एडवांस':'Adv.')+'</span><span class="dSt">'+(hi?'स्थिति':'Status')+'</span></div>';}
+function dcpShortD(ts){var d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];}
+function dcpLine(j,no,showDate){var c=j.c||{},hi=LANG==='hi',dl=j.st==='DELIVERED',e=function(k,val,ph,cls){var em=!(''+(val==null?'':val)).trim()||val===0;
+    return '<span class="dcpE '+cls+(em?' eEm':'')+'" data-k="'+k+'" onclick="dcpEdit(this)">'+(em?'+ '+ph:esc(''+val))+'</span>';};
+  var age=Math.floor((now()-(j.createdAt||now()))/864e5);
+  return '<div class="dcpL'+(DCP.flash===j.id?' dFl':'')+(dl?' dDl':'')+'" data-id="'+esc(j.id)+'" style="--c:'+(RCHSTC[j.st]||'#94a3b8')+'">'
+    +'<span class="dN" onclick="openJob(\''+j.id+'\')" title="open"><b>'+no+'</b><small>'+esc(j.id)+'</small></span>'
+    +'<span class="dTm">'+(showDate?'<b>'+dcpShortD(j.createdAt)+'</b>'+(age>=7&&!dl?'<em>'+age+(hi?' दिन':'d')+'</em>':''):'')+fmtT(j.createdAt)+'</span>'
+    +'<span class="dPic">'+rchAv(j,'rchAv dcpAv')+'</span>'
+    +'<span class="dCu">'+e('name',c.name,hi?'नाम':'name','eNm')+e('mob',c.mob,hi?'नंबर':'mobile','eMb')+'</span>'
+    +'<span class="dPh">'+e('model',dcpModelTxt(j)==='—'?'':dcpModelTxt(j),hi?'मॉडल':'model','eMd')+'</span>'
+    +'<span class="dPr">'+e('prob',c.prob,hi?'खराबी':'problem','ePb')+'</span>'
+    +'<span class="dTe"><button class="dcpTe'+(j.tech?'':' eEm')+'" onclick="dcpTechPick(\''+j.id+'\')">🧑‍🔧 '+(j.tech?esc(techName(j.tech)):(hi?'दें':'give'))+'</button></span>'
+    +'<span class="dEs">'+e('est',+c.est||'',hi?'₹':'₹','eMo')+'</span>'
+    +'<span class="dAd">'+(dl?'<span class="dcpE eMo">'+(+c.adv?esc(''+c.adv):'—')+'</span>':e('adv',+c.adv?(''+c.adv+(c.advMode==='UPI'?' upi':'')):'',hi?'एडवांस':'adv','eMo'))+'</span>'
+    +'<span class="dSt">'+dcpStep(j)+'</span></div>';}
+function dcpStep(j){var hi=LANG==='hi',c=j.c||{},id=j.id,b=function(lbl,fn){return '<button class="dcpGo" onclick="'+fn+'">'+lbl+'</button>';},s='<small class="dcpStN">'+esc(stName(j.st))+'</small>';
+  if(j.st==='NEW')return s+b('🧑‍🔧 '+(hi?'दें':'Give'),'dcpTechPick(\''+id+'\')');
+  if(j.st==='ASSIGNED')return s+b('▶ '+(hi?'शुरू':'Start'),'dcpAct(\''+id+'\',\'start\')');
+  if(j.st==='REPAIR')return s+b('✔ '+(hi?'हो गया':'Done'),'dcpAct(\''+id+'\',\'finish\')');
+  if(j.st==='PARTS')return s+b('▶ '+(hi?'फिर शुरू':'Resume'),'dcpAct(\''+id+'\',\'resume\')');
+  if(j.st==='DONE')return s+b('📦 '+(hi?'तैयार':'Ready'),'dcpReady(\''+id+'\')');
+  if(j.st==='READY')return s+b('🤝 '+(hi?'दें':'Deliver'),'openJob(\''+id+'\')')+(c.mob?'<a class="dcpWa" target="_blank" href="'+waTo(c.mob,'Namaste '+(c.name||'')+' ji! '+(DB.settings.shop||'')+' — aapka '+((c.brand||'')+' '+(c.model||'')).trim()+' READY hai! Total Rs.'+(j.pay.amt||c.est||0)+((+c.adv||0)?' (advance Rs.'+c.adv+' jama)':'')+'. Le jayen. Dhanyavaad!')+'" title="WhatsApp">💬</a>':'');
+  var p=j.pay||{};return '<button class="dcpPaid" onclick="openJob(\''+id+'\')">✔ '+(j.billed?'🧾 '+esc(''+j.billed):money(+p.paid||0))+(+p.due?' <i>'+(hi?'उधार ':'due ')+money(p.due)+'</i>':'')+'</button>';}
+function dcpAct(id,a){try{act(id,a);}catch(e){}setTimeout(function(){dcpRefresh(1);},60);}
+function dcpReady(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;dcpSheet('<h3>📦 '+(hi?'तैयार':'Ready')+' — '+esc(j.id)+'</h3><div class="dcpShS">'+esc(dcpModelTxt(j))+' · '+esc(j.c.name||'')+'</div>'
+  +'<label>🗄 '+(hi?'ट्रे / रैक नंबर':'Tray / rack no.')+'</label><input id="dcpTray" value="'+esc(j.tray||'')+'" placeholder="A1">'
+  +'<div class="dcpShB"><button class="go" onclick="dcpReadyGo(\''+id+'\')">📦 '+(hi?'तैयार करें':'Mark ready')+'</button><button onclick="dcpSheetClose()">✕</button></div>');
+  setTimeout(function(){var i=document.getElementById('dcpTray');if(i){i.focus();i.onkeydown=function(e){if(e.key==='Enter')dcpReadyGo(id);};}},40);}
+function dcpReadyGo(id){var j=DB.jobs[id];if(!j)return;var t=((document.getElementById('dcpTray')||{}).value||'').trim();j.tray=t;dcpSheetClose();dcpAct(id,'ready');}
+/* technician: give / hand over */
+function dcpTechPick(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;if(['DONE','READY','DELIVERED'].indexOf(j.st)>=0){toast('✔ '+(hi?'काम हो चुका':'work already done'));return;}
+  var load={};jobsArr().forEach(function(x){if(x.tech&&['ASSIGNED','REPAIR','PARTS'].indexOf(x.st)>=0)load[x.tech]=(load[x.tech]||0)+1;});
+  var T=(DB.staff||[]).filter(function(s){return s.role==='tech'&&s.active!==false;});
+  dcpSheet('<h3>🧑‍🔧 '+(j.st==='NEW'?(hi?'किसे दें?':'Give to?'):(hi?'किसी और को दें':'Hand over to'))+'</h3><div class="dcpShS">'+esc(j.id)+' · '+esc(dcpModelTxt(j))+' · '+esc(j.c.prob||'')+'</div>'
+    +'<div class="dcpTg">'+(T.length?T.map(function(t){return '<button class="'+(t.id===j.tech?'on':'')+'" onclick="dcpTechGo(\''+id+'\',\''+t.id+'\')"><b>'+esc(t.name)+'</b><small>'+(load[t.id]||0)+' '+(hi?'फोन हाथ में':'in hand')+'</small></button>';}).join(''):'<div class="hint">'+(hi?'कोई टेक्नीशियन नहीं':'no technicians')+'</div>')+'</div>'
+    +'<div class="dcpShB"><button onclick="dcpSheetClose()">✕</button></div>');}
+function dcpTechGo(id,tid){var j=DB.jobs[id];if(!j)return;dcpSheetClose();if(j.tech===tid&&j.st!=='NEW')return;
+  if(j.st==='NEW'){jobAssign(id,tid);}
+  else{var from=j.tech?techName(j.tech):'—';j.tech=tid;logA(j,'🔁 HANDED OVER: '+from+' → '+techName(tid)+' (day copy, '+me().name+')','','');
+    try{msgSend({to:'tech:'+tid,kind:'hand',jid:id,text:'🔁 '+dcpModelTxt(j)+' — '+(j.c.prob||'')});}catch(e){}save([id]);}
+  toast('🧑‍🔧 '+id+' → '+techName(tid));dcpRefresh(1);}
+/* editing a part of a line */
+function dcpVal(j,k){var c=j.c||{};if(k==='model')return dcpModelTxt(j)==='—'?'':dcpModelTxt(j);if(k==='est')return +c.est?''+c.est:'';if(k==='adv')return +c.adv?''+c.adv+(c.advMode==='UPI'?' upi':''):'';return ''+(c[{name:'name',mob:'mob',prob:'prob'}[k]]||'');}
+var DCP_KS=['name','mob','model','prob','est','adv'];
+function dcpEdit(el){if(!el)return;var L=el.closest('.dcpL'),id=L&&L.getAttribute('data-id'),k=el.getAttribute('data-k'),j=DB.jobs[id],hi=LANG==='hi';if(!j||!k)return;
+  if(DCP.ed){if(DCP.ed.id===id&&DCP.ed.k===k)return;dcpCommit();L=document.querySelector('#dcp .dcpL[data-id="'+id+'"]');el=L&&L.querySelector('.dcpE[data-k="'+k+'"]');if(!el)return;}
+  if(k==='adv'&&j.st==='DELIVERED'){toast('🔒 '+(hi?'डिलीवर हो चुका':'already delivered'));return;}
+  var v=dcpVal(j,k),i=document.createElement('input');i.className='dcpIn';i.value=v;if(k==='mob')i.inputMode='tel';if(k==='est'||k==='adv')i.inputMode=k==='est'?'numeric':'text';
+  if(k==='model')i.setAttribute('list','dcpML');if(k==='prob')i.setAttribute('list','dcpPL');
+  el.innerHTML='';el.appendChild(i);el.classList.add('ed');DCP.ed={id:id,k:k,i:i,v0:v};
+  i.onclick=function(e){e.stopPropagation();};
+  i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();dcpCommit();}else if(e.key==='Escape'){if(DCP.ed)DCP.ed.cancel=1;dcpCommit();}
+    else if(e.key==='Tab'){e.preventDefault();var ix=DCP_KS.indexOf(k)+(e.shiftKey?-1:1),nk=DCP_KS[ix];dcpCommit();if(nk){var L2=document.querySelector('#dcp .dcpL[data-id="'+id+'"]');var c2=L2&&L2.querySelector('.dcpE[data-k="'+nk+'"]');if(c2)dcpEdit(c2);}}};
+  i.onblur=function(){setTimeout(function(){if(DCP.ed&&DCP.ed.i===i)dcpCommit();},150);};
+  i.focus();try{i.select();}catch(e){}}
+function dcpCommit(){var E=DCP.ed;if(!E)return;DCP.ed=null;var v=(''+E.i.value).trim();if(!E.cancel&&v!==E.v0)dcpSet(E.id,E.k,v);dcpRefresh(1);}
+function dcpSet(id,k,v){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return false;var c=j.c=j.c||{},old=dcpVal(j,k),L={name:'NAME',mob:'MOBILE',model:'MODEL',prob:'PROBLEM',est:'ESTIMATE',adv:'ADVANCE'}[k];
+  if(k==='mob'){var d=v.replace(/\D/g,'');if(d.length>10)d=d.slice(-10);if(d&&!(d.length===10&&/^[6-9]/.test(d))){toast('⚠ '+(hi?'मोबाइल नंबर 10 अंक':'mobile number: 10 digits'));return false;}c.mob=d;c.wa=d;j.cid=custId(d,c.name)||j.cid||'';v=d;}
+  else if(k==='name'){c.name=dcpTitle(v);v=c.name;if(c.mob)j.cid=custId(c.mob,c.name);}
+  else if(k==='model'){var bm=dcpBM(v);if(!bm.model){toast('⚠ '+(hi?'मॉडल लिखें':'write the model'));return false;}c.brand=bm.brand;c.model=bm.model;c.dtype=bm.brand==='APPLE'?'iphone':(c.dtype||'android');v=dcpModelTxt(j);}
+  else if(k==='prob'){var A=dcpAbbr(),U=v.toUpperCase().trim();if(A[U])v=A[U];if(!v){toast('⚠ '+(hi?'खराबी लिखें':'write the problem'));return false;}c.prob=v;}
+  else if(k==='est'){c.est=+v.replace(/\D/g,'')||0;v=c.est?''+c.est:'';}
+  else if(k==='adv'){if(j.st==='DELIVERED')return false;var a=+v.replace(/\D/g,'')||0;c.adv=a;c.advMode=a?(/u(pi)?\s*$|online|gpay|phonepe|paytm/i.test(v)?'UPI':'CASH'):'';j.pay=j.pay||{amt:0,paid:0,mode:'',status:'PENDING'};j.pay.paid=a;v=a?a+(c.advMode==='UPI'?' upi':''):'';}
+  logA(j,'✍ COPY: '+L+' '+(old||'—')+' → '+(v||'—'),'','');save([id]);return true;}
+/* photo for a line */
+function dcpPhoto(id){var j=DB.jobs[id];if(!j)return;snapPhoto(function(d){if(!d)return;if(!j.pF){j.pF=phSave(d);logA(j,'📸 PHOTO: FRONT (day copy)','','');save([id]);}else addPhoto(id,'FRONT',d);dcpRefresh(1);},{title:dcpModelTxt(j)+' · '+id});}
+function dcpSearch(q){var W=(''+q).toLowerCase().trim().split(/\s+/).filter(Boolean);if(!W.length)return [];
+  return jobsArr().filter(function(j){if(!j||!j.c)return false;var c=j.c,s=(j.id+' '+c.name+' '+c.mob+' '+c.brand+' '+c.model+' '+c.prob+' '+(j.tray||'')+' '+(j.tech?techName(j.tech):'')).toLowerCase();
+    return W.every(function(w){return s.indexOf(w)>=0||s.replace(/\s/g,'').indexOf(w)>=0;});}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,80);}
+function dcpPageHtml(S){var hi=LANG==='hi',h='';
+  if(DCP.q.trim()){var R=dcpSearch(DCP.q);h='<div class="dcpSec">🔎 '+(hi?'सारे पन्नों में':'In all pages')+': <b>'+R.length+'</b>'+(R.length>=80?'+':'')+'</div>'+(R.length?dcpHeadRow()+R.map(function(j){return dcpLine(j,'🔎',1);}).join(''):'<div class="dcpNone">'+(hi?'कुछ नहीं मिला':'Nothing found')+'</div>');DCPH.page=h;return h;}
+  if(DCP.f){var FL={new:['NEW'],work:['ASSIGNED','REPAIR'],part:['PARTS'],ready:['DONE','READY']}[DCP.f],L;
+    if(DCP.f==='dlv')L=S.dl;else L=S.old.concat(S.today).filter(function(j){return FL&&FL.indexOf(j.st)>=0;}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+    var nm={new:hi?'किसी को नहीं दिया':'Not given yet',work:hi?'काम में':'In work',part:hi?'पार्ट का इंतज़ार':'Waiting for a part',ready:hi?'तैयार — ग्राहक को बताएँ':'Ready — tell the customer',dlv:hi?'दे दिए':'Delivered'}[DCP.f];
+    h='<div class="dcpSec dcpSecF">'+esc(nm||'')+' — <b>'+L.length+'</b> <button onclick="dcpFilter(\''+DCP.f+'\')">✕ '+(hi?'पूरा पन्ना':'whole page')+'</button></div>'+(L.length?dcpHeadRow()+L.map(function(j,i){return dcpLine(j,i+1,(j.createdAt||0)<S.a0);}).join(''):'<div class="dcpNone">—</div>');DCPH.page=h;return h;}
+  if(S.old.length){var oldest=S.old.reduce(function(m,j){return Math.min(m,j.createdAt||m);},now());
+    h+='<div class="dcpSec dcpOldH" onclick="DCP.old=!DCP.old;dcpRefresh(1)">📌 '+(hi?'पिछले दिनों से — अभी भी दुकान में':'From earlier days — still in the shop')+' <b>'+S.old.length+'</b> <small>('+(hi?'सबसे पुराना':'oldest')+' '+dcpShortD(oldest)+')</small> <span>'+(DCP.old?'▴':'▾')+'</span></div>';
+    if(DCP.old)h+=dcpHeadRow()+S.old.slice(0,DCP.oldLim).map(function(j){return dcpLine(j,'•',1);}).join('')+(S.old.length>DCP.oldLim?'<button class="dcpMore" onclick="DCP.oldLim+=80;dcpRefresh(1)">▾ '+(hi?'और':'more')+' ('+DCP.oldLim+' / '+S.old.length+')</button>':'');}
+  h+='<div class="dcpSec">✍ '+(dcpToday()?(hi?'आज का पन्ना':"Today's page"):(hi?'इस दिन का पन्ना':"This day's page"))+' — <b>'+S.today.length+'</b></div>'
+    +(S.today.length?dcpHeadRow()+S.today.map(function(j,i){return dcpLine(j,i+1,0);}).join(''):'<div class="dcpNone">'+(dcpToday()?(hi?'पन्ना खाली है — नीचे पहली लाइन लिखें ✍':'The page is empty — write the first line below ✍'):'—')+'</div>');
+  if(S.xp.length)h+='<div class="dcpSec">💸 '+(hi?'खर्च':'Expenses')+' — <b>'+money(S.M.xp)+'</b></div>'+S.xp.map(function(e){return '<div class="dcpX"><span>'+fmtT(e.ts)+'</span><b>'+money(e.amt)+'</b><span>'+esc(e.note||'')+' <small>['+esc(e.cat||'')+']</small></span><small>'+esc(e.by||'')+'</small></div>';}).join('');
+  DCPH.page=h;return h;}
+/* ---------- writing the next line ---------- */
+function dcpComposer(S){var hi=LANG==='hi',T=(DB.staff||[]).filter(function(s){return s.role==='tech'&&s.active!==false;}),f=function(k,ic,ph,extra){return '<label class="dcpF '+k+'"><i>'+ic+'</i><input id="dcpF_'+k+'" placeholder="'+ph+'" autocomplete="off" '+(extra||'')+'></label>';};
+  return '<div class="dcpW" id="dcpW"><div class="dcpWF" id="dcpWF">'
+    +f('name','👤',hi?'नाम':'Name')+f('mob','📞',hi?'मोबाइल':'Mobile','inputmode="tel"')+f('model','📱',hi?'मॉडल':'Model','list="dcpML"')+f('prob','🔧',hi?'खराबी':'Problem','list="dcpPL"')
+    +f('est','₹',hi?'अंदाज़':'Estimate','inputmode="numeric"')+f('adv',hi?'जमा':'adv',hi?'एडवांस':'Advance','inputmode="numeric"')
+    +'<button class="dcpAm" id="dcpAm" onclick="DCP.adm=DCP.adm===\'UPI\'?\'CASH\':\'UPI\';this.textContent=DCP.adm===\'UPI\'?\'📲 UPI\':\'💵 '+(hi?'कैश':'Cash')+'\'">'+(DCP.adm==='UPI'?'📲 UPI':'💵 '+(hi?'कैश':'Cash'))+'</button>'
+    +'<label class="dcpF tech"><i>🧑‍🔧</i><select id="dcpF_tech"><option value="">'+(hi?'अभी नहीं':'later')+'</option>'+T.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>';}).join('')+'</select></label>'
+    +'<div class="dcpWH" id="dcpWH"></div></div>'
+    +'<div class="dcpWR"><span class="dcpWN">'+(S.today.length+1)+'</span><input id="dcpWin" autocomplete="off" placeholder="✍ '+(hi?'अगली लाइन लिखें — जैसे: रमेश 9876543210 Redmi Note 12 display 1500 adv 500 · खर्च चाय 40':'Write the next line — e.g. Ramesh 9876543210 Redmi Note 12 display 1500 adv 500 · kharcha chai 40')+'">'
+    +'<button class="dcpWo" title="fields" onclick="var b=document.getElementById(\'dcpW\');b.classList.toggle(\'open\');var i=document.getElementById(\'dcpF_name\');if(b.classList.contains(\'open\')&&i)i.focus();">☰</button>'+'<button class="dcpWp" id="dcpWp" onclick="dcpWPhoto()" title="photo">📷</button><button class="dcpWgo" onclick="dcpAdd()">✍ '+(hi?'लिखें':'Write')+'</button></div>'
+    +'<label class="dcpPrn"><input type="checkbox" id="dcpPrn" '+(DCP.prn?'checked':'')+' onchange="DCP.prn=this.checked;try{localStorage.setItem(\'SSM_WOS_DCP_PRN\',this.checked?\'1\':\'0\')}catch(e){}"> 🖨 '+(hi?'पर्ची छापें':'print the slip')+'</label></div>';}
+function dcpLists(){var seen={},cnt={};jobsArr().forEach(function(j){var c=j.c||{};if(!c.model)return;var m=((c.brand&&c.brand!=='APPLE'?c.brand+' ':'')+c.model).trim();cnt[m]=(cnt[m]||0)+1;});
+  var M=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,300),P=RCX_FAULTS.concat(['Display broken','Display change','Battery change','Charging connector','Back panel','Speaker','Software / lock']);
+  Object.keys(dcpAbbr()).forEach(function(k){P.push(dcpAbbr()[k]);});P=P.filter(function(p){if(seen[p])return false;seen[p]=1;return true;});
+  return '<datalist id="dcpML">'+M.map(function(m){return '<option value="'+esc(m)+'">';}).join('')+'</datalist><datalist id="dcpPL">'+P.map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist>';}
+function dcpWBind(){var w=document.getElementById('dcpWin');if(!w)return;DCP.tc={};
+  w.oninput=function(){dcpWFill();};w.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();dcpAdd();}};
+  DCP_KS.concat(['tech']).forEach(function(k){var i=document.getElementById('dcpF_'+k);if(!i)return;i.addEventListener('input',function(){DCP.tc[k]=1;dcpWHint();});i.addEventListener('change',function(){DCP.tc[k]=1;dcpWHint();});
+    i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();dcpAdd();}});i.addEventListener('focus',function(){var b=document.getElementById('dcpW');if(b)b.classList.add('open');});});}
+function dcpWFill(){var w=document.getElementById('dcpWin'),P=dcpParse(w?w.value:''),box=document.getElementById('dcpW');if(box){box.classList.toggle('xp',!!P.exp);if(w&&w.value.trim())box.classList.add('open');}
+  if(!P.exp){['name','mob','model','prob','est','adv'].forEach(function(k){if(DCP.tc[k])return;var i=document.getElementById('dcpF_'+k);if(i)i.value=P[k]||'';});
+    if(!DCP.tc.tech){var s=document.getElementById('dcpF_tech');if(s)s.value=P.tech||'';}
+    if(P.advMode&&P.adv){DCP.adm=P.advMode;var b=document.getElementById('dcpAm');if(b)b.textContent=DCP.adm==='UPI'?'📲 UPI':'💵 '+(LANG==='hi'?'कैश':'Cash');}}
+  dcpWHint(P);}
+function dcpWHint(P){var hb=document.getElementById('dcpWH'),hi=LANG==='hi';if(!hb)return;var w=document.getElementById('dcpWin');P=P||dcpParse(w?w.value:'');
+  if(P.exp){hb.innerHTML='💸 '+(hi?'खर्च':'Expense')+' <b>'+money(P.exp.amt)+'</b> — '+esc(P.exp.note||'—')+' <small>['+esc(dcpXcat(P.exp.note))+']</small> · Enter ✔';return;}
+  var g=function(k){var e=document.getElementById('dcpF_'+k);return e?(''+e.value).trim():'';},mob=g('mob').replace(/\D/g,'').slice(-10),out=[];
+  if(mob.length===10){var past=jobsArr().filter(function(j){return j.c&&j.c.mob===mob;}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var cu=(DB.custs||{})[mob];if(cu&&cu.name&&!g('name')&&!DCP.tc.name){var ni=document.getElementById('dcpF_name');if(ni)ni.value=cu.name;}
+    if(past.length)out.push('👤 '+(hi?'पुराने ग्राहक':'Old customer')+' · '+past.length+' '+(hi?'रिपेयर':'repairs')+' · '+(hi?'पिछला':'last')+': '+esc(dcpModelTxt(past[0]))+' '+dcpShortD(past[0].createdAt));
+    var md=dcpBM(g('model')).model,open=past.filter(function(j){return j.st!=='DELIVERED'&&(!md||j.c.model===md);});
+    if(open.length)out.push('<span class="wWarn">⚠ '+(hi?'पहले से दुकान में':'already in the shop')+': '+open.slice(0,3).map(function(j){return esc(j.id)+' '+esc(stName(j.st));}).join(', ')+'</span>');}
+  else if(mob.length)out.push('<span class="wWarn">📞 '+mob.length+'/10</span>');
+  if(g('model')){var bm=dcpBM(g('model'));out.push('📱 '+esc(((bm.brand||'?')+' · '+bm.model)));}
+  hb.innerHTML=out.join(' &nbsp; ');}
+function dcpWClear(){var w=document.getElementById('dcpWin');if(w)w.value='';DCP_KS.forEach(function(k){var i=document.getElementById('dcpF_'+k);if(i)i.value='';});var s=document.getElementById('dcpF_tech');if(s)s.value='';
+  DCP.tc={};DCP.ph='';DCP.adm='CASH';var am=document.getElementById('dcpAm');if(am)am.textContent='💵 '+(LANG==='hi'?'कैश':'Cash');var p=document.getElementById('dcpWp');if(p){p.innerHTML='📷';p.classList.remove('has');}var hb=document.getElementById('dcpWH');if(hb)hb.innerHTML='';var box=document.getElementById('dcpW');if(box)box.classList.remove('xp','open');}
+function dcpWPhoto(){snapPhoto(function(d){if(!d)return;DCP.ph=d;var p=document.getElementById('dcpWp');if(p){p.innerHTML='<img src="'+d+'" alt="">';p.classList.add('has');}var w=document.getElementById('dcpWin');if(w)w.focus();},{title:LANG==='hi'?'फोन की फोटो':'Photo of the phone'});}
+function dcpXcat(n){n=(''+(n||'')).toLowerCase();if(/chai|tea|nashta|khana|food|samosa|lunch|nasta|चाय|नाश्ता|खाना/.test(n))return 'Tea / food';if(/bhada|bhaada|auto|transport|petrol|courier|parcel|bus|भाड़ा|किराया गाड़ी/.test(n))return 'Transport';
+  if(/part|display|battery|पार्ट/.test(n))return 'Parts';if(/bijli|light bill|bill|recharge|internet|wifi|rent|kiraya|बिजली|किराया/.test(n))return 'Bills';if(/jhadu|safai|clean|shop|dukan|झाड़ू|सफाई/.test(n))return 'Shop';
+  if(/salary|advance|सैलरी/.test(n))return 'Salary / advance';return 'Other';}
+function dcpAdd(){var hi=LANG==='hi',w=document.getElementById('dcpWin'),txt=w?(''+w.value).trim():'',P=dcpParse(txt),g=function(k){var e=document.getElementById('dcpF_'+k);return e?(''+e.value).trim():'';};
+  if(P.exp){var a=+P.exp.amt||0;if(a<=0){toast('⚠ '+(hi?'रकम लिखें':'write the amount'));return;}var n=P.exp.note||'Expense',cat=dcpXcat(n);
+    DB.exp=DB.exp||[];DB.exp.push({ts:now(),by:me().name,amt:a,note:n,cat:cat});if(DB.exp.length>2000)DB.exp=DB.exp.slice(-2000);
+    try{DB.audit.push({ts:now(),by:me().name,jid:'—',a:'💸 EXPENSE Rs.'+a+' — '+cat+' — '+n+' (day copy)',f:'',t:''});}catch(e){}metaSave();dcpWClear();toast('💸 '+money(a)+' ✔');dcpRefresh(1);if(w)w.focus();return;}
+  var model=g('model'),prob=g('prob');
+  if(!model&&!prob&&!txt){if(w)w.focus();return;}
+  if(!model){toast('⚠ '+(hi?'फोन का मॉडल लिखें':'write the phone model'));var mi=document.getElementById('dcpF_model');if(mi)mi.focus();return;}
+  if(!prob){toast('⚠ '+(hi?'खराबी लिखें':'write the problem'));var pi=document.getElementById('dcpF_prob');if(pi)pi.focus();return;}
+  var mob=g('mob').replace(/\D/g,'');if(mob.length>10)mob=mob.slice(-10);if(mob&&!(mob.length===10&&/^[6-9]/.test(mob))){toast('⚠ '+(hi?'मोबाइल नंबर 10 अंक':'mobile number: 10 digits'));var mo=document.getElementById('dcpF_mob');if(mo)mo.focus();return;}
+  var A=dcpAbbr(),PU=prob.toUpperCase();if(A[PU])prob=A[PU];
+  var bm=dcpBM(model),name=dcpTitle(g('name')),est=+g('est').replace(/\D/g,'')||0,adv=+g('adv').replace(/\D/g,'')||0,to=g('tech'),n=nextN(),ts=now(),ph=DCP.ph;
+  var j={id:'R-'+pad(n,4),n:n,cid:custId(mob,name),createdAt:ts,by:me().name,st:'NEW',tech:null,tray:'',
+    c:{name:name,mob:mob,wa:mob,brand:bm.brand,model:bm.model,imei:'',color:'',prob:prob,pat:'',acc:'',req:[],dtype:bm.brand==='APPLE'?'iphone':'android',icheck:[],patSeq:null,pin:'',expTs:0,cond:'',scr:'',est:est,adv:adv,advMode:adv?DCP.adm:'',exp:'',rem:'📒 copy'},
+    tm:{created:ts,accepted:0,started:0,finished:0,ready:0,delivered:0},notes:[],parts:[],chk:{},pF:ph?phSave(ph):'',pB:'',pay:{amt:0,paid:adv,mode:'',status:'PENDING'},log:[],up:ts};
+  logA(j,'JOB CREATED (day copy)','','NEW');if(adv)logA(j,'💵 ADVANCE '+money(adv)+' '+DCP.adm,'','');
+  if(to){j.tech=to;j.st='ASSIGNED';j.tm.accepted=ts;logA(j,'ASSIGNED TO '+techName(to)+' by '+me().name,'NEW','ASSIGNED');}
+  DB.jobs[j.id]=j;DCP.flash=j.id;DCP.f='';DCP.q='';var q=document.getElementById('dcpQ');if(q)q.value='';save([j.id]);try{beep('done');}catch(e){}
+  dcpWClear();toast('✍ '+j.id+' — '+dcpModelTxt(j)+(mob?'':' · '+(hi?'नंबर बाद में':'number later')));
+  try{if(DCP.prn)doPrint('checkin',j.id);}catch(e){}try{autoTagAfterCreate(j.id);}catch(e){}try{tgJob(j.id,ph||null);}catch(e){}
+  dcpRefresh(1);var nn=document.querySelector('#dcp .dcpWN');if(nn)nn.textContent=(+nn.textContent||0)+1;
+  setTimeout(function(){var L=document.querySelector('#dcp .dcpL[data-id="'+j.id+'"]');try{if(L)L.scrollIntoView({block:'nearest'});}catch(e){}if(w)w.focus({preventScroll:true});},30);
+  setTimeout(function(){if(DCP.flash===j.id)DCP.flash='';},2500);return j.id;}
+/* ---------- background refresh: only what changed, never while a line is being edited ---------- */
+function dcpRefresh(force){var t=document.getElementById('dcpTop'),p=document.getElementById('dcpPage');if(!t||!p)return;if(DCP.ed&&!force)return;if(DCP.ed&&force&&p.contains(DCP.ed.i))return;
+  var S=dcpSets(),th=dcpTopHtml(S),ph=dcpPageHtml(S);if(force)t._h=p._h='';var ae=document.activeElement,keepOpen=ae&&ae.id==='dcpOpA'?ae.value:null;
+  if(t._h!==th){t.innerHTML=th;t._h=th;if(keepOpen!=null){var oa=document.getElementById('dcpOpA');if(oa){oa.value=keepOpen;oa.focus();}}}if(p._h!==ph){p.innerHTML=ph;p._h=ph;}}
+/* ---------- a small sheet ---------- */
+function dcpSheet(html){dcpSheetClose();var o=document.createElement('div');o.id='dcpSh';o.className='dcpSh';o.innerHTML='<div class="dcpShC" onclick="event.stopPropagation()">'+html+'</div>';o.onclick=function(){dcpSheetClose();};document.body.appendChild(o);}
+function dcpSheetClose(){var o=document.getElementById('dcpSh');if(o)o.remove();}
+/* ---------- close the day ---------- */
+function dcpCloseSheet(){var S=dcpSets(),M=S.M,hi=LANG==='hi',r=function(a,b,cls){return '<tr class="'+(cls||'')+'"><td>'+a+'</td><td>'+b+'</td></tr>';};
+  dcpSheet('<h3>🌙 '+(hi?'दिन बंद करें':'Close the day')+' — '+esc(S.D)+'</h3>'
+    +'<div class="dcpShS">📥 '+S.today.length+' '+(hi?'आए':'came')+' · 🤝 '+S.dl.length+' '+(hi?'दिए':'delivered')+' · 🔧 '+S.inShop+' '+(hi?'दुकान में':'in the shop')+' ('+(hi?'तैयार':'ready')+' '+S.n.ready+')</div>'
+    +'<table class="dcpCT">'+r(hi?'शुरू का कैश':'Opening cash',money(M.open))+r('💵 '+(hi?'कैश आया':'Cash in'),money(M.CASH))+r('📲 UPI',money(M.UPI))+(M.CARD?r('💳 '+(hi?'कार्ड':'Card'),money(M.CARD)):'')
+    +r('🧾 '+(hi?'उधार दिया':'Udhaar given'),money(M.UDH))+r('💸 '+(hi?'खर्च':'Expenses'),'− '+money(M.xp))+r('🗄 '+(hi?'गल्ले में होना चाहिए':'Drawer should have'),'<b>'+money(M.drawer)+'</b>','tot')+'</table>'
+    +'<label>💵 '+(hi?'गल्ले में गिना हुआ कैश':'Cash counted in the drawer')+' ₹</label><input id="dcpCnt" inputmode="numeric" placeholder="'+M.drawer+'" value="'+(S.close?S.close.amt:'')+'" oninput="dcpCntDiff('+M.drawer+')">'
+    +'<div id="dcpDiff" class="dcpDiff"></div><label>'+(hi?'नोट':'Note')+'</label><input id="dcpCnote" value="'+esc(S.close&&S.close.note||'')+'">'
+    +'<div class="dcpShB"><button class="go" onclick="dcpCloseGo()">🔒 '+(hi?'दिन बंद करें':'Close the day')+'</button><button onclick="dcpReport()">💬 '+(hi?'रिपोर्ट':'Report')+'</button><button onclick="dcpSheetClose()">✕</button></div>');
+  dcpCntDiff(M.drawer);setTimeout(function(){var i=document.getElementById('dcpCnt');if(i)i.focus();},40);}
+function dcpCntDiff(exp){var i=document.getElementById('dcpCnt'),d=document.getElementById('dcpDiff'),hi=LANG==='hi';if(!i||!d)return;if((''+i.value).trim()===''){d.innerHTML='';return;}var c=+(''+i.value).replace(/\D/g,'')||0,x=c-exp;
+  d.className='dcpDiff '+(x<0?'neg':(x>0?'pos':'ok'));d.innerHTML=x===0?'✔ '+(hi?'पूरा मिलान':'matches exactly'):(x<0?'⚠ '+(hi?'कम':'short')+' '+money(-x):'➕ '+(hi?'ज़्यादा':'extra')+' '+money(x));}
+function dcpCloseGo(){var S=dcpSets(),c=+((document.getElementById('dcpCnt')||{}).value||'').replace(/\D/g,''),hi=LANG==='hi',raw=((document.getElementById('dcpCnt')||{}).value||'').trim();
+  if(raw===''){toast('⚠ '+(hi?'गिना हुआ कैश लिखें':'write the counted cash'));return;}
+  dcpRecAdd({d:S.D,k:'close',amt:c,exp:S.M.drawer,diff:c-S.M.drawer,note:((document.getElementById('dcpCnote')||{}).value||'').trim(),
+    sum:{inn:S.today.length,dl:S.dl.length,shop:S.inShop,cash:S.M.CASH,upi:S.M.UPI,card:S.M.CARD,udh:S.M.UDH,xp:S.M.xp,open:S.M.open}});
+  dcpSheetClose();toast('🔒 '+(hi?'दिन बंद':'Day closed')+' · '+money(c));dcpRefresh(1);}
+function dcpReportText(){var S=dcpSets(),M=S.M,cl=S.close;
+  return '📒 '+(DB.settings.shop||'')+' — Day copy '+S.D+'\n'
+    +'📥 Came: '+S.today.length+' · 🤝 Delivered: '+S.dl.length+'\n'
+    +'🔧 In the shop now: '+S.inShop+' (ready '+S.n.ready+' · parts '+S.n.part+' · not given '+S.n.new+')\n'
+    +'💵 Cash ₹'+M.CASH+' · 📲 UPI ₹'+M.UPI+(M.CARD?' · 💳 Card ₹'+M.CARD:'')+'\n'
+    +'🧾 Udhaar given ₹'+M.UDH+' · 💸 Expenses ₹'+M.xp+'\n'
+    +'🗄 Drawer should have ₹'+M.drawer+(cl?' · counted ₹'+cl.amt+(cl.diff?(cl.diff<0?' (short ₹'+(-cl.diff)+')':' (extra ₹'+cl.diff+')'):' ✔'):'');}
+function dcpReport(){var t=dcpReportText();try{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}catch(e){}}
+/* ---------- print the page ---------- */
+function dcpPrint(){var S=dcpSets(),L=S.today,hi=LANG==='hi',rows=L.map(function(j,i){var c=j.c||{};return '<tr><td>'+(i+1)+'</td><td>'+fmtT(j.createdAt)+'</td><td>'+esc(j.id)+'</td><td>'+esc(c.name||'')+'<br><small>'+esc(c.mob||'')+'</small></td><td>'+esc(dcpModelTxt(j))+'</td><td>'+esc(c.prob||'')+'</td><td>'+esc(j.tech?techName(j.tech):'')+'</td><td>'+(+c.est||'')+'</td><td>'+(+c.adv||'')+'</td><td>'+esc(stName(j.st))+'</td></tr>';}).join('');
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Day copy '+esc(S.D)+'</title><style>body{font:12px Arial,sans-serif;margin:12px}h2{margin:0 0 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 5px;text-align:left;vertical-align:top}th{background:#eee}small{color:#555}.m{margin-top:8px}</style></head><body>'
+    +'<h2>📒 '+esc(DB.settings.shop||'')+' — '+esc(S.D)+'</h2><div>'+(hi?'आए':'Came')+' '+L.length+' · '+(hi?'दिए':'Delivered')+' '+S.dl.length+' · '+(hi?'दुकान में':'In the shop')+' '+S.inShop+'</div>'
+    +'<table class="m"><tr><th>#</th><th>Time</th><th>No.</th><th>Customer</th><th>Phone</th><th>Problem</th><th>Technician</th><th>Est.</th><th>Adv.</th><th>Status</th></tr>'+rows+'</table>'
+    +'<div class="m">Cash ₹'+S.M.CASH+' · UPI ₹'+S.M.UPI+' · Udhaar ₹'+S.M.UDH+' · Expenses ₹'+S.M.xp+' · Drawer ₹'+S.M.drawer+'</div></body></html>';
+  var f=document.getElementById('dcpPf');if(f)f.remove();f=document.createElement('iframe');f.id='dcpPf';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  var d=f.contentWindow.document;d.open();d.write(html);d.close();setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}},250);window.__dcpPrinted=html;}
+/* ---------- the floating buttons step aside; 📒 COPY in the top bar; ADMIN link ---------- */
+render=(function(prev){return function(){var r=prev.apply(this,arguments);try{document.documentElement.classList.toggle('dcpOn',curTab==='DCOPY');if(curTab!=='DCOPY')dcpSheetClose();}catch(e){}return r;};})(render);
+renderTabs=(function(prev){return function(){var r=prev.apply(this,arguments);try{var t=document.getElementById('tabs');if(!t||!USER)return r;var has=tabList().indexOf('DCOPY')>=0&&dcpCan(),b=t.querySelector('.dcpTabBtn');
+  if(!has){if(b)b.remove();return r;}if(!b){b=document.createElement('button');b.className='dcpTabBtn';b.onclick=function(){curTab='DCOPY';_renderedTab='';render(1);try{window.scrollTo(0,0);document.body.scrollTop=0;}catch(e){}};
+    var g=t.querySelector('.rchTabBtn')||t.querySelector('.camBtn')||t.querySelector('.cmdBtn');if(g&&g.nextSibling)t.insertBefore(b,g.nextSibling);else t.insertBefore(b,t.firstChild);}
+  b.innerHTML='📒 '+(LANG==='hi'?'कॉपी':'COPY');b.classList.toggle('on',curTab==='DCOPY');}catch(e){}return r;};})(renderTabs);
+vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(dcpCan()){var w=v.querySelector('.adW')||v;if(w&&!w.querySelector('.dcpAd')){var d=document.createElement('div');d.className='panel dcpAd';
+  d.innerHTML='<h2>📒 '+(LANG==='hi'?'दिन की कॉपी':'DAY COPY')+'</h2><div class="hint">'+(LANG==='hi'?'पूरा दिन एक पन्ने पर — रिपेयर लिखें, टेक्नीशियन को दें, तैयार, डिलीवरी, पैसा, खर्च, दिन बंद':'The whole day on one page — write repairs, give to technicians, ready, delivery, money, expenses, close the day')+'</div><button class="bigBtn bAccept" onclick="curTab=\'DCOPY\';_renderedTab=\'\';render(1)">📒 '+(LANG==='hi'?'कॉपी खोलें':'OPEN THE DAY COPY')+'</button>';
+  w.insertBefore(d,w.firstChild);}}}catch(e){}return r;};})(vAdmin);
+(function(){try{var s=document.createElement('style');s.textContent=''
++'html.dcpOn #cmdFab,html.dcpOn #chatBall,html.dcpOn #fabEdge,html.dcpOn #fabMenu{visibility:hidden!important;pointer-events:none!important}'
++'.dcpTabBtn{flex:0 0 auto;background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border:0;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;margin-right:6px;cursor:pointer;white-space:nowrap}.dcpTabBtn.on{box-shadow:0 0 0 2px #7c2d12 inset}'
++'#dcp{--pg:#fffdf4;--rule:#cfe0f3;--mar:#f2a7a7;--ink:#1f2937;--dim:#6b7280;--card:#fff;--hd:#7c2d12;color:var(--ink);font-size:14px;margin:0 -2px;padding-bottom:4px}'
++'body:not(.light) #dcp{--pg:#15181d;--rule:#26364a;--mar:#7b3338;--ink:#e5e7eb;--dim:#94a3b8;--card:#1c222b;--hd:#5a1f0c}'
++'#dcp .dcpHd{background:linear-gradient(135deg,var(--hd),#b45309);color:#fff;padding:10px 12px;border-radius:12px 12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}'
++'#dcp .dcpTi{flex:1 1 220px;min-width:0}#dcp .dcpTi small{opacity:.85;font-size:11px;letter-spacing:.05em}#dcp .dcpTi b{display:block;font-size:18px;line-height:1.25}#dcp .dcpTi i{font-style:normal;font-size:11px;background:#fde68a;color:#7c2d12;border-radius:8px;padding:1px 7px;vertical-align:middle}'
++'#dcp .dcpNav,#dcp .dcpHb{display:flex;gap:4px}#dcp .dcpNav button,#dcp .dcpHb button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}#dcp .dcpNav button:disabled{opacity:.35}'
++'#dcp .dcpQ{flex:1 1 200px;min-width:0;border:0;border-radius:9px;padding:8px 10px;font:inherit;background:#fff;color:#111}'
++'#dcp #dcpTop{background:var(--pg);padding:8px 8px 4px;border-left:1px solid var(--rule);border-right:1px solid var(--rule)}'
++'#dcp .dcpOpen,#dcp .dcpOk,#dcp .dcpCl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;margin-bottom:6px;font-size:13px}#dcp .dcpOpen{background:#fef3c7;color:#78350f}#dcp .dcpOk{background:rgba(22,163,74,.1);color:#15803d}#dcp .dcpCl{background:rgba(100,116,139,.15)}'
++'#dcp .dcpOpen input{width:90px;border:1px solid #d97706;border-radius:7px;padding:5px 7px;font:inherit}#dcp .dcpOpen button{border:0;background:#d97706;color:#fff;border-radius:7px;padding:5px 10px;font-weight:800;cursor:pointer}#dcp .dcpOpen button.x{background:transparent;color:#78350f}'
++'#dcp .neg{color:#dc2626}#dcp .pos{color:#16a34a}'
++'#dcp .dcpFlow{display:flex;align-items:stretch;gap:3px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}#dcp .dcpAr{align-self:center;color:var(--dim);font-style:normal;font-size:18px}'
++'#dcp .dcpSt{flex:1 0 84px;border:1px solid var(--rule);border-top:4px solid var(--c);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 8px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column}'
++'#dcp .dcpSt b{font-size:24px;line-height:1.1;color:var(--c)}#dcp .dcpSt span{font-size:11.5px;color:var(--dim);white-space:nowrap}#dcp .dcpSt.on{background:var(--c);color:#fff}#dcp .dcpSt.on b,#dcp .dcpSt.on span{color:#fff}'
++'#dcp .dcpDay{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;justify-content:space-between;margin:2px 0 6px}#dcp .dcpSum{font-size:13px;color:var(--dim);flex:1 1 240px}#dcp .dcpSum b{color:var(--ink)}'
++'#dcp .dcpHr{display:flex;align-items:flex-end;gap:2px;height:44px}#dcp .dcpHr div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:15px;height:100%;position:relative}#dcp .dcpHr div.now{background:rgba(217,119,6,.12);border-radius:4px}'
++'#dcp .dcpHr i{display:block;width:5px;border-radius:2px;position:absolute;bottom:12px}#dcp .dcpHr i.a{background:#d97706;left:2px}#dcp .dcpHr i.b{background:#0f766e;right:2px}#dcp .dcpHr small{font-size:8.5px;color:var(--dim);position:absolute;bottom:0}'
++'#dcp .dcpMo{display:flex;flex-wrap:wrap;gap:5px}#dcp .dcpMo span{border-radius:9px;padding:4px 9px;font-size:12.5px;background:var(--card);border:1px solid var(--rule)}#dcp .dcpMo b{font-size:14px}#dcp .dcpMo .c b{color:#15803d}#dcp .dcpMo .u b{color:#2563eb}#dcp .dcpMo .d b{color:#c2410c}#dcp .dcpMo .x b{color:#dc2626}#dcp .dcpMo .g{background:#0f766e;color:#fff;border-color:#0f766e}'
++'#dcp .dcpMd{font-size:11.5px;color:var(--dim);margin:4px 2px 2px}'
++'#dcp .dcpPg{background:var(--pg);border:1px solid var(--rule);border-top:0;min-height:120px}'
++'#dcp .dcpSec{padding:8px 10px 6px 46px;font-weight:800;font-size:13px;color:var(--hd);border-bottom:2px solid var(--rule);background:var(--pg);display:flex;align-items:center;gap:6px;flex-wrap:wrap}body:not(.light) #dcp .dcpSec{color:#fbbf24}'
++'#dcp .dcpSec button{margin-left:auto;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}#dcp .dcpOldH{cursor:pointer}#dcp .dcpOldH small{font-weight:400;color:var(--dim)}#dcp .dcpOldH span{margin-left:auto}'
++'#dcp .dcpNone{padding:18px 12px 18px 50px;color:var(--dim);border-bottom:1px solid var(--rule)}'
++'#dcp .dcpL{display:grid;grid-template-columns:38px 44px auto auto minmax(0,1fr) auto;grid-template-areas:"n pic ph ph ph st" "n pic cu cu cu tm" "n pic pr pr pr ad" "n pic te te te es";column-gap:8px;row-gap:1px;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);align-items:center;position:relative}'
++'#dcp .dcpL>.dN{grid-area:n;align-self:stretch;border-right:2px solid var(--mar);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}#dcp .dcpL>.dN b{font-size:15px}#dcp .dcpL>.dN small{font-size:9px;color:var(--dim)}'
++'#dcp .dcpL>.dTm{grid-area:tm;font-size:11px;color:var(--dim);text-align:right;white-space:nowrap}#dcp .dcpL>.dTm b{display:block;color:var(--ink);font-size:11px}#dcp .dcpL>.dTm em{display:block;font-style:normal;color:#dc2626;font-weight:700}'
++'#dcp .dcpL>.dPic{grid-area:pic}#dcp .dcpL>.dCu{grid-area:cu;display:flex;gap:6px;align-items:baseline;min-width:0;flex-wrap:wrap}#dcp .dcpL>.dPh{grid-area:ph;min-width:0}#dcp .dcpL>.dPr{grid-area:pr;min-width:0}'
++'#dcp .dcpL>.dTe{grid-area:te;min-width:0;overflow:hidden}#dcp .dcpL>.dEs{grid-area:es;text-align:right;white-space:nowrap}#dcp .dcpL>.dAd{grid-area:ad;text-align:right;white-space:nowrap}#dcp .dcpL>.dSt{grid-area:st;display:flex;align-items:center;gap:4px;justify-content:flex-end;flex-wrap:wrap}'
++'#dcp .dcpE{display:inline-block;cursor:text;border-radius:4px;padding:1px 3px;min-height:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}#dcp .dcpE:hover{background:rgba(37,99,235,.08)}'
++'#dcp .dcpE.eEm{color:var(--dim);font-style:italic;opacity:.7;font-size:12px}#dcp .dcpE.eMd{font-weight:800;font-size:15px}#dcp .dcpE.eNm{font-weight:600}#dcp .dcpE.eMb{font-size:12.5px;color:var(--dim)}#dcp .dcpE.ePb{font-size:13.5px}'
++'#dcp .dcpE.eMo{font-weight:700;font-size:13px}#dcp .dEs .dcpE.eMo:not(.eEm):before{content:"₹";opacity:.6}#dcp .dAd .dcpE.eMo:not(.eEm):before{content:"jama ₹";opacity:.6;font-weight:400;font-size:11px}'
++'#dcp .dcpE.ed{padding:0;overflow:visible}#dcp .dcpIn{font:inherit;font-size:14px;padding:4px 6px;border:2px solid #2563eb;border-radius:6px;width:100%;min-width:90px;max-width:260px;background:#fff;color:#111}'
++'#dcp .dcpTe{border:0;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:2px 3px;cursor:pointer;border-radius:5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}#dcp .dcpTe.eEm{color:#dc2626;font-weight:700}#dcp .dcpTe:hover{background:rgba(37,99,235,.08)}'
++'#dcp .dcpStN{font-size:10px;font-weight:800;color:var(--c);letter-spacing:.03em;white-space:nowrap}#dcp .dcpGo{border:0;border-radius:16px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;color:#fff;background:var(--c);cursor:pointer;white-space:nowrap}'
++'#dcp .dcpPaid{border:1px solid rgba(15,118,110,.35);background:rgba(15,118,110,.08);color:#0f766e;border-radius:14px;padding:3px 9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}#dcp .dcpPaid i{font-style:normal;color:#c2410c}'
++'#dcp .dcpWa{text-decoration:none;font-size:17px}#dcp .dcpL.dDl{opacity:.72}#dcp .dcpL.dFl{animation:dcpFl 2s ease-out}@keyframes dcpFl{0%{background:#fde68a}100%{background:transparent}}'
++'#dcp .rchAvW{position:relative;display:inline-block;border-radius:50%;cursor:zoom-in;vertical-align:middle}#dcp .rchAvW>img,#dcp .rchAvW>.rchAvT{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}#dcp .rchDot{position:absolute;right:-1px;bottom:0;border-radius:50%;border:2px solid var(--pg);box-sizing:border-box}'
++'#dcp .dcpAv.rchAvW{width:40px;height:40px}#dcp .dcpAv .rchAvT{font-size:16px}#dcp .dcpAv .rchDot{width:11px;height:11px;border-color:var(--pg)}'
++'#dcp .dcpLH{display:none}'
++'#dcp .dcpX{display:grid;grid-template-columns:70px 80px 1fr auto;gap:8px;padding:6px 10px 6px 46px;border-bottom:1px solid var(--rule);font-size:13px}#dcp .dcpX small{color:var(--dim)}'
++'#dcp .dcpMore{display:block;width:100%;border:0;background:transparent;color:#2563eb;padding:10px;font:inherit;font-weight:700;cursor:pointer}'
++'#dcp .dcpOldPg{padding:12px;text-align:center;background:var(--pg);border:1px solid var(--rule);border-top:0}#dcp .dcpOldPg button{border:0;background:#b45309;color:#fff;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}'
++'#dcp .dcpW{position:sticky;bottom:0;z-index:20;background:var(--pg);border:1px solid var(--rule);border-top:3px solid var(--mar);border-radius:0 0 12px 12px;box-shadow:0 -6px 16px rgba(0,0,0,.12);padding:6px 8px 8px}'
++'#dcp .dcpWF{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#dcp .dcpF{display:flex;align-items:center;gap:3px;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:2px 6px;flex:1 1 120px;min-width:0}'
++'#dcp .dcpF i{font-style:normal;font-size:12px;color:var(--dim)}#dcp .dcpF input,#dcp .dcpF select{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:4px 2px;width:100%;min-width:0;outline:none}#dcp .dcpF.est,#dcp .dcpF.adv{flex:0 1 96px}#dcp .dcpF.mob{flex:1 1 130px}'
++'#dcp .dcpAm{border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:2px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}'
++'#dcp .dcpW.xp .dcpF,#dcp .dcpW.xp .dcpAm{display:none}#dcp .dcpWH{flex:1 1 100%;font-size:12px;color:var(--dim);min-height:0}#dcp .dcpWH:empty{display:none}#dcp .dcpWH .wWarn{color:#c2410c;font-weight:700}'
++'#dcp .dcpWR{display:flex;gap:6px;align-items:center}#dcp .dcpWN{width:34px;text-align:center;font-weight:800;color:var(--dim);border-right:2px solid var(--mar);align-self:stretch;display:flex;align-items:center;justify-content:center}'
++'#dcp #dcpWin{flex:1;min-width:0;border:2px solid #d97706;border-radius:10px;padding:10px 11px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)}#dcp #dcpWin:focus{outline:none;box-shadow:0 0 0 3px rgba(217,119,6,.25)}'
++'#dcp .dcpW:not(.open) .dcpWF{display:none}#dcp .dcpWo{width:38px;height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);font-size:17px;cursor:pointer;padding:0}#dcp .dcpW.open .dcpWo{background:#fde68a;color:#7c2d12}'
++'@media(min-width:880px){#dcp .dcpW:not(.open) .dcpWF{display:flex}#dcp .dcpWo{display:none}}'
++'#dcp .dcpWp{width:44px;height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--card);font-size:18px;cursor:pointer;padding:0;overflow:hidden}#dcp .dcpWp img{width:100%;height:100%;object-fit:cover}'
++'#dcp .dcpWgo{border:0;background:#b45309;color:#fff;border-radius:10px;padding:0 14px;height:44px;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}'
++'#dcp label.dcpPrn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dim);margin:6px 0 0 42px;cursor:pointer;text-transform:none;letter-spacing:0;width:auto;font-weight:400}#dcp label.dcpPrn input{width:auto;margin:0}'
++'#dcp label.dcpF{text-transform:none;letter-spacing:0;margin:0;font-weight:400}'
++'.dcpSh{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}@media(min-width:700px){.dcpSh{align-items:center}}'
++'.dcpShC{background:#fff;color:#111;border-radius:16px 16px 0 0;width:100%;max-width:460px;padding:14px 16px 18px;max-height:86vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.3)}@media(min-width:700px){.dcpShC{border-radius:14px}}'
++'.dcpShC h3{margin:0 0 4px;font-size:17px}.dcpShS{color:#6b7280;font-size:13px;margin-bottom:10px}.dcpShC label{display:block;font-size:12.5px;color:#374151;margin:10px 0 3px;font-weight:700}.dcpShC input{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:9px;padding:10px;font:inherit;font-size:16px}'
++'.dcpShB{display:flex;gap:8px;margin-top:14px}.dcpShB button{flex:1;border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:11px;font:inherit;font-weight:800;cursor:pointer}.dcpShB button.go{background:#b45309;border-color:#b45309;color:#fff;flex:2}'
++'.dcpTg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.dcpTg button{border:1px solid #d1d5db;background:#fff;border-radius:11px;padding:10px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column}.dcpTg button.on{border-color:#2563eb;background:#eff6ff}.dcpTg small{color:#6b7280}'
++'.dcpCT{width:100%;border-collapse:collapse;font-size:14px}.dcpCT td{padding:6px 4px;border-bottom:1px solid #eee}.dcpCT td+td{text-align:right}.dcpCT tr.tot td{font-size:16px;border-top:2px solid #111}'
++'.dcpDiff{font-weight:800;margin-top:6px;min-height:18px}.dcpDiff.neg{color:#dc2626}.dcpDiff.pos{color:#2563eb}.dcpDiff.ok{color:#16a34a}'
++'@media(min-width:880px){#dcp .dcpLH{display:grid;font-size:11px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;padding-top:4px;padding-bottom:4px;background:var(--pg)}'
++'#dcp .dcpL{grid-template-columns:52px 62px 44px minmax(120px,1.15fr) minmax(110px,1fr) minmax(130px,1.4fr) 136px 74px 92px 178px;grid-template-areas:"n tm pic cu ph pr te es ad st";min-height:46px}'
++'#dcp .dAd .dcpE.eMo:not(.eEm):before{content:"₹";font-size:inherit;font-weight:700}#dcp .dcpL>.dTm{text-align:left}#dcp .dcpL>.dEs,#dcp .dcpL>.dAd{text-align:left}#dcp .dcpL>.dCu{flex-direction:column;gap:0}#dcp .dcpSec,#dcp .dcpNone{padding-left:58px}}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
