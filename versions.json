@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.94",
+  "date": "2026-12-10",
+  "notes": "💬 Repair Chat gets its own login: a green 💬 Repair Chat button on the login screen (next to Reception) — enter its PIN and only the WhatsApp-style chat opens; the owner sets the PIN in 🛡 ADMIN (no PIN = no entry). A 💬 CHAT button in the top bar for everyone with the chat, and the chat shows even where 'who sees what' was saved earlier",
+  "hi": "💬 रिपेयर चैट का अपना लॉगिन: लॉगिन स्क्रीन पर हरा 💬 Repair Chat बटन (रिसेप्शन के पास) — PIN डालते ही सिर्फ WhatsApp जैसी चैट खुलती है; PIN मालिक 🛡 ADMIN में बनाता है (PIN नहीं = कोई नहीं खोल सकता)। चैट वाले सबके लिए ऊपर 💬 CHAT बटन, और जहाँ पहले 'कौन क्या देखे' सेव था वहाँ भी चैट दिखती है"
+ },
+ {
   "v": "9.93",
   "date": "2026-12-10",
   "notes": "💬 REPAIR CHAT — a second way to run repairs, like WhatsApp: every phone is a chat (photo, model, status, latest event, unread count); open one to see its whole story and do the next step in one tap (take, start, part needed, done, ready, deliver, hand over), add photos, speak or type notes, use quick buttons and shortcuts, run tests; 📷 new phone in seconds with 'save & next phone'; smart views, /commands, select many → give to a technician or print stickers; technicians see only their own phones, never amounts or customer numbers",

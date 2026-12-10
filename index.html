@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.92';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.93';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.93</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.94</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.93';
+var APP_VER='9.94';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -16453,6 +16453,57 @@ renderTabs=(function(prev){return function(){var r=prev.apply(this,arguments);tr
 +'.rchTst{display:flex;flex-direction:column;gap:4px}.rchTR{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}.rchTR span{flex:1;font-size:14px}.rchTR button{width:36px;height:34px;border:1px solid #cfd8dc;background:#fff;border-radius:8px;margin-left:3px;cursor:pointer;font-size:15px}'
 +'.rchTR button.pass.on{background:#16a34a;color:#fff;border-color:#16a34a}.rchTR button.fail.on{background:#dc2626;color:#fff;border-color:#dc2626}.rchTR button.na.on,.rchTR button.nt.on{background:#64748b;color:#fff;border-color:#64748b}.rchTR button.pre.on{background:#f59e0b;color:#fff;border-color:#f59e0b}'
 +'.rchOpt{margin:8px 0}.rchOpt summary{cursor:pointer;color:#0a7a52;font-weight:700;padding:6px 0}.rchNewB{display:flex;flex-direction:column;gap:6px;margin-top:10px}.rchAskX{border:0!important;background:transparent!important}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.94 — 💬 REPAIR CHAT GETS ITS OWN LOGIN
+   • a green "💬 Repair Chat" button on the login screen, next to Reception and the technicians: enter its
+     PIN and the WhatsApp-style chat opens — nothing else (the owner sets the PIN in 🛡 ADMIN; no PIN = no entry)
+   • a 💬 CHAT button in the top bar for everyone who has the chat
+   • the chat tab now shows even where "who sees what" was saved before the chat existed
+   ====================================================================================== */
+ROLE_IC.rchat='💬';try{ROLE_NM.rchat=['Repair Chat','रिपेयर चैट'];}catch(e){}ACC_ROLES.push(['rchat','💬 Repair Chat','रिपेयर चैट']);DEF_STAFF.RCH1='Repair Chat';
+tabListDef=(function(prev){return function(r){r=r||role();if(r==='rchat')return ['RCHAT'];return prev.apply(this,arguments);};})(tabListDef);
+/* the login is added to every company once, right after Reception */
+function rchEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaReady))return false;
+  if(DB.staff.some(function(x){return x&&(x.id==='RCH1'||x.role==='rchat');})||(DB.staffDel&&DB.staffDel.RCH1))return true;
+  var i=-1;for(var k=0;k<DB.staff.length;k++){if(DB.staff[k]&&(DB.staff[k].id==='REC1'||DB.staff[k].role==='reception')){i=k;break;}}
+  DB.staff.splice(i>=0?i+1:0,0,{id:'RCH1',name:'Repair Chat',role:'rchat',pin:'',active:1,up:now()});metaSave();try{vaultSave(1);}catch(e){}
+  try{if(!USER)renderLogin();}catch(e){}return true;}catch(e){return false;}}
+(function rchTick(k){if(rchEnsureStaff())return;if(k<60)setTimeout(function(){rchTick(k+1);},3000);})(0);
+/* the login button: green, says what it opens */
+renderLogin=(function(prev){return function(){var r=prev.apply(this,arguments);try{var g=document.getElementById('staffGrid');if(!g)return r;var L=(DB.staff||[]).filter(function(s){return s.active;}),B=g.children,hi=LANG==='hi';
+  for(var i=0;i<L.length&&i<B.length;i++){if(L[i].role!=='rchat')continue;B[i].classList.add('rchLogin');B[i].innerHTML='<b>💬 '+esc(L[i].name)+'</b><span>'+(hi?'WhatsApp जैसा':'WHATSAPP STYLE')+(L[i].pin?' · 🔒':'')+'</span>';}}catch(e){}return r;};})(renderLogin);
+/* no PIN set yet = no entry (the owner sets it) */
+doLogin=(function(prev){return function(){try{var s=selStaff&&(DB.staff||[]).filter(function(x){return x&&x.id===selStaff;})[0];
+  if(s&&s.role==='rchat'&&!s.pin){toast('🔒 '+(LANG==='hi'?'रिपेयर चैट का PIN अभी नहीं बना — मालिक 🛡 ADMIN में बनाए':'Repair Chat has no PIN yet — the owner sets it in 🛡 ADMIN'));return;}}catch(e){}
+  var r=prev.apply(this,arguments);try{if(USER&&role()==='rchat'){curTab='RCHAT';RCX.scr='list';_renderedTab='';render(1);}}catch(e){}return r;};})(doLogin);
+/* "who sees what" saved before the chat existed: the chat still shows; after the next save the owner's ticks decide */
+tabListFor=(function(prev){return function(r,id){var L=prev.apply(this,arguments);try{var A=(DB.settings&&DB.settings.access)||{};if(A.rch||r==='owner')return L;
+  var d=tabListDef(r),at=d.indexOf('RCHAT');if(at>=0&&L.indexOf('RCHAT')<0){L=L.slice();var i=at>0?L.indexOf(d[at-1]):-1;L.splice(i>=0?i+1:Math.min(1,L.length),0,'RCHAT');}}catch(e){}return L;};})(tabListFor);
+accSave=(function(prev){return function(){var r=prev.apply(this,arguments);try{DB.settings.access=Object.assign({},DB.settings.access||{},{rch:1});metaSave();}catch(e){}return r;};})(accSave);
+/* 💬 CHAT in the top bar */
+renderTabs=(function(prev){return function(){var r=prev.apply(this,arguments);try{var t=document.getElementById('tabs');if(!t||!USER)return r;var has=tabList().indexOf('RCHAT')>=0&&role()!=='rchat',b=t.querySelector('.rchTabBtn');
+  if(!has){if(b)b.remove();return r;}if(!b){b=document.createElement('button');b.className='rchTabBtn';b.onclick=function(){curTab='RCHAT';_renderedTab='';render(1);try{window.scrollTo(0,0);document.body.scrollTop=0;}catch(e){}};
+    var g=t.querySelector('.camBtn')||t.querySelector('.cmdBtn')||t.querySelector('.qsBtn');if(g&&g.nextSibling)t.insertBefore(b,g.nextSibling);else t.insertBefore(b,t.firstChild);}
+  b.innerHTML='💬 '+(LANG==='hi'?'चैट':'CHAT');b.classList.toggle('on',curTab==='RCHAT');}catch(e){}return r;};})(renderTabs);
+/* 🛡 ADMIN: the Repair Chat login's PIN */
+function rchPinSave(){var v=((document.getElementById('rchPin')||{}).value||'').trim(),hi=LANG==='hi',s=(DB.staff||[]).filter(function(x){return x&&x.role==='rchat';})[0];
+  if(!s){rchEnsureStaff();s=(DB.staff||[]).filter(function(x){return x&&x.role==='rchat';})[0];}if(!s)return;
+  if(!/^\d{4,8}$/.test(v)){toast('⚠ '+(hi?'PIN 4 से 8 अंक का':'PIN: 4 to 8 digits'));return;}
+  s.pin=v;s.active=1;s.up=now();metaSave();try{vaultSave(1);}catch(e){}DB.audit.push({ts:now(),by:me().name,jid:'—',a:'💬 REPAIR CHAT LOGIN PIN SET',f:'',t:''});
+  var i=document.getElementById('rchPin');if(i)i.value='';toast('🔒 '+(hi?'रिपेयर चैट का PIN सेव':'Repair Chat PIN saved'));render(1);}
+function rchAdminHtml(){var hi=LANG==='hi',s=(DB.staff||[]).filter(function(x){return x&&x.role==='rchat';})[0];
+  return '<div class="panel adP rchAd"><h2>💬 '+(hi?'रिपेयर चैट लॉगिन':'REPAIR CHAT LOGIN')+'</h2>'
+    +'<div class="pdim">'+(hi?'लॉगिन स्क्रीन पर हरा "💬 Repair Chat" बटन — PIN डालते ही सिर्फ WhatsApp जैसी चैट खुलती है (सब फोन देख सकते, नया फोन ले सकते, टेक्नीशियन को दे सकते)।':'The green "💬 Repair Chat" button on the login screen — with its PIN only the WhatsApp-style chat opens (all phones, take in new ones, give to technicians).')+'</div>'
+    +'<div class="rchPinSt">'+(s&&s.pin?'🔒 '+(hi?'PIN बना हुआ है':'PIN is set'):'⚠ '+(hi?'PIN नहीं बना — तब तक कोई नहीं खोल सकता':'No PIN yet — nobody can open it until you set one'))+'</div>'
+    +'<div class="rchPinRow"><input id="rchPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="'+(hi?'नया PIN (4–8 अंक)':'New PIN (4–8 digits)')+'"><button class="bigBtn bAccept" onclick="rchPinSave()">✔ '+(hi?'सेव':'SAVE')+'</button></div>'
+    +'<button class="bigBtn bGhost" style="margin-top:6px" onclick="curTab=\'RCHAT\';_renderedTab=\'\';render(1)">💬 '+(hi?'चैट खोलें':'OPEN THE CHAT')+'</button></div>';}
+vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(role()==='owner'){var w=v.querySelector('.adW');if(w&&!w.querySelector('.rchAd')){var d=document.createElement('div');d.innerHTML=rchAdminHtml();var f=w.firstElementChild;w.insertBefore(d.firstElementChild,f?f.nextSibling:null);}}}catch(e){}return r;};})(vAdmin);
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.staffBtn.rchLogin{background:linear-gradient(135deg,#25d366,#128c7e);border-color:#128c7e;color:#fff}.staffBtn.rchLogin span{color:#e9fff3!important;opacity:.95}.staffBtn.rchLogin.sel{outline:3px solid #075e54;outline-offset:2px}'
++'.rchTabBtn{flex:0 0 auto;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;margin-right:6px;cursor:pointer;white-space:nowrap}.rchTabBtn.on{box-shadow:0 0 0 2px #075e54 inset}'
++'.rchPinSt{margin:8px 0;font-weight:700}.rchPinRow{display:flex;gap:8px;align-items:center}.rchPinRow input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line2,#ccd);border-radius:10px;font:inherit;font-size:16px;background:var(--panel2,#fff);color:inherit}.rchPinRow .bigBtn{width:auto;margin:0}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
