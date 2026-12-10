@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.95",
+  "date": "2026-12-10",
+  "notes": "Repair Chat: every phone's first photo is now its chat picture (tap it for the big photo) · cleaner, faster chat list with counts on each view",
+  "hi": "रिपेयर चैट: हर फोन की पहली फोटो अब उसकी चैट फोटो है (टैप करें — बड़ी फोटो) · साफ़ और तेज़ चैट लिस्ट, हर व्यू पर गिनती"
+ },
+ {
   "v": "9.94",
   "date": "2026-12-10",
   "notes": "💬 Repair Chat gets its own login: a green 💬 Repair Chat button on the login screen (next to Reception) — enter its PIN and only the WhatsApp-style chat opens; the owner sets the PIN in 🛡 ADMIN (no PIN = no entry). A 💬 CHAT button in the top bar for everyone with the chat, and the chat shows even where 'who sees what' was saved earlier",

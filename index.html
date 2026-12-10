@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='9.93';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='9.94';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.94</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.95</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.94';
+var APP_VER='9.95';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -16504,6 +16504,102 @@ vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{i
 +'.staffBtn.rchLogin{background:linear-gradient(135deg,#25d366,#128c7e);border-color:#128c7e;color:#fff}.staffBtn.rchLogin span{color:#e9fff3!important;opacity:.95}.staffBtn.rchLogin.sel{outline:3px solid #075e54;outline-offset:2px}'
 +'.rchTabBtn{flex:0 0 auto;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:800;letter-spacing:.06em;margin-right:6px;cursor:pointer;white-space:nowrap}.rchTabBtn.on{box-shadow:0 0 0 2px #075e54 inset}'
 +'.rchPinSt{margin:8px 0;font-weight:700}.rchPinRow{display:flex;gap:8px;align-items:center}.rchPinRow input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line2,#ccd);border-radius:10px;font:inherit;font-size:16px;background:var(--panel2,#fff);color:inherit}.rchPinRow .bigBtn{width:auto;margin:0}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.95 — 💬 EVERY PHONE'S OWN PHOTO AS ITS CHAT PICTURE · A CLEANER, FASTER CHAT LIST
+   • the first photo taken of a phone (when it came in) is its round picture in the chat — like a contact photo
+   • a tiny copy (about 4 KB) is kept inside the job itself, so every phone shows it at once with no extra
+     cloud reads; it is made from the photo when it is taken (no extra save), and for older phones from a photo
+     that is already on this phone
+   • tap the picture → the big photo, with the model and number
+   • cleaner rows: model + time · number, customer, technician · status tag and the latest line · counts on the views
+   ====================================================================================== */
+var RCHTH={c:new Map(),r:{}};
+function rchThumbMake(d){return new Promise(function(res){try{if(!phIsData(d))return res('');var im=new Image();
+  im.onload=function(){try{var S=112,c=document.createElement('canvas');c.width=S;c.height=S;var g=c.getContext('2d'),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.min(w,h);
+    g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,S,S);res(c.toDataURL('image/jpeg',0.62));}catch(e){res('');}};
+  im.onerror=function(){res('');};im.src=d;setTimeout(function(){res('');},4000);}catch(e){res('');}});}
+function rchThumbKeep(d,t){if(!t||!d)return;RCHTH.c.set(d,t);if(RCHTH.c.size>40){var k=RCHTH.c.keys().next().value;RCHTH.c.delete(k);}}
+/* the first photo of a phone: intake front, intake back, then the photos in the order they were taken */
+function rchFirstRef(j){if(!j)return '';if(j.pF)return j.pF;if(j.pB)return j.pB;var P=(j.photos||[]).filter(function(p){return p&&p.d;});if(!P.length)return '';
+  P=P.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);});return P[0].d;}
+/* when a photo is taken, its tiny copy is made right away (a moment before the photo is handed on) */
+function rchWrapCb(cb){return function(d){var self=this,a=arguments,done=0,go=function(){if(done)return;done=1;cb.apply(self,a);};if(!phIsData(d)||RCHTH.c.has(d)){go();return;}
+  rchThumbMake(d).then(function(t){rchThumbKeep(d,t);go();});setTimeout(go,700);};}
+function rchWrapSnap(prev){return function(cb,o){var A=[].slice.call(arguments);if(typeof cb==='function')A[0]=rchWrapCb(cb);return prev.apply(this,A);};}
+snapPhoto=rchWrapSnap(snapPhoto);
+phCompress=(function(prev){return function(f,cb){var A=[].slice.call(arguments);if(typeof cb==='function')A[1]=rchWrapCb(cb);return prev.apply(this,A);};})(phCompress);
+phSave=(function(prev){return function(d,by){var r=prev.apply(this,arguments);try{var t=RCHTH.c.get(d);if(t&&r)RCHTH.r[r]=t;}catch(e){}return r;};})(phSave);
+/* any save of a phone that has no picture yet takes the tiny copy along — no extra save */
+save=(function(prev){return function(ids){try{(ids||[]).forEach(function(id){var j=DB.jobs&&DB.jobs[id];if(!j||j.th)return;var r=rchFirstRef(j);if(!r)return;
+  var t=RCHTH.r[r]||(phIsData(r)?RCHTH.c.get(r):'');if(t){j.th=t;j.thr=r;}});}catch(e){}return prev.apply(this,arguments);};})(save);
+/* older phones: when this phone already has the photo, make the picture (a few at a time, never pulled from the cloud for this) */
+function rchThDay(){var o=null;try{o=JSON.parse(localStorage.getItem('SSM_WOS_RCHTH')||'null');}catch(e){}var q=quotaDay();if(!o||o.day!==q)o={day:q,n:0};return o;}
+function rchThDaySet(o){try{localStorage.setItem('SSM_WOS_RCHTH',JSON.stringify(o));}catch(e){}}
+var RCHTB={busy:0};
+function rchThumbTick(force){if(RCHTB.busy||!USER)return Promise.resolve(0);try{var r0=role();if(!force&&['owner','reception','manager','rchat'].indexOf(r0)<0)return Promise.resolve(0);if(meterGet().x)return Promise.resolve(0);}catch(e){}
+  var day=rchThDay();if(day.n>=150)return Promise.resolve(0);
+  var L=jobsArr().filter(function(j){return j&&j.c&&!j.th&&(j.st!=='DELIVERED'||(j.tm&&j.tm.delivered>now()-2*864e5))&&(+j.up||0)<now()-120000;}),todo=[];
+  for(var i=0;i<L.length&&todo.length<8;i++){var r=rchFirstRef(L[i]);var data=r&&(phIsData(r)?r:phLocal(r));if(data)todo.push([L[i],r,data]);}
+  if(!todo.length)return Promise.resolve(0);RCHTB.busy=1;
+  return todo.reduce(function(p,x){return p.then(function(){return rchThumbMake(x[2]).then(function(t){if(t&&!x[0].th){x[0].th=t;x[0].thr=x[1];x[0]._thNew=1;}});});},Promise.resolve())
+    .then(function(){RCHTB.busy=0;var ids=todo.filter(function(x){return x[0]._thNew;}).map(function(x){delete x[0]._thNew;return x[0].id;});
+      if(ids.length){save(ids);var o=rchThDay();o.n+=ids.length;rchThDaySet(o);}return ids.length;},function(){RCHTB.busy=0;return 0;});}
+setTimeout(function(){rchThumbTick();},15000);setInterval(function(){rchThumbTick();},45000);
+/* the round picture: the phone's own photo first */
+var RCHSTC={NEW:'#d97706',ASSIGNED:'#2563eb',REPAIR:'#2563eb',PARTS:'#7c3aed',DONE:'#ea580c',READY:'#16a34a',DELIVERED:'#94a3b8'};
+rchAv=function(j,cls){var c=j.c||{},src=j.th||'';if(!src){try{var r=jobPic(j);src=r?thumbSrc(r,j):'';}catch(e){}}var dot='<i class="rchDot" style="background:'+(RCHSTC[j.st]||'#94a3b8')+'"></i>';
+  var inner;if(src)inner='<img src="'+src+'" alt="">';else{var b=(c.brand||c.model||'?').trim(),h=0;for(var i=0;i<b.length;i++)h=(h*31+b.charCodeAt(i))%360;inner='<span class="rchAvT" style="background:hsl('+h+',45%,46%)">'+esc((b.charAt(0)||'?').toUpperCase())+'</span>';}
+  return '<span class="'+(cls||'rchAv')+' rchAvW" onclick="event.stopPropagation();rchPic(\''+j.id+'\')">'+inner+dot+'</span>';};
+/* tap the picture → the big photo */
+function rchPic(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;if(RCX.selOn){var row=document.querySelector('#rch .rchRow[data-id="'+id+'"]');if(row)rchRowTap(row);return;}
+  var r=rchFirstRef(j),big='';try{big=r?imgSrc(r):'';}catch(e){}var src=big&&big!==PH_BLANK?big:(j.th||'');var o=document.getElementById('rchPicO');if(o)o.remove();o=document.createElement('div');o.id='rchPicO';o.className='rchPicO';
+  o.innerHTML='<div class="rchPicC" onclick="event.stopPropagation()"><div class="rchPicH"><b>'+esc(rchTitle(j))+'</b><small>'+esc(j.id)+' · '+esc(stName(j.st))+(j.tech?' · '+esc(techName(j.tech)):'')+'</small></div>'
+    +(src?'<img id="rchPicI" src="'+src+'" alt="">':'<div class="rchPicN">📷 '+(hi?'फोटो नहीं':'no photo yet')+'</div>')
+    +'<div class="rchPicB"><button onclick="document.getElementById(\'rchPicO\').remove();rchOpen(\''+id+'\')">💬 '+(hi?'चैट':'Chat')+'</button>'
+    +'<button onclick="document.getElementById(\'rchPicO\').remove();openJob(\''+id+'\')">🗂 '+(hi?'पूरा जॉब':'Full job')+'</button>'
+    +'<button onclick="document.getElementById(\'rchPicO\').remove();rchPhoto(\''+id+'\')">📷 '+(hi?'नई फोटो':'New photo')+'</button></div></div>';
+  o.onclick=function(){o.remove();};document.body.appendChild(o);
+  if(r&&big===PH_BLANK){var t0=0,iv=setInterval(function(){t0++;var s='';try{s=imgSrc(r);}catch(e){}var im=document.getElementById('rchPicI');if(!im||t0>40){clearInterval(iv);return;}if(s&&s!==PH_BLANK){im.src=s;clearInterval(iv);}},250);}}
+/* cleaner rows */
+rchRows=function(){var hi=LANG==='hi',L=rchList(),T=rchTech();if(!L.length)return '<div class="rchEmpty">'+(RCX.q?(hi?'कुछ नहीं मिला':'Nothing found'):(hi?'यहाँ अभी कोई फोन नहीं':'No phones here right now'))+'</div>';
+  return L.slice(0,RCX.lim).map(function(j){var e=rchLast(j),u=rchUnread(j),sel=!!RCX.sel[j.id],meta=[j.id],cu=rchCust(j);if(cu)meta.push('👤 '+cu);if(j.tech&&!T)meta.push('🔧 '+techName(j.tech));if(j.tray)meta.push('🗄 '+j.tray);
+    return '<div class="rchRow'+(sel?' sel':'')+'" data-id="'+esc(j.id)+'" onclick="rchRowTap(this)">'+(RCX.selOn?'<span class="rchCk">'+(sel?'✔':'')+'</span>':'')+rchAv(j)
+      +'<div class="rchMid"><div class="rchL1"><b>'+esc(rchTitle(j))+'</b>'+(j.urg&&j.urg.on&&j.st!=='DELIVERED'?'<span class="rchUrg">🚨</span>':'')+'<span class="rchTm'+(u?' u':'')+'">'+rchWhen(e.ts)+'</span></div>'
+      +'<div class="rchL0">'+esc(meta.join(' · '))+'</div>'
+      +'<div class="rchL2"><span class="rchPill" style="--pc:'+(RCHSTC[j.st]||'#94a3b8')+'">'+esc(stName(j.st))+'</span><span class="rchLast">'+rchLastTxt(j,e)+'</span>'+(u?'<i class="rchBadge">'+u+'</i>':'')+'</div></div></div>';}).join('')
+    +(L.length>RCX.lim?'<button class="rchMore" onclick="RCX.lim+=120;rchRefresh()">▾ '+(hi?'और दिखाएँ':'Show more')+' ('+RCX.lim+' / '+L.length+')</button>':'');};
+/* counts on the views (only for what this person can see) */
+var RCHVC={k:'',m:{}};
+function rchViewCounts(){var all=jobsArr().filter(rchCanSee),mu=0;all.forEach(function(j){var u=+j.up||0;if(u>mu)mu=u;});var k=all.length+'|'+(typeof DV!=='undefined'?DV:0)+'|'+(USER||'')+'|'+mu;if(RCHVC.k===k)return RCHVC.m;var m={};
+  rchViews().forEach(function(v){m[v[0]]=all.filter(function(j){return rchIn(j,v[0]);}).length;});RCHVC={k:k,m:m};return m;}
+rchListHtml=(function(prev){return function(){var h=prev.apply(this,arguments);try{var M=rchViewCounts();h=h.replace(/(<button class="(?:on)?" onclick="RCX\.f='([^']+)';RCX\.q='';RCX\.lim=120;rchGo\(\)">)([^<]*)(<\/button>)/g,function(all,a,f,t,z){var n=M[f];return a+t+(n!=null&&f!=='all'?' <i class="rchVc">'+n+'</i>':'')+z;});}catch(e){}return h;};})(rchListHtml);
+/* a background refresh only touches the screen when something really changed (no flicker, no photo reloads) */
+rchRefresh=function(){var b=document.getElementById('rchBody');if(!b){var v=document.getElementById('view');if(v&&!document.getElementById('rch'))vRChat(v);return;}
+  if(RCX.scr==='thread'){var j=DB.jobs[RCX.id];if(!j)return;var atEnd=rchAtEnd(),m=rchMsgs(j);if(b._h!==m){b.innerHTML=m;b._h=m;if(atEnd)rchEnd();}
+    var hd=document.getElementById('rchHd'),h=rchHead(j);if(hd&&hd._h!==h){hd.outerHTML=h;var n1=document.getElementById('rchHd');if(n1)n1._h=h;}
+    var ac=document.getElementById('rchActs'),x=rchActs(j);if(ac&&ac._h!==x){ac.outerHTML=x;var n2=document.getElementById('rchActs');if(n2)n2._h=x;}rchSeen(j.id);}
+  else{var r=rchRows();if(b._h!==r){b.innerHTML=r;b._h=r;}var cn=document.getElementById('rchCnt'),ct=rchCount();if(cn&&cn.textContent!==ct)cn.textContent=ct;}};
+var RCHL={};['rchRows','rchMsgs','rchHead','rchActs'].forEach(function(n){var f=window[n];window[n]=function(){var r=f.apply(this,arguments);RCHL[n]=r;return r;};});
+vRChat=(function(prev){return function(v){RCHL={};var r=prev.apply(this,arguments);
+  try{var b=document.getElementById('rchBody'),t=RCX.scr==='thread';if(b){var x=t?RCHL.rchMsgs:RCHL.rchRows;if(x!=null)b._h=x;}if(t){var hd=document.getElementById('rchHd'),ac=document.getElementById('rchActs');if(hd&&RCHL.rchHead!=null)hd._h=RCHL.rchHead;if(ac&&RCHL.rchActs!=null)ac._h=RCHL.rchActs;}}catch(e){}
+  try{rchThumbTick();}catch(e){}return r;};})(vRChat);
+/* inside the Repair Chat (list too) the app-wide floating buttons step aside — the chat has its own NEW button */
+render=(function(prev){return function(){var r=prev.apply(this,arguments);try{document.documentElement.classList.toggle('rchOn',curTab==='RCHAT');}catch(e){}return r;};})(render);
+(function(){try{var s=document.createElement('style');s.textContent=''
++'html.rchOn #cmdFab,html.rchOn #chatBall,html.rchOn #fabEdge,html.rchOn #fabMenu{visibility:hidden!important;pointer-events:none!important}'
++'#rch .rchAvW{position:relative;display:inline-block;flex:0 0 auto;cursor:zoom-in;border-radius:50%}#rch .rchAvW>img,#rch .rchAvW>.rchAvT{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center}'
++'#rch .rchAv.rchAvW{width:52px;height:52px;background:transparent}#rch .rchAv.sm.rchAvW{width:40px;height:40px}#rch .rchAvT{color:#fff;font-weight:800;font-size:20px}'
++'#rch .rchAv.sm .rchAvT{font-size:16px}#rch .rchDot{position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;border:2px solid var(--rchRow);box-sizing:border-box}#rch .rchAv.sm .rchDot{width:11px;height:11px;border-color:var(--rchG)}'
++'#rch .rchRow{padding:9px 14px;gap:13px}#rch .rchL1{display:flex;align-items:baseline;gap:6px}#rch .rchL1 b{font-size:16.5px;font-weight:700}#rch .rchUrg{font-size:13px}'
++'#rch .rchL0{font-size:12px;color:var(--rchDim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}'
++'#rch .rchL2{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:14px;color:var(--rchDim);min-width:0}#rch .rchLast{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'#rch .rchPill{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent);border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);border-radius:10px;padding:1px 7px;white-space:nowrap}'
++'#rch .rchVc{font-style:normal;font-size:11px;font-weight:800;background:rgba(0,0,0,.08);border-radius:9px;padding:0 6px;margin-left:3px}#rch .rchChips button.on .rchVc{background:#0a5c36;color:#fff}body:not(.light) #rch .rchVc{background:rgba(255,255,255,.12)}'
++'.rchPicO{position:fixed;inset:0;z-index:99991;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rchPicC{background:#fff;color:#111;border-radius:14px;overflow:hidden;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(0,0,0,.4)}'
++'.rchPicH{padding:10px 14px;background:#008069;color:#fff;display:flex;flex-direction:column}.rchPicH small{opacity:.85}.rchPicC img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#111}.rchPicN{padding:60px 0;text-align:center;font-size:20px;color:#667781;background:#f0f2f5}'
++'.rchPicB{display:flex;border-top:1px solid #e9edef}.rchPicB button{flex:1;border:0;background:#fff;padding:12px 6px;font:inherit;font-size:14px;color:#008069;font-weight:700;cursor:pointer}.rchPicB button+button{border-left:1px solid #e9edef}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
