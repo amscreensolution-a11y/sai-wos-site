@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.96</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.97</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.96';
+var APP_VER='9.97';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -1425,11 +1425,11 @@ function fixDefaults(){try{Object.keys(DB.sale||{}).forEach(function(k){saleFix(
     var sm={id:'STK1',name:'Stock Updater',role:'stockman',pin:'',active:1};
     if(oi>=0)DB.staff.splice(oi,0,sm);else DB.staff.push(sm);metaSave();}}catch(e){}
   /* the Quick Billing login (fixed id, so two phones adding it at once still make one; stays removed if the owner removes it) */
-  try{if(DB.staff&&!DB.staff.some(function(x){return x.role==='billing'||x.id==='QB1';})&&!(DB.staffDel&&DB.staffDel.QB1)){
+  try{if(DB.staff&&!DB.staff.some(function(x){return x.role==='billing'||x.id==='QB1';})){
     var oq=-1;for(var qi=0;qi<DB.staff.length;qi++){if(DB.staff[qi].role==='owner'){oq=qi;break;}}
     var qb={id:'QB1',name:'Quick Billing',role:'billing',pin:'',active:1,up:now()};
     if(oq>=0)DB.staff.splice(oq,0,qb);else DB.staff.push(qb);metaSave();}}catch(e){}
-  try{if(DB.staff&&!DB.staff.some(function(x){return x.role==='manager'||x.id==='MM1';})&&!(DB.staffDel&&DB.staffDel.MM1)){
+  try{if(DB.staff&&!DB.staff.some(function(x){return x.role==='manager'||x.id==='MM1';})){
     var om=-1;for(var mi=0;mi<DB.staff.length;mi++){if(DB.staff[mi].role==='owner'){om=mi;break;}}
     var mm={id:'MM1',name:'Mobile Manager',role:'manager',pin:'',active:1,up:now()};
     if(om>=0)DB.staff.splice(om,0,mm);else DB.staff.push(mm);metaSave();}}catch(e){}
@@ -1441,7 +1441,7 @@ function load(){try{var r=localStorage.getItem(LSK);DB=r?JSON.parse(r):defDB();}
   if(!DB.staff)DB.staff=defStaff(); if(!DB.audit)DB.audit=[]; if(!DB.jobs)DB.jobs={};
   if(!DB.settings)DB.settings=defDB().settings; if(!DB.prints)DB.prints=[]; if(!DB.custs)DB.custs={}; if(!DB.items)DB.items={}; if(!DB.stock)DB.stock={}; if(!DB.subs)DB.subs={}; if(!DB.reg)DB.reg={}; if(!DB.prod)DB.prod={}; if(!DB.sale)DB.sale={}; if(!DB.ph)DB.ph={}; if(!DB.exp)DB.exp=[]; if(!DB.att)DB.att=[]; if(!DB.tasks)DB.tasks=[]; if(!DB.clm)DB.clm=[]; if(!DB.sal)DB.sal=[]; if(!DB.party)DB.party={}; if(!DB.pay)DB.pay={}; if(!DB.msg)DB.msg={};
   Object.keys(DB.jobs).forEach(function(k){migrate(DB.jobs[k]);});fixDefaults();}
-function persist(ids){try{fbPushLog();}catch(e){}
+function persist(ids){if(!window.WOS_READY)return;try{fbPushLog();}catch(e){}
   if(IDB_OK){idbPut(ids);idbMeta();}
   else{try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){toast('⚠ Storage full — export backup');}}
   try{localStorage.setItem('SSM_WOS_PING',''+now());}catch(e){}}
@@ -5048,7 +5048,7 @@ function vStaff(v){v.innerHTML=((role()==='owner')?salPanel()+clmPanel():'')+'<d
   +'<input value="'+esc(st.name)+'" oninput="stEdit('+i+',&quot;name&quot;,this)" onchange="stEdit('+i+',&quot;name&quot;,this,1)"></div>'
   +'<div><label>'+T('Login PIN (password)')+'</label>'
   +'<input value="'+esc(st.pin)+'" inputmode="numeric" placeholder="'+T('no PIN')+'" oninput="stEdit('+i+',&quot;pin&quot;,this)" onchange="stEdit('+i+',&quot;pin&quot;,this,1)"></div></div>'
-  +'<button class="tab" style="margin-top:8px" onclick="DB.staff['+i+'].active=DB.staff['+i+'].active?0:1;metaSave();render()">'
+  +'<button class="tab" style="margin-top:8px" onclick="wosStToggle('+i+')">'
   +(st.active?T('Deactivate'):T('Activate'))+'</button></div>';}).join('')
   +'<button class="bigBtn bGhost" onclick="staffAdd()">＋ '+T('ADD TECHNICIAN')+'</button>'
   +'<div class="hint">🔒 '+(LANG==='hi'?'हर स्टाफ के लिए PIN सेट करें — बिना PIN कोई भी उस नाम से लॉगिन कर सकता है। स्टाफ रिकॉर्ड डिलीट नहीं कर सकता — सिर्फ बंद (Deactivate) करें।':'Set a PIN for every staff member — without a PIN anyone can log in under that name. Staff can never delete records — deactivate instead.')+'</div></div>';}
@@ -5068,7 +5068,7 @@ function mbSnap(){var b={s:{},k:{}};(DB.staff||[]).forEach(function(x){if(x&&x.i
 function stJ(x){var c={};Object.keys(x||{}).sort().forEach(function(k){if(k!=='up')c[k]=x[k];});return JSON.stringify(c);}
 function metaStamp(){var b=mbLoad();if(!b)return 0;var t=now(),n=0;
   (DB.staff||[]).forEach(function(x){if(x&&x.id&&b.s[x.id]!==stJ(x)){x.up=t;n++;}});
-  DB.staffDel=DB.staffDel||{};Object.keys(b.s).forEach(function(id){if(!(DB.staff||[]).some(function(x){return x&&x.id===id;})){DB.staffDel[id]=t;n++;}});
+  DB.staffDel=DB.staffDel||{};
   var S=DB.settings||{},T=S._t=S._t||{};
   Object.keys(S).forEach(function(k){if(k==='_t')return;var j=JSON.stringify(S[k]);if(b.k[k]!==j){T[k]=t;n++;}});
   Object.keys(b.k).forEach(function(k){if(!(k in S)){T[k]=t;n++;}});
@@ -5081,7 +5081,6 @@ function metaMergeIn(d){var ahead=false,cS=d.staff||[],lS=DB.staff||[],cm={},lm=
     if(c&&l){if((+l.up||0)>(+c.up||0)){w=l;ahead=true;}else w=c;}
     else if(c)w=c;
     else{w=l;if((+l.up||0)>0)ahead=true;else w=null;}           /* only-here, never edited here (a default) → not the shop's */
-    if(w&&del[id]&&del[id]>=(+w.up||0))w=null;
     if(w)out.push(w);});
   if(out.length)DB.staff=out;DB.staffDel=del;
   var cs=d.settings||{},ls=DB.settings||{},cT=cs._t||{},lT=ls._t||{},S={},T={};
@@ -5091,7 +5090,7 @@ function metaMergeIn(d){var ahead=false,cS=d.staff||[],lS=DB.staff||[],cm={},lm=
     else{if(ct)T[k]=ct;if(k in cs)S[k]=cs[k];else if(!ct&&(k in ls))S[k]=ls[k];}});
   S._t=T;DB.settings=S;
   mbSnap();return ahead;}
-function metaSave(){try{metaStamp();}catch(e){}DB.metaUp=now();persist([]);bc&&bc.postMessage({t:'sync',ids:[]});fbPushMeta();}
+function metaSave(){if(!window.WOS_READY)return;try{metaStamp();}catch(e){}DB.metaUp=now();persist([]);bc&&bc.postMessage({t:'sync',ids:[]});fbPushMeta();}
 
 /* ================= REPORTS ================= */
 function csvDL(name,rows){var csv=rows.map(function(r){return r.map(function(c){c=(c==null?'':''+c);
@@ -8511,12 +8510,12 @@ function afterLoad(){setTimeout(function(){window.__saiBooted=1;},0);try{if(loca
 function boot(){DB=defDB();
   try{if(!localStorage.getItem(FBK))localStorage.setItem(FBK,JSON.stringify({enabled:1,config:JSON.stringify(DEFAULT_FB),cid:DEFAULT_CID,cname:'SHRI SAI MOBILE'}));}catch(e){}
   try{cloudMigrate();}catch(e){}
-  idbOpen(function(){ idbLoad(function(){
+  idbOpen(function(){ idbLoad(function(){window.WOS_READY=1;
     try{var r=localStorage.getItem(LSK);
       if(r){var old=JSON.parse(r); // one-time migration from old build — old data kept, never deleted
         Object.keys(old.jobs||{}).forEach(function(k){var oj=migrate(old.jobs[k]),l=DB.jobs[k];
           if(!l||(oj.up||0)>(l.up||0))DB.jobs[k]=oj;});
-        if(!DB.metaUp){if(old.staff)DB.staff=old.staff;if(old.settings)DB.settings=Object.assign(defDB().settings,old.settings);}
+        if(!DB.metaUp&&!IDB_OK){if(old.staff)DB.staff=old.staff;if(old.settings)DB.settings=Object.assign(defDB().settings,old.settings);}
         if(old.prints&&!(DB.prints||[]).length)DB.prints=old.prints;
         if(old.custs&&!Object.keys(DB.custs||{}).length)DB.custs=old.custs;
         (old.audit||[]).forEach(function(e){if(!DB.audit.some(function(x){return x.ts===e.ts&&x.jid===e.jid&&x.a===e.a;}))DB.audit.push(e);});
@@ -11531,7 +11530,7 @@ function vaultMerge(){var V=(VAULT&&VAULT.staff)||[],by={},out=[];V.forEach(func
     var pin=s.pin||((+v.pinUp||0)>pinOff?v.pin:'')||'';
     out.push({id:s.id,name:name,role:s.role||v.role||'',pin:pin,pinUp:s.pin?(+s.pinUp||+v.pinUp||now()):(+v.pinUp||0),pinOff:pinOff,active:s.active!==false&&s.active!==0?1:0});delete by[s.id];});
   Object.keys(by).forEach(function(k){out.push(by[k]);});return out;}
-function vaultSave(force){try{if(!FB.db||FB.gate||!FB.metaReady)return;var L=vaultMerge(),useful=L.some(function(x){return x.pin||!isDefName(x);})||(DB.settings||{}).ccH;if(!useful)return;
+function vaultSave(force){try{if(!FB.db||FB.gate||!FB.metaReady||!VAULT||!window.WOS_READY)return;var L=vaultMerge(),useful=L.some(function(x){return x.pin||!isDefName(x);})||(DB.settings||{}).ccH;if(!useful)return;
   var body={staff:L,ccH:(DB.settings||{}).ccH||(VAULT&&VAULT.ccH)||'',up:now(),by:USER?me().name:'',dev:DEV},mk=sha256hex(JSON.stringify([L,body.ccH]));
   if(!force&&localStorage.getItem('SSM_WOS_VAULT_W')===CID()+'|'+mk)return;vaultDoc().set(body).then(function(){try{localStorage.setItem('SSM_WOS_VAULT_W',CID()+'|'+mk);}catch(e){}},function(){});}catch(e){}}
 function vaultHeal(){try{if(!VAULT||!VAULT.staff)return false;var by={},ch=0;VAULT.staff.forEach(function(x){if(x&&x.id)by[x.id]=x;});
@@ -12010,11 +12009,11 @@ function vODisp(v){var hi=LANG==='hi';
 ALL_TABS.push('ODISP');tabLbl.ODISP='🖥 ORIGINAL DISPLAY';ROLE_IC.odisp='🖥';ACC_ROLES.push(['odisp','🖥 Original Display','ओरिजिनल डिस्प्ले']);DEF_STAFF.OD1='Original Display';
 tabListDef=(function(prev){return function(r){r=r||role();if(r==='odisp')return ['ODISP'];var L=prev.apply(this,arguments).slice();
   if(r==='owner'||['reception','tech','stockman','billing','manager'].indexOf(r)<0){var i=L.indexOf('TODAY');if(i<0)i=L.indexOf('DASH');if(L.indexOf('ODISP')<0)L.splice(i>=0?i+1:0,0,'ODISP');}return L;};})(tabListDef);
-function odEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaReady))return false;
-  if(DB.staff.some(function(x){return x.id==='OD1'||x.role==='odisp';})||(DB.staffDel&&DB.staffDel.OD1))return true;
+function odEnsureStaff(){try{if(!DB.staff||!DB.staff.length||!window.WOS_READY||(cloudOn()&&!FB.metaReady))return false;
+  if(DB.staff.some(function(x){return x.id==='OD1'||x.role==='odisp';}))return true;
   var oi=-1;for(var i=0;i<DB.staff.length;i++){if(DB.staff[i].role==='owner'){oi=i;break;}}
   var s={id:'OD1',name:'Original Display',role:'odisp',pin:'',active:1,up:now()};if(oi>=0)DB.staff.splice(oi,0,s);else DB.staff.push(s);metaSave();try{vaultSave(1);}catch(e){}return true;}catch(e){return false;}}
-(function odTick(k){if(odEnsureStaff())return;if(k<60)setTimeout(function(){odTick(k+1);},3000);})(0);
+(function odTick(k){if(odEnsureStaff())return;setTimeout(function(){odTick(k+1);},k<60?3000:30000);})(0);
 (function(){var st=document.createElement('style');st.textContent=
  '#odV .odHead h2{margin:4px 0 8px}#odV .odK{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}'
 +'#odV .odK>div{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:10px;font-size:11px;color:var(--dim);cursor:pointer}#odV .odK b{display:block;font-size:22px;color:var(--txt)}#odV .odK .warn b{color:var(--amb)}'
@@ -15601,11 +15600,11 @@ ALL_TABS.push('ACC');tabLbl.ACC='🛍 ACCESSORIES';ROLE_IC.acc='🛍';ROLE_NM.ac
 tabListDef=(function(prev){return function(r){r=r||role();if(r==='acc')return ['ACC','BILLER','ITEMS'];var L=prev.apply(this,arguments).slice();
   if((r==='owner'||r==='reception')&&L.indexOf('ACC')<0){var i=L.indexOf('BILLER');L.splice(i>=0?i+1:L.length,0,'ACC');}return L;};})(tabListDef);
 try{QS_G.forEach(function(g){if(g[1]==='BILLING'&&g[3].indexOf('ACC')<0)g[3].splice(1,0,'ACC');});}catch(e){}
-function axEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaReady))return false;
-  if(DB.staff.some(function(x){return x.id==='AC1'||x.role==='acc';})||(DB.staffDel&&DB.staffDel.AC1))return true;
+function axEnsureStaff(){try{if(!DB.staff||!DB.staff.length||!window.WOS_READY||(cloudOn()&&!FB.metaReady))return false;
+  if(DB.staff.some(function(x){return x.id==='AC1'||x.role==='acc';}))return true;
   var oi=-1;for(var i=0;i<DB.staff.length;i++){if(DB.staff[i].role==='owner'){oi=i;break;}}
   var s={id:'AC1',name:'Accessories',role:'acc',pin:'',active:1,up:now()};if(oi>=0)DB.staff.splice(oi,0,s);else DB.staff.push(s);metaSave();try{vaultSave(1);}catch(e){}return true;}catch(e){return false;}}
-(function acTick(k){if(axEnsureStaff())return;if(k<60)setTimeout(function(){acTick(k+1);},3000);})(0);
+(function acTick(k){if(axEnsureStaff())return;setTimeout(function(){acTick(k+1);},k<60?3000:30000);})(0);
 /* Settings: the import card (owner) */
 vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(role()!=='owner')return r;var hi=LANG==='hi',I=(DB.settings||{}).vyInfo;
   var c=document.createElement('div');c.className='panel vySet';c.innerHTML='<h2>📥 '+(hi?'पुराने बिलिंग ऐप से डेटा':'MOVE FROM YOUR OLD BILLING APP')+'</h2><div class="hint">'+(hi?'पुराने ऐप का बैकअप (.vyb) चुनें — आइटम, पार्टी (बैलेंस के साथ), बिल, खरीद और पेमेंट यहाँ आ जाते हैं। नई कंपनी भी बना सकते हैं।':'Choose the old app\'s backup (.vyb) — items, parties with their balances, bills, purchases and payments come across. It can also make a new company for it.')+'</div>'
@@ -16466,12 +16465,12 @@ document.head.appendChild(s);}catch(e){}})();
 ROLE_IC.rchat='💬';try{ROLE_NM.rchat=['Repair Chat','रिपेयर चैट'];}catch(e){}ACC_ROLES.push(['rchat','💬 Repair Chat','रिपेयर चैट']);DEF_STAFF.RCH1='Repair Chat';
 tabListDef=(function(prev){return function(r){r=r||role();if(r==='rchat')return ['RCHAT'];return prev.apply(this,arguments);};})(tabListDef);
 /* the login is added to every company once, right after Reception */
-function rchEnsureStaff(){try{if(!DB.staff||!DB.staff.length||(FB.db&&!FB.metaReady))return false;
-  if(DB.staff.some(function(x){return x&&(x.id==='RCH1'||x.role==='rchat');})||(DB.staffDel&&DB.staffDel.RCH1))return true;
+function rchEnsureStaff(){try{if(!DB.staff||!DB.staff.length||!window.WOS_READY||(cloudOn()&&!FB.metaReady))return false;
+  if(DB.staff.some(function(x){return x&&(x.id==='RCH1'||x.role==='rchat');}))return true;
   var i=-1;for(var k=0;k<DB.staff.length;k++){if(DB.staff[k]&&(DB.staff[k].id==='REC1'||DB.staff[k].role==='reception')){i=k;break;}}
   DB.staff.splice(i>=0?i+1:0,0,{id:'RCH1',name:'Repair Chat',role:'rchat',pin:'',active:1,up:now()});metaSave();try{vaultSave(1);}catch(e){}
   try{if(!USER)renderLogin();}catch(e){}return true;}catch(e){return false;}}
-(function rchTick(k){if(rchEnsureStaff())return;if(k<60)setTimeout(function(){rchTick(k+1);},3000);})(0);
+(function rchTick(k){if(rchEnsureStaff())return;setTimeout(function(){rchTick(k+1);},k<60?3000:30000);})(0);
 /* the login button: green, says what it opens */
 renderLogin=(function(prev){return function(){var r=prev.apply(this,arguments);try{var g=document.getElementById('staffGrid');if(!g)return r;var L=(DB.staff||[]).filter(function(s){return s.active;}),B=g.children,hi=LANG==='hi';
   for(var i=0;i<L.length&&i<B.length;i++){if(L[i].role!=='rchat')continue;B[i].classList.add('rchLogin');B[i].innerHTML='<b>💬 '+esc(L[i].name)+'</b><span>'+(hi?'WhatsApp जैसा':'WHATSAPP STYLE')+(L[i].pin?' · 🔒':'')+'</span>';}}catch(e){}return r;};})(renderLogin);
@@ -17033,6 +17032,79 @@ vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{i
 +'#dcp .dcpL{grid-template-columns:52px 62px 44px minmax(120px,1.15fr) minmax(110px,1fr) minmax(130px,1.4fr) 136px 74px 92px 178px;grid-template-areas:"n tm pic cu ph pr te es ad st";min-height:46px}'
 +'#dcp .dAd .dcpE.eMo:not(.eEm):before{content:"₹";font-size:inherit;font-weight:700}#dcp .dcpL>.dTm{text-align:left}#dcp .dcpL>.dEs,#dcp .dcpL>.dAd{text-align:left}#dcp .dcpL>.dCu{flex-direction:column;gap:0}#dcp .dcpSec,#dcp .dcpNone{padding-left:58px}}';
 document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.97 — 🔒 STAFF LOGINS AND PINs CAN NOT BE LOST ANY MORE
+   What went wrong (found by running several phones against a test cloud):
+   • when the app opened (and after every EXIT, which re-opens it) three start-up helpers ran BEFORE this phone's
+     saved data had loaded. They compared the blank default staff list with the shop's list, and every person not
+     in the default list (an added technician or receptionist, Repair Chat, Accessories…) was marked "removed".
+     The mark reached the cloud and the person vanished on every phone — login and PIN gone.
+   • a phone that joined with the company code / switched company / updated added the Repair Chat (Original
+     Display, Accessories) login as a fresh blank record, which beat the real one → its PIN was wiped.
+   Now:
+   • nothing about staff is saved or sent until this phone's data has loaded and the shop's copy has arrived
+   • the shop never loses a person: "removed" marks are ignored (the app has no delete — people are switched off)
+   • a PIN is kept on its own: the newest deliberate set/clear wins; a blank record can never wipe a PIN,
+     a default name ("Technician 1") can never replace a real name
+   • people already lost are brought back from the permanent record (vault), with their PINs
+   • typing a PIN in Staff always goes to the right person, even if the list changes meanwhile
+   • the login screen shows which company this phone is in
+   ====================================================================================== */
+function wosStaffReady(){try{return !!window.WOS_READY&&(!cloudOn()||!!FB.metaReady);}catch(e){return false;}}
+/* ---------- PIN: the newest deliberate change wins (set = pinUp, cleared on purpose = pinOff) ---------- */
+function wosPinPick(L){var set=null,off=0;L.forEach(function(r){if(!r)return;if(r.pin){var t=+r.pinUp||+r.up||1;if(!set||t>set.t)set={t:t,pin:''+r.pin};}var o=+r.pinOff||0;if(o>off)off=o;});
+  if(set&&set.t>=off)return {pin:set.pin,pinUp:set.t,pinOff:off};if(off)return {pin:'',pinUp:set?set.t:0,pinOff:off};return {pin:'',pinUp:0,pinOff:0};}
+function wosDefName(s){try{return isDefName(s);}catch(e){return !s||!s.name;}}
+metaMergeIn=(function(prev){return function(d){var loc={},cl={};
+  (DB.staff||[]).forEach(function(x){if(x&&x.id)loc[x.id]=JSON.parse(JSON.stringify(x));});((d&&d.staff)||[]).forEach(function(x){if(x&&x.id)cl[x.id]=x;});
+  var r=prev.apply(this,arguments),ch=0,T=now();
+  try{var have={};(DB.staff||[]).forEach(function(s){if(!s||!s.id)return;have[s.id]=1;var c=cl[s.id],l=loc[s.id],p=wosPinPick([c,l,s]);
+      if((s.pin||'')!==p.pin){s.pin=p.pin;s.up=T;ch++;}s.pinUp=p.pinUp;s.pinOff=p.pinOff;
+      if(wosDefName(s)){var real=[c,l].filter(function(x){return x&&x.name&&!wosDefName(x);})[0];if(real){s.name=real.name;s.up=T;ch++;}}});
+    /* a person is never dropped: anyone the shop or this phone knows stays */
+    [cl,loc].forEach(function(M){Object.keys(M).forEach(function(id){if(have[id])return;var x=M[id];if(!x||(wosDefName(x)&&!x.pin&&['rchat','odisp','acc','owner'].indexOf(x.role)<0))return;
+      var p=wosPinPick([cl[id],loc[id]]);var y=JSON.parse(JSON.stringify(x));y.pin=p.pin;y.pinUp=p.pinUp;y.pinOff=p.pinOff;y.up=T;DB.staff.push(y);have[id]=1;ch++;});});
+    if(DB.staffDel&&Object.keys(DB.staffDel).length){DB.staffDel={};ch++;}}catch(e){}
+  if(ch){try{wosStaffOrder();}catch(e){}}return r||!!ch;};})(metaMergeIn);
+/* keep the owner at the end and the usual order (merging may append people) */
+function wosStaffOrder(){var o=(DB.staff||[]).filter(function(x){return x&&x.role==='owner';}),r=(DB.staff||[]).filter(function(x){return x&&x.role!=='owner';});DB.staff=r.concat(o);}
+/* ---------- bring back people the fault removed: the permanent record (vault) still has them, with their PINs ---------- */
+vaultHeal=(function(prev){return function(){var r=prev.apply(this,arguments),n=[];
+  try{if(!wosStaffReady()||!VAULT||!VAULT.staff)return r;var have={};(DB.staff||[]).forEach(function(s){if(s&&s.id)have[s.id]=1;});
+    VAULT.staff.forEach(function(v){if(!v||!v.id||have[v.id])return;if(!(v.pin||!wosDefName(v)||['rchat','odisp','acc','owner'].indexOf(v.role)>=0))return;
+      var p=wosPinPick([v]);DB.staff.push({id:v.id,name:v.name||v.id,role:v.role||'tech',pin:p.pin,pinUp:p.pinUp,pinOff:p.pinOff,active:v.active===0||v.active===false?0:1,up:now()});have[v.id]=1;n.push(v.name||v.id);});
+    if(n.length){wosStaffOrder();DB.audit.push({ts:now(),by:'system',jid:'—',a:'🛠 '+n.length+' login(s) brought back that an app fault had removed: '+n.join(', '),f:'',t:''});
+      try{metaSave();}catch(e){}try{if(!USER)renderLogin();else render();}catch(e){}r=true;}}catch(e){}return r;};})(vaultHeal);
+/* ---------- the staff editor writes to the person, not to a position in the list ---------- */
+var WOS_SO=[];
+vStaff=(function(prev){return function(){WOS_SO=(DB.staff||[]).map(function(x){return x&&x.id;});return prev.apply(this,arguments);};})(vStaff);
+function wosStIdx(i){var id=WOS_SO[i];if(!id)return i;for(var k=0;k<(DB.staff||[]).length;k++){if(DB.staff[k]&&DB.staff[k].id===id)return k;}return -1;}
+stEdit=(function(prev){return function(i,k,el,fin){var j=wosStIdx(i);if(j<0)return;return prev.call(this,j,k,el,fin);};})(stEdit);
+function wosStToggle(i){var j=wosStIdx(i),s=DB.staff[j];if(!s)return;s.active=s.active?0:1;metaSave();render();}
+/* ---------- the login screen says which company this phone is in ---------- */
+function wosCoTag(){try{var sm=document.querySelector('#loginScr .brand small')||document.querySelector('.brand small');if(!sm)return;var c=fbCfg(),nm=(DB.settings&&DB.settings.shop)||c.cname||'',id=CID();
+  var t=sm.querySelector('.wosCo');if(!t){var n=sm.firstChild;while(n&&n.nodeType===3){var nx=n.nextSibling;sm.removeChild(n);n=nx;}t=document.createElement('span');t.className='wosCo';sm.insertBefore(t,sm.firstChild);}
+  var txt='🏢 '+nm+(cloudOn()?' · '+id:'')+' • ';if(t.textContent!==txt)t.textContent=txt;}catch(e){}}
+renderLogin=(function(prev){return function(){var r=prev.apply(this,arguments);wosCoTag();return r;};})(renderLogin);
+setInterval(wosCoTag,4000);setTimeout(wosCoTag,1500);
+/* ---------- people the fault removed and the vault no longer has: their name is still in the job history ----------
+   they come back switched OFF and without a PIN — the owner sets a PIN and switches them on (nobody can use them before) */
+var WOS_HR={done:0};
+function wosHistRestore(){try{if(!wosStaffReady()||(cloudOn()&&!FB.ok))return 0;var have={},cand={},R={T:'tech',REC:'reception',STK:'stockman',QB:'billing',MM:'manager',OD:'odisp',AC:'acc',RCH:'rchat'};
+  (DB.staff||[]).forEach(function(s){if(s&&s.id)have[s.id]=1;});
+  jobsArr().forEach(function(j){var id=j&&j.tech;if(!id||have[id]||!/^(T|REC|STK|QB|MM|OD|AC|RCH)\d{1,3}$/.test(id))return;var c=cand[id]=cand[id]||{n:0,name:'',ts:-1};c.n++;
+    (j.log||[]).forEach(function(e){var a=(e&&e.a)||'',m=a.match(/^ASSIGNED TO (.+?) by /)||a.match(/HANDED OVER: .*? → (.+?)(?: — | \(| by |$)/);if(m&&m[1]&&(+e.ts||0)>=c.ts){c.name=m[1].trim();c.ts=+e.ts||0;}});});
+  var add=Object.keys(cand);if(!add.length)return 0;
+  add.forEach(function(id){var c=cand[id],p=id.match(/^[A-Z]+/)[0];DB.staff.push({id:id,name:(c.name&&c.name!==id)?c.name:id,role:R[p]||'tech',pin:'',active:0,up:now(),back:'history'});});
+  wosStaffOrder();DB.audit.push({ts:now(),by:'system',jid:'—',a:'🛠 '+add.length+' login(s) brought back from the job history (switched off — set a PIN and switch on): '+add.map(function(id){return (cand[id].name||id)+' ('+id+')';}).join(', '),f:'',t:''});
+  metaSave();try{if(!USER)renderLogin();else render();}catch(e){}
+  try{if(USER&&role()==='owner')toast('🛠 '+(LANG==='hi'?'हटाए गए लॉगिन वापस आए — स्टाफ में PIN डालें और चालू करें':'Removed logins are back — set their PIN in Staff and switch them on'));}catch(e){}return add.length;}catch(e){return 0;}}
+setTimeout(function wosHrTick(){wosHistRestore();setTimeout(wosHrTick,WOS_HR.done++<20?15000:120000);},5000);
+metaMergeIn=(function(prev){return function(){var r=prev.apply(this,arguments);setTimeout(wosHistRestore,3000);return r;};})(metaMergeIn);
+/* the owner sees who came back and still needs a PIN */
+vStaff=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(role()!=='owner'||!v)return r;var L=(DB.staff||[]).filter(function(s){return s&&s.back&&(!s.pin||!s.active);});if(!L.length)return r;var hi=LANG==='hi';
+  v.insertAdjacentHTML('afterbegin','<div class="panel" style="border-color:var(--amb)"><h2 style="color:var(--amb)">🛠 '+(hi?'वापस आए लॉगिन':'LOGINS BROUGHT BACK')+'</h2><div class="hint">'+(hi?'एक ऐप गड़बड़ी ने ये लॉगिन हटा दिए थे। नीचे इनका PIN डालें और ON करें:':'An app fault had removed these logins. Set their PIN below and switch them ON:')+' <b>'+L.map(function(s){return esc(s.name)+' ('+esc(s.id)+')';}).join(', ')+'</b></div></div>');}catch(e){}return r;};})(vStaff);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

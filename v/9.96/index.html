@@ -16953,8 +16953,7 @@ function dcpPrint(){var S=dcpSets(),L=S.today,hi=LANG==='hi',rows=L.map(function
   var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Day copy '+esc(S.D)+'</title><style>body{font:12px Arial,sans-serif;margin:12px}h2{margin:0 0 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 5px;text-align:left;vertical-align:top}th{background:#eee}small{color:#555}.m{margin-top:8px}</style></head><body>'
     +'<h2>📒 '+esc(DB.settings.shop||'')+' — '+esc(S.D)+'</h2><div>'+(hi?'आए':'Came')+' '+L.length+' · '+(hi?'दिए':'Delivered')+' '+S.dl.length+' · '+(hi?'दुकान में':'In the shop')+' '+S.inShop+'</div>'
     +'<table class="m"><tr><th>#</th><th>Time</th><th>No.</th><th>Customer</th><th>Phone</th><th>Problem</th><th>Technician</th><th>Est.</th><th>Adv.</th><th>Status</th></tr>'+rows+'</table>'
-    +'<div class="m">Cash ₹'+S.M.CASH+' · UPI ₹'+S.M.UPI+' · Udhaar ₹'+S.M.UDH+' · Expenses ₹'+S.M.xp+' · Drawer ₹'+S.M.drawer+'</div><div id="oldVerBar" style="position:fixed;top:0;left:0;right:0;z-index:99998;background:#92400e;color:#fff;padding:6px 10px;font:600 13px sans-serif;text-align:center">⏪ Version v9.96 chosen on this phone · <a href="../../?latest=1" style="color:#fff;text-decoration:underline" onclick="try{localStorage.removeItem('SSM_WOS_PINVER')}catch(e){}">Back to latest</a></div><script>try{document.body.style.paddingTop='30px'}catch(e){}</script>
-</body></html>';
+    +'<div class="m">Cash ₹'+S.M.CASH+' · UPI ₹'+S.M.UPI+' · Udhaar ₹'+S.M.UDH+' · Expenses ₹'+S.M.xp+' · Drawer ₹'+S.M.drawer+'</div></body></html>';
   var f=document.getElementById('dcpPf');if(f)f.remove();f=document.createElement('iframe');f.id='dcpPf';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   var d=f.contentWindow.document;d.open();d.write(html);d.close();setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}},250);window.__dcpPrinted=html;}
 /* ---------- the floating buttons step aside; 📒 COPY in the top bar; ADMIN link ---------- */
@@ -17037,5 +17036,6 @@ document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
+<div id="oldVerBar" style="position:fixed;top:0;left:0;right:0;z-index:99998;background:#92400e;color:#fff;padding:6px 10px;font:600 13px sans-serif;text-align:center">⏪ Version v9.96 chosen on this phone · <a href="../../?latest=1" style="color:#fff;text-decoration:underline" onclick="try{localStorage.removeItem('SSM_WOS_PINVER')}catch(e){}">Back to latest</a></div><script>try{document.body.style.paddingTop='30px'}catch(e){}</script>
 </body>
 </html>

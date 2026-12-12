@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.97",
+  "date": "2026-12-12",
+  "notes": "🔒 Staff logins and PINs can not be lost any more: opening the app / EXIT no longer removes added staff, Repair Chat or Accessories logins; joining or switching company no longer wipes PINs; removed logins are brought back; the login screen shows the company",
+  "hi": "🔒 स्टाफ लॉगिन और PIN अब नहीं मिटेंगे: ऐप खोलने / EXIT से जोड़े गए स्टाफ, रिपेयर चैट, एक्सेसरीज़ लॉगिन नहीं हटेंगे; कंपनी जॉइन/बदलने पर PIN नहीं मिटेगा; हटे लॉगिन वापस आते हैं; लॉगिन पर कंपनी का नाम दिखता है"
+ },
+ {
   "v": "9.96",
   "date": "2026-12-10",
   "notes": "📒 DAY COPY: the whole day on one page like the shop's register copy — write a repair in one line, tap to change, one-tap next step, day flow, money of the day, start/close the day",
