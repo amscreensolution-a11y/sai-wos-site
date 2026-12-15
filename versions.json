@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.99",
+  "date": "2026-12-15",
+  "notes": "📦 STOCK ENTRY boxes: one photo for a box with many kinds of parts (frame, back panel, body…) and many models — type the models (comma / Enter / 🎤), the box's location; search any model to find the box (also in SHOP and billing items)",
+  "hi": "📦 स्टॉक एंट्री डिब्बे: एक फोटो में कई तरह के पार्ट (फ्रेम, बैक पैनल, बॉडी…) और कई मॉडल वाला डिब्बा — मॉडल लिखें (कॉमा / Enter / 🎤), डिब्बे की जगह; कोई भी मॉडल खोजें तो डिब्बा मिलेगा (SHOP और बिलिंग में भी)"
+ },
+ {
   "v": "9.98",
   "date": "2026-12-15",
   "notes": "📸 STOCK ENTRY: staff photograph the shop's stock — photo required, name / qty / category / location optional; live camera (photo-only or with details), many gallery photos at once, same name adds to the item; product locations now save to the cloud",

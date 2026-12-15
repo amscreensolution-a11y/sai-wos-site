@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.98</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v9.99</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='9.98';
+var APP_VER='9.99';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -4646,7 +4646,7 @@ function vShop(v){var STKONLY=(role()==='stockman');var q=(window._pq||'').toLow
   var ds3=dayStart(),sToday=saleArr().filter(function(x){return x.ts>=ds3;});
   var sTot=sToday.reduce(function(x,sl){return x+sl.total;},0);
   var cart=window._cart||[];var ctot=cart.reduce(function(x,c){return x+c.qty*c.rate;},0);
-  var hits=q?arr.filter(function(p){return (p.name+' '+p.id+' '+(p.bc||'')+' '+(p.cat||'')+' '+(p.loc||'')).toLowerCase().indexOf(q)>=0;}).slice(0,12):[];
+  var hits=q?arr.filter(function(p){return (p.name+' '+p.id+' '+(p.bc||'')+' '+(p.cat||'')+' '+(p.loc||'')+' '+(p.models||[]).join(' ')+' '+(p.kinds||[]).join(' ')).toLowerCase().indexOf(q)>=0;}).slice(0,12):[];
   // 30d A-items
   var t30=now()-30*864e5,ag={};
   saleArr().forEach(function(sl){if(sl.ts<t30)return;sl.items.forEach(function(c){ag[c.name]=(ag[c.name]||0)+c.qty*c.rate;});});
@@ -5357,7 +5357,7 @@ function bilHome(){var t=BIL.tab,q=(BIL.q||'').toLowerCase(),body='';
       ||'<div class="bEmpty">No parties yet — tap <b>+ New Party</b></div>';}
   else if(t==='txn'){var T=bilTxAll(q);
     body=T.slice(0,bilLim(250)).map(bilTxCard).join('')+bilMoreBtn(T.length,250)||'<div class="bEmpty">No transactions yet</div>';}
-  else{var P=q?fzFilter(prodArr().filter(function(p){return !p.del;}),q,function(p){return p.name+' '+(p.bc||'')+' '+(p.cat&&p.cat!=='Other'?p.cat:'');},{tie:function(a,b){return (''+a.name).localeCompare(''+b.name);}}):prodArr().sort(function(a,b){return (''+a.name).localeCompare(b.name);});
+  else{var P=q?fzFilter(prodArr().filter(function(p){return !p.del;}),q,function(p){return p.name+' '+(p.bc||'')+' '+(p.cat&&p.cat!=='Other'?p.cat:'')+' '+(p.models||[]).join(' ')+' '+(p.kinds||[]).join(' ');},{tie:function(a,b){return (''+a.name).localeCompare(''+b.name);}}):prodArr().sort(function(a,b){return (''+a.name).localeCompare(b.name);});
     body=P.slice(0,bilLim(300)).map(function(p){return '<div class="bRow" onclick="BIL.pid=\''+p.id+'\';BIL.it=null;bilGo(\'item\')"><div><div class="bNm">'+esc(p.name)+'</div><div class="bDt">Sale Price <b>'+bilMoney(p.sell)+'</b>'+(costOK()?' &nbsp; Purchase Price <b>'+bilMoney(p.buy)+'</b>':'')+(p.bc?' &nbsp; ▥ '+esc(p.bc):'')+'</div></div><div class="bAm"><span class="'+(p.qty<=p.min?'bR':'bG')+'">'+p.qty+'<i>In Stock</i></span><button class="bLblB" title="barcode labels" onclick="event.stopPropagation();bilLabelsStart(\''+p.id+'\')">🏷</button></div></div>';}).join('')+bilMoreBtn(P.length,300)||'<div class="bEmpty">No items — tap <b>+ New Item</b></div>';}
   var ph={parties:'SEARCH PARTY',txn:'SEARCH TRANSACTION',items:'SEARCH ITEM'}[t];
   var nb={parties:'<button class="bNew" onclick="BIL.npRet=\'\';bilNewPartyStart()">＋ New Party</button>',txn:'',items:'<button class="bNew bNewG" onclick="bilLabelsStart()">🏷 Barcode</button><button class="bNew" onclick="BIL.pid=\'\';BIL.it=null;bilGo(\'item\')">＋ New Item</button>'}[t];
@@ -17329,6 +17329,148 @@ render=(function(prev){return function(){var r=prev.apply(this,arguments);try{do
 +'.sxBtns{display:flex;gap:8px;margin-top:14px}.sxBtns button{flex:1;border:1px solid #d1d5db;background:#fff;color:#111;border-radius:11px;padding:12px 8px;font:inherit;font-weight:800;cursor:pointer}.sxBtns button.go{flex:2.4;background:#16a34a;border-color:#16a34a;color:#fff}.sxBtns button.del{flex:.6;color:#dc2626}'
 +'.sxEdT{display:flex;gap:10px;align-items:center}.sxEdT img{width:100%;max-width:220px;border-radius:12px;object-fit:contain;background:#111}.sxEdT .noimg{font-size:50px}.sxEdT small{display:block;color:#6b7280}';
 document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v9.99 — 📦 BOX WITH MANY MODELS in STOCK ENTRY
+   One box often holds several kinds of parts (frame, back panel, body…) for many models.
+   • turn on "📦 Box — many models": tick the kinds inside, type the models (Enter or comma after each —
+     "y21, y20, a5s, note 12" works; 🎤 too), the box's location — one photo
+   • short model names are completed from earlier repairs (Y21 → VIVO Y21, ip13 → IPHONE 13)
+   • search any one model (in STOCK ENTRY, 🛒 SHOP or billing items) → the box, its photo and where it is kept
+   • a box without models yet shows under "📝 Needs details"
+   ====================================================================================== */
+var SX_KINDS=['Frame','Back panel','Body','Middle frame','Display','Battery','Charging flex','Camera glass','Button','Speaker'];
+(function(){try{var o=JSON.parse(localStorage.getItem('SSM_WOS_SXB')||'{}')||{};SX.box=!!o.box;SX.kinds=Array.isArray(o.kinds)?o.kinds:[];}catch(e){SX.box=false;SX.kinds=[];}SX.models=[];})();
+function sxKeepB(){try{localStorage.setItem('SSM_WOS_SXB',JSON.stringify({box:SX.box?1:0,kinds:SX.kinds}));}catch(e){}}
+function sxNeeds(p){return p.box?!(p.models||[]).length:sxNoName(p);}
+function sxKindsAll(){var s={},L=SX_KINDS.slice();sxLive().forEach(function(p){(p.kinds||[]).forEach(function(k){if(L.indexOf(k)<0&&!s[k]){s[k]=1;L.push(k);}});});return L;}
+/* a model as people type it → the full model (Y21 → VIVO Y21) */
+function sxModelNorm(s){s=(''+(s||'')).trim().toUpperCase().replace(/\s+/g,' ').replace(/^[,;]+|[,;]+$/g,'');if(!s)return '';
+  try{var bm=dcpBM(s);if(bm&&bm.model){if(!bm.brand||bm.brand==='APPLE')return bm.model;return bm.model.indexOf(bm.brand+' ')===0?bm.model:bm.brand+' '+bm.model;}}catch(e){}return s;}
+function sxModelSplit(t){var parts=(''+(t||'')).split(/[,;\n]+|\s+(?:and|aur|और)\s+/i),out=[];
+  parts.forEach(function(p){p=p.trim();if(!p)return;var w=p.split(/\s+/);
+    /* "y21 y20 a5s" (each a model code) → three models; "note 12" / "redmi note 12" stays one */
+    if(w.length>1&&w.every(function(x){return /[a-z]/i.test(x)&&/\d/.test(x);}))w.forEach(function(x){out.push(x);});else out.push(p);});
+  return out.map(sxModelNorm).filter(Boolean);}
+function sxModelList(){var c={};sxLive().forEach(function(p){(p.models||[]).forEach(function(m){c[m]=(c[m]||0)+3;});});
+  jobsArr().forEach(function(j){var x=j.c||{};if(!x.model)return;var m=sxModelNorm((x.brand&&x.brand!=='APPLE'?x.brand+' ':'')+x.model);if(m)c[m]=(c[m]||0)+1;});
+  return Object.keys(c).sort(function(a,b){return c[b]-c[a];});}
+function sxBoxName(kinds){return ((kinds&&kinds.length)?kinds.join(' / '):'PARTS')+' BOX';}
+
+/* ---------- making an item (box fields added) ---------- */
+sxCreate=function(o){var T=now(),q=Math.max(0,Math.round(+o.qty||0)),p;
+  if(o.into&&DB.prod[o.into]&&!DB.prod[o.into].del){p=DB.prod[o.into];p.qty=(+p.qty||0)+q;prodMove(p,'IN',q,'stock entry 📸');
+    if(!p.photo&&o.d)p.photo=phSave(o.d);if(!p.th&&o.th)p.th=o.th;if(!p.loc&&o.loc)p.loc=(''+o.loc).trim().toUpperCase();if((!p.cat||p.cat==='Other')&&o.cat)p.cat=o.cat;p.up=T;
+    DB.audit.push({ts:T,by:me().name,jid:p.id,a:'📸 STOCK ENTRY: +'+q+' to '+p.name+' (now '+p.qty+')',f:'',t:''});saveColl('prod',[p.id]);SX.n++;return p;}
+  var m=0;prodArr().forEach(function(x){if(+x.n>m)m=+x.n;});var tg=sxTag(),id='P-'+pad(m+1,4)+tg;while(DB.prod[id]){m++;id='P-'+pad(m+1,4)+tg;}
+  var ref=o.d?phSave(o.d):'',box=!!o.box,kinds=box?(o.kinds||[]).slice():[],models=box?(o.models||[]).slice():[],nm=(''+(o.name||'')).trim().toUpperCase();
+  if(box&&!nm)nm=sxBoxName(kinds).toUpperCase();
+  p={id:id,n:m+1,name:nm,cat:o.cat||'Other',buy:0,sell:0,qty:q,min:0,loc:(''+(o.loc||'')).trim().toUpperCase(),bc:'',size:'',photo:ref,th:o.th||'',mv:[],up:T,by:me().name,src:'sx',at:T};
+  if(box){p.box=1;p.kinds=kinds;p.models=models;}
+  if(q)prodMove(p,'IN',q,'stock entry 📸');DB.prod[p.id]=p;
+  DB.audit.push({ts:T,by:me().name,jid:p.id,a:'📸 STOCK ENTRY: '+(p.name||p.id)+(box?' — '+models.length+' models: '+models.slice(0,8).join(', ')+(models.length>8?'…':''):' ('+p.cat+') qty '+p.qty)+(p.loc?' 📍'+p.loc:''),f:'',t:''});saveColl('prod',[p.id]);
+  if(o.d)try{upPhoto(o.d,function(u){var x=DB.prod[p.id];if(u&&x&&x.photo===ref){x.photo=u;x.up=now();saveColl('prod',[x.id]);}});}catch(e){}
+  SX.n++;return p;};
+/* photo-only / gallery / phone-camera paths: a box when the 📦 switch is on */
+sxSaveQ=(function(prev){return function(o){if(SX.box&&!o.into&&o.box==null){o.box=1;o.kinds=o.kinds||SX.kinds.slice();o.models=o.models||[];}return prev.apply(this,arguments);};})(sxSaveQ);
+
+/* ---------- the details panel ---------- */
+var SX_DETAILS=sxDetails;
+sxDetails=function(d,solo){SX.models=[];SX_DETAILS(d,solo);sxBoxPaint();};
+function sxBoxHtml(){var hi=LANG==='hi',K=sxKindsAll(),ML=sxModelList().slice(0,14);
+  return '<div class="sxBoxT"><button class="'+(SX.box?'on':'')+'" onclick="sxBoxToggle()">📦 '+(hi?'डिब्बा — कई मॉडल':'Box — many models')+(SX.box?' ✔':'')+'</button><small>'+(hi?'एक डिब्बे में फ्रेम, बैक पैनल, बॉडी… कई मॉडल के':'frames, back panels, bodies… of many models in one box')+'</small></div>'
+    +(SX.box?'<div class="sxRow sxChips sxKinds"><span class="lb">'+(hi?'क्या':'What')+'</span>'+K.map(function(k){return '<button class="'+(SX.kinds.indexOf(k)>=0?'on':'')+'" data-v="'+esc(k)+'" onclick="sxKind(this)">'+esc(k)+'</button>';}).join('')
+      +'<button onclick="sxKindAdd()">＋</button></div>'
+      +'<div class="sxMods"><div class="sxModC" id="sxModC">'+SX.models.map(function(m,i){return '<span>'+esc(m)+'<b onclick="sxModDel('+i+')">✕</b></span>';}).join('')
+      +'<input id="sxMI" list="sxML" placeholder="'+(SX.models.length?(hi?'और मॉडल…':'more models…'):(hi?'मॉडल: y21, y20, a5s, note 12 …':'Models: y21, y20, a5s, note 12 …'))+'" autocomplete="off"><button class="mic" onclick="sxModVoice()">🎤</button></div>'
+      +'<div class="sxModN">'+(SX.models.length?'<b>'+SX.models.length+'</b> '+(hi?'मॉडल':'models'):(hi?'हर मॉडल के बाद Enter या कॉमा':'Enter or comma after each model'))+'</div>'
+      +(ML.length?'<div class="sxRow sxChips sxModS">'+ML.filter(function(m){return SX.models.indexOf(m)<0;}).slice(0,12).map(function(m){return '<button onclick="sxModAdd(this.textContent)">'+esc(m)+'</button>';}).join('')+'</div>':'')+'</div>':'');}
+function sxBoxPaint(){var C=document.querySelector('#sxSh .sxShC');if(!C||C.querySelector('#sxEN'))return;var b=C.querySelector('.sxBoxW');if(!b){b=document.createElement('div');b.className='sxBoxW';var top=C.querySelector('.sxShTop');if(top&&top.nextSibling)C.insertBefore(b,top.nextSibling);else C.appendChild(b);}
+  var had=document.activeElement&&document.activeElement.id==='sxMI';b.innerHTML=sxBoxHtml();
+  var nm=document.getElementById('sxNm');if(nm)nm.placeholder=SX.box?(LANG==='hi'?'डिब्बे का नाम (वैकल्पिक)':'Box name (optional)'):(LANG==='hi'?'नाम (वैकल्पिक) — जैसे VIVO Y21 कवर':'Name (optional) — e.g. VIVO Y21 COVER');
+  if(SX.box){var dd=document.getElementById('sxDup');if(dd)dd.innerHTML='';SX.into='';}
+  if(!document.getElementById('sxML')){var dl=document.createElement('datalist');dl.id='sxML';document.body.appendChild(dl);}
+  document.getElementById('sxML').innerHTML=sxModelList().slice(0,500).map(function(m){return '<option value="'+esc(m)+'">';}).join('');
+  var mi=document.getElementById('sxMI');if(mi){mi.oninput=function(){if(/[,;\n]/.test(mi.value)){var v=mi.value;mi.value='';sxModAdd(v,1);}};
+    mi.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(mi.value.trim()){var v=mi.value;mi.value='';sxModAdd(v,1);}else sxDetSave(1);}else if(e.key==='Backspace'&&!mi.value&&SX.models.length){sxModDel(SX.models.length-1);}};
+    if(had)mi.focus();}}
+function sxBoxToggle(){SX.box=!SX.box;sxKeepB();sxBoxPaint();sxStickyPaint();if(SX.box){var mi=document.getElementById('sxMI');if(mi)mi.focus();}}
+function sxKind(b){var v=b.getAttribute('data-v'),i=SX.kinds.indexOf(v);if(i>=0)SX.kinds.splice(i,1);else SX.kinds.push(v);sxKeepB();b.classList.toggle('on',i<0);}
+function sxKindAdd(){var v=(prompt(LANG==='hi'?'और क्या है डिब्बे में?':'What else is in the box?')||'').trim();if(!v)return;v=v.charAt(0).toUpperCase()+v.slice(1);if(SX_KINDS.indexOf(v)<0)SX_KINDS.push(v);if(SX.kinds.indexOf(v)<0)SX.kinds.push(v);sxKeepB();sxBoxPaint();}
+function sxModAdd(t,keepFocus){sxModelSplit(t).forEach(function(m){if(SX.models.indexOf(m)<0)SX.models.push(m);});sxBoxPaint();var mi=document.getElementById('sxMI');if(mi&&(keepFocus||1))mi.focus();}
+function sxModDel(i){SX.models.splice(i,1);sxBoxPaint();var mi=document.getElementById('sxMI');if(mi)mi.focus();}
+function sxModVoice(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,hi=LANG==='hi';if(!SR){toast('🎤 '+(hi?'इस फोन में आवाज़ से लिखना नहीं':'Voice typing is not available on this phone'));return;}
+  try{var r=new SR();r.lang=hi?'hi-IN':'en-IN';r.interimResults=false;r.onresult=function(e){sxModAdd(e.results[0][0].transcript||'');};r.start();toast('🎤 …');}catch(e){}}
+/* save: a box takes its models with it */
+sxDetSave=function(next){var d=SX.d;if(!d)return;var o=document.getElementById('sxSh'),solo=o&&o.classList.contains('solo');
+  var mi=document.getElementById('sxMI');if(mi&&mi.value.trim()){sxModelSplit(mi.value).forEach(function(m){if(SX.models.indexOf(m)<0)SX.models.push(m);});mi.value='';}
+  var name=((document.getElementById('sxNm')||{}).value||'').trim(),qv=((document.getElementById('sxQty')||{}).value||''),qty=+qv||0;if(qty<0)qty=0;
+  var box=!!SX.box,models=SX.models.slice(),kinds=SX.kinds.slice(),into=box?'':SX.into;SX.d='';SX.models=[];if(o)o.remove();
+  sxSaveQ({d:d,name:name,qty:qty,cat:SX.cat,loc:SX.loc,into:into,box:box,kinds:kinds,models:models}).then(function(p){sxShotDone(p);
+    toast('✔ '+(sxNoName(p)?p.id:p.name)+(p.box?' · 📦 '+(p.models||[]).length+' '+(LANG==='hi'?'मॉडल':'models'):' · '+p.qty));
+    if(curTab==='STKIN')sxRefresh(1);if(next&&solo)setTimeout(sxFallback,300);if(!next&&!solo)sxCamClose();});};
+/* the camera's top row shows the 📦 switch too */
+var SX_STICKY=sxStickyPaint;
+sxStickyPaint=function(){SX_STICKY();var e=document.getElementById('sxSticky');if(!e)return;var hi=LANG==='hi',b=document.createElement('button');b.className='sxBoxChip'+(SX.box?' on':'');
+  b.textContent='📦 '+(SX.box?(hi?'डिब्बा ✔':'Box ✔'):(hi?'डिब्बा':'Box'));b.onclick=function(){SX.box=!SX.box;sxKeepB();sxStickyPaint();sxBoxPaint();};e.insertBefore(b,e.firstChild);};
+
+/* ---------- the list: boxes show their models; searching a model finds the box ---------- */
+var SX_LIST=sxListHtml;
+sxListHtml=function(){var hi=LANG==='hi',A=sxLive(),ds=dayStart();
+  var today=A.filter(function(p){return (p.at||0)>=ds&&p.src==='sx';}),need=A.filter(sxNeeds),boxes=A.filter(function(p){return p.box;});var by={};today.forEach(function(p){by[p.by||'?']=(by[p.by||'?']||0)+1;});
+  var L=A;if(SX.f==='today')L=today;else if(SX.f==='need')L=need;else if(SX.f==='box')L=boxes;else if(SX.f.indexOf('c:')===0)L=A.filter(function(p){return p.cat===SX.f.slice(2);});else if(SX.f.indexOf('l:')===0)L=A.filter(function(p){return p.loc===SX.f.slice(2);});
+  var W=SX.q.toLowerCase().split(/\s+/).filter(Boolean),hit={};
+  if(W.length){L=L.filter(function(p){var s=(p.id+' '+p.name+' '+p.cat+' '+p.loc+' '+(p.by||'')+' '+(p.kinds||[]).join(' ')+' '+(p.models||[]).join(' | ')).toLowerCase(),c=s.replace(/\s+/g,'');
+    var ok=W.every(function(w){return s.indexOf(w)>=0||c.indexOf(w)>=0;});if(ok&&p.box){hit[p.id]=(p.models||[]).filter(function(m){var x=m.toLowerCase();return W.some(function(w){return x.indexOf(w)>=0||x.replace(/\s+/g,'').indexOf(w)>=0;});});}return ok;});}
+  L=L.slice().sort(function(a,b){return (b.at||b.up||0)-(a.at||a.up||0);});
+  var cc={},lc={};A.forEach(function(p){cc[p.cat]=(cc[p.cat]||0)+1;if(p.loc)lc[p.loc]=(lc[p.loc]||0)+1;});
+  var chip=function(f,t){return '<button class="'+(SX.f===f?'on':'')+'" onclick="SX.f=SX.f===\''+f.replace(/'/g,"\\'")+'\'?\'all\':\''+f.replace(/'/g,"\\'")+'\';SX.lim=90;sxRefresh(1)">'+t+'</button>';};
+  var h='<div class="panel"><div class="sxSum">'+(hi?'आज':'Today')+': <b>'+today.length+'</b> '+(hi?'फोटो एंट्री':'photo entries')+(Object.keys(by).length?' · '+Object.keys(by).map(function(k){return esc(k)+' '+by[k];}).join(', '):'')+' · <b class="amb">'+need.length+'</b> '+(hi?'में जानकारी बाकी':'need details')+' · '+A.length+' '+(hi?'कुल आइटम':'items in stock')+(boxes.length?' · 📦 '+boxes.length+' '+(hi?'डिब्बे':'boxes'):'')+'</div>'
+    +'<input class="sxQ" id="sxQ" placeholder="🔎 '+(hi?'मॉडल, नाम, P-नंबर, जगह — जैसे y21 बैक पैनल':'model, name, P-no., location — e.g. y21 back panel')+'" value="'+esc(SX.q)+'" oninput="SX.q=this.value;sxRefresh(1)">'
+    +'<div class="sxF">'+chip('all',hi?'सब':'All')+chip('today','📸 '+(hi?'आज':'Today')+' '+today.length)+chip('need','📝 '+(hi?'जानकारी बाकी':'Needs details')+' '+need.length)+(boxes.length?chip('box','📦 '+(hi?'डिब्बे':'Boxes')+' '+boxes.length):'')
+    +Object.keys(lc).sort(function(a,b){return lc[b]-lc[a];}).slice(0,12).map(function(k){return chip('l:'+k,'📍 '+esc(k)+' '+lc[k]);}).join('')
+    +Object.keys(cc).sort(function(a,b){return cc[b]-cc[a];}).slice(0,10).map(function(k){return chip('c:'+k,'🏷 '+esc(k)+' '+cc[k]);}).join('')+'</div>'
+    +'<div class="sxGrid">'+L.slice(0,SX.lim).map(function(p){var t=sxPic(p),nn=sxNeeds(p),M=p.box?(hit[p.id]&&hit[p.id].length?hit[p.id].concat((p.models||[]).filter(function(m){return hit[p.id].indexOf(m)<0;})):(p.models||[])):[];
+      return '<div class="sxCard'+(p.box?' box':'')+'" data-id="'+esc(p.id)+'" onclick="sxEdit(\''+p.id+'\')"><div class="im">'+(t?'<img src="'+t+'" alt="" loading="lazy">':'<span>📦</span>')+'<b class="q">'+(p.box?'📦 '+(p.models||[]).length:p.qty)+'</b>'+(p.loc?'<i class="lc">📍'+esc(p.loc)+'</i>':'')+'</div>'
+        +'<div class="nm'+(nn?' need':'')+'">'+(p.box?esc(p.name)+(nn?' · 📝 '+(hi?'मॉडल डालें':'add models'):''):(nn?'📝 '+(hi?'नाम डालें':'add name'):esc(p.name)))+'</div>'
+        +(p.box&&M.length?'<div class="ms">'+M.slice(0,4).map(function(m,i){return '<span class="'+(hit[p.id]&&hit[p.id].indexOf(m)>=0?'hit':'')+'">'+esc(m)+'</span>';}).join('')+(M.length>4?'<span>+'+(M.length-4)+'</span>':'')+'</div>':'')
+        +'<div class="mt">'+esc(p.id)+(p.cat&&p.cat!=='Other'?' · '+esc(p.cat):'')+(p.box&&p.qty>1?' · '+p.qty+' pcs':'')+'</div>'
+        +(p.src==='sx'?'<div class="by">'+esc(p.by||'')+' · '+fmtT(p.at||p.up)+'</div>':'')+'</div>';}).join('')+'</div>'
+    +(L.length>SX.lim?'<button class="sxMore" onclick="SX.lim+=120;sxRefresh(1)">▾ '+(hi?'और':'more')+' ('+SX.lim+' / '+L.length+')</button>':'')+(L.length?'':'<div class="hint">'+(hi?'यहाँ अभी कुछ नहीं':'Nothing here yet')+'</div>')+'</div>';
+  SXH=h;return h;};
+
+/* ---------- change an item: a box's kinds and models too; any item can become a box ---------- */
+var SX_EDIT=sxEdit;
+sxEdit=function(id){SX_EDIT(id);var p=DB.prod[id];if(!p)return;var C=document.querySelector('#sxSh .sxShC');if(!C)return;SX.eb={box:!!p.box,kinds:(p.kinds||[]).slice(),models:(p.models||[]).slice()};
+  var b=document.createElement('div');b.className='sxBoxW';b.id='sxEB';var lab=C.querySelector('label');C.insertBefore(b,lab);sxEBPaint();};
+function sxEBPaint(){var b=document.getElementById('sxEB');if(!b)return;var hi=LANG==='hi',E=SX.eb,K=sxKindsAll();
+  b.innerHTML='<div class="sxBoxT"><button class="'+(E.box?'on':'')+'" onclick="SX.eb.box=!SX.eb.box;sxEBPaint()">📦 '+(hi?'डिब्बा — कई मॉडल':'Box — many models')+(E.box?' ✔':'')+'</button></div>'
+    +(E.box?'<div class="sxRow sxChips sxKinds"><span class="lb">'+(hi?'क्या':'What')+'</span>'+K.map(function(k){return '<button class="'+(E.kinds.indexOf(k)>=0?'on':'')+'" onclick="var i=SX.eb.kinds.indexOf(\''+esc(k).replace(/'/g,"\\'")+'\');if(i>=0)SX.eb.kinds.splice(i,1);else SX.eb.kinds.push(\''+esc(k).replace(/'/g,"\\'")+'\');sxEBPaint()">'+esc(k)+'</button>';}).join('')+'</div>'
+      +'<div class="sxMods"><div class="sxModC">'+E.models.map(function(m,i){return '<span>'+esc(m)+'<b onclick="SX.eb.models.splice('+i+',1);sxEBPaint()">✕</b></span>';}).join('')+'<input id="sxEMI" list="sxML" placeholder="'+(hi?'मॉडल जोड़ें: y21, a5s …':'add models: y21, a5s …')+'" autocomplete="off"></div>'
+      +'<div class="sxModN"><b>'+E.models.length+'</b> '+(hi?'मॉडल':'models')+'</div></div>':'');
+  if(!document.getElementById('sxML')){var dl=document.createElement('datalist');dl.id='sxML';document.body.appendChild(dl);document.getElementById('sxML').innerHTML=sxModelList().slice(0,500).map(function(m){return '<option value="'+esc(m)+'">';}).join('');}
+  var mi=document.getElementById('sxEMI');if(mi){var add=function(v){sxModelSplit(v).forEach(function(m){if(SX.eb.models.indexOf(m)<0)SX.eb.models.push(m);});sxEBPaint();var n=document.getElementById('sxEMI');if(n)n.focus();};
+    mi.oninput=function(){if(/[,;\n]/.test(mi.value)){var v=mi.value;mi.value='';add(v);}};mi.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(mi.value.trim()){var v=mi.value;mi.value='';add(v);}}};}}
+var SX_EDITSAVE=sxEditSave;
+sxEditSave=function(id){var p=DB.prod[id],E=SX.eb;if(!p||!E){return SX_EDITSAVE(id);}var mi=document.getElementById('sxEMI');if(mi&&mi.value.trim())sxModelSplit(mi.value).forEach(function(m){if(E.models.indexOf(m)<0)E.models.push(m);});
+  var ch=[];if(E.box!==!!p.box){ch.push(E.box?'📦 now a box':'not a box');}
+  if(E.box&&JSON.stringify(E.kinds)!==JSON.stringify(p.kinds||[]))ch.push('kinds: '+E.kinds.join(', '));
+  if(E.box&&JSON.stringify(E.models)!==JSON.stringify(p.models||[]))ch.push('models ('+E.models.length+'): '+E.models.slice(0,8).join(', ')+(E.models.length>8?'…':''));
+  if(E.box){p.box=1;p.kinds=E.kinds.slice();p.models=E.models.slice();}else if(p.box){delete p.box;}
+  var nmI=document.getElementById('sxEN');if(E.box&&nmI&&!nmI.value.trim()&&(sxNoName(p)||/ BOX$/.test(p.name)))nmI.value=sxBoxName(E.kinds).toUpperCase();
+  SX.eb=null;if(ch.length){p.up=now();DB.audit.push({ts:now(),by:me().name,jid:p.id,a:'📦 STOCK ITEM: '+ch.join(' · '),f:'',t:''});}
+  var r=SX_EDITSAVE(id);if(ch.length){saveColl('prod',[p.id]);if(curTab==='STKIN')sxRefresh(1);}return r;};
+(function(){try{var s=document.createElement('style');s.textContent=''
++'.sxBoxT{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.sxBoxT button{border:2px solid #b45309;background:#fff;color:#b45309;border-radius:16px;padding:6px 12px;font:inherit;font-weight:800;cursor:pointer;opacity:1}.sxBoxT button.on{background:#b45309;color:#fff}.sxBoxT small{color:#6b7280;font-size:11.5px}'
++'.sxKinds button.on{background:#b45309!important;border-color:#b45309!important;color:#fff!important}'
++'.sxMods{margin-top:8px}.sxModC{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border:1px solid #d1d5db;border-radius:10px;padding:6px;background:#fff}.sxModC span{background:#1e3a8a;color:#fff;border-radius:12px;padding:4px 4px 4px 10px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:4px}'
++'.sxModC span b{background:rgba(255,255,255,.25);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer}.sxModC input{flex:1;min-width:150px;border:0!important;padding:5px!important;font-size:15px!important;outline:none}.sxModC .mic{border:1px solid #d1d5db;background:#fff;border-radius:9px;width:40px;height:36px;font-size:17px;cursor:pointer;opacity:1}'
++'.sxModN{font-size:11.5px;color:#6b7280;margin-top:3px}.sxModS button{font-size:12px!important;padding:4px 9px!important;opacity:1;color:#1e3a8a!important;border-color:#c7d2fe!important}'
++'.sxCam .sxSticky .sxBoxChip.on{background:#b45309;border-color:#b45309}'
++'.sx .sxCard.box{border-color:#b45309}.sx .sxCard .ms{display:flex;flex-wrap:wrap;gap:3px;padding:3px 6px 0}.sx .sxCard .ms span{font-size:10px;background:#e0e7ff;color:#1e3a8a;border-radius:8px;padding:1px 6px;font-weight:700;white-space:nowrap}.sx .sxCard .ms span.hit{background:#1e3a8a;color:#fff}'
++'.sx .sxCard .im .lc{position:absolute;left:5px;bottom:5px;background:rgba(17,17,17,.8);color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;font-style:normal;font-weight:700}';
+document.head.appendChild(s);}catch(e){}})();
+sxDupCheck=(function(prev){return function(){if(SX.box){var e=document.getElementById('sxDup');if(e)e.innerHTML='';SX.into='';return;}return prev.apply(this,arguments);};})(sxDupCheck);
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
