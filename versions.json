@@ -1,5 +1,11 @@
 [
  {
+  "v": "9.98",
+  "date": "2026-12-15",
+  "notes": "📸 STOCK ENTRY: staff photograph the shop's stock — photo required, name / qty / category / location optional; live camera (photo-only or with details), many gallery photos at once, same name adds to the item; product locations now save to the cloud",
+  "hi": "📸 स्टॉक एंट्री: स्टाफ दुकान के माल की फोटो लेकर स्टॉक डाले — फोटो ज़रूरी, नाम / मात्रा / कैटेगरी / जगह वैकल्पिक; ऐप के अंदर लाइव कैमरा, गैलरी से कई फोटो, एक ही नाम हो तो मात्रा उसी में जुड़े; प्रोडक्ट की जगह अब क्लाउड में सेव होती है"
+ },
+ {
   "v": "9.97",
   "date": "2026-12-12",
   "notes": "🔒 Staff logins and PINs can not be lost any more: opening the app / EXIT no longer removes added staff, Repair Chat or Accessories logins; joining or switching company no longer wipes PINs; removed logins are brought back; the login screen shows the company",
