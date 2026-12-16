@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.02</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.03</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.02';
+var APP_VER='10.03';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -17806,6 +17806,95 @@ kioskSubmit=function(){var nm=gv('k_name'),mob=(gv('k_mob')||'').replace(/\D/g,'
 +'.bqOn button{border:1px solid #10b981;background:#fff;color:#065f46;border-radius:8px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer;flex:none}'
 +'.kqP{display:flex;flex-wrap:wrap;gap:8px}.kqP button{font-size:16px;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line2,#d1d5db);background:transparent;color:inherit;cursor:pointer}'
 +'.kqP button.on{background:var(--blu,#2563eb);color:#fff;border-color:var(--blu,#2563eb)}';
+var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);})();
+
+/* =====================================================================================
+   v10.03  🏷 BILL STICKER fits the 50 × 25 mm label exactly
+   - 50 × 25 mm size (the shop's 48 × 24 setting moves to it once)
+   - 📐 print position: ← → ↑ ↓ in 0.5 mm steps — moves only what the printer prints, the design stays
+     centred on the label; nothing is ever pushed off the edge (the layout shrinks a little instead)
+   - 🧪 test sticker: a frame 1 mm inside the edge + mm marks on every side, to see what gets cut
+   ===================================================================================== */
+BL_PRESETS.unshift([50,25,'50 × 25 mm']);
+/* the sticker, laid out inside a box; the box is moved by the print position */
+blCanvasQR=function(sl,B,dpi,off){var dpm=dpi/25.4,W=Math.round(B.w*dpm),H=Math.round(B.h*dpm),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.textBaseline='alphabetic';
+  var FF='Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif',BOLD=B.bold!==0,S=DB.settings;
+  var pad=Math.max(4,Math.round(dpm*1.5)),mn=Math.round(dpm*0.6),ox=off?Math.round((+B.ox||0)*dpm):0,oy=off?Math.round((+B.oy||0)*dpm):0;
+  var X0=Math.max(mn,pad+ox),X1=Math.min(W-mn,W-pad+ox),Y0=Math.max(mn,pad+oy),Y1=Math.min(H-mn,H-pad+oy);
+  function line(t,x,y,w,h,wt,al,inv){t=''+(t||'');if(!t||h<4||w<8)return;var sz=Math.max(7,Math.floor(h*0.86)),sx=1,X=x,Wd=w;if(inv){var bq=Math.max(2,Math.round(sz*0.16))+1;x+=bq;w-=2*bq;}   /* the black DUE box stays inside its column */
+    var f=function(){c.font=wt+' '+sz+'px '+FF;};f();var tw=c.measureText(t).width;
+    if(tw>w){sx=Math.max(0.75,w/tw);if(tw*sx>w){sz=Math.max(7,Math.floor(sz*w/(tw*sx)));f();tw=c.measureText(t).width;}}
+    if(tw*sx>w){while(t.length>2&&c.measureText(t+'…').width*sx>w)t=t.slice(0,-1);t+='…';tw=c.measureText(t).width;}
+    var dw=tw*sx,x0=al==='r'?x+w-dw:al==='c'?x+(w-dw)/2:x,base=y+(h+sz*0.70)/2;
+    if(inv){var bp=Math.max(2,Math.round(sz*0.16));c.fillStyle='#000';c.fillRect(Math.round(x0-bp),Math.round(y+h*0.04),Math.round(dw+2*bp),Math.round(h*0.92));c.fillStyle='#fff';}
+    c.save();c.translate(x0,base);c.scale(sx,1);c.fillText(t,0,0);if(BOLD){c.lineWidth=Math.max(0.6,sz*0.045);c.lineJoin='round';c.strokeStyle=c.fillStyle;c.strokeText(t,0,0);}c.restore();c.fillStyle='#000';}
+  function two(t){var w=t.split(', '),j=', ';if(w.length<2){w=t.split(' ');j=' ';}if(w.length<2)return [t];var best=1,bd=1e9;for(var i=1;i<w.length;i++){var a=w.slice(0,i).join(j).length,b=w.slice(i).join(j).length,d=Math.abs(a-b);if(d<bd){bd=d;best=i;}}return [w.slice(0,best).join(j)+(j===', '?',':''),w.slice(best).join(j)];}
+  var top=Y0,IH=Y1-Y0,IW=X1-X0;
+  if(B.shop&&B.h>=30){var sh=Math.round(IH*0.11);line(sl.firm||S.shop||'',X0,top,IW,sh,'900','c');top+=sh+Math.round(dpm*0.6);IH=Y1-top;}
+  var q=wosQR(sl.id),qm=q?Math.max(2,Math.min(10,Math.floor(Math.min(IH*0.58,IW*0.3)/q.size))):0,qs=q?q.size*qm:0,RW=Math.max(qs,Math.round(IW*0.24)),gap=Math.max(qm*2,Math.round(dpm*1.2)),rx=X1-RW;
+  if(q)wosQRDraw(c,q,rx+Math.round((RW-qs)/2),top,qm);
+  var R=[{t:sl.id,w:0.8,wt:'900'}];if(B.total)R.push({t:'₹'+(+sl.total||0),w:1.25,wt:'900'});
+  if(B.due)R.push(+sl.due>0?{t:'DUE ₹'+(+sl.due),w:0.95,wt:'900',inv:1}:{t:'PAID',w:0.95,wt:'900',box:1});
+  var ry=top+qs+Math.round(qm*1.2),rh=Y1-ry,rt=0;R.forEach(function(r){rt+=r.w;});
+  R.forEach(function(r){var h=rh*r.w/rt;line(r.t,rx,ry,RW,h,r.wt,'c',r.inv);if(r.box&&h>6){c.lineWidth=Math.max(1,Math.round(dpm*0.25));c.strokeRect(rx+c.lineWidth,Math.round(ry+h*0.06),RW-2*c.lineWidth,Math.round(h*0.88));}ry+=h;});
+  var LW=rx-gap-X0,d=new Date(sl.ts||now()),hh=d.getHours(),dt=bilPad(d.getDate())+'/'+bilPad(d.getMonth()+1)+'/'+(''+d.getFullYear()).slice(2)+'  '+(hh%12||12)+':'+bilPad(d.getMinutes())+' '+(hh<12?'AM':'PM');
+  var L=[],mdl=B.model?blModel(sl):'',work=B.items?blWork(sl,mdl):'';
+  if(B.cust&&(sl.cust||'').trim())L.push({t:(''+sl.cust).trim().toUpperCase(),w:1.2,wt:'900'});
+  if(B.mob&&sl.mob)L.push({t:blMob(sl.mob),w:1.2,wt:'900'});
+  if(sl.past)L.push({t:'OLD ENTRY · CAME '+(sl.past.unk?'?':dt.split(' ')[0]),w:0.85,wt:'800'});else if(B.date)L.push({t:dt+(sl.job?'  ·  '+sl.job:''),w:0.85,wt:'700'});
+  if(mdl)L.push({t:mdl,w:1.05,wt:'900'});
+  if(work){c.font='800 '+Math.round(IH*0.15)+'px '+FF;var long=c.measureText(work).width*0.75>LW*1.12&&work.indexOf(' ')>0;L.push({t:work,w:long?1.7:1.0,wt:'800',two:long});}
+  if(B.lock&&sl.lock&&sl.lock.v&&(''+sl.lock.v).length)L.push({t:sl.lock.t==='pattern'?'PATTERN '+sl.lock.v.map(function(n){return n+1;}).join('-'):(sl.lock.t==='pwd'?'PWD ':'PIN ')+sl.lock.v,w:0.9,wt:'900'});
+  if(!L.length)L.push({t:sl.id,w:1,wt:'900'});
+  var lt=0;L.forEach(function(l){lt+=l.w;});var ly=top;
+  L.forEach(function(l){var h=IH*l.w/lt;if(l.two){var p=two(l.t);line(p[0],X0,ly,LW,h/2,l.wt,'l');line(p[1]||'',X0,ly+h/2,LW,h/2,l.wt,'l');}else line(l.t,X0,ly,LW,h,l.wt,'l');ly+=h;});
+  return cv;};
+function blShift(cv,B,dpi){var dpm=dpi/25.4,ox=Math.round((+B.ox||0)*dpm),oy=Math.round((+B.oy||0)*dpm);if(!ox&&!oy)return cv;
+  var o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(cv,ox,oy);return o;}
+var BL_PV=0;   /* the sheet's preview = the sticker as it should look on the label (no print shift) */
+blCanvas=function(sl,B,dpi){B=B||blS();dpi=dpi||lblS().dpi||203;var off=!BL_PV;
+  if(B.style==='bar'){var cv=BL_CANVAS0(sl,B,dpi);return off?blShift(cv,B,dpi):cv;}
+  try{return blCanvasQR(sl,B,dpi,off);}catch(e){return BL_CANVAS0(sl,B,dpi);}};
+/* the test sticker */
+function blCalCanvas(B,dpi){var dpm=dpi/25.4,W=Math.round(B.w*dpm),H=Math.round(B.h*dpm),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var c=cv.getContext('2d'),FF='Roboto,Arial,sans-serif',mm=function(v){return Math.round(v*dpm);};c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';c.strokeStyle='#000';
+  /* the frame = exactly where the sticker prints: if the whole frame shows, the whole sticker shows */
+  var pad=Math.max(4,mm(1.5)),mn=mm(0.6),ox=mm(+B.ox||0),oy=mm(+B.oy||0),X0=Math.max(mn,pad+ox),X1=Math.min(W-mn,W-pad+ox),Y0=Math.max(mn,pad+oy),Y1=Math.min(H-mn,H-pad+oy),lw=Math.max(2,mm(0.35));
+  c.lineWidth=lw;c.strokeRect(X0+lw/2,Y0+lw/2,X1-X0-lw,Y1-Y0-lw);
+  var cx=(X0+X1)/2,cy=(Y0+Y1)/2,a=mm(1.6);c.beginPath();
+  [[X0+lw*2,cy,1,0],[X1-lw*2,cy,-1,0],[cx,Y0+lw*2,0,1],[cx,Y1-lw*2,0,-1]].forEach(function(t){var x=t[0],y=t[1],dx=t[2],dy=t[3];c.moveTo(x,y);c.lineTo(x+dx*a+dy*a*0.6,y+dy*a+dx*a*0.6);c.lineTo(x+dx*a-dy*a*0.6,y+dy*a-dx*a*0.6);c.closePath();});c.fill();
+  c.textAlign='center';c.textBaseline='middle';c.font='900 '+mm(2.8)+'px '+FF;c.fillText('TEST '+B.w+' × '+B.h+' mm',cx,Y0+(Y1-Y0)*0.3);
+  c.font='700 '+mm(1.9)+'px '+FF;c.fillText('all 4 frame lines must show',cx,Y0+(Y1-Y0)*0.52);c.fillText('cut side? move away from it',cx,Y0+(Y1-Y0)*0.68);
+  c.font='800 '+mm(1.9)+'px '+FF;c.fillText('→ '+(+B.ox||0)+' mm   ↓ '+(+B.oy||0)+' mm',cx,Y0+(Y1-Y0)*0.85);return cv;}
+function blSendCanvas(cv,B,n,tag){var L=lblS(),rows=[];for(var i=0;i<n;i++)rows.push(cv);var via;
+  function browser(){ipImgPrint(rows.map(function(r){return r.toDataURL('image/png');}),B.w,B.h);}
+  if(L.lang==='browser'){browser();via='dialog';}
+  else if(L.lang==='tspl'){var t=rows.map(function(r){return tsplRow(r,{h:B.h,gap:L.gap,inv:L.inv,dens:L.dens},B.w);}).join('');
+    if(brOn()){brSend(t,'label',browser);via='bridge';}else if((DB.settings.pmethod||'rawbt')==='bt'){btPrint(t);via='bt';}else if(/Android/i.test(navigator.userAgent||'')){rawbtSend(b64bin(t));via='rawbt';}else{browser();via='dialog';}}
+  else{var e='\x1b@';rows.forEach(function(r){e+=rasterEsc(r)+(L.paper==='gap'?'\x1d\x0c':'\n\n');});if(L.paper!=='gap')e+='\n\n\x1dVB\x00';via=ipSendBytes(e,browser,'label');}
+  return via;}
+function blTestPrint(){var B=blS(),L=lblS();blSendCanvas(blCalCanvas(B,L.dpi||203),B,1,'test');toast('🧪 '+(LANG==='hi'?'टेस्ट स्टिकर भेजा':'Test sticker sent'));}
+function blNudge(k,d,sid){var B=blS(),v=Math.round(((+B[k]||0)+d)*10)/10;v=Math.max(-4,Math.min(4,v));blSet(k,v);blSheet(sid);}
+function blNudge0(sid){blSet('ox',0);blSet('oy',0);blSheet(sid);}
+/* the sheet: preview without the shift + the position row */
+var BL_SHEET1003=blSheet;
+blSheet=function(sid){BL_PV=1;try{BL_SHEET1003(sid);}finally{BL_PV=0;}var o=document.getElementById('popArea'),B=blS(),hi=LANG==='hi';if(!o)return;var st=o.querySelector('.blStyle');if(!st)return;
+  var ox=+B.ox||0,oy=+B.oy||0,lbl=function(v,a,b){return v?(v>0?a:b)+' '+Math.abs(v)+' mm':'0';};
+  var row=document.createElement('div');row.className='blPos';
+  row.innerHTML='<div class="blPosT">📐 '+(hi?'प्रिंट की जगह':'Print position')+' <small>'+(hi?'स्टिकर कटे तो उस तरफ से दूर करें':'if a side gets cut, move away from it')+'</small></div>'
+    +'<div class="blPosR"><button onclick="blNudge(\'ox\',-0.5,\''+sid+'\')">◀</button><span>↔ '+lbl(ox,'→','←')+'</span><button onclick="blNudge(\'ox\',0.5,\''+sid+'\')">▶</button>'
+    +'<button onclick="blNudge(\'oy\',-0.5,\''+sid+'\')">▲</button><span>↕ '+lbl(oy,'↓','↑')+'</span><button onclick="blNudge(\'oy\',0.5,\''+sid+'\')">▼</button></div>'
+    +'<div class="blPosR"><button class="t" onclick="blTestPrint()">🧪 '+(hi?'टेस्ट स्टिकर':'Test sticker')+'</button>'+((ox||oy)?'<button class="t" onclick="blNudge0(\''+sid+'\')">↺ '+(hi?'0 करें':'Reset')+'</button>':'')+'</div>';
+  st.parentNode.insertBefore(row,st.nextSibling);};
+/* the shop's 48 × 24 setting → 50 × 25 mm, with the print position measured from the first printed sticker */
+(function mig(){var t=setInterval(function(){try{if(!window.WOS_READY||!DB.settings)return;if(typeof cloudOn==='function'&&cloudOn()&&!(typeof FB!=='undefined'&&FB.metaReady))return;clearInterval(t);
+  var b=DB.settings.blbl;if(b&&+b.w===48&&+b.h===24&&!b.m1003){DB.settings.blbl=Object.assign({},b,{w:50,h:25,ox:2.5,oy:1,m1003:1});metaSave();}}catch(e){}},2500);})();
+(function(){var css='.blPos{margin:8px auto 4px;max-width:420px;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;background:#f9fafb}'
++'.blPosT{font-weight:800;font-size:14px;color:#111827;margin-bottom:6px}.blPosT small{font-weight:500;color:#6b7280;font-size:11.5px;margin-left:4px}'
++'.blPosR{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:4px}'
++'.blPosR button{min-width:42px;height:38px;border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer;color:#1e3a8a}'
++'.blPosR button.t{font-size:14px;padding:0 12px}.blPosR span{min-width:78px;text-align:center;font-weight:800;font-size:14px;color:#111827}';
 var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);})();
 
 </script>

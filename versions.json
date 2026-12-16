@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.03",
+  "date": "2026-12-16",
+  "notes": "🏷 Bill sticker fits 50 × 25 mm labels: new 50 × 25 mm size (the 48 × 24 setting moves to it), 📐 print position ← → ↑ ↓ in 0.5 mm steps (set from the first printed sticker: → 2.5 mm, ↓ 1 mm) — only the print moves, nothing is pushed off the label — and a 🧪 test sticker whose frame shows exactly where the sticker prints.",
+  "hi": "🏷 बिल स्टिकर अब 50 × 25 mm लेबल पर पूरा: नया 50 × 25 mm साइज़ (48 × 24 वाली सेटिंग इसमें बदली), 📐 प्रिंट की जगह ← → ↑ ↓ 0.5 mm करके (पहले छपे स्टिकर से सेट: → 2.5 mm, ↓ 1 mm) — सिर्फ़ प्रिंट खिसकता है, कुछ भी लेबल से बाहर नहीं जाता — और 🧪 टेस्ट स्टिकर जिसका फ्रेम बताता है स्टिकर कहाँ छपेगा।"
+ },
+ {
   "v": "10.02",
   "date": "2026-12-16",
   "notes": "🙋 Customer self entry → Biller: the moment a customer submits on the self-entry screen, every Biller sale screen shows them on top of the Customer box (live, nothing typed is disturbed). One tap fills name, mobile, PIN / pattern, phone model and problem; first to tap takes it, saving the bill marks it done, ↩ undo puts it back. The self-entry screen now also asks the phone model (with the model list) and the problem — both optional.",
