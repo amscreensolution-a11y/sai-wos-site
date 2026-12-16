@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.04",
+  "date": "2026-12-16",
+  "notes": "📸 Stock Entry: ＋ add your own category names (type in the category picker, the details sheet or when editing an item — made for the whole shop) and ™ brand for every item — a sticky brand chip on the camera like category / location, a brand row in the details and edit sheets; brand shows on the card, has filter chips and is searchable in Stock Entry, SHOP and the Biller.",
+  "hi": "📸 स्टॉक एंट्री: ＋ अपनी कैटेगरी का नाम जोड़ें (कैटेगरी लिस्ट, जानकारी वाली शीट या आइटम बदलते समय — पूरी दुकान के लिए) और हर आइटम का ™ ब्रांड — कैमरे पर कैटेगरी / जगह जैसा ब्रांड चिप, जानकारी और बदलाव शीट में ब्रांड; कार्ड पर ब्रांड, उसके फ़िल्टर, और स्टॉक एंट्री, SHOP व बिलर में ब्रांड से खोज।"
+ },
+ {
   "v": "10.03",
   "date": "2026-12-16",
   "notes": "🏷 Bill sticker fits 50 × 25 mm labels: new 50 × 25 mm size (the 48 × 24 setting moves to it), 📐 print position ← → ↑ ↓ in 0.5 mm steps (set from the first printed sticker: → 2.5 mm, ↓ 1 mm) — only the print moves, nothing is pushed off the label — and a 🧪 test sticker whose frame shows exactly where the sticker prints.",
