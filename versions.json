@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.01",
+  "date": "2026-12-16",
+  "notes": "🏷 Bill sticker redesigned for small labels (e.g. 48 × 24 mm): big readable text — customer name, mobile number, date & time, phone model, problem/work — and a small QR code of the bill number with the amount and DUE / PAID. Phones scan the QR from any side, even tiny. 'Line barcode (old)' keeps the old sticker.",
+  "hi": "🏷 बिल स्टिकर छोटे लेबल (जैसे 48 × 24 mm) के लिए नया: बड़े साफ़ अक्षर — ग्राहक का नाम, मोबाइल नंबर, तारीख और समय, फ़ोन मॉडल, खराबी/काम — और बिल नंबर का छोटा QR कोड, साथ में रकम और बाकी / PAID। फ़ोन QR को किसी भी तरफ से तुरंत पढ़ लेता है। 'लाइन बारकोड (पुराना)' से पुराना स्टिकर।"
+ },
+ {
   "v": "10.00",
   "date": "2026-12-15",
   "notes": "📱 Phone model list in STOCK ENTRY: type y21, a5s, note 12, 13 pro, moto g54 and real model names come up as chips — Oppo, Vivo, iQOO, Realme, Redmi/Xiaomi/POCO, Samsung, OnePlus, Motorola, Pixel, Tecno, Infinix, itel, Nothing and iPhone (3,700+ models). Tap to add to a box; your shop's models come first. Old drop-down with wrong names removed.",
