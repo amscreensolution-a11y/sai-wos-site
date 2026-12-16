@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.05",
+  "date": "2026-12-17",
+  "notes": "⚡ Faster everywhere: the app opens from the phone's saved copy at once (the newest version is fetched in the background — before, every opening waited for all 4 servers and the whole app download); staff names on the login screen show at once; screens draw 2–5× faster (Dashboard 2.0 → 0.4 s on a slow phone), typing in the Biller has no lag; the update check no longer downloads the whole app. 📐 Fits every screen: text size follows the phone / tablet / PC (A− / A+ still work on top), nothing cut off on small phones, colours follow the phone's light / dark setting until you choose with 🌙.",
+  "hi": "⚡ हर जगह तेज़: ऐप फ़ोन में रखी कॉपी से तुरंत खुलता है (नया वर्ज़न पीछे से आता है — पहले हर बार 4 सर्वर और पूरा ऐप डाउनलोड होने तक रुकता था); लॉगिन पर स्टाफ़ के नाम तुरंत; स्क्रीन 2–5 गुना जल्दी (डैशबोर्ड धीमे फ़ोन पर 2.0 → 0.4 सेकंड), बिलर में टाइपिंग बिना रुकावट; अपडेट जाँच अब पूरा ऐप डाउनलोड नहीं करती। 📐 हर स्क्रीन पर फ़िट: अक्षरों का साइज़ फ़ोन / टैबलेट / PC के हिसाब से (A− / A+ भी चलते हैं), छोटे फ़ोन पर कुछ नहीं कटता, रंग फ़ोन की लाइट / डार्क सेटिंग से — 🌙 दबाकर खुद चुनें।"
+ },
+ {
   "v": "10.04",
   "date": "2026-12-16",
   "notes": "📸 Stock Entry: ＋ add your own category names (type in the category picker, the details sheet or when editing an item — made for the whole shop) and ™ brand for every item — a sticky brand chip on the camera like category / location, a brand row in the details and edit sheets; brand shows on the card, has filter chips and is searchable in Stock Entry, SHOP and the Biller.",

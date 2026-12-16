@@ -1,4 +1,4 @@
-var C='saiwos-v1004';
+var C='saiwos-v1005';
 /* the app lives on several free hosts; this page keeps its own address but takes files from whichever host
    is up and has the newest version (so a host that is down, out of free credit or one update behind never stops the shop) */
 var HOSTS=['https://sai-workshop-os.pages.dev/','https://sai-workshop-os.web.app/','https://amscreensolution-a11y.github.io/sai-wos-site/','https://unique-chaja-2fb526.netlify.app/'];
@@ -20,27 +20,39 @@ self.addEventListener('install',function(e){
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C;}).map(function(k){return caches.delete(k);}));}));
   self.clients.claim();});
-/* network-first for this site's own files and the cloud library scripts only.
-   The cloud's live data stream is never touched (caching a never-ending stream wastes memory and can stall it).
-   Offline: the saved copy of the same file; for a page, the saved page of that screen (TV, desk or app). */
+/* ⚡ the app pages (no "?" in the address) open from the phone's saved copy at once; the newest copy is fetched in the
+   background from whichever host is up and newest, ready for the next opening. (Before: every opening waited for all
+   4 hosts to answer and for the whole 2.6 MB page — seconds on mobile data.) The cloud library files are versioned, so
+   their saved copy is used too. Everything else stays network-first; an address with "?" (the old update check) is
+   never served from or stored in the saved copies. Offline: the saved copy of the same file / screen. */
+var SHELL=/^(|index\.html|track\.html|display\.html|tv\/|desk\/)$/;
 self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET')return;
   var u;try{u=new URL(e.request.url);}catch(x){return;}
   var same=u.origin===self.location.origin,lib=/^https:\/\/www\.gstatic\.com\/firebasejs\//.test(u.href);
   if(!same&&!lib)return;
+  if(lib){e.respondWith(caches.match(e.request).then(function(hit){return hit||fetch(e.request).then(function(r){
+    if(r&&r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp);});}return r;});}));return;}
   var base=scopeBase(),rel=same&&u.href.indexOf(base)===0?u.href.slice(base.length):null,net;
-  if(rel!==null&&!/^versions\.json/.test(rel)&&!/^sw\.js/.test(rel)){
-    var others=function(skip){var hs=HOSTS.filter(function(h){return h!==skip&&h!==base;});
-      return hs.reduce(function(p,h){return p.catch(function(){return fromHost(h,rel,e.request);});},Promise.reject(0));};
-    net=pickBest().then(function(h){return fromHost(h,rel,e.request).then(function(r){if(!r.ok&&r.status>=500)throw r.status;return r;})
-      .catch(function(){return h===base?others(base):fetch(e.request).then(function(r){if(!r.ok)throw r.status;return r;}).catch(function(){return others(h);});});});
-  } else net=fetch(e.request);
-  e.respondWith(net.then(function(r){
-    if(r&&r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp);});}return r;
-  }).catch(function(){return caches.match(e.request).then(function(r){
-    if(r)return r;
+  var bare=rel===null?null:rel.replace(/#.*$/,'');
+  var others=function(skip){var hs=HOSTS.filter(function(h){return h!==skip&&h!==base;});
+    return hs.reduce(function(p,h){return p.catch(function(){return fromHost(h,rel,e.request);});},Promise.reject(0));};
+  var multi=function(rq){rq=rq||e.request;return pickBest().then(function(h){return fromHost(h,rel,rq).then(function(r){if(!r.ok&&r.status>=500)throw r.status;return r;})
+    .catch(function(){return h===base?others(base):fetch(rq).then(function(r){if(!r.ok)throw r.status;return r;}).catch(function(){return others(h);});});});};
+  var offline=function(){return caches.match(e.request).then(function(r){if(r)return r;
     if(e.request.mode==='navigate'){var p=u.pathname;return caches.match(/\/tv\/?$/.test(p)?'./tv/':/\/desk\/?$/.test(p)?'./desk/':'./index.html');}
-    return Response.error();});}));});
+    return Response.error();});};
+  if(bare!==null&&SHELL.test(bare)){
+    var key=base+bare;
+    e.respondWith(caches.open(C).then(function(c){return c.match(key).then(function(hit){
+      var fresh=multi(new Request(u.href,{cache:'no-cache',credentials:'same-origin'})).then(function(r){if(r&&r.ok)return c.put(key,r.clone()).then(function(){return r;},function(){return r;});return r;});
+      if(hit){e.waitUntil(fresh.catch(function(){}));return hit;}
+      return fresh.catch(offline);});},function(){return multi().catch(offline);}));
+    return;}
+  if(rel!==null&&!/^versions\.json/.test(rel)&&!/^sw\.js/.test(rel))net=multi();else net=fetch(e.request);
+  e.respondWith(net.then(function(r){
+    if(r&&r.ok&&!u.search){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp);});}return r;
+  }).catch(offline));});
 /* tapping a notification (e.g. URGENT JOB) opens the app on top */
 self.addEventListener('notificationclick',function(e){e.notification.close();
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){
