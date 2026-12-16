@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.02",
+  "date": "2026-12-16",
+  "notes": "🙋 Customer self entry → Biller: the moment a customer submits on the self-entry screen, every Biller sale screen shows them on top of the Customer box (live, nothing typed is disturbed). One tap fills name, mobile, PIN / pattern, phone model and problem; first to tap takes it, saving the bill marks it done, ↩ undo puts it back. The self-entry screen now also asks the phone model (with the model list) and the problem — both optional.",
+  "hi": "🙋 ग्राहक की खुद की एंट्री → सीधे बिलर में: ग्राहक जैसे ही सेल्फ-एंट्री पर जमा करे, हर फ़ोन के बिल में Customer के ऊपर उसका नाम आ जाता है (लाइव, जो लिखा है वह नहीं हटता)। एक टैप में नाम, मोबाइल, PIN / पैटर्न, फ़ोन मॉडल और खराबी भर जाती है; जो पहले टैप करे वही ले, बिल सेव होते ही पूरा, ↩ वापस से कतार में। सेल्फ-एंट्री में अब फ़ोन मॉडल (मॉडल लिस्ट के साथ) और खराबी भी — दोनों वैकल्पिक।"
+ },
+ {
   "v": "10.01",
   "date": "2026-12-16",
   "notes": "🏷 Bill sticker redesigned for small labels (e.g. 48 × 24 mm): big readable text — customer name, mobile number, date & time, phone model, problem/work — and a small QR code of the bill number with the amount and DUE / PAID. Phones scan the QR from any side, even tiny. 'Line barcode (old)' keeps the old sticker.",

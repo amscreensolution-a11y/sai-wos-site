@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.01</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.02</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.01';
+var APP_VER='10.02';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -17703,6 +17703,110 @@ blSheet=function(sid){BL_SHEET0(sid);var o=document.getElementById('popArea'),B=
   var info=img.nextElementSibling;if(info&&info.parentNode)info.parentNode.insertBefore(row,info.nextSibling);
   if(qr&&+B.h<30){[].forEach.call(o.querySelectorAll('.lPre button'),function(b){if(/blSet\('shop'/.test(b.getAttribute('onclick')||''))b.style.display='none';});}
   var note=o.querySelector('.bSheetIn > div:last-child');if(note&&qr)note.innerHTML=(hi?'Barcode Labels वाला प्रिंटर इस्तेमाल होगा। TRACK या Biller में स्कैन करें — QR फोन के कैमरे से किसी भी तरफ से पढ़ जाता है।':'Uses the label printer set in Barcode Labels. Scan in TRACK or Biller search — the QR reads from any side, even small.');};
+
+/* =====================================================================================
+   v10.02  🙋 CUSTOMER SELF ENTRY → straight into the BILLER
+   - the moment a customer submits on the self-entry phone/tablet, every Biller sale screen shows
+     them on top ("Customers waiting") — live, nothing typed on the bill is disturbed
+   - one tap fills the bill: name, mobile, phone lock (PIN / pattern), phone model and problem
+   - first to tap takes it (gone from the other phones); saving the bill marks it done;
+     "↩ undo" puts it back; taken-but-not-billed entries stay pickable for 3 hours
+   - the self-entry screen also asks (optional) the phone model (model list chips) and the problem
+   ===================================================================================== */
+function bqWait(){var t=now();return subsArr().filter(function(q){return q&&q.st==='NEW'&&t-(q.ts||0)<864e5;}).sort(function(a,b){return (a.n||0)-(b.n||0);});}
+function bqTaken(){var t=now(),cur=BIL.f&&BIL.f.sub;return subsArr().filter(function(q){return q&&q.st==='ACCEPTED'&&q.via==='biller'&&!q.bill&&q.id!==cur&&t-(q.aTs||0)<3*36e5;}).sort(function(a,b){return (a.n||0)-(b.n||0);});}
+function bqMob(m){m=(''+(m||'')).replace(/\D/g,'');return m.length===10?m.slice(0,5)+' '+m.slice(5):m;}
+function bqLock(q){if(q.patSeq&&q.patSeq.length)return {t:'pattern',v:q.patSeq.slice()};var m=/^(PIN|PWD|PASSWORD)\s+(.+)$/i.exec((''+(q.pat||'')).trim());if(!m)return null;var v=m[2].trim();return {t:/^\d+$/.test(v)?'pin':'pwd',v:v};}
+function bqSig(){var f=BIL.f;return JSON.stringify([f&&f.sub||'',f&&f.edit?1:0,bqWait().map(function(q){return q.id+q.up;}),bqTaken().map(function(q){return q.id+q.up;}),LANG]);}
+function bqInner(){var f=BIL.f,hi=LANG==='hi';if(!f||f.edit)return '';var W=bqWait(),K=bqTaken(),h='',cur=f.sub&&DB.subs[f.sub];if(cur&&(cur.st!=='ACCEPTED'||cur.bill))cur=null;
+  if(cur)h+='<div class="bqOn"><span>✔ 🙋 '+esc(cur.id)+' <b>'+esc(cur.name)+'</b> '+(hi?'ने खुद भरा — बिल में आ गया':'self entry — filled in this bill')+'</span><button onclick="bqUndo()">↩ '+(hi?'वापस':'undo')+'</button></div>';
+  if(W.length)h+='<div class="bqBox"><div class="bqH">🙋 '+(hi?'ग्राहक इंतज़ार में':'Customers waiting')+' <span class="bqNn">'+W.length+'</span><small>'+(hi?'टैप करें — बिल भर जाएगा':'tap one to fill the bill')+'</small></div><div class="bqL">'
+    +W.map(function(q){var fresh=now()-(q.ts||0)<90e3,lk=q.patSeq||q.pat;
+      return '<div class="bqC'+(fresh?' fresh':'')+'" onclick="bqUse(\''+q.id+'\')"><span class="bqX" title="reject" onclick="event.stopPropagation();bqDrop(\''+q.id+'\')">✕</span>'
+        +'<div class="bqT"><b class="bqN">'+esc(q.name)+'</b></div><div class="bqM">📞 '+esc(bqMob(q.mob))+(lk?' · 🔒':'')+'</div>'
+        +((q.model||q.prob)?'<div class="bqP">'+(q.model?'📱 <b>'+esc(q.model)+'</b>':'')+(q.model&&q.prob?' · ':'')+(q.prob?esc(q.prob):'')+'</div>':'')
+        +'<div class="bqF"><span class="bqA">'+esc(q.id)+' · ⌛ <span data-since="'+(q.ts||now())+'">'+durS(now()-(q.ts||now()))+'</span></span><span class="bqGo">'+(hi?'भरें':'FILL')+' ➜</span></div></div>';}).join('')+'</div></div>';
+  if(K.length)h+='<div class="bqTk">✋ '+(hi?'लिया, बिल नहीं बना:':'Taken, no bill yet:')+' '+K.map(function(q){return '<button onclick="bqUse(\''+q.id+'\')">'+esc(q.id)+' '+esc(q.name)+' · '+esc(q.aBy||'')+'</button>';}).join('')+'</div>';
+  return h;}
+function bqPaint(force){var w=document.getElementById('bqW');if(!w)return;var s=bqSig();if(!force&&w._sig===s)return;w._sig=s;w.innerHTML=bqInner();}
+function bqRelease(id){var q=DB.subs[id];if(!q||q.st!=='ACCEPTED'||q.bill)return;q.st='NEW';q.aBy='';q.aTs=0;q.via='';q.up=now();saveSub([id]);}
+function bqUse(id){var q=DB.subs[id],f=BIL.f,hi=LANG==='hi';if(!q||!f||f.edit||f.sub===id)return;
+  if(q.st==='DONE'||q.st==='REJECTED'){toast('⚠ '+esc(id)+' '+(hi?'पहले ही हो गया':'is already done'));bqPaint(1);return;}
+  var mb=(''+(f.mob||'')).replace(/\D/g,'').slice(-10);
+  if(((''+(f.cust||'')).trim()||mb)&&mb!==q.mob&&!confirm((hi?'इस बिल में पहले से ग्राहक है। बदलकर ':'This bill already has a customer. Replace with ')+q.name+'?'))return;
+  if(q.st==='ACCEPTED'&&q.aBy&&q.aBy!==me().name&&now()-(q.aTs||0)<10*60e3&&!confirm(q.name+' — '+(hi?'अभी '+q.aBy+' ने लिया है। आप लें?':'just taken by '+q.aBy+'. Take it over?')))return;
+  if(f.sub&&f.sub!==id)bqRelease(f.sub);
+  f.cust=q.name||'';f.mob=q.mob||'';f.party='';var L=bqLock(q);if(L)f.lock=L;
+  var J=f.job||(f.job={on:1,model:'',prob:'',to:'',urg:0});if(!J.linked){if(q.model){J.model=q.model;J.on=true;}if(q.prob){J.prob=q.prob;J.on=true;}}
+  f.sub=id;q.st='ACCEPTED';q.aBy=me().name;q.aTs=now();q.via='biller';q.up=now();
+  DB.audit.push({ts:now(),by:me().name,jid:id,a:'🙋 SELF ENTRY → BILL: '+q.name+' '+q.mob+(q.model?' · '+q.model:''),f:'NEW',t:'ACCEPTED'});
+  saveSub([id]);bilDraw();bqPaint(1);
+  toast('🙋 '+esc(id)+' '+esc(q.name)+' → '+(hi?'बिल में भर गया — आइटम जोड़ें और सेव करें':'filled — add the items and save'));
+  setTimeout(function(){var e=J.on&&!J.linked&&!(''+J.model).trim()?document.getElementById('bJm'):document.getElementById('bN'+Math.max(0,(BIL.f.rows||[]).length-1));if(e)e.focus();},80);}
+function bqUndo(){var f=BIL.f;if(!f||!f.sub)return;var q=DB.subs[f.sub],id=f.sub;f.sub='';
+  if(q){if(f.cust===q.name)f.cust='';if((''+f.mob).replace(/\D/g,'').slice(-10)===q.mob)f.mob='';var L=bqLock(q);if(L&&f.lock&&JSON.stringify(f.lock)===JSON.stringify(L))f.lock=null;
+    var J=f.job;if(J&&!J.linked){if(q.model&&J.model===q.model)J.model='';if(q.prob&&J.prob===q.prob)J.prob='';}bqRelease(id);}
+  bilDraw();bqPaint(1);}
+function bqDrop(id){rejectSub(id);bqPaint(1);}
+/* the strip on every new bill */
+bilSale=(function(prev){return function(){var h=prev.apply(this,arguments);try{var f=BIL.f;if(!f||f.edit)return h;var box='<div id="bqW" class="bqW">'+bqInner()+'</div>',c=h.indexOf('<input id="bCust"'),i=c>=0?h.lastIndexOf('<div class="bOut">',c):-1;   /* right above Customer — a new bill opens with Customer in the middle of the screen */return i>=0?h.slice(0,i)+box+h.slice(i):h;}catch(e){return h;}};})(bilSale);
+setInterval(function(){try{bqPaint();}catch(e){}},1000);
+/* arrive → straight onto the bill screen (with a beep for anyone billing) */
+var _notifySubs1002=notifySubs;notifySubs=function(ids){_notifySubs1002.apply(this,arguments);try{var nw=(ids||[]).filter(function(id){var q=DB.subs[id];return q&&q.st==='NEW';});
+  if(nw.length&&document.getElementById('bqW')){var r=role();if(r!=='reception'&&r!=='owner'){beep();toast('🙋 '+(LANG==='hi'?'नया ग्राहक':'NEW CUSTOMER')+': '+esc(DB.subs[nw[0]].name));}}bqPaint(1);}catch(e){}};
+/* the bill is saved → the entry is done everywhere */
+var _bilSave1002=bilSave;bilSave=function(){var f=BIL.f,sid=f&&f.sub,t0=now()-1,r=_bilSave1002.apply(this,arguments);
+  if(sid){try{var q=DB.subs[sid],s=saleArr().filter(function(x){return (x.up||0)>=t0;}).sort(function(a,b){return (b.n||0)-(a.n||0);})[0];
+    if(q&&s&&q.st!=='DONE'){q.st='DONE';q.bill=s.id;q.job=s.job||'';q.dBy=me().name;q.dTs=now();q.up=now();if(f.sub===sid)f.sub='';saveSub([sid]);}}catch(e){}}
+  return r;};
+
+/* ---------- the self-entry screen: + phone model, + problem (both optional) ---------- */
+var KQ={prob:[]};
+var KQ_PROBS=[['📱','Display','डिस्प्ले'],['🔋','Battery','बैटरी'],['🔌','Charging port','चार्जिंग'],['⚡','Not charging','चार्ज नहीं होता'],['👆','Touch','टच'],['🔊','Speaker','स्पीकर'],['🎤','Mic','माइक'],
+  ['📷','Camera','कैमरा'],['🪟','Back glass','बैक ग्लास'],['⚙','Software','सॉफ्टवेयर'],['💧','Water damage','पानी गया'],['💀','Dead','बंद / डेड'],['📶','Network','नेटवर्क']];
+function kqProb(b){var p=b.getAttribute('data-p'),i=KQ.prob.indexOf(p);if(i>=0)KQ.prob.splice(i,1);else KQ.prob.push(p);b.classList.toggle('on',i<0);}
+var _vKiosk1002=vKiosk;vKiosk=function(){_vKiosk1002.apply(this,arguments);KQ.prob=[];var hi=LANG==='hi',b=document.querySelector('#view .bigBtn.bDone');if(!b)return;
+  var sm=document.querySelector('#view .brand small');if(sm)sm.textContent=hi?'नाम, नंबर, पासवर्ड — और पता हो तो मॉडल व खराबी':'Name, number, password — and the model & problem if you know';
+  var w=document.createElement('div');w.className='kqW';
+  w.innerHTML='<div class="field"><label>📱 '+(hi?'फोन का मॉडल (वैकल्पिक)':'Phone model (optional)')+'</label><input id="k_model" autocomplete="off" placeholder="'+(hi?'जैसे Vivo Y20, Redmi Note 12':'e.g. Vivo Y20, Redmi Note 12')+'" style="font-size:18px;padding:15px"></div>'
+    +'<div class="field"><label>🔧 '+(hi?'फोन में क्या खराबी है? (वैकल्पिक)':'What is wrong with the phone? (optional)')+'</label><div class="kqP">'
+    +KQ_PROBS.map(function(p){return '<button type="button" data-p="'+esc(p[1])+'" onclick="kqProb(this)">'+p[0]+' '+esc(hi?p[2]:p[1])+'</button>';}).join('')+'</div>'
+    +'<input id="k_prob" autocomplete="off" placeholder="'+(hi?'या अपने शब्दों में लिखें…':'or write it in your words…')+'" style="margin-top:8px;font-size:16px"></div>';
+  b.parentNode.insertBefore(w,b);var m=document.getElementById('k_model');if(m&&typeof wosMcBind==='function')wosMcBind(m,{pick:function(n){m.value=n;}});};
+kioskSubmit=function(){var nm=gv('k_name'),mob=(gv('k_mob')||'').replace(/\D/g,''),pin=gv('k_pin');
+  if(!nm||mob.length<10){toast('⚠ '+(LANG==='hi'?'नाम और 10 अंक का नंबर भरें':'Fill name & 10-digit number'));return;}
+  var pat=KIOSKPAT?('PATTERN '+KIOSKPAT.map(function(n){return n+1;}).join('-')):(pin?('PIN '+pin):'');
+  var md=(gv('k_model')||'').trim(),px=(gv('k_prob')||'').trim(),pr=KQ.prob.slice();if(px)pr.push(px);
+  if(md){var mm='';try{mm=wosMcExact(md);}catch(e){}md=mm||md.toUpperCase();}
+  var n=nextQN(),q={id:'Q-'+pad(n,3),n:n,ts:now(),name:nm,mob:mob.slice(-10),pat:pat,patSeq:KIOSKPAT||null,model:md,prob:pr.join(', '),st:'NEW',up:now()};
+  DB.subs[q.id]=q;saveSub([q.id]);beep('done');KIOSKPAT=null;KQ.prob=[];
+  var v=document.getElementById('view'),hi=(LANG==='hi');
+  v.innerHTML='<div class="panel" style="max-width:520px;margin:40px auto;text-align:center">'
+  +'<div style="font-size:52px">🙏</div><h2 style="font-size:16px">'+(hi?'धन्यवाद':'Thank You')+' '+esc(nm)+'!</h2>'
+  +'<div style="font-size:30px;color:var(--amb);font-weight:700;margin:10px 0">'+q.id+'</div>'
+  +'<div class="hint">'+(hi?'काउंटर पर जाएँ — आपका नाम स्क्रीन पर आ गया है।':'Go to the counter — your name is already on their screen.')+'</div></div>';
+  setTimeout(function(){if(KIOSK)vKiosk();},6000);};
+
+(function(){var css='.bqW{margin:0 0 12px}.bqW:empty{display:none}'
++'.bqBox{border:2px solid #2563eb;border-radius:14px;background:#eff6ff;padding:9px 10px 10px}'
++'.bqH{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;color:#1e3a8a;font-weight:800}.bqH small{font-weight:600;color:#3b82f6;font-size:12px}'
++'.bqNn{background:#2563eb;color:#fff;border-radius:10px;padding:0 8px;font-size:13px}'
++'.bqL{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;-webkit-overflow-scrolling:touch}'
++'.bqC{position:relative;flex:none;width:205px;background:#fff;border:1.5px solid #93c5fd;border-radius:12px;padding:9px 28px 9px 11px;cursor:pointer;text-align:left;color:#111827}'
++'.bqC:active{transform:scale(.98)}.bqC.fresh{border-color:#2563eb;animation:bqPulse 1.1s ease-in-out 4}'
++'@keyframes bqPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}50%{box-shadow:0 0 0 6px rgba(37,99,235,.35)}}'
++'.bqN{font-size:17px;font-weight:900;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.bqM{font-size:15px;font-weight:700;margin-top:2px;letter-spacing:.3px;color:#1f2937}'
++'.bqP{font-size:12.5px;color:#374151;margin-top:3px;line-height:1.3;max-height:34px;overflow:hidden}'
++'.bqF{display:flex;justify-content:space-between;align-items:center;margin-top:7px;gap:6px}.bqA{font-size:11px;color:#6b7280}'
++'.bqGo{background:#2563eb;color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;font-size:13px}'
++'.bqX{position:absolute;top:3px;right:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:13px;border-radius:50%}'
++'.bqTk{margin-top:8px;font-size:12.5px;color:#6b7280;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bqTk button{border:1px dashed #9ca3af;background:#fff;border-radius:9px;padding:4px 9px;font:inherit;font-size:12.5px;color:#374151;cursor:pointer}'
++'.bqOn{background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;margin-bottom:8px}'
++'.bqOn button{border:1px solid #10b981;background:#fff;color:#065f46;border-radius:8px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer;flex:none}'
++'.kqP{display:flex;flex-wrap:wrap;gap:8px}.kqP button{font-size:16px;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line2,#d1d5db);background:transparent;color:inherit;cursor:pointer}'
++'.kqP button.on{background:var(--blu,#2563eb);color:#fff;border-color:var(--blu,#2563eb)}';
+var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>
