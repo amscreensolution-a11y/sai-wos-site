@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.05</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.06</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.05';
+var APP_VER='10.06';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -5409,7 +5409,7 @@ function bilSale(){var f=BIL.f,T=bilTotals(),pb=bilPartyBal(),ed=!!f.edit;
     +(pb!=null?'<div class="bPB">Party Balance: <b class="'+(pb>0?'bRx':'')+'">'+bilMoney(Math.abs(pb))+'</b></div>':'')
     +'<div class="bOut"><label>'+(f.credit?'Customer *':'Billing Name (Optional)')+'</label><input id="bCust" value="'+esc(f.cust)+'" autocomplete="off" oninput="bilCust(this.value)" onfocus="bilCust(this.value)" onblur="bilSugHide(\'bCustSug\')"></div><div id="bCustSug"></div>'
     +(!f.party?'<div class="bOut" style="margin-top:14px"><label>Phone No.</label><input id="bMob" inputmode="tel" value="'+esc(f.mob)+'" oninput="BIL.f.mob=this.value;bilCustHint()"><div id="bCHint">'+bilCustHintHtml(f.mob)+'</div></div>':'')
-    +bilJobBox()
+    +bilUrgTop()
     +'<div class="bBI"><b>Billed Items</b><a class="'+(bilRows().length?'':'off')+'" onclick="if(bilRows().length){BIL.sel=!BIL.sel;bilDraw();}">'+(BIL.sel?'Done':'Delete Items')+'</a></div></div>'
     +'<div id="bItemSug" class="bItemSugW"></div>'+bilQuickChips()
     +'<table class="bTbl"><tr>'+(BIL.sel?'<th></th>':'')+'<th>Item Name <span class="bBar" title="scan barcode" onclick="var e=document.getElementById(\'bN'+(f.rows.length-1)+'\');if(e)e.focus()">▥</span></th><th>Qty</th><th>Rate</th><th>Amount</th></tr>'+rows
@@ -5427,7 +5427,7 @@ function bilSale(){var f=BIL.f,T=bilTotals(),pb=bilPartyBal(),ed=!!f.edit;
     +(BIL.tncOpen?'<div class="bTncBox"><div class="bTncH"><b>Select saved T&amp;C</b><a onclick="bilTncAdd()">Add terms &amp; Conditions</a></div>'
        +'<div class="bTncL"><div class="'+(f.tnc===-1?'on':'')+'" onclick="BIL.f.tnc=-1;BIL.f.tncTx=\'\';bilDraw()">None</div>'+tn.map(function(x,i){return '<div class="'+(f.tnc===i?'on':'')+'" onclick="BIL.f.tnc='+i+';BIL.f.tncTx=bilTncs()['+i+'].x;bilDraw()">'+esc(x.t)+'</div>';}).join('')+'</div>'
        +'<div class="bOut bTa" style="margin-top:12px"><label>Selected terms &amp; conditions</label><textarea placeholder="Selected terms & conditions appear here" oninput="BIL.f.tncTx=this.value">'+esc(f.tncTx)+'</textarea></div></div>':'')
-    +'</div><div style="height:96px"></div>'
+    +'</div><div class="bGap"></div><div class="bSec bJobSec">'+bilJobBox()+'</div><div style="height:96px"></div>'
     +'<div class="bSave"><button class="bSN" onclick="bilSave(1)">Save &amp; New</button><button class="bS" onclick="bilSave(0)">'+(ed?'Update':'Save')+'</button><button class="bK" onclick="bilMore()">⋮</button></div>';}
 function bilSugHide(id){setTimeout(function(){var b=document.getElementById(id),a=document.activeElement,aid=(a&&a.id)||'';if(!b)return;if(id==='bItemSug'&&/^bN\d+$/.test(aid))return;if(id==='bCustSug'&&aid==='bCust')return;b.innerHTML='';},180);}
 function bilLeave(){if(BIL.f&&(bilRows().length||BIL.f.cust)&&!confirm('Discard this bill?'))return;BIL.f=null;if(BIL.quick){bilSaleStart();return;}bilGo('home');}
@@ -9258,7 +9258,7 @@ function bilJobBox(){var f=BIL.f,J=f.job||(f.job={on:1,model:'',prob:'',to:'',ur
     +'<div class="bOut" style="margin-top:12px"><label>'+(hi?'खराबी':'Problem')+'</label><input id="bJp" value="'+esc(J.prob)+'" placeholder="'+(hi?'नीचे चुनें या लिखें':'tap below or type')+'" oninput="BIL.f.job.prob=this.value"></div>'
     +'<div class="bJChips">'+BIL_PROBS.map(function(p){var on=(', '+J.prob+',').toLowerCase().indexOf(', '+p.toLowerCase()+',')>=0;return '<button class="'+(on?'on':'')+'" onclick="bilJobProb(\''+p+'\')">'+p+'</button>';}).join('')+'</div>'
     +'<div class="bJRow"><select onchange="BIL.f.job.to=this.value"><option value="">'+(hi?'सब टेक्नीशियन — जो पहले ले':'All technicians — first to take')+'</option>'+techs.map(function(s){return '<option value="'+s.id+'"'+(J.to===s.id?' selected':'')+'>🧑‍🔧 '+esc(s.name)+'</option>';}).join('')+'</select>'
-    +'<label class="bJUrg'+(J.urg?' on':'')+'"><input type="checkbox" '+(J.urg?'checked':'')+' onchange="BIL.f.job.urg=this.checked?1:0;bilDraw()">🚨 '+(hi?'अर्जेंट':'URGENT')+'</label></div>'
+    +'</div>'
    :'<div class="bJobHint sell">🛒 '+(hi?'बिक्री का बिल — टेक्नीशियन को नहीं जाएगा':'Selling bill — not sent to the technicians')+'</div>')+'</div>';}
 
 /* ---------- 🔍 big photo + details (search results, Day Book, technician search) ---------- */
@@ -17728,7 +17728,7 @@ function bqUse(id){var q=DB.subs[id],f=BIL.f,hi=LANG==='hi';if(!q||!f||f.edit||f
   DB.audit.push({ts:now(),by:me().name,jid:id,a:'🙋 SELF ENTRY → BILL: '+q.name+' '+q.mob+(q.model?' · '+q.model:''),f:'NEW',t:'ACCEPTED'});
   saveSub([id]);bilDraw();bqPaint(1);
   toast('🙋 '+esc(id)+' '+esc(q.name)+' → '+(hi?'बिल में भर गया — आइटम जोड़ें और सेव करें':'filled — add the items and save'));
-  setTimeout(function(){var e=J.on&&!J.linked&&!(''+J.model).trim()?document.getElementById('bJm'):document.getElementById('bN'+Math.max(0,(BIL.f.rows||[]).length-1));if(e)e.focus();},80);}
+  setTimeout(function(){var e=document.getElementById('bN'+Math.max(0,(BIL.f.rows||[]).length-1));if(e)e.focus();},80);}
 function bqUndo(){var f=BIL.f;if(!f||!f.sub)return;var q=DB.subs[f.sub],id=f.sub;f.sub='';
   if(q){if(f.cust===q.name)f.cust='';if((''+f.mob).replace(/\D/g,'').slice(-10)===q.mob)f.mob='';var L=bqLock(q);if(L&&f.lock&&JSON.stringify(f.lock)===JSON.stringify(L))f.lock=null;
     var J=f.job;if(J&&!J.linked){if(q.model&&J.model===q.model)J.model='';if(q.prob&&J.prob===q.prob)J.prob='';}bqRelease(id);}
@@ -18089,6 +18089,15 @@ function lgEarly(){try{if(window.WOS_READY)return;var g=document.getElementById(
 doLogin=(function(prev){return function(){if(!window.WOS_READY){if(!selStaff){toast(T('Select your name first'));return;}LG_PEND=1;toast('⏳ '+(LANG==='hi'?'खुल रहा है…':'opening…'));return;}return prev.apply(this,arguments);};})(doLogin);
 afterLoad=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(LG_PEND&&!USER&&selStaff){LG_PEND=0;doLogin();}}catch(e){}return r;};})(afterLoad);
 lgEarly();
+
+/* =====================================================================================
+   v10.06  🧾 BILLER: faster bills — the repair-job box (repair / selling, phone model, problem,
+   technician) moves below Terms & Conditions; up top only a 🚨 URGENT tick stays.
+   Nothing about the job changes: the phone model is still read from the items when left empty.
+   ===================================================================================== */
+function bilUrgTop(){var f=BIL.f,J=f.job||(f.job={on:1,model:'',prob:'',to:'',urg:0}),hi=LANG==='hi';if(!J.on||J.linked)return '';
+  return '<label class="bJUrg bUrgTop'+(J.urg?' on':'')+'"><input type="checkbox" '+(J.urg?'checked':'')+' onchange="BIL.f.job.urg=this.checked?1:0;bilDraw()">🚨 '+(hi?'अर्जेंट':'URGENT')+'</label>';}
+(function(){var css='#bil .bUrgTop{display:inline-flex;margin-top:14px}#bil .bJobSec .bJob{margin-top:0}';var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

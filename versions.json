@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.06",
+  "date": "2026-12-17",
+  "notes": "🧾 Biller: bills are faster to make — the repair-job box (repair / selling, phone model, problem, technician) is now below Terms & Conditions; up top only the 🚨 URGENT tick stays. Leave the box alone and the bill still becomes a repair job with the phone model read from the items.",
+  "hi": "🧾 बिलर: बिल जल्दी बनेगा — रिपेयर जॉब वाला हिस्सा (रिपेयर / बिक्री, फ़ोन मॉडल, खराबी, टेक्नीशियन) अब नियम व शर्तों के नीचे; ऊपर सिर्फ़ 🚨 अर्जेंट का टिक। उसे न भरें तब भी बिल रिपेयर जॉब बनेगा और फ़ोन मॉडल आइटम से लिया जाएगा।"
+ },
+ {
   "v": "10.05",
   "date": "2026-12-17",
   "notes": "⚡ Faster everywhere: the app opens from the phone's saved copy at once (the newest version is fetched in the background — before, every opening waited for all 4 servers and the whole app download); staff names on the login screen show at once; screens draw 2–5× faster (Dashboard 2.0 → 0.4 s on a slow phone), typing in the Biller has no lag; the update check no longer downloads the whole app. 📐 Fits every screen: text size follows the phone / tablet / PC (A− / A+ still work on top), nothing cut off on small phones, colours follow the phone's light / dark setting until you choose with 🌙.",
