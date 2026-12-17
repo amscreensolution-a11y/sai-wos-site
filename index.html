@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.06</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.07</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.06';
+var APP_VER='10.07';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -4007,7 +4007,7 @@ function quickBill(mode,copies){
   var dflt=(DB.settings.defPaid==='full')?tot:0;
   var paid=(paidIn===''||paidIn===null)?(window._qFull?tot:dflt):(+paidIn||0);
   if(paid>tot)paid=tot;
-  var m=0;saleArr().forEach(function(x){if(x.n>m)m=x.n;});
+  var m=0;frAllS().forEach(function(x){if(x.n>m)m=x.n;});
   var sale={id:'B-'+pad(m+1,4),n:m+1,ts:now(),by:me().name,cust:nm,mob:mb,
     items:list.map(function(c){return {pid:'',name:c.name+(nt&&list.length===1?' ('+nt+')':''),qty:c.qty,rate:c.rate,ci:0,quick:1};}),
     model:list[0].name,color:cl,note:nt,pin:pn,pat:pt,photo:phSave(QPH),hi:(gv('q_hi')||hiSaved(mb)||toHindi(nm)),total:tot,paid:paid,due:Math.max(0,tot-paid),
@@ -4441,7 +4441,7 @@ function cartRate(i,v){var c=(window._cart||[])[i];if(c)c.rate=+v||0;}
 function posSale(){var cart=window._cart||[];if(!cart.length){toast('⚠ '+(LANG==='hi'?'कार्ट खाली':'cart empty'));return;}
   for(var i=0;i<cart.length;i++){var p=DB.prod[cart[i].pid];
     if(p&&p.qty<cart[i].qty&&!confirm('⚠ '+p.name+' '+(LANG==='hi'?'स्टॉक में सिर्फ':'stock only')+' '+p.qty+' — '+(LANG==='hi'?'फिर भी बेचें?':'sell anyway?')))return;}
-  var m=0;saleArr().forEach(function(x){if(x.n>m)m=x.n;});
+  var m=0;frAllS().forEach(function(x){if(x.n>m)m=x.n;});
   var tot=cart.reduce(function(x,c){return x+c.qty*c.rate;},0);
   var sale={id:'B-'+pad(m+1,4),n:m+1,ts:now(),by:me().name,cust:gv('ps_cust')||'',mob:gv('ps_mob')||'',
     items:JSON.parse(JSON.stringify(cart)),total:tot,paid:+gv('ps_paid')||tot,mode:window._pmode||'CASH',gst:(window._gstOn&&DB.settings.gstin)?(+DB.settings.gstRate||18):0,up:now()};
@@ -4515,7 +4515,7 @@ function doReturn(sid){var sl=DB.sale[sid];if(!sl)return;var q=(window._retQ||{}
     items.push({pid:c.pid,name:c.name,qty:k,rate:c.rate,ci:c.ci||0});tot+=k*c.rate;
     if(c.pid&&DB.prod[c.pid]){var p=DB.prod[c.pid];p.qty+=k;prodMove(p,'IN',k,'return '+sl.id,sl.id);pids.push(p.id);}});
   if(!items.length){toast('⚠ '+(LANG==='hi'?'कितने वापस? चुनें':'pick quantity'));return;}
-  var m=0;saleArr().forEach(function(x){if(x.n>m)m=x.n;});
+  var m=0;frAllS().forEach(function(x){if(x.n>m)m=x.n;});
   var rb={id:'B-'+pad(m+1,4),n:m+1,ts:now(),by:me().name,cust:sl.cust||'',mob:sl.mob||'',
     items:items.map(function(c){return {pid:c.pid,name:'RETURN '+c.name,qty:c.qty,rate:-c.rate,ci:c.ci};}),
     total:-tot,paid:-tot,due:0,mode:sl.mode,ret:1,of:sl.id,up:now()};
@@ -5327,7 +5327,7 @@ function bilParties(){var out={},byMob={};
 function bilParty(id){return bilParties().filter(function(p){return p.id===id;})[0]||null;}
 function bilBalTxt(b){return b>0.004?'<span class="bG">'+bilMoney(b)+'<i>You\'ll Get</i></span>':b<-0.004?'<span class="bR">'+bilMoney(-b)+'<i>You\'ll Give</i></span>':'<span class="bZ">₹ 0</span>';}
 function bilPfx(){var p=DB.settings.invPfxSel;return p==null?'B-':p;}
-function bilNextNo(){var p=bilPfx(),m=0;saleArr().forEach(function(x){var id=''+x.id;if(id.indexOf(p)===0){var r=id.slice(p.length);if(/^\d+$/.test(r)&&+r>m)m=+r;}});if(p==='B-')saleArr().forEach(function(x){if(x.n>m)m=x.n;});return p?p+pad(m+1,4):''+(m+1);}
+function bilNextNo(){var p=bilPfx(),m=0;saleArr().forEach(function(x){var id=''+x.id;if(id.indexOf(p)===0){var r=id.slice(p.length);if(/^\d+$/.test(r)&&+r>m)m=+r;}});if(p==='B-')frAllS().forEach(function(x){if(x.n>m)m=x.n;});return p?p+pad(m+1,4):''+(m+1);}
 function bilNextPay(k){var m=0,pf=k==='in'?'PI-':'PO-';payArr().forEach(function(y){if(y.id.indexOf(pf)===0){var n=+y.id.slice(3);if(n>m)m=n;}});return pf+pad(m+1,4);}
 function bilNextParty(){var m=0;partyArr().forEach(function(p){var n=+(''+p.id).replace('P-','');if(n>m)m=n;});return 'P-'+pad(m+1,4);}
 /* a background sync must never wipe what someone is typing */
@@ -5338,7 +5338,7 @@ function vBiller(v){if(!DB.party)DB.party={};if(!DB.pay)DB.pay={};BIL.quick=(cur
 function bilGo(scr){BIL.scr=scr;BIL.sug=-1;bilDraw();try{document.getElementById('view').scrollTop=0;window.scrollTo(0,0);}catch(e){}}
 /* ---------------- HOME: Parties / Transactions / Items ---------------- */
 function bilHome(){var t=BIL.tab,q=(BIL.q||'').toLowerCase(),body='';
-  if(t==='parties'){var L=bilParties().sort(function(a,b){return b.last-a.last;});if(q)L=fzFilter(L,q,function(p){return p.name+' '+p.mob;},{});
+  if(t==='parties'){var L=frParties(bilParties()).sort(function(a,b){return b.last-a.last;});if(q)L=fzFilter(L,q,function(p){return p.name+' '+p.mob;},{});
     body=L.slice(0,bilLim(250)).map(function(p){return '<div class="bRow" onclick="BIL.pid=\''+p.id+'\';BIL.lq=\'\';bilGo(\'ledger\')"><div><div class="bNm">'+esc((p.mob&&p.name.indexOf(p.mob)<0?p.mob+' ':'')+p.name)+(p.type==='sup'?' <em>supplier</em>':'')+'</div><div class="bDt">'+bilD(p.last)+'</div></div><div class="bAm">'+bilBalTxt(p.bal)+'</div></div>';}).join('')+bilMoreBtn(L.length,250)
       ||'<div class="bEmpty">No parties yet — tap <b>+ New Party</b></div>';}
   else if(t==='txn'){var T=bilTxAll(q);
@@ -5560,7 +5560,7 @@ function bilSave(andNew,after,skipStock){var f=BIL.f;if(!f)return;var B=bilBuild
   var pid=f.party;if(!pid&&nm){var ex=partyArr().filter(function(p){return (mb&&bilMob(p.mob)===mb)||(!mb&&!p.mob&&p.name.toLowerCase()===nm.toLowerCase());})[0];
     if(ex)pid=ex.id;else{pid=bilNextParty();DB.party[pid]={id:pid,name:nm,mob:mb,type:'cust',ob:0,ts:now(),by:me().name,up:now()};saveColl('party',[pid]);}}
   else if(pid&&pid.indexOf('M:')===0){var m2=pid.slice(2),np=bilNextParty();DB.party[np]={id:np,name:nm||m2,mob:m2,type:'cust',ob:0,ts:now(),by:me().name,up:now()};saveColl('party',[np]);pid=np;}
-  var old=f.edit?DB.sale[f.edit]:null,m=0;saleArr().forEach(function(x){if(x.n>m)m=x.n;});
+  var old=f.edit?DB.sale[f.edit]:null,m=0;frAllS().forEach(function(x){if(x.n>m)m=x.n;});
   var sale=Object.assign(old?JSON.parse(JSON.stringify(old)):{id:id,n:m+1,by:me().name,src:'biller'},{sell:(f.job&&!f.job.on&&!f.job.linked&&!f.linkJob)?1:0,lock:f.lock&&f.lock.v&&(''+f.lock.v).length?f.lock:null,ts:B.ts,cust:nm,mob:mb,party:pid||'',items:B.items,total:B.tot,paid:B.recv,due:B.due,
     mode:B.due>0?'UDHAAR':(''+(B.pays[0]||{}).t||'Cash').toUpperCase(),pays:B.pays,note:f.note,firm:f.firm,tnc:f.tncTx||'',up:now()});
   if(f.photo&&/^data:/.test(f.photo))sale.photo=phSave(f.photo);else if(f.photo)sale.photo=f.photo;else delete sale.photo;
@@ -9961,7 +9961,7 @@ function rtnDone(id){var j=DB.jobs[id];if(!j)return;var hi=LANG==='hi',why=(''+(
   var C=Math.max(0,+gv('rtC')||0),mode=gv('rtM')||'CASH',M=rtnCalc(j,C,mode),ids=[];
   if(j.tm&&j.tm.run)wkStop(j);
   if(M.bill){var sl=DB.sale[M.bill];
-    if(M.cancel>0){var m=0;saleArr().forEach(function(x){if(x.n>m)m=x.n;});var pids=[];
+    if(M.cancel>0){var m=0;frAllS().forEach(function(x){if(x.n>m)m=x.n;});var pids=[];
       (sl.items||[]).forEach(function(c){if(c.pid&&DB.prod[c.pid]&&+c.qty>0){var p=DB.prod[c.pid];p.qty+=(+c.qty);prodMove(p,'IN',+c.qty,'no repair '+sl.id,sl.id);pids.push(p.id);}});
       var rb={id:'B-'+pad(m+1,4),n:m+1,ts:now(),by:me().name,cust:sl.cust||'',mob:sl.mob||'',party:sl.party||'',
         items:[{pid:'',name:'RETURN — NO REPAIR ('+(sl.items||[]).map(function(c){return c.name;}).join(', ').slice(0,60)+')',qty:1,rate:-M.cancel,ci:0}],
@@ -18098,6 +18098,209 @@ lgEarly();
 function bilUrgTop(){var f=BIL.f,J=f.job||(f.job={on:1,model:'',prob:'',to:'',urg:0}),hi=LANG==='hi';if(!J.on||J.linked)return '';
   return '<label class="bJUrg bUrgTop'+(J.urg?' on':'')+'"><input type="checkbox" '+(J.urg?'checked':'')+' onchange="BIL.f.job.urg=this.checked?1:0;bilDraw()">🚨 '+(hi?'अर्जेंट':'URGENT')+'</label>';}
 (function(){var css='#bil .bUrgTop{display:inline-flex;margin-top:14px}#bil .bJobSec .bJob{margin-top:0}';var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);})();
+
+/* ======================================================================================
+   v10.07 — 🧹 FRESH START: clean screens for new work, nothing is deleted
+   • the owner starts fresh (now / from 12 AM today / from a date): every job, bill and payment made before
+     that moment leaves every work screen, list and counter — technician, reception, billing, dashboard, TV
+   • 🔍 search still finds everything (tagged 🗄); money balances, ledgers and new numbers still count it all
+   • one tick shows the old data again for everyone; untick hides it again
+   • the owner can hide or delete any job, and hide or delete any photo; deleted items wait in a bin and come back
+     with one tap
+   • fewer records on the screens → every screen draws faster
+   ====================================================================================== */
+var FR={lvl:0,k:'',cj:[],cs:[]},FRS={k:'',v:null};
+function frS(){return (typeof DB==='object'&&DB&&DB.settings)||{};}
+function frFrom(){return +frS().freshFrom||0;}
+function frOn(){var S=frS();return !!(+S.freshOn&&+S.freshFrom>0);}
+function frKey(){var S=frS();return (+S.freshOn?1:0)+'|'+(+S.freshFrom||0)+'|'+S.freshJ+'|'+S.freshN+'|'+S.freshP;}
+/* when a record was made in the app: a job by its time (an old-in phone by the time it was entered), a bill or payment by its date —
+   and anything numbered after the fresh start is new work even if its date was typed earlier (a bill's minute, a back-dated bill) */
+function frJT(j){return +(j&&((j.past&&j.past.ts)||j.createdAt||(j.tm&&j.tm.created)))||0;}
+function frLim(k){var v=frS()[k];return v==null||v===''?Infinity:+v;}
+function frPN(y){return +String((y&&y.id)||'').replace(/^\D+/,'')||0;}
+function frOJ(j,f,fj){return frJT(j)<f&&!((+j.n||0)>fj);}
+function frOS(x,f,fs){return (+x.ts||0)<f&&!((+x.n||0)>fs);}
+function frOP(y,f,fp){return (+y.ts||0)<f&&!(frPN(y)>fp);}
+function frOldJ(j){return frOn()&&frOJ(j,frFrom(),frLim('freshJ'));}
+function frOldS(x){return frOn()&&frOS(x,frFrom(),frLim('freshN'));}
+function frOwner(){try{return !!USER&&role()==='owner';}catch(e){return false;}}
+function frId(id){return String(id==null?'':id).replace(/[^A-Za-z0-9_-]/g,'');}
+/* the fresh-start line moved (here or on another phone): every remembered list is worked out again */
+function frChk(){var k=frKey();if(k===FR.k)return;FR.k=k;FR.cj=[];FR.cs=[];FRS.k='';
+  try{DV++;}catch(e){}try{memoClear();}catch(e){}try{WK.c={};}catch(e){}
+  try{CB_C.t=0;}catch(e){}try{UT_C.t=0;}catch(e){}try{BT_C.k='';BT_C.v=null;}catch(e){}try{PHH.k=-1;}catch(e){}}
+/* level 0 = screens (new work only) · 1 = search, money and history (everything but deleted jobs) · 2 = numbers, sync and backup (everything) */
+function frAt(L,fn,self,args){var o=FR.lvl;if(o<L)FR.lvl=L;try{return fn.apply(self,args||[]);}finally{FR.lvl=o;}}
+function frWrap(L,names){names.forEach(function(n){var f=window[n];if(typeof f!=='function'||f._frL)return;var w=function(){return frAt(L,f,this,arguments);};w._frL=L;window[n]=w;});}
+/* drawing always starts at level 0 — a save inside a money step must never draw the old records on screen */
+function frFlat(names){names.forEach(function(n){var f=window[n];if(typeof f!=='function'||f._frF)return;var w=function(){var o=FR.lvl;FR.lvl=0;try{return f.apply(this,arguments);}finally{FR.lvl=o;}};w._frF=1;window[n]=w;});}
+/* a list with its own search box: everything while something is typed */
+function frWrapQ(n,qOf){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var q='';try{q=String(qOf.apply(this,arguments)||'').trim();}catch(e){}return q?frAt(1,f,this,arguments):f.apply(this,arguments);};}
+
+jobsArr=(function(prev){return function(){var L=FR.lvl;if(L>=2)return prev.apply(this,arguments);frChk();
+  var a=prev.apply(this,arguments),src=MEMO.j,c=FR.cj[L];if(src&&c&&c.src===src)return c.v.slice();
+  var on=frOn(),f=frFrom(),fj=frLim('freshJ'),v=[],cut=0;for(var i=0;i<a.length;i++){var j=a[i];if(!j)continue;
+    if(j.del||(L<1&&(j.hid||(on&&frOJ(j,f,fj))))){cut++;continue;}v.push(j);}
+  if(!cut)v=a;if(src)FR.cj[L]={src:src,v:v};return v.slice();};})(jobsArr);
+saleArr=(function(prev){return function(){var L=FR.lvl;if(L>=1)return prev.apply(this,arguments);frChk();
+  var a=prev.apply(this,arguments);if(!frOn())return a;var src=MEMO.s,c=FR.cs[0];if(src&&c&&c.src===src)return c.v.slice();
+  var f=frFrom(),fs=frLim('freshN'),v=a.filter(function(x){return !frOS(x,f,fs);});if(src)FR.cs[0]={src:src,v:v};return v.slice();};})(saleArr);
+payArr=(function(prev){return function(){var a=prev.apply(this,arguments);if(FR.lvl>=1||!frOn())return a;var f=frFrom(),fp=frLim('freshP');return a.filter(function(y){return !frOP(y,f,fp);});};})(payArr);
+function frAllS(){return frAt(2,saleArr);}
+function frParties(L){if(FR.lvl>=1||!frOn())return L;var f=frFrom(),ids={},mobs={},add=function(x){if(!x)return;if(x.party)ids[x.party]=1;var m=bilMob(x.mob);if(m)mobs[m]=1;};
+  saleArr().forEach(add);payArr().forEach(add);return L.filter(function(p){return ids[p.id]||(p.mob&&mobs[p.mob])||(p.rec&&(+p.rec.ts||0)>=f);});}
+
+frWrap(2,['nextN','bilNextNo','bilNextPay','ensureCids','tgBackupNow','vaultPending','vaultMigrate','fatJobs','phOwners','pendingPhotoCount',
+  'migratePhotos','dbStats','dbPhotoPanel','syncCountsHtml','cfSwitch','wosHistRestore','qMigrate','rbFill','bilMakeJob','jobHasInline']);
+frWrap(1,['doSearch','vSearchBig','traceRun','qsFind','mmSearch','mmFind','rchFind','dcpSearch','twSearchHtml','aiFindJobs','aiAsk','aiCtx',
+  'scanGo2','scanFind','vTrack','custHist','custData','oldFind','imeiHint','expSuggest','expMob','quoteHint','qpSuggest','sxModelList','wosMcHist',
+  'wosMcBind','usualRate','bilFreq','lowStock','poBuild','fbFav','phHist','utMap','cbMap','bestBase','aiETA','rtLearn','auReprint','oiBillOf',
+  'mmLinkSheet','lkPending','lkApply','bilParties','bilLedger','bilStatement','bilPaySave','jobRows','partsCSV',
+  'rchHistory','rchNewMob','oiModels','expTop','mwBackMap','dcpWHint']);
+frWrapQ('camJobs',function(q){return q;});frWrapQ('rtnList',function(q){return q;});frWrapQ('techAskList',function(q){return q;});
+frWrapQ('oiAll',function(){return (typeof OIL==='object'&&OIL)?OIL.q:'';});
+frWrapQ('rchList',function(){var q=(typeof RCX==='object'&&RCX&&RCX.q)||'';return q.charAt(0)==='/'?'':q;});
+frWrapQ('bilHome',function(){return (typeof BIL==='object'&&BIL)?BIL.q:'';});
+/* the bills & payments list: older lines leave it too (old billing app history, purchases) unless something is searched */
+bilTxAll=(function(prev){return function(q){if(String(q||'').trim())return frAt(1,prev,this,arguments);var T=prev.apply(this,arguments);
+  if(!frOn()||FR.lvl>=1)return T;var f=frFrom(),fp=frLim('freshP');return T.filter(function(x){if(!x||x.k==='sale'||x.k==='pin'||x.k==='pout')return true;var y=x.id&&(DB.pay||{})[x.id];return y?!frOP(y,f,fp):(+x.ts||0)>=f;});};})(bilTxAll);
+frFlat(['render','renderTabs','bilDraw','rchRefresh','dcpRefresh','sxRefresh']);
+/* the vault keeps a name for photos that were hidden or deleted too */
+phOwners=(function(prev){return function(){var m=prev.apply(this,arguments);try{Object.keys(DB.jobs||{}).forEach(function(k){var j=DB.jobs[k];
+  (j&&j.phX||[]).forEach(function(e){if(e&&phIsRef(e.d)){var id=e.d.slice(PHPX.length);if(!m[id])m[id]=(j.id||k)+' · '+(e.t||'')+' · '+(e.x==='del'?'🗑':'🙈');}});});}catch(e){}return m;};})(phOwners);
+
+/* ---------- numbers ---------- */
+function frStats(){var k=(typeof dataFp==='function'?dataFp():'')+'|'+frKey()+'|'+Math.floor(now()/5000);if(FRS.k===k&&FRS.v)return FRS.v;
+  var f=frFrom(),fj=frLim('freshJ'),fs=frLim('freshN'),fp=frLim('freshP'),r={oj:0,oo:0,hid:0,del:0,os:0,op:0};
+  var J=DB.jobs||{};for(var id in J){var j=J[id];if(!j)continue;if(j.del){r.del++;continue;}if(j.hid)r.hid++;if(f&&frOJ(j,f,fj)){r.oj++;if(j.st!=='DELIVERED')r.oo++;}}
+  if(f){var S=DB.sale||{};for(var sid in S){var x=S[sid];if(x&&frOS(x,f,fs))r.os++;}var P=DB.pay||{};for(var pid in P){var y=P[pid];if(y&&!y.del&&frOP(y,f,fp))r.op++;}}
+  FRS={k:k,v:r};return r;}
+function frN(n){try{return (+n||0).toLocaleString('en-IN');}catch(e){return ''+n;}}
+
+/* ---------- owner controls ---------- */
+function frCard(){if(!frOwner())return '';var hi=LANG==='hi',S=frS(),on=frOn(),f=frFrom(),R=frStats(),d=new Date();
+  var dv=d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2);
+  var st=on?'<div class="frSt on">✅ <b>'+(hi?'फ्रेश स्टार्ट चालू':'FRESH START ON')+'</b> · '+(hi?'से':'since')+' '+fmtDT(f)+(S.freshBy?' · '+esc(S.freshBy):'')
+      +'<br>'+frN(R.oj)+' '+(hi?'काम':'jobs')+' · '+frN(R.os)+' '+(hi?'बिल':'bills')+' · '+frN(R.op)+' '+(hi?'पेमेंट':'payments')+' '+(hi?'हर स्क्रीन से छिपे (टेक्निशियन, रिसेप्शन, बिलिंग)।':'hidden from every screen (technician, reception, billing).')
+      +' <b>🔍 '+(hi?'सर्च में सब मिलता है।':'Search still finds them.')+'</b></div>'
+      +(R.oo?'<div class="frWarn">⚠ '+frN(R.oo)+' '+(hi?'छिपे फोन अभी डिलीवर नहीं हुए — सर्च से खोलें':'of the hidden phones are not delivered yet — open them from search')+'</div>':'')
+    :'<div class="frSt off">'+(f?'👁 <b>'+(hi?'सब दिख रहा है':'Showing everything')+'</b> · '+(hi?'फ्रेश स्टार्ट':'fresh start')+' '+fmtDT(f)+' '+(hi?'बंद':'is off')+' — '+frN(R.oj)+' '+(hi?'पुराने काम':'older jobs')+', '+frN(R.os)+' '+(hi?'बिल':'bills')
+      :(hi?'अभी सब दिख रहा है। ट्रायल वाली पुरानी एंट्री छिपाकर नए काम के लिए साफ़ स्क्रीन पाएँ — कुछ भी मिटता नहीं।':'Everything is showing now. Hide the old trial entries and get clean screens for new work — nothing is deleted.'))+'</div>';
+  return '<div class="panel frP" id="frCard"><h2>🧹 '+(hi?'फ्रेश स्टार्ट':'FRESH START')+' <small>— '+(hi?'साफ़ स्क्रीन, कुछ नहीं मिटता':'clean screens, nothing is deleted')+'</small></h2>'+st
+    +'<div class="frBtns"><button class="bigBtn bAccept" onclick="frStart(\'now\')">🧹 '+(hi?'अभी से फ्रेश स्टार्ट':'START FRESH NOW')+'</button>'
+    +'<button class="bigBtn bGhost" onclick="frStart(\'today\')">🌅 '+(hi?'आज का काम रखें (रात 12 बजे से)':'KEEP TODAY\'S WORK (from 12 AM)')+'</button>'
+    +'<div class="frDate"><input type="date" id="frD" value="'+dv+'" max="'+dv+'"><button class="tab" onclick="frStart(\'date\')">📅 '+(hi?'इस तारीख से':'From this date')+'</button></div></div>'
+    +(f?'<label class="frTick"><input type="checkbox" id="frShowT" '+(on?'':'checked')+' onchange="frShow(this.checked)"> 👁 '+(hi?'पुराना डेटा फिर से दिखाएँ (सबके फोन पर)':'Show old data again (on every phone)')+'</label>':'')
+    +'<div class="frBins"><button class="tab" onclick="frList(\'hid\')">🙈 '+(hi?'छिपे काम':'Hidden jobs')+' · '+frN(R.hid)+'</button><button class="tab" onclick="frList(\'del\')">🗑 '+(hi?'हटाए काम':'Deleted jobs')+' · '+frN(R.del)+'</button></div>'
+    +'<div class="pdim">💡 '+(hi?'किसी भी काम को खोलें → 🛡 एडमिन → छिपाएँ / हटाएँ। किसी भी फोटो पर टैप करें → छिपाएँ / हटाएँ।':'Open any job → 🛡 Admin → Hide / Delete. Tap any photo → Hide / Delete.')+'</div></div>';}
+function frPanel(){if(!frOwner())return;var o=document.getElementById('popArea');if(!o)return;
+  o.innerHTML='<div class="popCard frPop" style="border-color:var(--grn)">'+frCard().replace('class="panel frP"','class="frP"')+'<button class="bigBtn bGhost" onclick="frClose()">✕ '+(LANG==='hi'?'बंद':'CLOSE')+'</button></div>';}
+function frClose(){var o=document.getElementById('popArea');if(o)o.innerHTML='';}
+function frRedraw(){FRS.k='';frChk();try{var p=document.querySelector('#popArea .frPop');if(p)frPanel();}catch(e){}render(1);}
+function frAudit(a,jid){try{DB.audit.push({ts:now(),by:me().name,jid:jid||'—',a:a,f:'',t:''});if(DB.audit.length>5000)DB.audit=DB.audit.slice(-5000);}catch(e){}}
+function frStart(mode){if(!frOwner())return;var hi=LANG==='hi',t=now();
+  if(mode==='today')t=dayStart();
+  else if(mode==='date'){var v=(document.getElementById('frD')||{}).value||'',m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m){toast('⚠ '+(hi?'तारीख चुनें':'pick a date'));return;}
+    t=new Date(+m[1],+m[2]-1,+m[3]).getTime();if(t>now()){toast('⚠ '+(hi?'आगे की तारीख नहीं':'not a future date'));return;}}
+  if(!confirm(hi?(fmtDT(t)+' से पहले का हर काम, बिल और पेमेंट सभी स्क्रीन से छिप जाएगा। कुछ नहीं मिटेगा — सर्च में मिलेगा, टिक करके वापस दिखा सकते हैं। करें?')
+      :('Hide every job, bill and payment made before '+fmtDT(t)+' from all screens? Nothing is deleted — search still finds it, and one tick shows it again.')))return;
+  var mj=0,ms=0,mp=0;Object.keys(DB.jobs||{}).forEach(function(k){var n=+(DB.jobs[k]||{}).n||0;if(n>mj)mj=n;});Object.keys(DB.sale||{}).forEach(function(k){var n=+(DB.sale[k]||{}).n||0;if(n>ms)ms=n;});
+  Object.keys(DB.pay||{}).forEach(function(k){var n=frPN(DB.pay[k]);if(n>mp)mp=n;});
+  var S=DB.settings;S.freshFrom=t;S.freshJ=mj;S.freshN=ms;S.freshP=mp;S.freshOn=1;S.freshBy=me().name;S.freshAt=now();frAudit('🧹 FRESH START from '+fmtDT(t));metaSave();
+  toast('🧹 '+(hi?'फ्रेश स्टार्ट — साफ़ स्क्रीन':'Fresh start — clean screens'));frRedraw();}
+function frShow(show){if(!frOwner()||!frFrom())return;var hi=LANG==='hi';DB.settings.freshOn=show?0:1;frAudit(show?'👁 FRESH START OFF — old data shown again':'🧹 FRESH START ON again from '+fmtDT(frFrom()));metaSave();
+  toast(show?'👁 '+(hi?'पुराना डेटा फिर से दिख रहा':'Old data is showing again'):'🧹 '+(hi?'पुराना डेटा फिर छिपा':'Old data hidden again'));frRedraw();}
+function frList(k){if(!frOwner())return;var hi=LANG==='hi',L=[];Object.keys(DB.jobs||{}).forEach(function(id){var j=DB.jobs[id];if(j&&(k==='del'?j.del:(j.hid&&!j.del)))L.push(j);});
+  L.sort(function(a,b){return (+(k==='del'?b.del:b.hid)||0)-(+(k==='del'?a.del:a.hid)||0);});var o=document.getElementById('popArea');if(!o)return;
+  o.innerHTML='<div class="popCard frPop2" style="border-color:var(--'+(k==='del'?'red':'amb')+')"><h3>'+(k==='del'?'🗑 '+(hi?'हटाए काम':'Deleted jobs'):'🙈 '+(hi?'छिपे काम':'Hidden jobs'))+' · '+L.length+'</h3>'
+    +(L.length?L.slice(0,200).map(function(j){var c=j.c||{},id=frId(j.id);return '<div class="frRow"><span><b class="jid">'+esc(j.id)+'</b> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'<br><small>'+esc(c.name||'')+' · '+fmtDT(frJT(j))+'</small></span>'
+      +'<button class="tab" onclick="frClose();openJob(\''+id+'\')">📱</button>'
+      +(k==='del'?'<button class="tab" style="color:var(--grn)" onclick="frJobSet(\''+id+'\',\'undel\',1)">↺ '+(hi?'वापस':'Restore')+'</button>'
+        :'<button class="tab" style="color:var(--grn)" onclick="frJobSet(\''+id+'\',\'unhid\',1)">👁 '+(hi?'दिखाएँ':'Unhide')+'</button>')+'</div>';}).join('')
+      :'<div class="pdim" style="padding:10px 0">'+(hi?'कुछ नहीं':'Nothing here')+'</div>')
+    +'<button class="bigBtn bGhost" onclick="frPanel()">← '+(hi?'वापस':'BACK')+'</button></div>';}
+
+/* ---------- one job: hide · delete · restore ---------- */
+function frJobSet(id,k,fromList){if(!frOwner())return;var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;var c=j.c||{},nm=((c.brand||'')+' '+(c.model||'')).trim();
+  if(k==='del'&&!confirm(hi?('काम '+id+' '+nm+' हटाएँ? यह हर स्क्रीन और सर्च से हट जाएगा। 🧹 फ्रेश स्टार्ट → हटाए काम से वापस ला सकते हैं।')
+      :('Delete job '+id+' '+nm+'? It leaves every screen and search. You can bring it back from 🧹 Fresh start → Deleted jobs.')))return;
+  var A={hid:'🙈 JOB HIDDEN BY ADMIN',unhid:'👁 JOB UNHIDDEN',del:'🗑 JOB DELETED BY ADMIN',undel:'↺ JOB RESTORED'}[k];if(!A)return;
+  if(k==='hid'){j.hid=now();j.hidBy=me().name;}else if(k==='unhid')j.hid=0;else if(k==='del'){j.del=now();j.delBy=me().name;}else if(k==='undel')j.del=0;
+  logA(j,A,'','');save([id]);toast(A.split(' ')[0]+' '+id);FRS.k='';
+  if(fromList)frList(k==='undel'?'del':'hid');else if(ovlJob===id)openJob(id);}
+function frBanner(j){var hi=LANG==='hi',own=frOwner(),id=frId(j.id);
+  if(j.del)return '<div class="frBan del">🗑 '+(hi?'यह काम एडमिन ने हटाया':'Deleted by admin')+' · '+esc(j.delBy||'')+' · '+fmtDT(j.del)+(own?' <button class="tab" onclick="frJobSet(\''+id+'\',\'undel\')">↺ '+(hi?'वापस लाएँ':'RESTORE')+'</button>':'')+'</div>';
+  if(j.hid)return '<div class="frBan hid">🙈 '+(hi?'छिपा काम — स्क्रीन पर नहीं, सर्च में मिलता है':'Hidden job — not on screens, search finds it')+' · '+fmtDT(j.hid)+(own?' <button class="tab" onclick="frJobSet(\''+id+'\',\'unhid\')">👁 '+(hi?'दिखाएँ':'UNHIDE')+'</button>':'')+'</div>';
+  if(frOldJ(j))return '<div class="frBan old">🗄 '+(hi?'फ्रेश स्टार्ट से पहले का — स्क्रीन पर छिपा, सर्च में मिलता है':'From before the fresh start — hidden on screens, search finds it')+'</div>';return '';}
+function frAdmBar(j){if(!frOwner()||j.del)return '';var hi=LANG==='hi',id=frId(j.id);
+  return '<div class="frAdm"><b>🛡 '+(hi?'एडमिन':'ADMIN')+'</b>'+(j.hid?'<button class="tab" onclick="frJobSet(\''+id+'\',\'unhid\')">👁 '+(hi?'दिखाएँ':'Unhide job')+'</button>'
+    :'<button class="tab" onclick="frJobSet(\''+id+'\',\'hid\')">🙈 '+(hi?'काम छिपाएँ':'Hide job')+'</button>')+'<button class="tab frDel" onclick="frJobSet(\''+id+'\',\'del\')">🗑 '+(hi?'काम हटाएँ':'Delete job')+'</button></div>';}
+openJob=(function(prev){return function(id,soft){var o=FR.lvl,r;FR.lvl=0;try{r=prev.apply(this,arguments);}finally{FR.lvl=o;}
+  try{var j=DB.jobs[id],box=document.getElementById('ovlBox');if(!j||!box||ovlJob!==id||box.querySelector('.frMark'))return r;
+    var hd=box.querySelector('.ovlHead'),bn='<i class="frMark" hidden></i>'+frBanner(j);if(hd)hd.insertAdjacentHTML('afterend',bn);else box.insertAdjacentHTML('afterbegin',bn);
+    var ab=frAdmBar(j);if(ab){var tl=box.querySelector('.tl'),th=tl&&tl.previousElementSibling&&tl.previousElementSibling.tagName==='H2'?tl.previousElementSibling:tl;if(th)th.insertAdjacentHTML('beforebegin',ab);else box.insertAdjacentHTML('beforeend',ab);}}catch(e){}return r;};})(openJob);
+
+/* ---------- photos: hide · delete · restore (they move to the job's own bin, never lost) ---------- */
+function frPhIdx(j,i){var k=i;if(j.pF){if(k===0)return {s:'pF'};k--;}if(j.pB){if(k===0)return {s:'pB'};k--;}var P=j.photos||[];return (k>=0&&k<P.length)?{s:'photos',k:k}:null;}
+function frPhMove(jid,i,x){if(!frOwner())return;var j=DB.jobs[jid],hi=LANG==='hi';if(!j)return;var at=frPhIdx(j,i),p=photosOf(j)[i];if(!at||!p)return;
+  if(x==='del'&&!confirm(hi?'यह फोटो हटाएँ? काम के 🗑 बिन से वापस ला सकते हैं।':'Delete this photo? You can bring it back from the job\'s 🗑 bin.'))return;
+  var d=p.d;try{if(phIsData(d))d=phSave(d,p.by||me().name);}catch(e){}
+  var e={t:p.t||'',ts:p.ts||0,by:p.by||'',d:d,src:at.s,x:x,at:now(),who:me().name};
+  if(at.s==='pF')j.pF='';else if(at.s==='pB')j.pB='';else{j.photos=(j.photos||[]).slice();j.photos.splice(at.k,1);}
+  if(j.thr&&(j.thr===p.d||j.thr===d)){j.th='';j.thr='';}
+  j.phX=(j.phX||[]).concat([e]);logA(j,(x==='del'?'🗑 PHOTO DELETED: ':'🙈 PHOTO HIDDEN: ')+(p.t||''),'','');save([jid]);frClose();
+  toast((x==='del'?'🗑 ':'🙈 ')+(hi?(x==='del'?'फोटो हटाई':'फोटो छिपाई'):(x==='del'?'Photo deleted':'Photo hidden')));if(ovlJob===jid)openJob(jid);}
+function frPhBack(jid,n,x){if(!frOwner())return;var j=DB.jobs[jid],hi=LANG==='hi';if(!j)return;var X=(j.phX||[]).slice(),e=X[n];if(!e)return;
+  if(x==='del'){if(!confirm(hi?'यह फोटो हटाएँ?':'Delete this photo?'))return;X[n]=Object.assign({},e,{x:'del',at:now(),who:me().name});j.phX=X;logA(j,'🗑 PHOTO DELETED: '+(e.t||''),'','');}
+  else{X.splice(n,1);j.phX=X;var p={t:e.t,ts:e.ts,by:e.by,d:e.d};
+    if(e.src==='pF'&&!j.pF)j.pF=e.d;else if(e.src==='pB'&&!j.pB)j.pB=e.d;
+    else{j.photos=(j.photos||[]).concat([p]).sort(function(a,b){return (a.ts||0)-(b.ts||0);});}logA(j,'↺ PHOTO BACK: '+(e.t||''),'','');}
+  save([jid]);if(ovlJob===jid)openJob(jid);if((j.phX||[]).length)frPhBin(jid);else frClose();}
+function frPhBin(jid){if(!frOwner())return;var j=DB.jobs[jid],hi=LANG==='hi',o=document.getElementById('popArea');if(!j||!o)return;var id=frId(jid),X=j.phX||[];
+  o.innerHTML='<div class="popCard frPop2" style="border-color:var(--amb)"><h3>🙈 🗑 '+(hi?'छिपी / हटाई फोटो':'Hidden / deleted photos')+' — '+esc(jid)+'</h3>'
+    +(X.length?X.map(function(e,n){return '<div class="frRow"><img src="'+imgSrc(e.d)+'" alt=""><span>'+(e.x==='del'?'🗑 ':'🙈 ')+esc(e.t||'')+'<br><small>'+fmtDT(e.at)+' · '+esc(e.who||'')+'</small></span>'
+      +'<button class="tab" style="color:var(--grn)" onclick="frPhBack(\''+id+'\','+n+')">↺ '+(hi?'वापस':'Back')+'</button>'
+      +(e.x==='del'?'':'<button class="tab frDel" onclick="frPhBack(\''+id+'\','+n+',\'del\')">🗑</button>')+'</div>';}).join('')
+      :'<div class="pdim" style="padding:10px 0">'+(hi?'कुछ नहीं':'Nothing here')+'</div>')
+    +'<button class="bigBtn bGhost" onclick="frClose()">✕</button></div>';}
+phView=(function(prev){return function(jid,i){var r=prev.apply(this,arguments);try{if(!frOwner())return r;var c=document.querySelector('#popArea .popCard');if(!c||c.querySelector('.frPhA'))return r;
+  var hi=LANG==='hi',id=frId(jid),dv=document.createElement('div');dv.className='frPhA';
+  dv.innerHTML='<button class="tab" onclick="frPhMove(\''+id+'\','+(+i||0)+',\'hid\')">🙈 '+(hi?'फोटो छिपाएँ':'Hide photo')+'</button><button class="tab frDel" onclick="frPhMove(\''+id+'\','+(+i||0)+',\'del\')">🗑 '+(hi?'फोटो हटाएँ':'Delete photo')+'</button>';
+  c.insertBefore(dv,c.querySelector('.bigBtn'));}catch(e){}return r;};})(phView);
+photosRow=(function(prev){return function(j,id){var h=prev.apply(this,arguments);try{if(frOwner()&&j&&j.phX&&j.phX.length){var nh=0,nd=0;j.phX.forEach(function(e){if(e&&e.x==='del')nd++;else nh++;});
+  var chip=' <button class="tab frPhChip" onclick="frPhBin(\''+frId(id)+'\')">'+(nh?'🙈 '+nh+' ':'')+(nd?'🗑 '+nd:'')+'</button>',k=h.lastIndexOf('</div>');if(k>=0)h=h.slice(0,k)+chip+h.slice(k);}}catch(e){}return h;};})(photosRow);
+
+/* ---------- search results: 🗄 before the fresh start · 🙈 hidden ---------- */
+function frTag(j){if(!j||j.del)return '';if(j.hid)return '<span class="frTag" title="hidden">🙈</span>';if(frOldJ(j))return '<span class="frTag" title="before fresh start">🗄</span>';return '';}
+function frTagIn(h,j){var t=frTag(j);if(!t||!h)return h;var k=h.indexOf('>'+j.id+'</b>');return k<0?h:h.slice(0,k+j.id.length+5)+t+h.slice(k+j.id.length+5);}
+jc=(function(prev){return function(j){return frTagIn(prev.apply(this,arguments),j);};})(jc);
+bigRes=(function(prev){return function(j){return frTagIn(prev.apply(this,arguments),j);};})(bigRes);
+qsResHtml=(function(prev){return function(x){var h=prev.apply(this,arguments);try{if(x&&x.k==='j'&&DB.jobs[x.id])h=frTagIn(h,DB.jobs[x.id]);}catch(e){}return h;};})(qsResHtml);
+
+/* ---------- where the owner finds it: Dashboard (a small strip), Team (next to clean screens), Settings ---------- */
+function frStrip(){if(!frOwner())return '';var hi=LANG==='hi';
+  if(!frOn())return '<div class="frStrip off"><button class="tab" onclick="frPanel()">🧹 '+(hi?'फ्रेश स्टार्ट':'Fresh start')+'</button><span>'+(hi?'पुरानी ट्रायल एंट्री छिपाएँ — कुछ नहीं मिटता':'hide old trial entries — nothing is deleted')+'</span></div>';
+  var R=frStats();return '<div class="frStrip"><b>🧹 '+(hi?'फ्रेश स्टार्ट':'Fresh start')+'</b><span>'+(hi?'से':'since')+' '+fmtDT(frFrom())+' · '+frN(R.oj+R.os)+' '+(hi?'पुराने छिपे':'old hidden')+'</span><button class="tab" onclick="frPanel()">'+(hi?'बदलें':'Manage')+'</button></div>';}
+vDash=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(v&&frOwner()&&!v.querySelector('.frStrip'))v.insertAdjacentHTML('afterbegin',frStrip());}catch(e){}return r;};})(vDash);
+vTeam=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(v&&frOwner()&&!v.querySelector('#frCard')){var c=v.querySelector('.clnP');if(c)c.insertAdjacentHTML('beforebegin',frCard());else v.insertAdjacentHTML('afterbegin',frCard());}}catch(e){}return r;};})(vTeam);
+vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(v&&frOwner()&&!v.querySelector('#frCard'))v.insertAdjacentHTML('afterbegin',frCard());}catch(e){}return r;};})(vSettings);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.frP h2 small{font-size:12px;color:var(--dim);font-weight:600}.frPop h2{margin-top:0}'
++'.frSt{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}.frSt.on{background:rgba(16,185,129,.12);border:1px solid var(--grn)}.frSt.off{background:rgba(148,163,184,.1);border:1px dashed var(--line2)}'
++'.frWarn{color:var(--amb);font-size:13px;margin:4px 0 8px;font-weight:700}.frBtns{display:grid;gap:8px;margin:8px 0}.frBtns .bigBtn{margin:0;width:100%}'
++'.frDate{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.frDate input{flex:1;min-width:140px;padding:10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:inherit;font:inherit}'
++'.frTick{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-weight:800;font-size:15px;cursor:pointer}.frTick input{width:22px;height:22px;flex:none}'
++'.frBins{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}'
++'.frStrip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(16,185,129,.1);border:1px solid var(--grn);border-radius:10px;padding:6px 10px;margin:0 0 10px;font-size:13px}.frStrip b{color:var(--grn)}.frStrip span{flex:1;min-width:0;color:var(--dim)}'
++'.frStrip.off{background:transparent;border:1px dashed var(--line2)}'
++'.frBan{border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}'
++'.frBan.del{background:rgba(225,29,72,.12);border:1px solid var(--red);color:var(--red)}.frBan.hid{background:rgba(217,119,6,.12);border:1px solid var(--amb);color:var(--amb)}.frBan.old{background:rgba(148,163,184,.12);border:1px dashed var(--line2);color:var(--dim)}'
++'.frAdm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;padding:10px;border:1px dashed var(--line2);border-radius:10px}.frAdm b{font-size:12px;letter-spacing:.06em;color:var(--dim)}'
++'.tab.frDel{color:var(--red);border-color:var(--red)}.frTag{font-size:12px;margin-left:4px}.frPhA{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}'
++'.frRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}.frRow span{flex:1;min-width:140px;font-size:13px}.frRow img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}';
+document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

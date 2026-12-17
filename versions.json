@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.07",
+  "date": "2026-12-17",
+  "notes": "🧹 Fresh start: the owner hides all old trial entries from every screen (technician, reception, billing, TV) without deleting anything — search still finds them, one tick shows them again. The owner can hide or delete any job or photo, and bring it back from the bin. Fewer records on the screens, so every screen opens faster.",
+  "hi": "🧹 फ्रेश स्टार्ट: मालिक पुरानी ट्रायल एंट्री हर स्क्रीन (टेक्निशियन, रिसेप्शन, बिलिंग, टीवी) से छिपा सकते हैं — कुछ नहीं मिटता, सर्च में सब मिलता है, एक टिक से वापस। मालिक किसी भी काम या फोटो को छिपा या हटा सकते हैं और बिन से वापस ला सकते हैं। स्क्रीन पर कम रिकॉर्ड, इसलिए हर स्क्रीन और तेज़।"
+ },
+ {
   "v": "10.06",
   "date": "2026-12-17",
   "notes": "🧾 Biller: bills are faster to make — the repair-job box (repair / selling, phone model, problem, technician) is now below Terms & Conditions; up top only the 🚨 URGENT tick stays. Leave the box alone and the bill still becomes a repair job with the phone model read from the items.",
