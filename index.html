@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.07</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.08</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.07';
+var APP_VER='10.08';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -18300,6 +18300,152 @@ vSettings=(function(prev){return function(v){var r=prev.apply(this,arguments);tr
 +'.frAdm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;padding:10px;border:1px dashed var(--line2);border-radius:10px}.frAdm b{font-size:12px;letter-spacing:.06em;color:var(--dim)}'
 +'.tab.frDel{color:var(--red);border-color:var(--red)}.frTag{font-size:12px;margin-left:4px}.frPhA{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}'
 +'.frRow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}.frRow span{flex:1;min-width:140px;font-size:13px}.frRow img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.08 — 📐 BALANCED LAYOUT: a phone version and a desktop version, picked by itself
+   • phone (narrower than 760 px): one-line top bar — ☰ menu · screen name · 🔍 · ⋮ — one row of chips,
+     clean sans-serif letters, even spacing, cards and lists like a phone app, pop-ups slide up from the
+     bottom, a job opens full-screen with its header kept on top
+   • tablet (760–1099 px): the same bar and chips with roomier pages
+   • desktop (1100 px and wider): every screen in a side menu on the left, the page fills the rest,
+     a job opens as a panel on the right, the biller stays a centred column with its buttons under it
+   • ⋮ → Layout: Auto (default) · Phone · Desktop · Classic (the old look, nothing lost)
+   • only styles and a few buttons — nothing extra to work out while you tap, so no slowdown
+   ====================================================================================== */
+var UX={cls:'',k:''};
+function uxPref(){try{return localStorage.getItem('SSM_WOS_UX')||'auto';}catch(e){return 'auto';}}
+function uxKind(){var p=uxPref();if(p==='classic')return '';if(p==='phone')return 'm';if(p==='desktop')return 'd';
+  var w=window.innerWidth||document.documentElement.clientWidth||400;return w<760?'m':(w<1100?'t':'d');}
+function uxApply(){var b=document.body;if(!b)return;var k=uxKind(),c=k?'ux ux-'+k:'';if(UX.cls!==c){UX.cls=c;UX.k=k;b.classList.remove('ux','ux-m','ux-t','ux-d');if(k)b.classList.add('ux','ux-'+k);
+    try{applyFS();}catch(e){}try{uxShell();uxTitle();}catch(e){}}uxTopH();}
+/* how tall the top bar is, so the chips row sits right under it */
+function uxTopH(){try{var t=document.getElementById('top');if(t&&t.offsetHeight)document.documentElement.style.setProperty('--uxTop',t.offsetHeight+'px');}catch(e){}}
+/* the zoom keeps the person's A−/A+ choice; the desktop page is sized by the layout, not blown up */
+autoScale=(function(prev){return function(){if(UX.k==='d')return 1;if(UX.k==='m'){var w=window.innerWidth||360;return w<350?0.94:1;}return prev.apply(this,arguments);};})(autoScale);
+
+/* ---------- top bar: ☰ · screen name (+ who is logged in) · … · 🔍 · ⋮ ---------- */
+function uxShell(){var t=document.getElementById('top');if(!t||t.querySelector('#uxMenu'))return;
+  var m=document.createElement('button');m.id='uxMenu';m.className='uxIco';m.type='button';m.title='Menu';m.textContent='☰';m.onclick=function(){try{qsOpen();}catch(e){}};t.insertBefore(m,t.firstChild);
+  var w=document.createElement('div');w.id='uxT';w.onclick=function(){try{qsOpen();}catch(e){}};w.innerHTML='<b id="uxTitle"></b>';
+  var lg=t.querySelector('.lg');if(lg&&lg.nextSibling)t.insertBefore(w,lg.nextSibling);else t.appendChild(w);
+  var u=document.getElementById('userTag');if(u)w.appendChild(u);
+  var mo=document.createElement('button');mo.id='uxMore';mo.className='uxIco';mo.type='button';mo.title='More';mo.textContent='⋮';mo.onclick=uxMore;t.appendChild(mo);}
+/* screen names read like a phone app: "DAY COPY" → "Day Copy" (short codes like GST, IMEI, TV stay as they are) */
+var UX_AC={GST:1,IMEI:1,UPI:1,OTP:1,POS:1,PDF:1,SMS:1,KPI:1,CSV:1,APK:1,MRP:1,WOS:1,EOD:1,QR:1,TV:1,AI:1,BI:1,OS:1,ID:1,PIN:1,RTO:1,EMI:1,WA:1};
+function uxCase(t){return String(t).replace(/\b([A-Z][A-Z]+)\b/g,function(w){return UX_AC[w]?w:w.charAt(0)+w.slice(1).toLowerCase();});}
+function uxTitle(){try{var e=document.getElementById('uxTitle');if(!e)return;var id=curTab,l=(typeof tabLbl==='object'&&tabLbl[id])?T(tabLbl[id]):(id||'');
+  if(id==='QBILL')l=LANG==='hi'?'बिल':'Bill';e.textContent=uxCase(String(l).replace(/^\s+|\s+$/g,''));}catch(e){}}
+function uxTabCase(){if(!UX.k)return;var t=document.getElementById('tabs');if(!t)return;[].forEach.call(t.children,function(b){[].forEach.call(b.childNodes,function(n){if(n.nodeType===3&&/[A-Z]{2}/.test(n.nodeValue))n.nodeValue=uxCase(n.nodeValue);});});}
+/* the chosen screen is kept in view in the chips row / side menu — measured after drawing and only when the screen changed */
+renderTabs=(function(prev){return function(){var r=prev.apply(this,arguments);try{uxTitle();uxTabCase();if(UX.k&&UX.lt!==curTab+UX.k){UX.lt=curTab+UX.k;requestAnimationFrame(uxTabView);}}catch(e){}return r;};})(renderTabs);
+function uxTabView(){try{var t=document.getElementById('tabs'),on=t&&t.querySelector('.tab.on');if(!on)return;
+  if(UX.k==='d'){var tr=t.getBoundingClientRect(),br=on.getBoundingClientRect();if(br.top<tr.top||br.bottom>tr.bottom)t.scrollTop+=br.top-tr.top-tr.height/2;}
+  else{var a=t.getBoundingClientRect(),c=on.getBoundingClientRect();if(c.left<a.left+40||c.right>a.right)t.scrollLeft+=c.left-a.left-a.width/2+c.width/2;}}catch(e){}}
+
+/* ---------- ⋮ : theme · letter size · language · layout · company · exit ---------- */
+function uxMore(){var o=document.getElementById('popArea');if(!o)return;var hi=LANG==='hi',p=uxPref(),lt=document.body.classList.contains('light');
+  var L=[['auto',hi?'अपने आप':'Auto'],['phone',hi?'फोन':'Phone'],['desktop',hi?'डेस्कटॉप':'Desktop'],['classic',hi?'पुराना':'Classic']];
+  var co=document.getElementById('coChip'),cot=co&&co.style.display!=='none'?co.textContent:'';
+  o.innerHTML='<div class="popCard uxSheet"><div class="uxSh"><b>'+(hi?'सेटिंग':'Display')+'</b><button class="uxX" onclick="uxClose()">✕</button></div>'
+    +'<button class="uxRow" onclick="themeTog();uxMore()"><i>'+(lt?'🌙':'☀️')+'</i><span>'+(lt?(hi?'डार्क मोड':'Dark mode'):(hi?'लाइट मोड':'Light mode'))+'</span></button>'
+    +'<div class="uxRow"><i>🔠</i><span>'+(hi?'अक्षर का साइज़':'Letter size')+' <small>'+(typeof FSIZE!=='undefined'?FSIZE:100)+'%</small></span><button class="uxChip" onclick="fontSz(-10);uxMore()">A−</button><button class="uxChip" onclick="fontSz(10);uxMore()">A+</button></div>'
+    +'<button class="uxRow" onclick="setLang();uxMore()"><i>🌐</i><span>'+(hi?'English में बदलें':'हिंदी में बदलें')+'</span></button>'
+    +'<div class="uxRow uxLay"><i>📐</i><span>'+(hi?'लेआउट':'Layout')+'</span></div><div class="uxSeg">'+L.map(function(x){return '<button class="'+(p===x[0]?'on':'')+'" onclick="uxSet(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>'
+    +'<div class="uxNote">'+(hi?'अपने आप: फोन पर फोन वाला, कंप्यूटर पर डेस्कटॉप वाला लेआउट':'Auto: phone layout on phones, desktop layout on computers')+'</div>'
+    +(cot?'<button class="uxRow" onclick="uxClose();syncInfo()"><i>🏢</i><span>'+esc(cot)+'</span></button>':'<button class="uxRow" onclick="uxClose();syncInfo()"><i>☁️</i><span>'+(hi?'सिंक जानकारी':'Sync info')+'</span></button>')
+    +'<button class="uxRow uxOut" onclick="uxClose();logout()"><i>🚪</i><span>'+(hi?'बाहर निकलें':'Exit')+'</span></button></div>';}
+function uxClose(){var o=document.getElementById('popArea');if(o&&o.querySelector('.uxSheet'))o.innerHTML='';}
+function uxSet(p){try{localStorage.setItem('SSM_WOS_UX',p);}catch(e){}UX.cls='?';uxApply();try{_renderedTab='';render(1);}catch(e){}uxMore();}
+
+(function(){var t=0,go=function(){clearTimeout(t);t=setTimeout(uxApply,120);};window.addEventListener('resize',go);window.addEventListener('orientationchange',go);
+  if(document.body)uxApply();else document.addEventListener('DOMContentLoaded',uxApply);
+  try{var obs=new MutationObserver(function(){uxTopH();});var tp=document.getElementById('top');if(tp)obs.observe(tp,{attributes:true,attributeFilter:['class']});}catch(e){}})();
+
+(function(){try{var s=document.createElement('style');s.textContent=
+/* ===== everywhere (phone, tablet, desktop): clean letters, even spacing ===== */
+ 'body.ux{--sans:Roboto,"Noto Sans","Noto Sans Devanagari","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--mono:var(--sans);font-family:var(--sans);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}'
++'body.ux *{letter-spacing:normal!important}'
++'body.ux h2{font-size:12.5px;font-weight:800;letter-spacing:.04em!important;margin-bottom:10px;line-height:1.35}'
++'body.ux label{font-size:11px;letter-spacing:.03em!important;font-weight:600}'
++'body.ux input,body.ux select,body.ux textarea{font-size:15px;padding:10px 12px;border-radius:10px}'
++'body.ux .panel{border-radius:14px;padding:14px;margin-bottom:12px}'
++'body.ux.light .panel,body.ux.light .kpi{box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04)}'
++'body.ux .kpi{border-radius:12px;padding:12px}body.ux .kpi b{font-size:22px;font-weight:700;line-height:1.2}body.ux .kpi span{font-size:10.5px;letter-spacing:.03em!important;font-weight:600}'
++'body.ux .tab{border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}'
++'body.ux .bigBtn{font-size:15px;letter-spacing:.03em!important;padding:14px;border-radius:12px}'
++'body.ux .pill{font-size:10px;letter-spacing:.03em!important;padding:2px 8px}'
++'body.ux .jid{font-weight:800}'
++'body.ux .xBtn{border-radius:10px;padding:6px 12px;font-size:16px}'
++'body.ux #view{padding-bottom:110px}'
+/* ===== top bar ===== */
++'body.ux #top{gap:8px;padding:6px 10px;min-height:52px;flex-wrap:nowrap}'
++'body.ux .uxIco{background:transparent;border:0;color:var(--tx);font-size:22px;line-height:1;width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;padding:0}'
++'body.ux .uxIco:active{background:var(--panel2)}'
++'body.ux #uxT{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;cursor:pointer;line-height:1.2}'
++'body.ux #uxTitle{font-size:17px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'body.ux #uxT #userTag{margin:0;max-width:none;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'body:not(.ux) #uxMenu,body:not(.ux) #uxMore,body:not(.ux) #uxTitle{display:none}'
++'body.ux #top .lg{font-size:13px;letter-spacing:.08em!important}'
++'body.ux #top>button.tab{border-radius:10px;padding:6px 10px}'
++'body.ux #tabs{top:var(--uxTop,52px)}'
+/* ===== phone ===== */
++'body.ux-m #top{padding:4px 4px 4px 2px;padding-top:calc(4px + env(safe-area-inset-top,0px))}'
++'body.ux-m #top .lg,body.ux-m #clock,body.ux-m #coChip,body.ux-m #thmBtn,body.ux-m #langBtn,body.ux-m #outBtn,body.ux-m #top button[onclick^="fontSz"]{display:none!important}'
++'body.ux-m #top button[onclick="traceOpen()"]{background:transparent;border:0;font-size:19px;width:40px;height:40px;padding:0;border-radius:50%}'
++'body.ux-m #tabs{padding:6px 10px 8px;gap:6px;scrollbar-width:none}body.ux-m #tabs::-webkit-scrollbar{display:none}'
++'body.ux-m #tabs .qsBtn{display:none}body.ux-m #tabs>*{position:static!important;box-shadow:none!important}'
++'body.ux-m #tabs>button{padding:7px 12px;font-size:12.5px;border-radius:999px;flex:none}'
++'body.ux-m #view{padding:12px 12px 110px}'
++'body.ux-m .panel{padding:12px}'
++'body.ux-m .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'
+/* pop-ups slide up from the bottom */
++'body.ux-m #popArea{top:auto;bottom:0;left:0;right:0;transform:none;width:100%}'
++'body.ux-m #popArea .popCard{border-radius:20px 20px 0 0;border-width:3px 0 0;max-height:86vh!important;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:uxUp .2s ease;box-shadow:0 -10px 40px rgba(0,0,0,.25)}'
+/* a job opens full-screen, its header stays on top */
++'body.ux-m #ovl{align-items:stretch;background:var(--panel)}'
++'body.ux-m #ovlBox{width:100%;max-height:none;height:100%;border-radius:0;border:0;padding:0 14px 120px;animation:uxIn .18s ease}'
++'body.ux-m .ovlHead{position:sticky;top:0;z-index:6;background:var(--panel);margin:0 -14px 10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);flex-wrap:wrap;row-gap:4px}'
+/* the ☰ menu slides in from the left */
++'body.ux-m #qsOvl{justify-content:flex-start;padding:0}'
++'body.ux-m .qsBox{width:min(88vw,380px);height:100%;max-height:none;border-radius:0 18px 18px 0;border:0;animation:uxIn .18s ease;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px))}'
++'body.ux-m .qsT{grid-template-columns:1fr 1fr}body.ux-m .qsAct{grid-template-columns:repeat(3,minmax(0,1fr))}'
+/* ===== tablet ===== */
++'body.ux-t #view{padding:16px 18px 110px}body.ux-t #top #clock{display:none}'
+/* ===== desktop: side menu + wide page ===== */
++'body.ux-d{--side:236px}'
++'body.ux-d #uxMenu{display:none}'
++'body.ux-d #top{margin-left:var(--side);padding:8px 20px;min-height:56px}'
++'body.ux-d #uxT{flex:0 1 auto;margin-right:auto;cursor:default}body.ux-d #uxTitle{font-size:18px}'
++'body.ux-d #tabs{position:fixed;top:0;left:0;bottom:0;width:var(--side);display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px;padding:14px 12px 28px;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;background:var(--panel);z-index:60}'
++'body.ux-d #tabs>*{position:static!important;box-shadow:none!important;margin:0!important;min-width:0;width:100%;font-size:12.5px;padding:9px 8px;border-radius:10px}'
++'body.ux-d #tabs::before{content:"SAI WOS";grid-column:1/-1;font-weight:800;letter-spacing:.14em!important;color:var(--amb);font-size:14px;padding:4px 6px 10px}'
++'body.ux-d #tabs .qsBtn{grid-column:1/-1}'
++'body.ux-d #tabs .tab{grid-column:1/-1;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;background:transparent;border-color:transparent;color:var(--tx);font-size:13.5px;font-weight:600;white-space:normal;padding:9px 12px}'
++'body.ux-d #tabs .tab:hover{background:var(--panel2)}body.ux-d #tabs .tab.on{background:var(--amb);border-color:var(--amb);color:#111}'
++'body.ux-d #top .lg{display:none}'
++'body.ux-d #view{margin:0 0 0 var(--side);max-width:none;padding:20px max(28px,calc((100% - var(--side) - 1280px)/2)) 110px}'
++'body.ux-d #bil{margin:-20px auto 0;box-shadow:0 0 0 1px var(--line)}'
++'body.ux-d #bil .bFab,body.ux-d #bil .bSave{left:calc(50% + var(--side)/2)}'
++'body.ux-d .twDock,body.ux-d .rchComp{left:var(--side)}'
++'body.ux-d #tellBar{left:calc(var(--side) + 12px)}'
++'body.ux-d~#cmdFab:not([style*="left:"]),body.ux-d #cmdFab:not([style*="left:"]){left:250px}'
+/* a job opens as a panel on the right; the side menu stays */
++'body.ux-d #ovl{justify-content:flex-end;align-items:stretch;background:rgba(15,23,42,.35)}'
++'body.ux-d #ovlBox{width:min(720px,calc(100% - var(--side)));max-height:none;height:100%;border-radius:0;border-width:0 0 0 1px;padding:0 20px 60px;animation:uxIn2 .18s ease;box-shadow:-12px 0 40px rgba(0,0,0,.2)}'
++'body.ux-d .ovlHead{position:sticky;top:0;z-index:6;background:var(--panel);margin:0 -20px 12px;padding:14px 20px;border-bottom:1px solid var(--line)}'
+/* ===== ⋮ sheet ===== */
++'.uxSheet{border-color:var(--line2)!important}.uxSh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.uxSh b{font-size:16px}'
++'.uxX{background:transparent;border:1px solid var(--line2);color:var(--dim);border-radius:10px;padding:5px 11px;font-size:15px}'
++'.uxRow{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--tx);padding:13px 4px;font-size:15px;text-align:left;font-family:inherit}'
++'.uxRow i{font-style:normal;font-size:20px;width:28px;text-align:center;flex:none}.uxRow span{flex:1;min-width:0}.uxRow small{color:var(--dim);margin-left:6px}'
++'.uxChip{background:var(--panel2);border:1px solid var(--line2);color:var(--tx);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700}'
++'.uxLay{border-bottom:0;padding-bottom:6px}.uxSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 6px}'
++'.uxSeg button{background:var(--panel2);border:1px solid var(--line2);color:var(--tx);border-radius:10px;padding:9px 2px;font-size:13px;font-weight:600}.uxSeg button.on{background:var(--amb);border-color:var(--amb);color:#111}'
++'.uxNote{font-size:11.5px;color:var(--dim);padding:0 4px 10px;border-bottom:1px solid var(--line)}.uxOut{color:var(--red);border-bottom:0}'
++'@keyframes uxUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}'
++'@keyframes uxIn{from{transform:translateX(-24px);opacity:.5}to{transform:none;opacity:1}}'
++'@keyframes uxIn2{from{transform:translateX(24px);opacity:.5}to{transform:none;opacity:1}}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

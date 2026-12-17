@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.08",
+  "date": "2026-12-17",
+  "notes": "📐 Balanced layout: on phones a phone-app layout (one-line top bar with ☰ menu and ⋮, clean letters, pop-ups slide up from the bottom, a job opens full-screen); on computers a desktop layout (every screen in a side menu on the left, a job opens on the right). Picked by itself — ⋮ → Layout to choose Phone, Desktop or Classic.",
+  "hi": "📐 संतुलित लेआउट: फोन पर फोन ऐप जैसा (ऊपर एक लाइन में ☰ मेनू और ⋮, साफ़ अक्षर, पॉप-अप नीचे से खुलते हैं, काम पूरी स्क्रीन पर खुलता है); कंप्यूटर पर डेस्कटॉप लेआउट (बाईं ओर सारी स्क्रीन का मेनू, काम दाईं ओर खुलता है)। अपने आप चुनता है — ⋮ → लेआउट से फोन, डेस्कटॉप या पुराना चुनें।"
+ },
+ {
   "v": "10.07",
   "date": "2026-12-17",
   "notes": "🧹 Fresh start: the owner hides all old trial entries from every screen (technician, reception, billing, TV) without deleting anything — search still finds them, one tick shows them again. The owner can hide or delete any job or photo, and bring it back from the bin. Fewer records on the screens, so every screen opens faster.",
