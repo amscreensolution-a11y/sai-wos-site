@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.09",
+  "date": "2026-12-18",
+  "notes": "📏 The bill screen is now the same size as the old billing app (smaller letters, compact rows) and full-screen on phones. ⏎ The keyboard's Next key walks the bill: Customer → Phone → Item → Qty → Rate → next item (an item that is the only match is picked). ↻ Same as last time: when the customer is known, one tap fills their last bill.",
+  "hi": "📏 बिल स्क्रीन अब पुराने बिलिंग ऐप जितनी (छोटे अक्षर, कसी हुई लाइनें) और फोन पर पूरी स्क्रीन। ⏎ कीबोर्ड का Next बटन बिल में आगे ले जाता है: ग्राहक → फोन → आइटम → मात्रा → रेट → अगला आइटम (अकेला मिलता आइटम अपने आप चुना जाता है)। ↻ पिछली बार जैसा: ग्राहक पहचाना गया तो एक टैप में उसका पिछला बिल भर जाता है।"
+ },
+ {
   "v": "10.08",
   "date": "2026-12-17",
   "notes": "📐 Balanced layout: on phones a phone-app layout (one-line top bar with ☰ menu and ⋮, clean letters, pop-ups slide up from the bottom, a job opens full-screen); on computers a desktop layout (every screen in a side menu on the left, a job opens on the right). Picked by itself — ⋮ → Layout to choose Phone, Desktop or Classic.",
