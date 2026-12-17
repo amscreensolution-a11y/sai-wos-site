@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.09</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.10</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.09';
+var APP_VER='10.10';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -6814,7 +6814,7 @@ function wtFlush(last){var n=last?(WT.len-(WT.len%2)):WT_CHUNK;if(n<0)n=0;
   var pcm=wtTake(n);if(last){WT.q=[];WT.len=0;}
   var st0={p:WT.st.p,i:WT.st.i},enc=adpcmEnc(pcm,WT.st);WT.total+=n;
   var d={sid:WT.sid,seq:WT.seq,from:me().name,fid:USER,to:WT.to,ts:now(),r:WT_RATE,n:n,p:st0.p,i:st0.i,d:u8b64(enc),last:last?1:0};
-  WT.parts.push(d);WT.seq++;
+  wtDx(d);WT.parts.push(d);WT.seq++;
   try{pttColl().doc(WT.sid+'_'+pad(d.seq,3)).set(d).catch(function(e){fbErr(e&&e.code||'walkie');});}catch(e){}}
 function wtStop(){if(!WT.on)return;WT.on=0;clearTimeout(WT.timer);clearInterval(WT.tick);var hi=LANG==='hi';
   try{if(WT.proc)WT.proc.disconnect();}catch(e){}
@@ -6829,7 +6829,7 @@ function wtRelease(){try{if(WT.stream)WT.stream.getTracks().forEach(function(t){
 function wtSave(){var parts=WT.parts.slice(),sid=WT.sid,t0=WT.t0;if(!parts.length)return;
   var n=0,bs=[];parts.forEach(function(p){n+=p.n;bs.push(b64u8(p.d));});if(n<WT_RATE*0.3)return;
   var all=new Uint8Array(bs.reduce(function(s,b){return s+b.length;},0)),o=0;bs.forEach(function(b){all.set(b,o);o+=b.length;});
-  var meta={sid:sid,from:parts[0].from,fid:parts[0].fid,to:parts[0].to,ts:t0,dur:Math.round(n/WT_RATE*10)/10};
+  var meta={sid:sid,from:parts[0].from,fid:parts[0].fid,to:parts[0].to,tl:parts[0].tl||null,sk:parts[0].sk||null,ts:t0,dur:Math.round(n/WT_RATE*10)/10};
   try{vmsgColl().doc(sid).set(Object.assign({},meta,{r:WT_RATE,n:n,p:parts[0].p,i:parts[0].i,d:u8b64(all)}))
     .then(function(){return vmetaColl().doc(sid).set(meta);})
     .then(function(){setTimeout(function(){parts.forEach(function(p){try{pttColl().doc(sid+'_'+pad(p.seq,3)).delete();}catch(e){}});},WT_DEL);})
@@ -6854,7 +6854,7 @@ function wtListen(){try{if(!FB.db||window._wtL)return;window._wtL=1;
 function wtRecv(d){if(!wtForMe(d))return;
   if(WR.muted||document.hidden){WR.missed[d.sid]=WR.missed[d.sid]||{sid:d.sid,from:d.from,fid:d.fid,to:d.to,ts:d.ts};wtUi();return;}
   var s=WR.sess[d.sid];
-  if(!s){s=WR.sess[d.sid]={next:0,buf:{},t:0,from:d.from,to:d.to,endAt:0,fin:0};WR.heard[d.sid]=1;delete WR.missed[d.sid];wtChirp(1);wtBanner();}
+  if(!s){s=WR.sess[d.sid]={next:0,buf:{},t:0,from:d.from,to:d.to,tl:d.tl,endAt:0,fin:0};WR.heard[d.sid]=1;delete WR.missed[d.sid];wtChirp(1);wtBanner();}
   s.buf[d.seq]=d;s.lastIn=now();
   wtDrain(d.sid);
   clearTimeout(s.gapT);s.gapT=setTimeout(function(){wtSkipGap(d.sid);},1600);}
@@ -6873,7 +6873,7 @@ function wtBanner(){var o=document.getElementById('wtBanner');var live=Object.ke
   if(!live.length){if(o)o.remove();return;}
   if(!o){o=document.createElement('div');o.id='wtBanner';document.body.appendChild(o);}
   var s=live[live.length-1],hi=LANG==='hi';
-  o.innerHTML='<span class="wtBars"><i></i><i></i><i></i><i></i></span> 🔊 <b>'+esc(s.from||'')+'</b> '+(hi?'बोल रहे हैं':'is speaking')+' → '+esc(wtToLbl(s.to));}
+  o.innerHTML='<span class="wtBars"><i></i><i></i><i></i><i></i></span> 🔊 <b>'+esc(s.from||'')+'</b> '+(hi?'बोल रहे हैं':'is speaking')+' → '+esc(wtToLbl(s.to,s.tl));}
 /* phone was locked or muted: catch up on what was said in the last 2 minutes */
 function wtCatchUp(){if(WR.muted||!USER)return;var ks=Object.keys(WR.missed).map(function(k){return WR.missed[k];})
   .filter(function(m){return now()-m.ts<120000;}).sort(function(a,b){return a.ts-b.ts;});
@@ -6901,7 +6901,7 @@ function wtUi(){var hi=LANG==='hi',w=document.getElementById('wtDock');
   b.className=WT.on?'on':'';
   b.innerHTML=WT.on?'<span class="wtMic">🎙</span><span class="wtCap">'+(hi?'बोलिए…':'TALKING')+' 0:'+pad(sec,2)+' · '+(30-sec)+'s</span>'
     :'<span class="wtMic">🎤</span><span class="wtCap">'+(hi?'दबाकर बोलें':'HOLD TO TALK')+'</span>';
-  document.getElementById('wtTo').textContent='→ '+wtToLbl(WT.to)+(WR.muted?' · 🔇':'');
+  document.getElementById('wtTo').textContent='→ '+wtToLbl(WT.to,WT.tl)+(WR.muted?' · 🔇':'');
   var mc=Object.keys(WR.missed).length,bd=document.getElementById('wtBadge');if(bd){bd.textContent=mc?mc:'';bd.style.display=mc?'':'none';}}
 /* the ball: hold = talk, move = drag (it then sticks to the nearest side), quick tap = menu. Its place is remembered on this phone. */
 var WB={};
@@ -6938,7 +6938,7 @@ function wtSheet(){var hi=LANG==='hi',o=document.getElementById('popArea');
   +'<button class="bigBtn '+(WR.muted?'bGhost':'bAccept')+'" onclick="WR.muted=!WR.muted;wtPref(\'MUTE\',WR.muted?1:0);wtSheet();wtUi()">'+(WR.muted?'🔇 '+(hi?'आवाज़ बंद — चालू करें':'MUTED — tap to unmute'):'🔊 '+(hi?'आवाज़ चालू':'SOUND ON'))+'</button>'
   +('wakeLock' in navigator?'<button class="bigBtn bGhost" onclick="wtWake()">'+(window._wl?'☀ '+(hi?'स्क्रीन चालू रहेगी':'SCREEN STAYS ON'):'🌙 '+(hi?'स्क्रीन चालू रखें (बेंच फोन)':'Keep screen on (bench phone)'))+'</button>':'')
   +(rows.length?rows.map(function(m){var mis=!!WR.missed[m.sid];
-    return '<div class="wtRow'+(mis?' mis':'')+'"><button class="tab" onclick="wtPlaySaved(\''+m.sid+'\')">▶</button> <b>'+esc(m.from||'')+'</b> → '+esc(wtToLbl(m.to))
+    return '<div class="wtRow'+(mis?' mis':'')+'"><button class="tab" onclick="wtPlaySaved(\''+m.sid+'\')">▶</button> <b>'+esc(m.from||'')+'</b> → '+esc(wtToLbl(m.to,m.tl))
       +' <span class="tt">'+fmtT(m.ts)+' · '+(m.dur||0)+'s'+(mis?' · '+(hi?'नहीं सुना':'missed'):'')+'</span></div>';}).join('')
     :'<div class="hint">'+(hi?'अभी कोई संदेश नहीं।':'No messages yet.')+'</div>')
   +'<div class="hint" style="margin-top:8px">'+(hi?'3 दिन तक संदेश दोबारा सुन सकते हैं।':'Messages can be replayed for 3 days.')+'</div>'
@@ -10680,7 +10680,7 @@ function wtNativeOwns(){try{return !!(window.SaiNative&&typeof SaiNative.wtCfg==
 wtRecv=function(d){if(!wtForMe(d))return;
   if(WR.muted||(document.hidden&&wtNativeOwns())){WR.missed[d.sid]=WR.missed[d.sid]||{sid:d.sid,from:d.from,fid:d.fid,to:d.to,ts:d.ts};try{wtUi();}catch(e){}if(!WR.muted)wtGate();return;}
   var s=WR.sess[d.sid];
-  if(!s){s=WR.sess[d.sid]={next:0,buf:{},t:0,from:d.from,to:d.to,endAt:0,fin:0};WR.heard[d.sid]=1;delete WR.missed[d.sid];wtChirp(1);wtBanner();wtKeep();}
+  if(!s){s=WR.sess[d.sid]={next:0,buf:{},t:0,from:d.from,to:d.to,tl:d.tl,endAt:0,fin:0};WR.heard[d.sid]=1;delete WR.missed[d.sid];wtChirp(1);wtBanner();wtKeep();}
   s.buf[d.seq]=d;s.lastIn=now();wtDrain(d.sid);clearTimeout(s.gapT);s.gapT=setTimeout(function(){wtSkipGap(d.sid);},1600);};
 wtCatchUp=function(){if(WR.muted)return;var ks=Object.keys(WR.missed).map(function(k){return WR.missed[k];}).filter(function(m){return now()-m.ts<120000;}).sort(function(a,b){return a.ts-b.ts;});
   ks.forEach(function(m,ix){setTimeout(function(){wtPlaySaved(m.sid,1);},ix*400);});};
@@ -18526,6 +18526,173 @@ document.addEventListener('keydown',function(e){try{if(e.key!=='Enter'||e.defaul
     if(p&&!r.pid){e.preventDefault();p.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));return;}go('bQ'+i);return;}
   if(m[1]==='Q'){go('bR'+i);return;}
   if(m[1]==='R'){if(!go('bN'+(i+1))){e.preventDefault();t.blur();}}}catch(x){}},false);
+
+/* ======================================================================================
+   v10.10 — 📥 phone came back · ◀ Android back · 📻 walkie to anyone, admin "who hears whom", voices with the app closed
+   ====================================================================================== */
+
+/* ---------------------------------------------------------------------------------------
+   📥 PHONE CAME BACK FROM THE TECHNICIAN (steps skipped)
+   Reception / Mobile Manager takes the phone back, says what happened, then keeps it in a place:
+   ✅ repaired → finished, ready for the customer once kept · ↩ not repaired → goes back to the customer
+   ⏸ not repaired yet → back in the waiting line for any technician
+   --------------------------------------------------------------------------------------- */
+var MR={id:'',k:''};
+function mrWith(j){return !!j&&['ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0&&!(j.rtn&&j.rtn.back)&&!j.noRep;}
+function mrCan(){try{return !!USER&&role()!=='tech';}catch(e){return false;}}
+function mrSheet(id){var j=DB.jobs[id],o=document.getElementById('popArea');if(!j||!o||!mrCan())return;var hi=LANG==='hi',tn=j.tech?techName(j.tech):'';MR={id:id,k:''};
+  try{closeOvl();}catch(e){}
+  o.innerHTML='<div class="popCard mrCard" style="border-color:var(--cyn);max-height:92vh;overflow:auto"><h3 style="color:var(--cyn)">📥 '+(hi?'फोन टेक्नीशियन से वापस आया':'PHONE CAME BACK FROM THE TECHNICIAN')+'</h3>'
+    +mmCard(j,'')+(tn?'<div class="mrWho">🧑‍🔧 '+esc(tn)+' · '+stName(j.st)+(hi?' — स्टेप अपडेट नहीं किए तो भी यहाँ से पूरा करें':' — finish it here even if the steps were not updated')+'</div>':'')
+    +'<div class="kpStep"><b>1</b> '+(hi?'क्या हुआ?':'What happened?')+'</div>'
+    +'<div class="mrOpts"><button id="mrK_ok" class="mrOpt ok" onclick="mrPick(\'ok\')"><i>✅</i><span><b>'+(hi?'रिपेयर हो गया':'Repaired')+'</b><small>'+(hi?'रिपेयर पूरा — रखते ही ग्राहक को देने को तैयार':'finish the repair — ready for the customer once kept')+'</small></span></button>'
+    +'<button id="mrK_no" class="mrOpt no" onclick="mrPick(\'no\')"><i>↩</i><span><b>'+(hi?'बिना रिपेयर — ग्राहक को वापस':'Not repaired — give back')+'</b><small>'+(hi?'ग्राहक को बिना रिपेयर लौटाना है':'return it to the customer without repair')+'</small></span></button>'
+    +'<button id="mrK_wait" class="mrOpt wait" onclick="mrPick(\'wait\')"><i>⏸</i><span><b>'+(hi?'अभी बना नहीं — बाद में':'Not repaired yet — later')+'</b><small>'+(hi?'रखें, फिर कोई भी टेक्नीशियन ले सकता है':'keep it; any technician can take it again')+'</small></span></button></div>'
+    +'<input id="mrNote" autocomplete="off" placeholder="'+(hi?'नोट (क्या किया / क्यों नहीं बना) — ज़रूरी नहीं':'Note (what was done / why not) — optional')+'">'
+    +'<div class="kpStep"><b>2</b> '+(hi?'फिर फोन कहीं रखें (फोटो + जगह)':'Then keep the phone in a place (photo + location)')+'</div>'
+    +'<button id="mrGo" class="bigBtn bAccept" disabled onclick="mrGo()">📍 '+(hi?'आगे — जगह चुनें':'NEXT — CHOOSE THE PLACE')+'</button>'
+    +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';}
+function mrPick(k){MR.k=k;['ok','no','wait'].forEach(function(x){var b=document.getElementById('mrK_'+x);if(b)b.classList.toggle('on',x===k);});var g=document.getElementById('mrGo');if(g)g.disabled=false;}
+function mrGo(){var j=DB.jobs[MR.id],k=MR.k;if(!j||!k)return;var hi=LANG==='hi',note=(''+((document.getElementById('mrNote')||{}).value||'')).trim(),f=j.st,t0=j.tech,tn=t0?techName(t0):'',who=me().name;
+  try{if(j.tm&&j.tm.run)wkStop(j);}catch(e){}
+  j.tm=j.tm||{};j.mr={ts:now(),by:who,k:k,note:note,tech:t0||'',from:f};j.mm=j.mm||{};j.mm.counter={ts:now(),by:who};
+  var skip=tn?(' (technician '+tn+' did not update the steps)'):'';
+  if(k==='ok'){if(!j.tm.accepted)j.tm.accepted=now();if(!j.tm.started)j.tm.started=now();j.tm.finished=now();j.st='DONE';
+    logA(j,'✅ REPAIR FINISHED — phone received back at the counter by '+who+skip+(note?' — '+note:''),f,'DONE');}
+  else if(k==='no'){j.rtn=Object.assign({},j.rtn||{},{ask:now(),by:who,reason:note||(hi?'रिपेयर नहीं हुआ':'Not repaired'),back:{ts:now(),by:who}});
+    logA(j,'↩ CAME BACK NOT REPAIRED — to be given back to the customer ('+who+')'+skip+(note?' — '+note:''),'','');}
+  else{j.st='NEW';j.tech=null;logA(j,'⏸ CAME BACK NOT REPAIRED YET — waiting for a technician again ('+who+')'+skip+(note?' — '+note:''),f,'NEW');}
+  save([j.id]);
+  try{if(t0)msgSend({to:'tech:'+t0,kind:'msg',jid:j.id,lite:1,text:(k==='ok'?(hi?'रिसेप्शन ने फोन रिपेयर हुआ मानकर ले लिया ✔':'Reception took the phone back as REPAIRED ✔'):k==='no'?(hi?'रिसेप्शन ने फोन बिना रिपेयर वापस लिया — ग्राहक को लौटेगा':'Reception took the phone back NOT REPAIRED — it goes back to the customer'):(hi?'रिसेप्शन ने फोन वापस लिया — बाद में फिर से बनेगा':'Reception took the phone back — it will be repaired later'))+(note?' ('+note+')':'')});}catch(e){}
+  toast((k==='ok'?'✅ ':k==='no'?'↩ ':'⏸ ')+esc(j.id));mmKeep(j.id);}
+/* Mobile Manager: a "with technicians" list with the button, and the phones going back without repair */
+vMobiles=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(!v||MM.q.trim()||!mrCan())return r;var hi=LANG==='hi',root=v.querySelector('#mmV')||v;
+  var W=mmIn().filter(mrWith).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}),G=mmIn().filter(function(j){return j.rtn&&j.rtn.back&&!j.noRep;});
+  var h='<div class="panel mrP"><h2>🛠 '+(hi?'टेक्नीशियन के पास':'WITH TECHNICIANS')+' ('+W.length+') <small>'+(hi?'— फोन लौट आया पर स्टेप नहीं हुए? यहाँ से लें':'— phone came back but the steps were skipped? take it here')+'</small></h2>'
+    +(W.length?capL('mrW',W,30).map(function(j){return mmCard(j,'<button class="bigBtn mrBtn" onclick="mrSheet(\''+j.id+'\')">📥 '+(hi?'फोन वापस आया':'PHONE CAME BACK')+'</button>');}).join('')+capMore('mrW'):'<div style="color:var(--dim)">—</div>')+'</div>';
+  if(G.length)h+='<div class="panel mrP"><h2>↩ '+(hi?'बिना रिपेयर — ग्राहक को लौटाने हैं':'NOT REPAIRED — TO GIVE BACK')+' ('+G.length+')</h2>'+G.map(function(j){return mmCard(j,'<button class="bigBtn" style="background:var(--red);border-color:var(--red);color:#fff" onclick="rtnSheet(\''+j.id+'\')">🤝 '+(hi?'ग्राहक को लौटाएँ':'HAND BACK TO CUSTOMER')+'</button><button class="tab" onclick="mmKeep(\''+j.id+'\')">📍 '+(j.tray?(hi?'जगह बदलें':'move'):(hi?'रखें':'keep'))+'</button>');}).join('')+'</div>';
+  var p=root.querySelectorAll('.panel');if(p.length)p[0].insertAdjacentHTML('afterend',h);else root.insertAdjacentHTML('beforeend',h);}catch(e){}return r;};})(vMobiles);
+/* the same button inside any job a technician still holds (search → open the job) */
+openJob=(function(prev){return function(id){var r=prev.apply(this,arguments);try{var j=DB.jobs[id],box=document.getElementById('ovlBox');if(!j||!box||ovlJob!==id||!mrCan()||!mrWith(j)||box.querySelector('.mrStrip'))return r;
+  var hi=LANG==='hi',hd=box.querySelector('.ovlHead'),s='<div class="mrStrip">📥 <span>'+(hi?'फोन काउंटर पर लौट आया?':'Phone back at the counter?')+'</span><button class="tab" onclick="mrSheet(\''+j.id+'\')">'+(hi?'वापस लें':'Take it back')+'</button></div>';
+  if(hd)hd.insertAdjacentHTML('afterend',s);}catch(e){}return r;};})(openJob);
+
+/* ---------------------------------------------------------------------------------------
+   ◀ ANDROID BACK: the back swipe / button steps back inside the app — closes the pop-up, the menu,
+   the open job, the bill page, the chat thread, then goes to the previous screen — and only the
+   first screen asks "back again to exit". New Android app: it asks wosBack() itself. Older app and
+   installed web app: a history step is kept ready so the back swipe comes to the app first.
+   --------------------------------------------------------------------------------------- */
+var NAV={stack:[],cur:'',skip:0,ask:0,g:0,native:false};
+function navNative(){try{return !!(window.SaiNative&&typeof SaiNative.backV2==='function');}catch(e){return false;}}
+function navHome(){try{var L=tabList(),r=role();if(r==='billing'&&L.indexOf('QBILL')>=0)return 'QBILL';return L[0]||'';}catch(e){return '';}}
+function navVis(e){try{if(!e)return false;if(e.classList&&e.classList.contains('hide'))return false;var cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden';}catch(x){return false;}}
+function navGoTab(t){NAV.skip=1;curTab=t;_renderedTab='';try{if(typeof BIL==='object'&&BIL&&BIL.scr&&BIL.scr!=='home'&&t!=='QBILL')BIL.scr='home';}catch(e){}render(1);try{window.scrollTo(0,0);}catch(e){}}
+function wosBack(){var hi=LANG==='hi';
+  try{
+    var pa=document.getElementById('popArea');if(pa&&pa.innerHTML.trim()){pa.innerHTML='';return 'h';}
+    var C=[['qsOvl',function(){qsClose();}],['jsPop',function(){jsPopClose();}],['scanOvl',function(){scanStop();}],['camWh',function(){camClose();}],['snapOvl',function(){snapClose();}],['rcamOvl',function(){rcamClose();}],
+      ['bigOvl',null],['chatPanel',function(){chatClose();}],['ccOvl',function(){ccClose();}],['vyOvl',function(){vyClose();}],['apOvl',function(){apClose();}],['rbOvl',function(){rbClose();}],['fabMenu',function(){fabMenuClose();}]];
+    for(var i=0;i<C.length;i++){var el=document.getElementById(C[i][0]);if(el&&navVis(el)){try{if(C[i][1])C[i][1]();else el.remove();}catch(e){try{el.remove();}catch(x){}}if(document.getElementById(C[i][0])&&navVis(document.getElementById(C[i][0])))try{document.getElementById(C[i][0]).remove();}catch(x){}return 'h';}}
+    var sh=document.querySelectorAll('.rchSh,.dcpSh,.sxSh,.bSheet,.rchPicO,.vyBig,.sxCam');if(sh.length){sh[sh.length-1].remove();return 'h';}
+    var wd=document.getElementById('wtDock');if(wd&&wd.classList.contains('open')){wtMenuClose();return 'h';}
+    var ov=document.getElementById('ovl');if(ov&&!ov.classList.contains('hide')){closeOvl();return 'h';}
+    if(USER){
+      var bb=document.querySelector('#view #bil .bBack')||document.querySelector('#view #rch [onclick^="rchBack"]');
+      var qEmpty=curTab==='QBILL'&&typeof BIL==='object'&&BIL.scr==='sale'&&!(BIL.f&&(bilRows().length||(''+(BIL.f.cust||'')).trim()));
+      if(bb&&!qEmpty){bb.click();return 'h';}
+      var L=tabList();while(NAV.stack.length){var p=NAV.stack.pop();if(p&&p!==curTab&&(L.indexOf(p)>=0||p==='QBILL')){navGoTab(p);return 'h';}}
+      var home=navHome();if(home&&curTab!==home){navGoTab(home);return 'h';}}
+  }catch(e){}
+  if(now()-NAV.ask<2500){NAV.ask=0;return 'x';}
+  NAV.ask=now();toast('◀ '+(hi?'बाहर जाने के लिए फिर से पीछे करें':'Back again to leave the app'));return 'a';}
+/* screen history: every screen change is remembered (the back step itself is not) */
+render=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(!USER){NAV.stack=[];NAV.cur='';}else if(curTab!==NAV.cur){if(NAV.cur&&!NAV.skip){NAV.stack.push(NAV.cur);if(NAV.stack.length>30)NAV.stack.shift();}NAV.skip=0;NAV.cur=curTab;}}catch(e){}return r;};})(render);
+/* older Android app / installed web app: keep one history step ready (made during a tap, so the phone honours it) */
+function navGuard(){if(NAV.native||NAV.g>0)return;try{history.pushState({wos:1},'');NAV.g=1;}catch(e){}}
+(function(){NAV.native=navNative();
+  document.addEventListener('pointerdown',function(){NAV.native=navNative();if(!NAV.native)navGuard();},{capture:true,passive:true});
+  window.addEventListener('popstate',function(){if(NAV.native)return;NAV.g=0;var r=wosBack();if(r==='h')navGuard();   /* 'a': no step kept → a second back leaves */});})();
+
+/* ---------------------------------------------------------------------------------------
+   📻 WALKIE: talk to anyone — everyone, a group (technicians, reception, quick billing, mobile manager,
+   owner), chosen people, or the phones nobody is using right now. The owner decides who does NOT
+   hear whom (people sitting side by side hear each other anyway).
+   --------------------------------------------------------------------------------------- */
+try{WT.tl=JSON.parse(wtPref('TL')||'null');}catch(e){WT.tl=null;}
+function wtSkipOf(id){try{var S=(DB.settings&&DB.settings.wtSkip)||{};return (S[id]||[]).filter(function(x){return !!x;});}catch(e){return [];}}
+function wtDx(d){try{if(d.to==='grp'&&WT.tl&&WT.tl.length)d.tl=WT.tl.slice();var sk=wtSkipOf(USER);if(sk.length)d.sk=sk;}catch(e){}}
+function wtMatch(d,w,idle){if(!d)return false;w=w||{};if(w.id&&d.fid===w.id)return false;if(d.sk&&w.id&&d.sk.indexOf(w.id)>=0)return false;
+  var t=d.to||'all';if(t==='all')return true;if(t==='tech')return w.role==='tech';
+  if(t==='grp'){var L=d.tl||[];return L.indexOf('all')>=0||(!!w.id&&L.indexOf('u:'+w.id)>=0)||(!!w.role&&L.indexOf('r:'+w.role)>=0)||(!!idle&&L.indexOf('x:idle')>=0);}
+  return !!w.id&&t===w.id;}
+wtForMe=function(d){if(!d||FB.gate)return false;return wtMatch(d,wtWho(),!USER||document.hidden);};
+var WT_GRP=[['all','📢','Everyone','सब को'],['r:tech','🛠','All technicians','सब टेक्नीशियन'],['r:reception','🧾','Reception','रिसेप्शन'],['r:billing','⚡','Quick billing','क्विक बिलिंग'],
+  ['r:manager','📱','Mobile manager','मोबाइल मैनेजर'],['r:owner','👑','Owner','मालिक'],['x:idle','💤','Phones not in use (app closed / login screen)','जिन फोन पर ऐप बंद / लॉगिन पर है']];
+wtToLbl=(function(prev){return function(t,tl){if(t!=='grp')return prev.apply(this,arguments);var hi=LANG==='hi';var L=tl||[];if(!L.length)return hi?'चुने हुए':'chosen people';
+  return L.map(function(k){var g=WT_GRP.filter(function(x){return x[0]===k;})[0];if(g)return hi?g[3]:g[2];var s=(DB.staff||[]).filter(function(x){return 'u:'+x.id===k;})[0];return s?s.name:k;}).join(', ');};})(wtToLbl);
+var WTP=null;
+function wtSel(){if(WT.to==='all')return ['all'];if(WT.to==='tech')return ['r:tech'];if(WT.to==='grp')return (WT.tl||[]).slice();return WT.to?['u:'+WT.to]:['all'];}
+wtPick=function(){WTP=wtSel();wtPickDraw();};
+function wtPickDraw(){var hi=LANG==='hi',o=document.getElementById('popArea');if(!o)return;var on=function(k){return WTP.indexOf(k)>=0;};
+  var ppl=(DB.staff||[]).filter(function(s){return s.active&&s.id!==USER;}),sk=wtSkipOf(USER).map(function(id){var s=(DB.staff||[]).filter(function(x){return x.id===id;})[0];return s?s.name:id;});
+  o.innerHTML='<div class="popCard wtpCard" style="max-height:88vh;overflow:auto"><h3>📻 '+(hi?'किसको सुनाना है? (कई चुन सकते हैं)':'Who should hear you? (pick any)')+'</h3>'
+    +'<div class="wtpG">'+WT_GRP.map(function(g){return '<button class="wtpB'+(on(g[0])?' on':'')+'" onclick="wtPickTog(\''+g[0]+'\')"><i>'+g[1]+'</i><span>'+(hi?g[3]:g[2])+'</span><b>'+(on(g[0])?'✔':'')+'</b></button>';}).join('')+'</div>'
+    +'<div class="wtpH">👤 '+(hi?'लोग':'People')+'</div><div class="wtpG two">'+ppl.map(function(s){var k='u:'+s.id;return '<button class="wtpB'+(on(k)?' on':'')+'" onclick="wtPickTog(\''+k+'\')"><i>👤</i><span>'+esc(s.name)+'<small>'+esc(s.role||'')+'</small></span><b>'+(on(k)?'✔':'')+'</b></button>';}).join('')+'</div>'
+    +(sk.length?'<div class="wtpSk">🔇 '+(hi?'मालिक की सेटिंग: ये आपकी आवाज़ नहीं सुनेंगे — ':'Owner\'s setting: these people will not hear you — ')+esc(sk.join(', '))+'</div>':'')
+    +'<div class="wtpSk" style="opacity:.85">📲 '+(hi?'ऐप बंद हो तब भी SAI WOS Android ऐप वाले फोन पर आवाज़ बजेगी और नोटिफिकेशन आएगा':'Phones with the SAI WOS Android app hear it even with the app closed, with a notification')+'</div>'
+    +'<button class="bigBtn bAccept" '+(WTP.length?'':'disabled')+' onclick="wtPickOk()">✔ '+(hi?'इनको सुनाएँ':'TALK TO THESE')+'</button>'
+    +(role()==='owner'?'<button class="bigBtn bGhost" onclick="wtAdm()">👥 '+(hi?'कौन किसको सुने (मालिक)':'Who hears whom (owner)')+'</button>':'')
+    +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';}
+function wtPickTog(k){if(!WTP)WTP=[];var i=WTP.indexOf(k);if(i>=0)WTP.splice(i,1);else{if(k==='all')WTP=['all'];else{WTP=WTP.filter(function(x){return x!=='all';});WTP.push(k);}}wtPickDraw();}
+function wtPickOk(){var S=(WTP||[]).slice();if(!S.length)return;
+  if(S.length===1&&S[0]==='all'){WT.to='all';WT.tl=null;}else if(S.length===1&&S[0]==='r:tech'){WT.to='tech';WT.tl=null;}else if(S.length===1&&S[0].indexOf('u:')===0){WT.to=S[0].slice(2);WT.tl=null;}else{WT.to='grp';WT.tl=S;}
+  wtPref('TO',WT.to);wtPref('TL',JSON.stringify(WT.tl||null));document.getElementById('popArea').innerHTML='';try{wtUi();}catch(e){}toast('📻 → '+wtToLbl(WT.to,WT.tl));}
+/* owner: who does NOT hear whom */
+function wtAdm(sel){if(role()!=='owner')return;var hi=LANG==='hi',o=document.getElementById('popArea');if(!o)return;var ppl=(DB.staff||[]).filter(function(s){return s.active;});
+  sel=sel||(ppl.filter(function(s){return s.role==='tech';})[0]||ppl[0]||{}).id;var sk=wtSkipOf(sel),sn=(ppl.filter(function(s){return s.id===sel;})[0]||{}).name||sel;
+  o.innerHTML='<div class="popCard wtpCard" style="max-height:90vh;overflow:auto"><h3>👥 '+(hi?'कौन किसकी आवाज़ सुने':'Who hears whom')+'</h3>'
+    +'<div class="wtpSk">'+(hi?'पास-पास बैठे टेक्नीशियन एक-दूसरे को वैसे ही सुन लेते हैं — उनका टिक हटा दें ताकि फोन से दोबारा न बजे। बाकी सब सुनते रहेंगे।':'Technicians sitting side by side hear each other anyway — untick them so the voice does not play twice. Everyone else keeps hearing.')+'</div>'
+    +'<div class="wtpH">🎤 '+(hi?'कौन बोल रहा है?':'Who is speaking?')+'</div><div class="wtpChips">'+ppl.map(function(s){var n=wtSkipOf(s.id).length;return '<button class="'+(s.id===sel?'on':'')+'" onclick="wtAdm(\''+s.id+'\')">'+esc(s.name)+(n?' <em>🔇'+n+'</em>':'')+'</button>';}).join('')+'</div>'
+    +'<div class="wtpH">🔊 '+(hi?'कौन सुनेगा जब ':'Who hears ')+'<b>'+esc(sn)+'</b>'+(hi?' बोले':' speak')+'</div><div class="wtpG two">'+ppl.filter(function(s){return s.id!==sel;}).map(function(s){var off=sk.indexOf(s.id)>=0;
+      return '<button class="wtpB'+(off?' off':' on')+'" onclick="wtAdmTog(\''+sel+'\',\''+s.id+'\')"><i>'+(off?'🔇':'🔊')+'</i><span>'+esc(s.name)+'<small>'+(off?(hi?'नहीं सुनेगा':'will not hear'):(hi?'सुनेगा':'hears'))+'</small></span><b>'+(off?'':'✔')+'</b></button>';}).join('')+'</div>'
+    +'<button class="bigBtn bGhost" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✔ '+(hi?'हो गया':'DONE')+'</button></div>';}
+function wtAdmTog(a,b){if(role()!=='owner')return;var S=Object.assign({},(DB.settings&&DB.settings.wtSkip)||{}),L=(S[a]||[]).slice(),i=L.indexOf(b);if(i>=0)L.splice(i,1);else L.push(b);S[a]=L;DB.settings.wtSkip=S;
+  try{DB.audit.push({ts:now(),by:me().name,jid:'—',a:'📻 WALKIE: '+techName(b)+(i>=0?' hears ':' does not hear ')+techName(a),f:'',t:''});}catch(e){}metaSave();wtAdm(a);}
+/* owner's walkie sheet and Team page: the way in */
+wtSheet=(function(prev){return function(){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .popCard'),hi=LANG==='hi';if(!c)return r;
+  var x='<button class="bigBtn bGhost wtpTo" onclick="wtPick()">🎯 '+(hi?'किसको सुनाना है':'Talk to')+': <b>'+esc(wtToLbl(WT.to,WT.tl))+'</b></button>'+(role()==='owner'?'<button class="bigBtn bGhost" onclick="wtAdm()">👥 '+(hi?'कौन किसको सुने (मालिक)':'Who hears whom (owner)')+'</button>':'');
+  var h=c.querySelector('h3');if(h)h.insertAdjacentHTML('afterend',x);else c.insertAdjacentHTML('afterbegin',x);}catch(e){}return r;};})(wtSheet);
+vTeam=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(!v||role()!=='owner'||v.querySelector('.wtAdmP'))return r;var hi=LANG==='hi',S=(DB.settings&&DB.settings.wtSkip)||{},n=0;Object.keys(S).forEach(function(k){n+=(S[k]||[]).length;});
+  v.insertAdjacentHTML('beforeend','<div class="panel wtAdmP"><h2>📻 '+(hi?'वॉकी — कौन किसको सुने':'WALKIE — WHO HEARS WHOM')+'</h2><div class="pdim">'+(hi?'पास बैठे लोगों को एक-दूसरे की आवाज़ से हटाएँ। ':'Take people sitting together off each other\'s voice. ')+(n?n+(hi?' जोड़ी बंद':' pair(s) muted'):(hi?'अभी सब सबको सुनते हैं':'Right now everyone hears everyone'))+'</div><button class="bigBtn bGhost" onclick="wtAdm()">👥 '+(hi?'बदलें':'CHANGE')+'</button></div>');}catch(e){}return r;};})(vTeam);
+
+/* ---------------------------------------------------------------------------------------
+   📲 VOICES WITH THE APP CLOSED (Android app): the background listener now shows a notification for
+   every voice and for voices missed while the phone was off the net; tapping it opens the walkie
+   messages and plays it. After an update the background listener restarts once with the new rules.
+   --------------------------------------------------------------------------------------- */
+function wtFromNote(){try{if(!window.SaiNative||typeof SaiNative.wtPending!=='function')return;var s=SaiNative.wtPending();if(!s)return;
+  if(USER){try{wtSheet();}catch(e){}}if(s!=='-')setTimeout(function(){try{wtPlaySaved(s);}catch(e){}},300);}catch(e){}}
+function wtBgRestart(){try{if(!wtNativeOwns()||WR.muted||FB.mode==='phone')return;var k='SSM_WT_BGV';if(localStorage.getItem(k)===APP_VER)return;localStorage.setItem(k,APP_VER);
+  SaiNative.wtCfg(JSON.stringify({on:false,cid:CID()}));setTimeout(function(){try{wtNativeSync();}catch(e){}},1800);}catch(e){}}
+(function(){var go=function(){wtFromNote();};document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(go,300);});
+  var t0=function(){if(window.WOS_READY){go();setTimeout(wtBgRestart,4000);}else setTimeout(t0,700);};setTimeout(t0,700);})();
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.mrWho{font-size:13px;color:var(--dim);margin:6px 0 2px}.mrOpts{display:grid;gap:8px;margin:6px 0 10px}'
++'.mrOpt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);border:2px solid var(--line2);color:var(--tx);border-radius:14px;padding:12px;font:inherit;cursor:pointer}'
++'.mrOpt i{font-style:normal;font-size:24px;flex:none}.mrOpt span{flex:1;min-width:0}.mrOpt b{display:block;font-size:15.5px}.mrOpt small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}'
++'.mrOpt.ok.on{border-color:var(--grn);background:rgba(22,163,74,.12)}.mrOpt.no.on{border-color:var(--red);background:rgba(225,29,72,.1)}.mrOpt.wait.on{border-color:var(--amb);background:rgba(217,119,6,.12)}'
++'#mrNote{margin:0 0 6px}.mrBtn{background:var(--cyn)!important;border-color:var(--cyn)!important;color:#fff!important}.mrP h2 small{font-weight:600;color:var(--dim);font-size:11.5px}'
++'.mrStrip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px dashed var(--cyn);border-radius:10px;font-size:13px;font-weight:700;color:var(--cyn)}.mrStrip span{flex:1}'
++'.wtpG{display:grid;gap:6px;margin:6px 0 10px}.wtpG.two{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}'
++'.wtpB{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel2);border:2px solid var(--line2);color:var(--tx);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-width:0}'
++'.wtpB i{font-style:normal;font-size:20px;flex:none}.wtpB span{flex:1;min-width:0;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.wtpB small{display:block;font-weight:500;color:var(--dim);font-size:11.5px}'
++'.wtpB b{color:var(--grn);font-size:18px;flex:none}.wtpB.on{border-color:var(--grn);background:rgba(22,163,74,.1)}.wtpB.off{border-color:var(--red);background:rgba(225,29,72,.08);opacity:.85}'
++'.wtpH{font-size:12.5px;font-weight:800;color:var(--dim);margin:8px 0 2px}.wtpSk{font-size:12.5px;color:var(--dim);margin:6px 0 10px;line-height:1.45}'
++'.wtpChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.wtpChips button{background:var(--panel2);border:1px solid var(--line2);color:var(--tx);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}'
++'.wtpChips button.on{background:var(--amb);border-color:var(--amb);color:#111}.wtpChips em{font-style:normal;font-size:11px}.wtpTo b{color:var(--amb)}';
+document.head.appendChild(s);}catch(e){}})();
 
 </script>
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}</script>

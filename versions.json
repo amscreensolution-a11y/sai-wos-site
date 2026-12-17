@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.10",
+  "date": "2026-12-18",
+  "notes": "📥 Mobile Manager: \"Phone came back\" for phones still with a technician — mark Repaired, Not repaired (give back) or Not repaired yet, then keep it in a place. ◀ Android back swipe steps back inside the app (closes pop-ups, the job, the bill, goes to the previous screen); only the first screen leaves after a second back. 📻 Walkie: talk to many at once — groups, chosen people, or phones not in use; the owner sets who does not hear whom. With the Android app update every voice shows a notification even with the app closed, missed voices are notified, and a tap plays it.",
+  "hi": "📥 मोबाइल मैनेजर: टेक्नीशियन के पास वाले फोन के लिए \"फोन वापस आया\" — रिपेयर हुआ, बिना रिपेयर (ग्राहक को लौटाएँ) या अभी नहीं बना चुनें, फिर फोन कहीं रखें। ◀ Android का बैक स्वाइप अब ऐप के अंदर पीछे जाता है (पॉप-अप, काम, बिल बंद, पिछली स्क्रीन); पहली स्क्रीन पर दो बार बैक से ही बाहर। 📻 वॉकी: एक साथ कई लोगों को — ग्रुप, चुने हुए लोग, या जिन फोन पर ऐप बंद है; मालिक तय करें कौन किसको न सुने। Android ऐप अपडेट के बाद ऐप बंद होने पर भी हर आवाज़ का नोटिफिकेशन, छूटी आवाज़ का नोटिफिकेशन, टैप करते ही बजेगी।"
+ },
+ {
   "v": "10.09",
   "date": "2026-12-18",
   "notes": "📏 The bill screen is now the same size as the old billing app (smaller letters, compact rows) and full-screen on phones. ⏎ The keyboard's Next key walks the bill: Customer → Phone → Item → Qty → Rate → next item (an item that is the only match is picked). ↻ Same as last time: when the customer is known, one tap fills their last bill.",
