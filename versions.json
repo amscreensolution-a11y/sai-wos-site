@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.12",
+  "date": "2026-12-18",
+  "notes": "Eraser in ADMIN: one switch hides past jobs, bills, messages & chat and notifications (each can be left showing) — OFF brings it all back; YES / NO to count old data in reports, suggestions and customer balances · Hide any job from technicians or take it back · Fast storage: the camera stays open — scan phone, scan place, again and again, or tap a place · Day end book: every phone in the shop with status, place, cost, today's work and the next step — check and note on screen, print a list or a form per phone, close the day",
+  "hi": "ADMIN में इरेज़र: एक स्विच से पुराने काम, बिल, संदेश-चैट और नोटिफ़िकेशन छिपें (हर एक अलग से दिख भी सकता है) — OFF से सब वापस; रिपोर्ट, सुझाव और ग्राहक बकाया में पुराना डेटा गिनें — हाँ / नहीं · कोई भी काम टेक्नीशियन से छिपाएँ या वापस लें · तेज़ स्टोरेज: कैमरा खुला रहता है — फोन स्कैन, जगह स्कैन, बार-बार, या जगह टैप करें · दिन-अंत रजिस्टर: दुकान का हर फोन — हालत, जगह, खर्च, आज का काम, अगला कदम — स्क्रीन पर जाँच और नोट, लिस्ट या हर फोन का फॉर्म छापें, दिन बंद करें"
+ },
+ {
   "v": "10.11",
   "date": "2026-12-18",
   "notes": "Fresh start ON/OFF switch · Storage map: every counter, rack, shelf, box, drawer, tray and compartment has its own QR label — scan the phone, then the place; who moved it and when; wrong-place and no-record warnings; rack check · Technician workstation: my current and next repair, today, urgent, diagnosis, parts, customer OK, rework, done, testing — big START / PAUSE / NEED PARTS / NEED APPROVAL / COMPLETE / UNSUCCESSFUL / SEND FOR TESTING / RETURN buttons, pause reasons, findings, photos, voice notes · Technicians can't change money unless the owner allows",
