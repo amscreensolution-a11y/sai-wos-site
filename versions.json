@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.14",
+  "date": "2026-12-19",
+  "notes": "Eraser by place: choose whose screens start blank on day one — technicians, reception, billing, mobile manager, stock, admin — each with its own switch · Business numbers only for the admin: staff no longer see sales, total receivable, day totals, drawer cash, khata totals or stock value (each bill and customer due still shows for work) — switch in ADMIN · Computer photo → phone: pick your phone once and every photo goes straight to it; the phone rings with a notification even when the app is closed, requests wait 10 minutes, Ring again / Another phone on the waiting card · Complete company backup every day to Telegram — every job and bill from the cloud, voice notes, day-end books, archive index, photo links; big files go in parts · ⬇ complete file with every photo for the computer · ⬆ restore joins the parts and brings everything back",
+  "hi": "जगह के हिसाब से इरेज़र: चुनें किसकी स्क्रीन पहले दिन जैसी खाली हो — टेक्नीशियन, रिसेप्शन, बिलिंग, मोबाइल मैनेजर, स्टॉक, एडमिन — हर एक का अपना स्विच · कारोबार के आँकड़े सिर्फ़ एडमिन के लिए: स्टाफ को बिक्री, कुल उधार, दिन का हिसाब, गल्ले का कैश, खाता कुल और स्टॉक की कीमत नहीं दिखेगी (हर बिल और ग्राहक का बकाया काम के लिए दिखता रहेगा) — स्विच ADMIN में · कंप्यूटर की फोटो → फोन: एक बार फोन चुनें, फिर हर फोटो सीधे उसी पर; ऐप बंद हो तो भी फोन पर नोटिफ़िकेशन बजेगा, 10 मिनट तक इंतज़ार, फिर से बजाएँ / दूसरा फोन · रोज़ पूरा कंपनी बैकअप टेलीग्राम पर — क्लाउड का हर काम और बिल, आवाज़ नोट, दिन-अंत रजिस्टर, संग्रह, फोटो लिंक; बड़ी फाइल हिस्सों में · ⬇ हर फोटो के साथ पूरी फाइल कंप्यूटर के लिए · ⬆ रिस्टोर हिस्से जोड़कर सब वापस लाता है"
+ },
+ {
   "v": "10.13",
   "date": "2026-12-18",
   "notes": "Technician tab built for speed: big 📷 SCAN button — scan a phone to take & start, pause, finish or send for testing in one tap · latest work on one side, oldest pending beside it · customer name and phone picture on every card · clean-screen switch · Counter board for reception: NEEDS YOU NOW (parts asked, customer OK, testing, receive, give back, give to a technician, keep, tell, remind), HAPPENING NOW (every technician live), PENDING with the oldest wait, DONE TODAY, WHAT WILL HELP · Eraser: show data from a date to latest, right under the switch",

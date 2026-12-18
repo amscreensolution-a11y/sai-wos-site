@@ -10,3 +10,5 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+/walkie.html
+  Cache-Control: no-cache

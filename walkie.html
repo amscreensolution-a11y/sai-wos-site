@@ -32,12 +32,12 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   lsCfg:function(){var c={};try{var f=JSON.parse(localStorage.getItem('SSM_WOS_FB')||'{}');c.cid=f.cid||'main';try{c.fb=JSON.parse(f.config);}catch(e){}c.mode=f.mode||'';}catch(e){}
     try{var l=JSON.parse(localStorage.getItem('SSM_WT_LAST')||'null');if(l){c.user=l.id;c.role=l.role;}}catch(e){}try{c.on=localStorage.getItem('SSM_WT_MUTE')!=='1';}catch(e){c.on=true;}return c;},
   start:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){c=null;}c=c||LS.lsCfg();LS.c=c;if(!c.fb||!c.fb.projectId)c.fb=DEFAULT_FB;
-    if(c.on===false){LS.stop();LS.ui('🔇 Walkie is OFF on this phone');return 'off';}
     if(c.mode==='phone'){LS.ui('Offline mode — no live walkie');return 'phone';}
     try{var app=firebase.apps.filter(function(a){return a.name==='wt';})[0]||firebase.initializeApp(c.fb,'wt');LS.db=app.firestore();}catch(e){LS.ui('⚠ '+e.message);return 'err';}
+    LS.cam();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
     LS.listen();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):'')+' — no login needed');return 'ok';},
   update:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){return;}var o=LS.c||{};LS.c=c;
-    if(c.on===false){LS.stop();LS.ui('🔇 Walkie is OFF on this phone');return;}
+    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else LS.cam();return;}
     if(!LS.un||o.cid!==c.cid)LS.start(c);else LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));},
   stop:function(){try{if(LS.un)LS.un();}catch(e){}LS.un=null;LS.ready=false;},
   listen:function(){LS.stop();var q=LS.db.collection('c_'+LS.c.cid+'_ptt').where('ts','>',Date.now()-60000);
@@ -50,6 +50,13 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   mark:function(sid){var L=LS.pl();if(L.indexOf(sid)>=0)return;L.push(sid);if(L.length>300)L.splice(0,L.length-300);try{localStorage.setItem('WTBG_PLAYED',JSON.stringify(L));}catch(e){}},
   toLbl:function(d){var t=d.to||'all';return t==='all'?'everyone':t==='tech'?'technicians':t==='grp'?'group':'you';},
   hm:function(ts){var d=new Date(ts||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);},
+  voiceOff:function(c){return !!c&&(c.on===false||!!c.mute);},
+  cu:null,cuK:'',camSeen:{},
+  dev:function(){var c=LS.c||{};if(c.dev)return c.dev;try{return localStorage.getItem('SSM_WOS_DEV')||'';}catch(e){return '';}},
+  cam:function(){try{var c=LS.c||{},dev=LS.dev(),k=(c.cid||'')+'|'+dev;if(!LS.db||!dev||!c.cid||c.mode==='phone')return;if(LS.cu&&LS.cuK===k)return;if(LS.cu){try{LS.cu();}catch(e){}}LS.cuK=k;var hi=c.lang==='hi';
+    LS.cu=LS.db.collection('c_'+c.cid+'_cam').where('to','==',dev).onSnapshot(function(sn){sn.docChanges().forEach(function(ch){var d=ch.doc.data();if(!d||d.st!=='ASK'||Date.now()-(+d.ts||0)>600000||LS.camSeen[d.id])return;LS.camSeen[d.id]=1;if(LS.appVisible())return;
+      LS.note((hi?'📷 लैपटॉप को फोटो चाहिए':'📷 Laptop needs a photo')+(d.fromName?' — '+d.fromName:''),(d.title||'')+(hi?' · टैप करें — कैमरा खुलेगा':' · tap to open the camera'),'cam:'+d.id,true);try{LS.log('📷 '+(d.fromName||'laptop'));}catch(e){}});},
+      function(){LS.cu=null;LS.cuK='';setTimeout(LS.cam,20000);});}catch(e){}},
   note:function(title,body,sid,loud){var v=LS.svc();try{if(v&&typeof v.note==='function')v.note(title,body,sid||'',!!loud);}catch(e){}},
   missed:function(){try{if(!LS.db)return;var since=Date.now()-30*60000;LS.db.collection('c_'+LS.c.cid+'_vmeta').where('ts','>',since).get().then(function(sn){var L=[];(sn.docs||[]).forEach(function(x){var d=x.data();if(d&&d.sid&&LS.forMe(d)&&LS.pl().indexOf(d.sid)<0&&!LS.sess[d.sid])L.push(d);});
     L.sort(function(a,b){return a.ts-b.ts;}).forEach(function(d){LS.mark(d.sid);if(LS.appVisible())return;LS.note('📻 Missed voice — '+(d.from||''),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' · '+(d.dur||0)+'s — tap to listen',d.sid,true);LS.log('📻 missed '+(d.from||''));});}).catch(function(){});}catch(e){}},
@@ -65,10 +72,10 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   fin:function(sid){var s=LS.sess[sid];if(!s||s.fin)return;s.fin=1;clearTimeout(s.gapT);var AC=LS.AC,w=LS.nat()?1500:(AC?Math.max(0,(s.endAt-AC.currentTime))*1000:0);setTimeout(function(){LS.chirp(0);delete LS.sess[sid];LS.live(null);},w+150);},
   chirp:function(up){if(LS.nat()){try{LS.svc().chirp(!!up);}catch(e){}return;}try{var AC=LS.ac(),t=AC.currentTime;[up?1200:900,up?1600:600].forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.07);g.gain.exponentialRampToValueAtTime(.18,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.06);o.connect(g);g.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.07);});}catch(e){}},
   live:function(s){var e=document.getElementById('live');if(e)e.textContent=s?'🔊 '+(s.from||'')+' is speaking…':'';},
-  ui:function(t){var e=document.getElementById('st');if(e)e.textContent=t;var b=document.getElementById('tg'),on=!(LS.c&&LS.c.on===false);if(b){b.textContent=on?'🔊 ON — tap to turn off':'🔇 OFF — tap to turn on';b.className=on?'':'off';}},
+  ui:function(t){var e=document.getElementById('st');if(e)e.textContent=t;var b=document.getElementById('tg'),on=!(LS.c&&LS.voiceOff(LS.c));if(b){b.textContent=on?'🔊 ON — tap to turn off':'🔇 OFF — tap to turn on';b.className=on?'':'off';}},
   log:function(t){var e=document.getElementById('log');if(e){var d=new Date();e.innerHTML=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+t.replace(/</g,'&lt;')+'<br>'+e.innerHTML.split('<br>').slice(0,9).join('<br>');}},
   toggle:function(){LS.ac();var c=LS.c||LS.lsCfg();c.on=(c.on===false);try{localStorage.setItem('SSM_WT_MUTE',c.on?'0':'1');}catch(e){}LS.update(c);if(c.on&&!LS.un)LS.start(c);},
-  alive:function(){return LS.un?'ok':'down';}};
+  alive:function(){return (LS.un||LS.cu)?'ok':'down';}};
 /* opened on its own (not inside the app's background service): start from this phone's saved setup */
 document.addEventListener('pointerdown',function(){LS.ac();},{passive:true});
 setTimeout(function(){if(!LS.c&&!LS.svc())LS.start(null);},300);
