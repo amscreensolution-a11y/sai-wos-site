@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.11';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.12';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.12</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.13</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.12';
+var APP_VER='10.13';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -19510,6 +19510,187 @@ wosBack=(function(prev){return function(){try{var pa=document.getElementById('po
 +'.debDv{font-weight:800;font-size:15px;margin:6px 0 2px;word-break:break-word}.debDv .pr{color:var(--amb)}.debMeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--dim)}.debMeta i{color:var(--red);font-style:normal}.debSt{font-size:13px;margin-top:4px}.debFd,.debTd{font-size:12px;color:var(--dim);margin-top:3px;word-break:break-word}'
 +'.debNx{margin-top:6px;font-weight:800;font-size:13px;border-left:4px solid var(--line2);padding:3px 8px}.debNx.kr{border-color:var(--red);color:var(--red)}.debNx.ka{border-color:var(--amb);color:var(--amb)}.debNx.kc{border-color:var(--cyn)}.debNx.kg{border-color:var(--grn)}'
 +'.debUp{display:flex;gap:6px;margin-top:8px}.debUp input{flex:1;min-width:0}.debG summary{cursor:pointer;font-weight:800}.debG ol{margin:8px 0 0 18px;padding:0;font-size:13px;line-height:1.6}.debPR{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line2);font-size:13px}.debPR span{flex:1;color:var(--dim)}';
+ document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.13 — 🧑‍🔧 technician tab built for speed: 📷 scan a phone → take / start / pause / finish in one
+   tap · latest work on one side, oldest pending beside it · customer name + phone picture on every
+   card · 🧹 clean-screen switch · 🏠 reception counter board: NEEDS YOU NOW (parts asked, customer OK,
+   testing, receive, give back, give to a technician, keep, tell, remind) · HAPPENING NOW (every
+   technician live) · PENDING with the oldest wait · DONE TODAY · WHAT WILL HELP · 🧽 "show data from
+   <date> → latest" right under the eraser switch
+   ====================================================================================== */
+
+/* ============================== 🧑‍🔧 TECHNICIAN — faster workstation ============================== */
+function twsClrKey(){return 'SSM_TWS_CLR_'+(USER?me().id:'');}
+function twsClrMine(){try{return +localStorage.getItem(twsClrKey())||0;}catch(e){return 0;}}
+function twsClr(){return Math.max(twsClrMine(),clearTs()||0);}
+function twsClrSet(){var on=!twsClrMine(),hi=LANG==='hi';try{if(on)localStorage.setItem(twsClrKey(),''+now());else localStorage.removeItem(twsClrKey());}catch(e){}
+  toast(on?'🧹 '+(hi?'स्क्रीन साफ़ — आपका चालू काम वहीं है':'Screen cleaned — your own open work stays'):'↺ '+(hi?'सब वापस':'Everything back'));render(1);}
+function twsNm(j){var c=(j&&j.c)||{};return (''+(c.name||'')).trim()||'—';}
+/* with the clean switch on, only what came after it (and my own open work) stays on my screen */
+twsLists=(function(prev){return function(){var S=prev.apply(this,arguments),cl=twsClr(),mid=me().id;if(!cl)return S;
+  var aft=function(t){return (+t||0)>=cl;};
+  S.done=S.done.filter(function(j){return aft((j.tm||{}).finished);});S.test=S.test.filter(function(j){return j.tech===mid||aft(j.qt&&j.qt.ts);});
+  S.urg=S.urg.filter(function(j){return j.tech===mid||aft(j.createdAt);});S.today=S.today.filter(function(j){return open3(j)||aft((j.tm||{}).accepted);});
+  if(S.next&&S.next.tech!==mid&&!aft(S.next.createdAt))S.next=null;return S;};})(twsLists);
+/* all the work waiting for me: my own, and new phones I may take */
+function twsPend(S){var mid=me().id,cl=twsClr(),take=accFeat('techTake',true),cur=S.cur,cut=now()-864e5;
+  var a=jobsArr().filter(function(j){if(!twsAct(j)||j===cur||twsWaitT(j))return false;
+    if(j.tech===mid)return open3(j)||j.st==='NEW';
+    if(take&&j.st==='NEW'&&!j.tech&&(!urgOn(j)||!j.urg||!j.urg.to||j.urg.to===mid))return !(cl&&(+j.createdAt||0)<cl);return false;});
+  var urg=function(j){return (urgOn(j)||prioOn(j))?1:0;};
+  return {lat:a.filter(function(j){return (+j.createdAt||0)>=cut;}).sort(function(x,y){return urg(y)-urg(x)||(+y.createdAt||0)-(+x.createdAt||0);}),
+    old:a.filter(function(j){return (+j.createdAt||0)<cut;}).sort(function(x,y){return urg(y)-urg(x)||(+x.createdAt||0)-(+y.createdAt||0);}),n:a.length};}
+function twsAgeTxt(t){var d=now()-(+t||now()),hi=LANG==='hi';if(d<36e5)return Math.max(1,Math.round(d/6e4))+(hi?' मि':' min');if(d<864e5)return Math.round(d/36e5)+(hi?' घं':' h');return Math.floor(d/864e5)+(hi?' दिन':' d');}
+function twsBtnFor(j){var hi=LANG==='hi',id=esc(j.id),mid=me().id;
+  if(j.st==='NEW'&&(!j.tech||j.tech===mid))return accFeat('techTake',true)||j.tech===mid?'<button class="twsS go" onclick="event.stopPropagation();twTakeStart(\''+id+'\')">▶ '+(j.tech===mid?(hi?'शुरू':'START'):(hi?'लें + शुरू':'TAKE & START'))+'</button>':'';
+  if(j.tech===mid&&open3(j)&&!(j.tm&&j.tm.run))return '<button class="twsS go" onclick="event.stopPropagation();twsStart(\''+id+'\')">▶ '+(j.tm&&j.tm.started?(hi?'फिर शुरू':'CONTINUE'):(hi?'शुरू':'START'))+'</button>';
+  return '';}
+function twsCard(j,old){var hi=LANG==='hi',id=esc(j.id),c=j.c||{},age=now()-(+j.createdAt||now()),wp=(j.parts||[]).some(function(p){return p&&p.status==='WAITING';});
+  return '<div class="twsC'+(urgOn(j)?' tkUrg':'')+(old&&age>2*864e5?' late':'')+'" onclick="openJob(\''+id+'\')"><div class="twsCh2">'+jobThumb(j,'twsTh')+'<div class="twsCt"><b class="jid">'+id+'</b>'+urgBadge(j)
+    +'<div class="nm">👤 '+esc(twsNm(j))+'</div><div class="dv">'+esc(((c.brand||'')+' '+(c.model||'')).trim()||'—')+'</div></div></div>'
+    +'<div class="pb">🔧 '+esc(c.prob||'—')+'</div><div class="mt"><span class="pill p'+j.st+'">'+esc(stName(j.st))+'</span><span class="ag">⏳ '+twsAgeTxt(j.createdAt)+'</span>'+(wp?'<span>🧩</span>':'')+(j.appr&&j.appr.st==='ASK'?'<span>🙋</span>':'')+(j.rwOpen?'<span>🔁</span>':'')+'</div>'
+    +twsBtnFor(j)+'</div>';}
+function twsLanesHtml(P){var hi=LANG==='hi',lim=TWS.more?60:8;
+  var lane=function(k,L,ic,t,emp){return '<div class="twsLane '+k+'"><h4>'+ic+' '+t+' <b>'+L.length+'</b></h4>'+(L.length?L.slice(0,lim).map(function(j){return twsCard(j,k==='old');}).join('')+(L.length>lim?'<button class="tab twsMore" onclick="TWS.more=1;render(1)">+'+(L.length-lim)+' '+(hi?'और':'more')+'</button>':''):'<div class="twsEmpty">'+emp+'</div>')+'</div>';};
+  return '<div class="twsLanes">'+lane('lat',P.lat,'🆕',hi?'नया काम (24 घंटे)':'LATEST (last 24 h)',hi?'नया कुछ नहीं':'Nothing new')+lane('old',P.old,'⏳',hi?'पुराना बाकी — सबसे पुराना ऊपर':'OLDEST PENDING — oldest first',hi?'पुराना कुछ बाकी नहीं 👍':'Nothing old pending 👍')+'</div>';}
+/* picture + customer name on the big card and the next card */
+twsCurCard=(function(prev){return function(j){var h=prev.apply(this,arguments);return h.replace('<div class="twsDev" onclick=','<div class="twsWho">'+jobThumb(j,'twsThB')+'<span>👤 '+esc(twsNm(j))+'</span></div><div class="twsDev" onclick=');};})(twsCurCard);
+twsNextCard=function(j){var hi=LANG==='hi',id=esc(j.id),c=j.c||{};
+  return '<div class="twsNext"><div class="twsLbl">⏭ '+(hi?'मेरा अगला काम':'MY NEXT REPAIR')+'</div><div class="twsNr"><div class="twsNrI" onclick="openJob(\''+id+'\')">'+jobThumb(j,'twsTh')+'<div><b class="jid">'+id+'</b>'+urgBadge(j)+prioBadge(j)+'<div class="nm">👤 '+esc(twsNm(j))+'</div><div class="twsDev s">'+twsDev(j)+'</div><div class="twsProb s">🔧 '+esc(c.prob||'—')+'</div></div></div>'
+    +(twsBtnFor(j).replace('class="twsS go"','class="twsB go"')||'<span class="twsDim">'+(hi?'रिसेप्शन देगा':'reception will assign')+'</span>')+'</div></div>';};
+/* section rows get the picture and the name too */
+twsListHtml=(function(prev){return function(k,L){var h=prev.apply(this,arguments);return h.replace(/<div class="twsRi" onclick="openJob\('([^']+)'\)"><b class="jid">/g,function(m,id){var j=DB.jobs[id];return '<div class="twsRi" onclick="openJob(\''+id+'\')">'+(j?jobThumb(j,'twsTh s'):'')+'<span class="twsRn">👤 '+esc(twsNm(j))+'</span><b class="jid">';});};})(twsListHtml);
+vTWS=function(v){var hi=LANG==='hi',S=twsLists(),cur=S.cur,nx=S.next,P=twsPend(S),cl=twsClrMine();
+  if(nx){P.lat=P.lat.filter(function(j){return j!==nx;});P.old=P.old.filter(function(j){return j!==nx;});}
+  var work=S.done.concat(S.mine).reduce(function(s,j){return s+wkMs(j);},0);
+  var h=(soundReady()?'':'<button class="bigBtn" style="background:var(--red);border-color:var(--red);color:#fff;margin:0 0 10px" onclick="acUnlock();siren();setTimeout(render,400)">🔔 '+(hi?'अलार्म की आवाज़ चालू करने के लिए यहाँ दबाएँ':'TAP ONCE to switch on the alarm sound')+'</button>')
+    +'<div class="tws v2"><div class="twsTop"><b>🧑‍🔧 '+esc(me().name)+'</b><span>⏱ '+durS(work)+'</span><span>✔ '+S.done.length+'</span><i class="sp"></i>'
+    +'<button class="twsClr'+(cl?' on':'')+'" onclick="twsClrSet()" title="'+(hi?'मेरी स्क्रीन साफ़':'clean my screen')+'">🧹 <span>'+(hi?'साफ़ स्क्रीन':'Clean screen')+'</span><em class="swT'+(cl?' on':'')+'"><i></i></em></button><button class="tab" onclick="twsSet(0)" title="'+(hi?'पुरानी स्क्रीन':'old screen')+'">▦</button></div>'
+    +(cl?'<div class="twsClrN">🧹 '+(hi?'साफ़ स्क्रीन':'Clean screen since')+' '+fmtDT(cl)+' — '+(hi?'आपका अपना चालू काम दिखता रहेगा':'your own open work still shows')+'</div>':'')
+    +'<button class="twsScanB" onclick="twsScan()">📷 <b>'+(hi?'फोन स्कैन करें':'SCAN A PHONE')+'</b><span>'+(hi?'लें · शुरू · रोकें · पूरा':'take · start · pause · finish')+'</span></button>'
+    +(cur?twsCurCard(cur):'<div class="twsCur idle"><div class="twsLbl">● '+(hi?'मेरा अभी का काम':'MY CURRENT REPAIR')+'</div><div class="twsIdle">'+(hi?'अभी कोई काम नहीं चल रहा — नीचे से लें या स्कैन करें':'Nothing running — take one below or scan a phone')+'</div></div>')
+    +(nx?twsNextCard(nx):'')+twsLanesHtml(P)
+    +'<div class="twsSecs">'+TWS_SEC.map(function(s){var n=(S[s[0]]||[]).length;return '<button class="'+(TWS.sec===s[0]?'on ':'')+(n?'has ':'')+'k'+s[0]+'" onclick="TWS.sec=\''+s[0]+'\';render(1)"><b>'+s[1]+' '+n+'</b><span>'+(hi?s[3]:s[2])+'</span></button>';}).join('')+'</div>'
+    +'<div class="twsList">'+twsListHtml(TWS.sec,S[TWS.sec]||[])+'</div></div>'+twDock();
+  v.innerHTML=h;try{FLASH={};}catch(e){}};
+/* 📷 scan → the phone's card with the one button that fits */
+function twsScan(){var hi=LANG==='hi';scanCam(function(t){var u=locCode(t);
+    if(u){var c=twsLists().cur;if(c){var r=locMove(c.id,u,'scan');toast('📍 '+esc(c.id)+' → '+esc(locName(u)));render(1);}else toast('📍 '+(hi?'यह जगह का लेबल है — फोन का स्टिकर स्कैन करें':'That is a place label — scan a phone sticker'));return;}
+    var r=scanFind(t);if(!r||!r.j){toast('⚠ '+(hi?'नहीं मिला':'Not found')+': '+esc(t));return;}twsScanCard(r.j.id);},{title:'📷 '+(hi?'फोन का स्टिकर स्कैन करें':'Scan the phone sticker')});}
+function twsScanCard(id){var j=DB.jobs[id],o=document.getElementById('popArea'),hi=LANG==='hi';if(!j||!o)return;var c=j.c||{},mid=me().id,mine=j.tech===mid,run=!!(j.tm&&j.tm.run),take=accFeat('techTake',true),B='';
+  var b=function(cls,ic,t,fn){return '<button class="twsB '+cls+'" onclick="popClose();'+fn+'"><i>'+ic+'</i>'+t+'</button>';};
+  if(j.st==='NEW'&&(!j.tech||mine))B=(take||mine)?b('go','▶',mine?(hi?'शुरू करें':'START REPAIR'):(hi?'लें + शुरू करें':'TAKE & START'),'twTakeStart(\''+esc(id)+'\')'):'<div class="twsDim">'+(hi?'रिसेप्शन देगा':'reception will assign it')+'</div>';
+  else if(mine&&open3(j))B=(run?b('pz','⏸',hi?'रोकें':'PAUSE REPAIR','twsPause(\''+esc(id)+'\')'):b('go','▶',j.tm&&j.tm.started?(hi?'फिर शुरू':'CONTINUE REPAIR'):(hi?'शुरू करें':'START REPAIR'),'twsStart(\''+esc(id)+'\')'))
+    +b('ok','✅',hi?'रिपेयर पूरा':'REPAIR COMPLETE','twsDone(\''+esc(id)+'\')')+b('pt','🧩',hi?'पार्ट चाहिए':'NEED PARTS','twsParts(\''+esc(id)+'\')')+b('qt','🔬',hi?'टेस्टिंग को':'SEND FOR TESTING','twsReason(\'qt\',\''+esc(id)+'\')');
+  else if(twsWaitT(j)&&!mine)B=b('ok','✅',hi?'टेस्ट पास':'TEST PASS','twsQtPass(\''+esc(id)+'\')')+b('no','❌',hi?'टेस्ट फेल':'TEST FAIL','twsReason(\'qf\',\''+esc(id)+'\')');
+  else B='<div class="twsDim">'+(j.tech&&!mine?'🧑‍🔧 '+esc(techName(j.tech))+(hi?' के पास':' has this job'):esc(stName(j.st)))+'</div>';
+  o.innerHTML='<div class="popCard twsSc"><div class="twsScH">'+jobThumb(j,'twsThX')+'<div><b class="jid">'+esc(id)+'</b> <span class="pill p'+j.st+'">'+esc(stName(j.st))+'</span>'+urgBadge(j)
+    +'<div class="nm">👤 '+esc(twsNm(j))+'</div><div class="twsDev s">'+twsDev(j)+'</div><div class="twsProb s">🔧 '+esc(c.prob||'—')+'</div><small>⏳ '+twsAgeTxt(j.createdAt)+' · '+locStateHtml(j)+'</small></div></div>'
+    +'<div class="twsAct">'+B+'</div><div class="locRow2"><button class="bigBtn bGhost" onclick="popClose();openJob(\''+esc(id)+'\')">📂 '+(hi?'खोलें':'OPEN')+'</button><button class="bigBtn bAccept" onclick="twsScan()">📷 '+(hi?'अगला':'SCAN NEXT')+'</button></div>'
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+
+/* ================================ 🏠 RECEPTION — the counter board ================================ */
+var DKB={all:0};
+function dkNi(j,k,ic,title,sub,btns){var c=j.c||{},id=esc(j.id);
+  return '<div class="dkNi k'+k+(urgOn(j)?' tkUrg':'')+'"><div class="dkNiI" onclick="openJob(\''+id+'\')">'+jobThumb(j,'dkTh')+'</div><div class="dkNiT" onclick="openJob(\''+id+'\')"><b>'+ic+' '+title+'</b>'
+    +'<div><b class="jid">'+id+'</b> 👤 '+esc(twsNm(j))+' · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</div>'+(sub?'<small>'+sub+'</small>':'')+'</div><div class="dkNiB">'+btns+'</div></div>';}
+function dkTechs(){return (DB.staff||[]).filter(function(s){return s&&s.role==='tech'&&s.active!==false;});}
+function dkNeeds(L){var hi=LANG==='hi',t=now(),out=[],add=function(j,pr,ts,h){out.push({j:j,pr:pr,ts:+ts||t,h:h});},J=jobsArr().filter(function(j){return j.st!=='DELIVERED'&&!j.noRep;});
+  L.parts.forEach(function(x){var j=x.j,p=x.p;if(p.status!=='WAITING')return;add(j,p.ord?6:1,p.ts,dkNi(j,'p',p.ord?'🛒':'🧩',(p.ord?(hi?'ऑर्डर हुआ: ':'Ordered: '):(hi?'पार्ट माँगा: ':'Part asked: '))+esc(p.name)+' ×'+(p.qty||1),'🧑‍🔧 '+esc(techName(j.tech||'')||'—')+' · ⏳ '+dkAgo(p.ts)+(p.rem?' · '+esc(p.rem):''),
+    dkBtn('go','setPart(\''+j.id+'\','+x.i+',\'RECEIVED\')','✔ '+(hi?'दिया':'GIVEN'))+(p.ord?'':dkBtn('','tdOrder(\''+j.id+'\','+x.i+')','🛒'))));});
+  L.ask.forEach(function(j){add(j,2,j.appr.ts,dkNi(j,'a','🙋',hi?'ग्राहक की हाँ चाहिए':'Customer OK needed','🧑‍🔧 '+esc((j.appr&&j.appr.txt)||'')+' · ⏳ '+dkAgo(j.appr.ts),dkBtn('go','apprSheet(\''+j.id+'\')','📞 '+(hi?'पूछें':'ASK'))));});
+  J.filter(twsWaitT).forEach(function(j){add(j,3,j.qt.ts,dkNi(j,'q','🔬',hi?'टेस्ट करें':'Test it','🧑‍🔧 '+esc(j.qt.by||'')+(j.qt.note?' — '+esc(j.qt.note):'')+' · ⏳ '+dkAgo(j.qt.ts),dkBtn('go','twsQtPass(\''+j.id+'\')','✅')+dkBtn('','twsReason(\'qf\',\''+j.id+'\')','❌')));});
+  L.back.forEach(function(j){add(j,4,(j.tm||{}).finished,dkNi(j,'b','📤',hi?'टेक्नीशियन से फोन लें':'Receive from the technician','🧑‍🔧 '+esc(techName(j.tech||''))+' · ✔ '+dkAgo((j.tm||{}).finished),dkBtn('go','mmReceive(\''+j.id+'\')','📥 '+(hi?'मिला':'GOT IT'))));});
+  L.rtn.forEach(function(j){add(j,5,j.rtn.ask,dkNi(j,'r','↩',hi?'ग्राहक को वापस दें':'Give back to the customer',esc(j.rtn.reason||'')+' · ⏳ '+dkAgo(j.rtn.ask),dkBtn('go','rtnSheet(\''+j.id+'\')','🤝')));});
+  var T=dkTechs(),busy={};J.forEach(function(j){if(j.tech&&open3(j))busy[j.tech]=(busy[j.tech]||0)+1;});var TT=T.slice().sort(function(a,b){return (busy[a.id]||0)-(busy[b.id]||0);});
+  L.wait.filter(function(j){return !j.tech;}).forEach(function(j){add(j,j.rtm?3:7,j.createdAt,dkNi(j,'w','⏳',j.rtm?(hi?'टेक्नीशियन ने लौटाया — किसी और को दें':'Returned by technician — give to someone'):(hi?'टेक्नीशियन को दें':'Give to a technician'),
+    (j.rtm?esc(j.rtm.why)+' · ':'')+'🔧 '+esc((j.c||{}).prob||'')+' · ⏳ '+dkAgo(j.createdAt),(TT[0]?dkBtn('go','dkAssign(\''+j.id+'\',\''+TT[0].id+'\')','🧑‍🔧 '+esc(TT[0].name||'')+(busy[TT[0].id]?' ('+busy[TT[0].id]+')':' 🟢')):'')+dkBtn('','dkAsk(\''+j.id+'\')','▾')));});
+  L.keep.forEach(function(j){add(j,8,j.mm.counter.ts,dkNi(j,'k','📍',hi?'रैक में रखें':'Keep in the rack','🛎 '+dkAgo(j.mm.counter.ts),dkBtn('go','mmKeep(\''+j.id+'\')','📍')));});
+  L.tell.forEach(function(j){add(j,9,(j.tm||{}).ready,dkNi(j,'t','📲',hi?'ग्राहक को बताएँ — तैयार है':'Tell the customer — it\'s ready','📍 '+esc(j.tray||'—')+' · ⏳ '+dkAgo((j.tm||{}).ready||(j.tm||{}).finished),dkBtn('go','jobTell(\''+j.id+'\')','📲')));});
+  L.give.forEach(function(j){var s=(j.tm||{}).ready||(j.tm||{}).finished||t;if(t-s<3*864e5)return;add(j,10,s,dkNi(j,'m','💬',(hi?'याद दिलाएँ — ':'Remind — ')+Math.floor((t-s)/864e5)+(hi?' दिन से तैयार':' days ready'),'📍 '+esc(j.tray||'—'),dkBtn('go','anRemindReady(\''+j.id+'\');render(1)','💬')));});
+  out.sort(function(a,b){return (urgOn(b.j)?1:0)-(urgOn(a.j)?1:0)||a.pr-b.pr||a.ts-b.ts;});return out;}
+/* give a waiting phone to any technician — how busy each one is, free ones first */
+function dkAsk(id){var j=DB.jobs[id],o=document.getElementById('popArea'),hi=LANG==='hi';if(!j||!o)return;var J=jobsArr(),busy={},run={};J.forEach(function(x){if(x.tech&&open3(x)){busy[x.tech]=(busy[x.tech]||0)+1;if(x.tm&&x.tm.run)run[x.tech]=1;}});
+  var T=dkTechs().sort(function(a,b){return (busy[a.id]||0)-(busy[b.id]||0);});
+  o.innerHTML='<div class="popCard dkAskP"><h3>🧑‍🔧 '+(hi?'किसे दें':'GIVE TO')+' — '+esc(id)+'</h3><div class="twsWho">'+jobThumb(j,'twsTh')+'<span>👤 '+esc(twsNm(j))+' · '+esc((((j.c||{}).brand||'')+' '+((j.c||{}).model||'')).trim())+'</span></div>'
+    +T.map(function(s){return '<button class="bigBtn '+(busy[s.id]?'bGhost':'bAccept')+'" onclick="popClose();dkAssign(\''+esc(id)+'\',\''+esc(s.id)+'\')">🧑‍🔧 '+esc(s.name)+' · '+(busy[s.id]?(busy[s.id]+' '+(hi?'काम':'jobs')+(run[s.id]?' · ●':'')):'🟢 '+(hi?'खाली':'free'))+'</button>';}).join('')
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+function dkNowHtml(){var hi=LANG==='hi',J=jobsArr(),ds=dayStart(),W=J.filter(function(j){return j.st==='NEW'&&!j.tech;}).sort(function(a,b){return (+a.createdAt||0)-(+b.createdAt||0);});
+  var T=dkTechs();if(!T.length)return '<div class="pdim">'+(hi?'कोई टेक्नीशियन नहीं':'No technicians')+'</div>';
+  return T.map(function(s){var mine=J.filter(function(j){return j.tech===s.id&&open3(j)&&!(j.rtn&&j.rtn.back);}),run=mine.filter(function(j){return j.tm&&j.tm.run;})[0],
+      pz=mine.filter(function(j){return j.st==='REPAIR'&&!(j.tm&&j.tm.run);})[0],done=J.filter(function(j){return j.tech===s.id&&((j.tm||{}).finished||0)>=ds;}).length,x=run||pz,body;
+    if(run)body='<div class="dkTj" onclick="openJob(\''+esc(run.id)+'\')">'+jobThumb(run,'dkTh')+'<div><b class="jid">'+esc(run.id)+'</b> 👤 '+esc(twsNm(run))+'<div>'+esc((((run.c||{}).brand||'')+' '+((run.c||{}).model||'')).trim())+'</div><span class="tkClock on">● ⏱ '+wkTag(run)+'</span></div></div>';
+    else if(pz){var p=null;try{p=twsPzOpen(pz);}catch(e){}body='<div class="dkTj" onclick="openJob(\''+esc(pz.id)+'\')">'+jobThumb(pz,'dkTh')+'<div><b class="jid">'+esc(pz.id)+'</b> 👤 '+esc(twsNm(pz))+'<div class="w">⏸ '+esc((p&&p.r)||(hi?'रुका':'paused'))+(p?' · '+dkAgo(p.s):'')+'</div></div></div>';}
+    else if(mine.length)body='<div class="w">📋 '+mine.length+' '+(hi?'काम शुरू नहीं हुए':'jobs not started')+'</div>';
+    else body='<div class="g">🟢 '+(hi?'खाली':'FREE')+(W.length?' — '+dkBtn('go','dkAssign(\''+W[0].id+'\',\''+s.id+'\')','🧑‍🔧 '+esc(W[0].id)):'')+'</div>';
+    return '<div class="dkTc'+(run?' run':pz?' pz':mine.length?'':' free')+'"><div class="dkTn"><b>🧑‍🔧 '+esc(s.name)+'</b><small>📋 '+mine.length+' · ✔ '+done+'</small></div>'+body+'</div>';}).join('');}
+function dkPendHtml(L){var hi=LANG==='hi',J=jobsArr().filter(function(j){return j.st!=='DELIVERED'&&!j.noRep;}),t=now();
+  var R=[['⏳',hi?'टेक्नीशियन का इंतज़ार':'Waiting for a technician',J.filter(function(j){return j.st==='NEW';}),'createdAt',"dkLane('wait')"],
+    ['🔧',hi?'रिपेयर में':'In repair',J.filter(function(j){return (j.st==='ASSIGNED'||j.st==='REPAIR')&&!(j.rtn&&j.rtn.back);}),'createdAt',"dkLane('rep')"],
+    ['🧩',hi?'पार्ट का इंतज़ार':'Waiting for parts',J.filter(function(j){return j.st==='PARTS'||(j.parts||[]).some(function(p){return p&&p.status==='WAITING';});}),'createdAt',"dkGo('parts')"],
+    ['🙋',hi?'ग्राहक की हाँ':'Customer OK',L.ask,'createdAt',"dkGo('ask')"],['🔬',hi?'टेस्टिंग':'Testing',J.filter(twsWaitT),'createdAt',''],
+    ['🛎',hi?'काउंटर पर':'At the counter',L.ctr,'createdAt',"dkLane('ctr')"],['✅',hi?'तैयार — लेना बाकी':'Ready — not collected',L.rdy,'createdAt',"dkLane('rdy')"],
+    ['↩',hi?'वापस देना':'To give back',L.rtn,'createdAt',"dkGo('ask')"]];
+  return R.map(function(r){var n=r[2].length,o=0;r[2].forEach(function(j){var x=+j[r[3]]||0;if(x&&(!o||x<o))o=x;});var late=o&&t-o>2*864e5;
+    return '<div class="dkPr'+(n?'':' z')+'"'+(r[4]&&n?' onclick="'+r[4]+'"':'')+'><span>'+r[0]+' '+esc(r[1])+'</span><b>'+n+'</b><em class="'+(late?'r':'')+'">'+(n?(hi?'सबसे पुराना ':'oldest ')+twsAgeTxt(o):'')+'</em></div>';}).join('');}
+function dkDoneHtml(){var hi=LANG==='hi',J=jobsArr(),ds=dayStart(),inT=J.filter(function(j){return (+j.createdAt||0)>=ds;}),fin=J.filter(function(j){return ((j.tm||{}).finished||0)>=ds;}),dl=J.filter(function(j){return j.st==='DELIVERED'&&((j.tm||{}).delivered||0)>=ds;});
+  var cash=0;dl.forEach(function(j){cash+=+(j.pay||{}).paid||0;});inT.forEach(function(j){cash+=+(j.c||{}).adv||0;});var pct=inT.length?Math.min(100,Math.round(fin.length*100/Math.max(1,inT.length))):(fin.length?100:0);
+  return '<div class="dkDn"><div><b>'+inT.length+'</b><span>📥 '+(hi?'आए':'came in')+'</span></div><div><b>'+fin.length+'</b><span>✔ '+(hi?'बने':'repaired')+'</span></div><div><b>'+dl.length+'</b><span>🤝 '+(hi?'दिए':'handed over')+'</span></div><div><b>'+money(cash)+'</b><span>💵 '+(hi?'मिला':'collected')+'</span></div></div>'
+    +'<div class="debProg"><div style="width:'+pct+'%"></div><span>'+(hi?'आज आए में से बने':'repaired vs came in today')+' · '+pct+'%</span></div>';}
+function dkHelpHtml(L){var hi=LANG==='hi',J=jobsArr().filter(function(j){return j.st!=='DELIVERED';}),t=now(),T=[];
+  var W=J.filter(function(j){return j.st==='NEW'&&!j.tech;}).sort(function(a,b){return (+a.createdAt||0)-(+b.createdAt||0);}),busy={};J.forEach(function(j){if(j.tech&&open3(j))busy[j.tech]=1;});var free=dkTechs().filter(function(s){return !busy[s.id];});
+  if(free.length&&W.length)T.push(['g','🟢 '+free.map(function(s){return s.name;}).join(', ')+' '+(hi?'खाली — ':'free — ')+W.length+' '+(hi?'फोन इंतज़ार में':'phones waiting'),dkBtn('go','dkAssign(\''+W[0].id+'\',\''+free[0].id+'\')','🧑‍🔧 '+esc(W[0].id)+' → '+esc(free[0].name||''))]);
+  var po=L.parts.filter(function(x){return x.p.status==='WAITING'&&!x.p.ord&&t-(x.p.ts||t)>36e5;});if(po.length)T.push(['r','🛒 '+po.length+' '+(hi?'पार्ट 1 घंटे से ऑर्डर नहीं':'parts asked over 1 h ago, not ordered'),dkBtn('go','tdPartsWa()','💬 '+(hi?'सप्लायर':'Supplier'))]);
+  var ap=L.ask.filter(function(j){return t-(j.appr.ts||t)>18e5;});if(ap.length)T.push(['a','🙋 '+ap.length+' '+(hi?'ग्राहकों से 30 मिनट से हाँ बाकी — अभी फोन करें':'customers waiting over 30 min for a call — call now'),'']);
+  if(L.tell.length)T.push(['a','📲 '+L.tell.length+' '+(hi?'तैयार फोन — ग्राहक को नहीं बताया':'ready phones — customer not told yet'),L.tell.length>1?dkBtn('go','waBlast(0)','📢'):'']);
+  var old=L.give.filter(function(j){return t-((j.tm||{}).ready||(j.tm||{}).finished||t)>7*864e5;});if(old.length)T.push(['r','💬 '+old.length+' '+(hi?'फोन 7 दिन से तैयार — याद दिलाएँ':'phones ready over 7 days — send reminders'),'']);
+  var y=W.filter(function(j){return t-(+j.createdAt||t)>864e5;});if(y.length)T.push(['r','⏳ '+y.length+' '+(hi?'फोन कल से टेक्नीशियन के इंतज़ार में':'phones waiting for a technician since yesterday'),'']);
+  var np=J.filter(function(j){if(j.st!=='DONE'&&j.st!=='READY')return false;try{return !locOf(j)&&!(j.tray||'').trim();}catch(e){return false;}});if(np.length)T.push(['a','📍 '+np.length+' '+(hi?'तैयार फोन की जगह दर्ज नहीं':'finished phones have no place recorded'),dkBtn('go','locFast()','⚡ '+(hi?'स्कैन':'Scan'))]);
+  if(!T.length)return '<div class="dkHp g">🎉 '+(hi?'सब चल रहा है — कुछ अटका नहीं':'Everything is moving — nothing stuck')+'</div>';
+  return T.map(function(x){return '<div class="dkHp '+x[0]+'"><span>'+x[1]+'</span>'+(x[2]||'')+'</div>';}).join('');}
+function dkBoard(){var hi=LANG==='hi',L=dkLists(),N=dkNeeds(L),lim=DKB.all?120:8;
+  return '<div class="dkBd"><div class="panel dkNeed"><h2>🔴 '+(hi?'अभी आपका काम':'NEEDS YOU NOW')+' <b class="tdN">'+N.length+'</b></h2><small>'+(hi?'अर्जेंट और सबसे पुराना ऊपर — बटन दबाएँ, काम हो गया':'Urgent and oldest first — tap the button and it\'s done')+'</small>'
+    +(N.length?N.slice(0,lim).map(function(x){return x.h;}).join('')+(N.length>lim?'<button class="tab dkMore" onclick="DKB.all=1;render(1)">+'+(N.length-lim)+' '+(hi?'और':'more')+'</button>':''):'<div class="dkHp g">🎉 '+(hi?'अभी कुछ नहीं — सब हो गया':'Nothing waiting on you')+'</div>')+'</div>'
+    +'<div class="panel dkNowP"><h2>🔧 '+(hi?'अभी क्या चल रहा है':'HAPPENING NOW')+'</h2><div class="dkTcs">'+dkNowHtml()+'</div></div>'
+    +'<div class="panel dkSide"><h2>⏳ '+(hi?'बाकी':'PENDING')+'</h2>'+dkPendHtml(L)+'<h2>✅ '+(hi?'आज हुआ':'DONE TODAY')+'</h2>'+dkDoneHtml()+'<h2>🧭 '+(hi?'अभी क्या मदद करेगा':'WHAT WILL HELP NOW')+'</h2>'+dkHelpHtml(L)+'</div></div>';}
+vDesk=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var root=v.querySelector('#dkV')||v;if(!root.querySelector('.dkBd')){var q=root.querySelector('.dkQuick');var h=dkBoard();if(q)q.insertAdjacentHTML('afterend',h);else root.insertAdjacentHTML('afterbegin',h);}}catch(e){}return r;};})(vDesk);
+
+/* ================================ 🧽 "show data from <date> → latest" ================================ */
+function frFromApply(){var a=document.getElementById('frD2'),b=document.getElementById('frD');if(!a)return;if(b){b.value=a.value;frStart('date');return;}
+  var d=document.createElement('input');d.id='frD';d.type='hidden';d.value=a.value;document.body.appendChild(d);try{frStart('date');}finally{d.remove();}}
+frEraser=(function(prev){return function(){var h=prev.apply(this,arguments);if(!h)return h;var hi=LANG==='hi',f=frFrom(),d=new Date(f||now()),dt=new Date();
+  var dv=d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2),mx=dt.getFullYear()+'-'+pad(dt.getMonth()+1,2)+'-'+pad(dt.getDate(),2);
+  var row='<div class="frFrom"><span>📅 '+(hi?'इस तारीख से डेटा दिखाएँ':'Show data from')+'</span><input type="date" id="frD2" value="'+dv+'" max="'+mx+'"><span>→ '+(hi?'आज तक':'latest')+'</span><button class="tab" onclick="frFromApply()">✔ '+(hi?'लागू करें':'APPLY')+'</button></div>'
+    +'<div class="pdim">'+(hi?'पहले का सब छिपेगा, मिटेगा नहीं — ऊपर का स्विच OFF करते ही सब वापस।':'Everything before it hides, nothing is deleted — switch OFF above and it all comes back.')+'</div>';
+  var k=h.indexOf('</span></button></div>');if(k<0)return h;k+='</span></button></div>'.length;return h.slice(0,k)+row+h.slice(k);};})(frEraser);
+frCard=frEraser;
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.twsClr{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);color:var(--tx);border-radius:999px;padding:4px 6px 4px 10px;font-weight:800;font-size:12px}.twsClr .swT{width:44px;height:24px;padding:0;display:inline-block;position:relative}.twsClr .swT i{width:18px;height:18px;top:3px;left:3px}.twsClr .swT.on i{left:23px}.twsClr.on{border-color:var(--grn)}'
++'.twsClrN{font-size:12px;color:var(--grn);margin:-4px 0 8px}.twsScanB{width:100%;min-height:60px;border-radius:14px;background:var(--cyn);color:#05070a;font-size:22px;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}.twsScanB b{font-size:17px;letter-spacing:.04em}.twsScanB span{font-size:12px;font-weight:700;opacity:.8;width:100%;text-align:center;margin-top:-6px}'
++'.twsWho{display:flex;align-items:center;gap:10px;margin:8px 0 0}.twsWho span{font-size:16px;font-weight:800}.twsThB{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:28px}'
++'.twsTh{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:20px}.twsTh.s{width:38px;height:38px;float:left;margin:0 8px 2px 0}.twsThX{width:96px;height:96px;border-radius:12px;object-fit:cover;flex:none;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:40px}'
++'.twsRn{font-weight:800;margin-right:6px}.twsNrI{display:flex;gap:10px;align-items:flex-start}.twsNext .nm,.twsC .nm,.twsSc .nm{font-weight:800;font-size:13.5px;margin-top:2px;word-break:break-word}'
++'.twsLanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.twsLane{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:8px;min-width:0}.twsLane h4{margin:0 0 8px;font-size:12px;letter-spacing:.03em;display:flex;gap:6px;align-items:center}.twsLane h4 b{margin-left:auto;background:var(--panel2);border-radius:999px;padding:1px 8px}.twsLane.old{border-color:var(--amb)}.twsLane.old h4{color:var(--amb)}.twsLane.lat h4{color:var(--cyn)}'
++'.twsC{border:1px solid var(--line2);border-radius:10px;padding:7px;margin:0 0 7px;background:var(--panel2);cursor:pointer;min-width:0}.twsC.late{border-color:var(--red)}.twsCh2{display:flex;gap:7px;align-items:flex-start;min-width:0}.twsCt{min-width:0;flex:1;font-size:12px}.twsC .dv{font-size:12px;color:var(--dim);word-break:break-word}.twsC .pb{font-size:12px;color:var(--amb);font-weight:700;margin:4px 0 2px;word-break:break-word}'
++'.twsC .mt{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px;margin-bottom:5px}.twsC .ag{color:var(--dim)}.twsC.late .ag{color:var(--red);font-weight:900}.twsC .twsS{width:100%;min-height:42px;min-width:0}.twsMore{width:100%}'
++'.twsScH{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}.twsScH>div{min-width:0}.twsSc .twsAct{grid-template-columns:repeat(2,minmax(0,1fr))}.twsSc .twsAct>:only-child{grid-column:1/-1}'
+/* reception board */
++'.dkBd{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.95fr);gap:10px;margin:0 0 12px;align-items:start}@media(max-width:1100px){.dkBd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dkBd .dkNeed{grid-column:1/-1}}@media(max-width:700px){.dkBd{grid-template-columns:minmax(0,1fr)}}'
++'.dkBd .panel{margin:0}.dkBd h2{font-size:14px;display:flex;gap:6px;align-items:center;margin:0 0 4px}.dkBd .dkSide h2{margin-top:10px}.dkBd .dkSide h2:first-child{margin-top:0}.dkNeed>small{display:block;color:var(--dim);font-size:12px;margin-bottom:8px}.dkNeed{border-left:4px solid var(--red)}'
++'.dkNi{display:flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:6px 8px;margin:0 0 6px;background:var(--panel2);min-width:0}.dkNiI{flex:none;cursor:pointer}.dkTh{width:46px;height:46px;border-radius:8px;object-fit:cover;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}'
++'.dkNiT{flex:1;min-width:0;cursor:pointer;font-size:12.5px;word-break:break-word}.dkNiT>b{display:block;font-size:13.5px}.dkNiT small{display:block;color:var(--dim);font-size:11.5px}.dkNiB{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:none;max-width:48%}.dkNiB .tkB{min-height:40px;min-width:44px}'
++'.dkNi.kp{border-left:4px solid #dc2626}.dkNi.ka{border-left:4px solid #db2777}.dkNi.kq{border-left:4px solid var(--pur)}.dkNi.kb{border-left:4px solid #0891b2}.dkNi.kr{border-left:4px solid #f97316}.dkNi.kw{border-left:4px solid var(--amb)}.dkNi.kk{border-left:4px solid #7c3aed}.dkNi.kt{border-left:4px solid #16a34a}.dkNi.km{border-left:4px solid #d97706}.dkMore{width:100%}'
++'.dkTcs{display:flex;flex-direction:column;gap:6px}.dkTc{border:1px solid var(--line2);border-radius:10px;padding:7px 9px;background:var(--panel2);font-size:12.5px;min-width:0}.dkTc.run{border-color:var(--grn)}.dkTc.pz{border-color:var(--amb)}.dkTc.free{border-style:dashed;border-color:var(--grn)}'
++'.dkTn{display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}.dkTn small{color:var(--dim)}.dkTj{display:flex;gap:8px;align-items:center;cursor:pointer;min-width:0}.dkTj>div{min-width:0;word-break:break-word}.dkTc .w{color:var(--amb);font-weight:700}.dkTc .g{color:var(--grn);font-weight:800;display:flex;gap:6px;align-items:center;flex-wrap:wrap}'
++'.dkPr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:5px 0;border-bottom:1px dashed var(--line2);font-size:12.5px;cursor:pointer}.dkPr b{font-size:15px;text-align:right}.dkPr em{grid-column:1/-1;font-style:normal;font-size:11px;color:var(--dim)}.dkPr em.r{color:var(--red);font-weight:800}.dkPr.z{opacity:.45;cursor:default}'
++'.dkDn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dkDn div{background:var(--panel2);border-radius:8px;padding:6px 4px;text-align:center}.dkDn b{display:block;font-size:16px}.dkDn span{font-size:10.5px;color:var(--dim)}'
++'.dkHp{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid var(--line2);padding:5px 8px;margin:0 0 6px;font-size:12.5px;background:var(--panel2);border-radius:6px}.dkHp span{flex:1;min-width:140px}.dkHp.r{border-color:var(--red)}.dkHp.a{border-color:var(--amb)}.dkHp.g{border-color:var(--grn)}'
++'.frFrom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px dashed var(--cyn);border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-weight:800;font-size:13px}.frFrom input{width:auto;min-width:150px}';
  document.head.appendChild(s);}catch(e){}})();
 
 </script>

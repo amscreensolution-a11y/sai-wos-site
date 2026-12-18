@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.13",
+  "date": "2026-12-18",
+  "notes": "Technician tab built for speed: big 📷 SCAN button — scan a phone to take & start, pause, finish or send for testing in one tap · latest work on one side, oldest pending beside it · customer name and phone picture on every card · clean-screen switch · Counter board for reception: NEEDS YOU NOW (parts asked, customer OK, testing, receive, give back, give to a technician, keep, tell, remind), HAPPENING NOW (every technician live), PENDING with the oldest wait, DONE TODAY, WHAT WILL HELP · Eraser: show data from a date to latest, right under the switch",
+  "hi": "टेक्नीशियन टैब तेज़: बड़ा 📷 स्कैन बटन — फोन स्कैन करके एक टैप में लें-शुरू, रोकें, पूरा या टेस्टिंग · एक तरफ़ नया काम, बगल में सबसे पुराना बाकी · हर कार्ड पर ग्राहक का नाम और फोन की फोटो · साफ़-स्क्रीन स्विच · रिसेप्शन के लिए काउंटर बोर्ड: अभी आपका काम (पार्ट माँगा, ग्राहक की हाँ, टेस्टिंग, फोन लें, वापस दें, टेक्नीशियन को दें, रखें, बताएँ, याद दिलाएँ), अभी क्या चल रहा है (हर टेक्नीशियन), बाकी — सबसे पुराना इंतज़ार, आज हुआ, अभी क्या मदद करेगा · इरेज़र: इस तारीख से आज तक डेटा दिखाएँ"
+ },
+ {
   "v": "10.12",
   "date": "2026-12-18",
   "notes": "Eraser in ADMIN: one switch hides past jobs, bills, messages & chat and notifications (each can be left showing) — OFF brings it all back; YES / NO to count old data in reports, suggestions and customer balances · Hide any job from technicians or take it back · Fast storage: the camera stays open — scan phone, scan place, again and again, or tap a place · Day end book: every phone in the shop with status, place, cost, today's work and the next step — check and note on screen, print a list or a form per phone, close the day",
