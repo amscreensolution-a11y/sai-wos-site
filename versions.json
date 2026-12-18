@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.11",
+  "date": "2026-12-18",
+  "notes": "Fresh start ON/OFF switch · Storage map: every counter, rack, shelf, box, drawer, tray and compartment has its own QR label — scan the phone, then the place; who moved it and when; wrong-place and no-record warnings; rack check · Technician workstation: my current and next repair, today, urgent, diagnosis, parts, customer OK, rework, done, testing — big START / PAUSE / NEED PARTS / NEED APPROVAL / COMPLETE / UNSUCCESSFUL / SEND FOR TESTING / RETURN buttons, pause reasons, findings, photos, voice notes · Technicians can't change money unless the owner allows",
+  "hi": "फ्रेश स्टार्ट ON/OFF स्विच · जगहों का नक्शा: हर काउंटर, रैक, शेल्फ, बॉक्स, दराज़, ट्रे और खाने का अपना QR लेबल — फोन स्कैन करें, फिर जगह; किसने कब रखा; गलत जगह और बिना रिकॉर्ड की चेतावनी; रैक जाँच · टेक्नीशियन वर्कस्टेशन: अभी का और अगला काम, आज, अर्जेंट, जाँच, पार्ट, ग्राहक की हाँ, दोबारा काम, पूरे, टेस्टिंग — बड़े बटन, रुकने का कारण, खराबी, फोटो, आवाज़ नोट · मालिक की इजाज़त बिना टेक्नीशियन पैसे नहीं बदल सकते"
+ },
+ {
   "v": "10.10",
   "date": "2026-12-18",
   "notes": "📥 Mobile Manager: \"Phone came back\" for phones still with a technician — mark Repaired, Not repaired (give back) or Not repaired yet, then keep it in a place. ◀ Android back swipe steps back inside the app (closes pop-ups, the job, the bill, goes to the previous screen); only the first screen leaves after a second back. 📻 Walkie: talk to many at once — groups, chosen people, or phones not in use; the owner sets who does not hear whom. With the Android app update every voice shows a notification even with the app closed, missed voices are notified, and a tap plays it.",
