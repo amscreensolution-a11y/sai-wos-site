@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.13';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.14';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.14</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.15</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.14';
+var APP_VER='10.15';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -8092,7 +8092,7 @@ function archRun(force){try{
   var fin=function(x){window._archBusy=0;return x;};
   return fbJobs().where('tm.delivered','>',0).where('tm.delivered','<',cut).limit(ARCH_MAX).get().then(function(sn){
     var docs=(sn.docs||[]).map(function(d){return fbClean(d.data());});meterAdd('r',Math.max(1,docs.length));
-    var jobs=docs.filter(function(j){return j&&j.id&&j.arch!==2&&j.st==='DELIVERED'&&!((+((j.pay||{}).due))>0)&&!(j.warr&&(+j.warr.till||0)>now());});
+    var jobs=docs.filter(function(j){return j&&j.id&&j.arch!==2&&!j.del&&!(j.bin&&j.bin.length)&&j.st==='DELIVERED'&&!((+((j.pay||{}).due))>0)&&!(j.warr&&(+j.warr.till||0)>now());});
     return FB.db.collection('c_'+CID()+'_sale').where('ts','<',cut).limit(ARCH_MAX).get().then(function(s2){
       var sales=(s2.docs||[]).map(function(d){return fbClean(d.data());}).filter(function(s){return s&&s.id&&s.arch!==2&&!((+s.due)>0);});
       meterAdd('r',Math.max(1,(s2.docs||[]).length));
@@ -19918,6 +19918,197 @@ function bkPanel(){if(!frOwner())return '';var hi=LANG==='hi',S=DB.settings,L=(S
 +'.rcWho{font-size:13px;margin:4px 0}.rcWho .on{color:var(--grn);font-weight:800}.rcWho .off{color:var(--red);font-weight:800}'
 +'.bkSt{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--panel2);margin:6px 0}.bkSt.g{border-left:4px solid var(--grn)}.bkSt.r{border-left:4px solid var(--red)}.bkBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bkBtns .bigBtn{margin:4px 0;font-size:13px}@media(max-width:560px){.bkBtns{grid-template-columns:1fr}}'
 +'.bkLoc{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0}.bkL{display:flex;flex-direction:column;gap:4px;margin:8px 0}.bkL>div{display:grid;grid-template-columns:auto auto 1fr;gap:8px;font-size:12.5px;border-bottom:1px dashed var(--line2);padding:4px 0}.bkL small{color:var(--dim);text-align:right}';
+ document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.15 — 🌅 Day 1 for a technician: one tap and his screen starts fresh (pending work, parts asked,
+   finished work — all off his screen, nothing deleted), one tap brings it back · 🔐 delete PIN: anything
+   removed from the technician tab needs the PIN the admin sets · 🗑 recycle bin: every removed job,
+   part request, photo, finding and voice note stays there for good — ↺ restore any time
+   ====================================================================================== */
+
+/* ================================ 🌅 DAY 1 for a technician ================================ */
+function d1Map(){return (DB&&DB.settings&&DB.settings.day1)||{};}
+function d1Of(id){return +d1Map()[id]||0;}
+function d1Me(){try{return USER&&role()==='tech'?d1Of(me().id):0;}catch(e){return 0;}}
+/* messages, chat, the parts journey and finished lists already follow the clean line */
+var _clearTs1015=clearTs;clearTs=function(id){var a=_clearTs1015.apply(this,arguments);try{var k=id||(USER?me().id:'');return Math.max(a,d1Of(k));}catch(e){return a;}};
+/* a job is "before day 1" for him unless it came in, was given to him, or he worked on it after the line */
+function d1Old(j,d1,mid,nm){if(!j)return false;var t=Math.max(+j.createdAt||0,j.tech===mid?(+((j.tm||{}).accepted)||0):0);if(t>=d1)return false;
+  var L=j.log||[];for(var i=L.length-1;i>=0;i--){var e=L[i];if(!e||(+e.ts||0)<d1)break;if(e.by===nm)return false;}return true;}
+var D1C={src:null,k:'',v:null};
+jobsArr=(function(prev){return function(){var a=prev.apply(this,arguments);try{if(FR.lvl>=1)return a;var d1=d1Me();if(!d1)return a;
+  var mid=me().id,nm=me().name,k=d1+'|'+mid+'|'+a.length+'|'+(FR.k||'');if(MEMO.j&&D1C.src===MEMO.j&&D1C.k===k)return D1C.v.slice();
+  var v=a.filter(function(j){return !d1Old(j,d1,mid,nm);});D1C={src:MEMO.j,k:k,v:v};return v.slice();}catch(e){return a;}};})(jobsArr);
+function d1Techs(){return (DB.staff||[]).filter(function(s){return s&&s.role==='tech'&&s.active!==false;});}
+function d1Count(id){var d1=d1Of(id)||now(),nm=techName(id),n={j:0,p:0,d:0};Object.keys(DB.jobs||{}).forEach(function(k){var j=DB.jobs[k];if(!j||j.del||j.tech!==id||!d1Old(j,d1,id,nm))return;
+  if(['DONE','READY','DELIVERED'].indexOf(j.st)>=0)n.d++;else n.j++;n.p+=(j.parts||[]).filter(function(p){return p&&p.status==='WAITING';}).length;});return n;}
+function d1Set(id,on){if(!frOwner())return;var m=Object.assign({},d1Map()),hi=LANG==='hi';if(on)m[id]=now();else delete m[id];DB.settings.day1=m;
+  DB.audit.push({ts:now(),by:me().name,jid:'—',a:(on?'🌅 DAY 1 (fresh screen) for ':'↺ OLD WORK BACK for ')+techName(id),f:'',t:''});metaSave();D1C.k='';
+  toast((on?'🌅 ':'↺ ')+esc(techName(id))+' — '+(on?(hi?'पहला दिन, स्क्रीन साफ़':'day 1, clean screen'):(hi?'पुराना काम वापस':'old work back')));render(1);}
+function d1All(on){if(!frOwner())return;var m=on?Object.assign({},d1Map()):{},t=now();if(on)d1Techs().forEach(function(s){m[s.id]=t;});DB.settings.day1=m;
+  DB.audit.push({ts:t,by:me().name,jid:'—',a:on?'🌅 DAY 1 for every technician':'↺ OLD WORK BACK for every technician',f:'',t:''});metaSave();D1C.k='';
+  toast(on?'🌅 '+(LANG==='hi'?'हर टेक्नीशियन का पहला दिन':'day 1 for every technician'):'↺ '+(LANG==='hi'?'सबका पुराना काम वापस':'old work back for everyone'));render(1);}
+function d1Panel(){if(!frOwner())return '';var hi=LANG==='hi',T=d1Techs();
+  return '<div class="panel d1P" id="d1P"><h2>🌅 '+(hi?'टेक्नीशियन — पहला दिन (एक टैप)':'TECHNICIAN — DAY 1 (one tap)')+'</h2>'
+    +'<div class="pdim">'+(hi?'एक टैप: उस टेक्नीशियन की स्क्रीन से पेंडिंग काम, माँगे पार्ट, पूरे काम, संदेश — सब हट जाते हैं, जैसे आज पहला दिन हो। कुछ मिटता नहीं — रिसेप्शन और आपको सब दिखता है, ↺ से उसकी स्क्रीन पर भी वापस।':'One tap: pending work, parts asked, finished work and messages leave that technician\'s screen — like his first day. Nothing is deleted — reception and you still see everything, and ↺ puts it back on his screen.')+'</div>'
+    +(T.length?T.map(function(s){var t=d1Of(s.id),c=d1Count(s.id),sid=frId(s.id);
+      return '<div class="d1Row'+(t?' on':'')+'"><div class="d1N"><b>🧑‍🔧 '+esc(s.name)+'</b><small>'+(t?'🌅 '+(hi?'पहला दिन — ':'Day 1 since ')+fmtDT(t)+' · '+(hi?'छिपा: ':'off his screen: ')+c.j+' '+(hi?'पेंडिंग':'pending')+' · '+c.p+' 🧩 · '+c.d+' ✔':(hi?'सब दिख रहा — ':'Shows everything — ')+c.j+' '+(hi?'पेंडिंग':'pending')+' · '+c.p+' 🧩 · '+c.d+' ✔')+'</small></div>'
+        +'<button class="d1B'+(t?' back':'')+'" data-t="'+sid+'" onclick="d1Set(\''+sid+'\','+(t?0:1)+')">'+(t?'↺ '+(hi?'वापस लाएँ':'Bring back'):'🌅 '+(hi?'पहला दिन':'DAY 1'))+'</button></div>';}).join('')
+      +'<div class="locRow2"><button class="bigBtn bGhost" onclick="d1All(1)">🌅 '+(hi?'सब टेक्नीशियन — पहला दिन':'DAY 1 for all technicians')+'</button><button class="bigBtn bGhost" onclick="d1All(0)">↺ '+(hi?'सबका वापस':'Bring back for all')+'</button></div>'
+      :'<div class="pdim">'+(hi?'कोई टेक्नीशियन नहीं':'No technicians')+'</div>')+'</div>';}
+
+/* ================================ 🔐 DELETE PIN ================================ */
+function dpSet(){var p=DB&&DB.settings&&DB.settings.delPin;return p&&p.h?p:null;}
+function dpHash(p){var s='SAI-DEL|'+CID()+'|'+p;
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return 's2:'+[].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}catch(e){}
+  var h=2166136261;for(var r=0;r<4000;r++)for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0;}return Promise.resolve('f1:'+h.toString(16));}
+var DPM={until:0};
+function dpOn(){return DPM.until>now();}
+function dpTouch(){if(dpOn())DPM.until=now()+5*6e4;}
+function dpLock(){try{return +(localStorage.getItem('SSM_WOS_DPLOCK')||0);}catch(e){return 0;}}
+function dpAsk(why,go){var hi=LANG==='hi';
+  if(!dpSet()){toast('🔐 '+(hi?'एडमिन ने अभी डिलीट PIN नहीं लगाया — ADMIN → 🔐 डिलीट PIN':'No delete PIN yet — the admin sets it in ADMIN → 🔐 Delete PIN'));return;}
+  var lk=dpLock();if(lk>now()){toast('🔐 '+(hi?'बहुत बार गलत PIN — रुकें ':'Too many wrong PINs — wait ')+Math.ceil((lk-now())/6e4)+' min');return;}
+  window._dpGo=go;var o=document.getElementById('popArea');if(!o)return;
+  o.innerHTML='<div class="popCard dpAsk" style="border-color:var(--red)"><h3 style="color:var(--red)">🔐 '+(hi?'डिलीट PIN':'DELETE PIN')+'</h3>'+(why?'<div class="hint">'+esc(why)+'</div>':'')
+    +'<input id="dp_pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" onkeydown="if(event.key===\'Enter\')dpOk()">'
+    +'<button class="bigBtn bAccept" onclick="dpOk()">✔ OK</button><button class="bigBtn bGhost" onclick="window._dpGo=null;popClose()">✕ '+(hi?'रद्द':'CANCEL')+'</button>'
+    +'<div class="pdim">'+(hi?'हटाई चीज़ें 🗑 रीसायकल बिन में जाती हैं — वापस ला सकते हैं।':'Removed things go to the 🗑 recycle bin — they can be brought back.')+'</div></div>';
+  setTimeout(function(){var e=document.getElementById('dp_pin');if(e)try{e.focus();}catch(x){}},60);}
+function dpOk(){var e=document.getElementById('dp_pin'),v=String((e&&e.value)||'').trim(),S=dpSet(),hi=LANG==='hi';if(!v||!S)return;
+  dpHash(v).then(function(h){if(h===S.h){try{localStorage.removeItem('SSM_WOS_DPFAIL');}catch(x){}DPM.until=now()+5*6e4;var g=window._dpGo;window._dpGo=null;popClose();if(g)g();return;}
+    var n=0;try{n=(+localStorage.getItem('SSM_WOS_DPFAIL')||0)+1;if(n>=5){localStorage.setItem('SSM_WOS_DPLOCK',''+(now()+5*6e4));localStorage.setItem('SSM_WOS_DPFAIL','0');}else localStorage.setItem('SSM_WOS_DPFAIL',''+n);}catch(x){}
+    if(n>=5){try{DB.audit.push({ts:now(),by:USER?me().name:'',jid:'—',a:'🔐 5 WRONG DELETE PINS — locked 5 min',f:'',t:''});persist([]);}catch(x){}window._dpGo=null;popClose();toast('🔐 '+(hi?'5 बार गलत — 5 मिनट रुकें':'5 wrong tries — wait 5 min'));return;}
+    if(e){e.value='';e.classList.add('bad');try{e.focus();}catch(x){}}toast('❌ '+(hi?'गलत PIN':'Wrong PIN')+' ('+n+'/5)');});}
+function dpNeed(go,why){if(dpOn()){dpTouch();go();return;}dpAsk(why||'',go);}
+function dpMode(){var hi=LANG==='hi';if(dpOn()){DPM.until=0;render(1);return;}
+  dpAsk(hi?'हटाने का मोड — 5 मिनट':'Delete mode — 5 minutes',function(){render(1);toast('🗑 '+(hi?'हटाने का मोड चालू — किसी भी कार्ड पर 🗑 दबाएँ':'Delete mode on — tap 🗑 on any card'));});}
+/* the admin sets or changes it (never written in the app itself) */
+function dpSave(){if(!frOwner())return;var hi=LANG==='hi',a=String((document.getElementById('dpN1')||{}).value||'').trim(),b=String((document.getElementById('dpN2')||{}).value||'').trim();
+  if(!/^\d{4,8}$/.test(a)){toast('⚠ '+(hi?'4 से 8 अंक का PIN':'PIN must be 4 to 8 digits'));return;}if(a!==b){toast('⚠ '+(hi?'दोनों PIN एक जैसे नहीं':'The two PINs are not the same'));return;}
+  var had=!!dpSet();dpHash(a).then(function(h){DB.settings.delPin={h:h,t:now(),by:me().name};DB.audit.push({ts:now(),by:me().name,jid:'—',a:had?'🔐 DELETE PIN CHANGED':'🔐 DELETE PIN SET',f:'',t:''});metaSave();
+    toast('🔐 ✔ '+(hi?'डिलीट PIN सेव':'Delete PIN saved'));render(1);});}
+function dpClear(){if(!frOwner()||!dpSet())return;if(!confirm(LANG==='hi'?'डिलीट PIN हटाएँ? फिर टेक्नीशियन टैब से कुछ नहीं हटेगा।':'Remove the delete PIN? Then nothing can be removed from the technician tab.'))return;
+  delete DB.settings.delPin;DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🔐 DELETE PIN REMOVED',f:'',t:''});metaSave();render(1);}
+function dpPanel(){if(!frOwner())return '';var hi=LANG==='hi',S=dpSet(),C=binCounts();
+  return '<div class="panel dpP" id="dpP"><h2>🔐 '+(hi?'डिलीट PIN और 🗑 रीसायकल बिन':'DELETE PIN & 🗑 RECYCLE BIN')+'</h2>'
+    +'<div class="bkSt '+(S?'g':'r')+'">'+(S?'✔ '+(hi?'PIN लगा है':'PIN is set')+' · '+fmtDT(S.t)+' · '+esc(S.by||''):'⚠ '+(hi?'PIN नहीं लगा — टेक्नीशियन टैब से कुछ नहीं हटेगा':'Not set — nothing can be removed from the technician tab'))+'</div>'
+    +'<div class="dpF"><input id="dpN1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="'+(hi?'नया PIN (4–8 अंक)':'New PIN (4–8 digits)')+'"><input id="dpN2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="'+(hi?'वही PIN दोबारा':'Same PIN again')+'">'
+    +'<button class="bigBtn bAccept" onclick="dpSave()">🔐 '+(S?(hi?'PIN बदलें':'CHANGE PIN'):(hi?'PIN लगाएँ':'SET PIN'))+'</button>'+(S?'<button class="tab" onclick="dpClear()">✕ '+(hi?'हटाएँ':'Remove')+'</button>':'')+'</div>'
+    +'<div class="pdim">'+(hi?'टेक्नीशियन टैब से कुछ भी हटाने पर यह PIN पूछा जाएगा — काम, पार्ट की माँग, फोटो, जाँच नोट, आवाज़ नोट। हटाई चीज़ बिन में हमेशा रहती है।':'Asked whenever anything is removed from the technician tab — a job, a part request, a photo, findings, a voice note. Whatever is removed stays in the bin for good.')+'</div>'
+    +'<button class="bigBtn bGhost binBtn" onclick="binOpen()">🗑 '+(hi?'रीसायकल बिन खोलें':'OPEN RECYCLE BIN')+' · '+C.all+'</button>'
+    +(C.all?'<div class="binSum">'+[['job','📱'],['part','🧩'],['ph','📷'],['fd','📝'],['vn','🎙']].map(function(x){return '<span>'+x[1]+' '+(C[x[0]]||0)+'</span>';}).join('')+'</div>':'')+'</div>';}
+
+/* ================================ 🗑 REMOVE (technician tab, with the PIN) ================================ */
+var BIN_K={job:['📱','JOB','काम'],part:['🧩','PART REQUEST','पार्ट की माँग'],ph:['📷','PHOTO','फोटो'],fd:['📝','FINDINGS','जाँच नोट'],vn:['🎙','VOICE NOTE','आवाज़ नोट']};
+function dpItems(j){var L=[],hi=LANG==='hi';
+  (j.parts||[]).forEach(function(p,i){if(p)L.push({k:'part',n:i,lbl:(p.name||'')+' ×'+(p.qty||1)+' · '+(p.status||'')+(p.by?' · '+p.by:'')});});
+  photosOf(j).forEach(function(p,i){L.push({k:'ph',n:i,lbl:(p.t||'')+(p.by?' · '+p.by:''),d:p.d});});
+  var H=j.fdH||[];if(H.length)H.forEach(function(f,i){L.push({k:'fd',n:i,lbl:(f.t||'')+' · '+(f.by||'')});});else if(j.fd&&j.fd.t)L.push({k:'fd',n:-1,lbl:j.fd.t+' · '+(j.fd.by||'')});
+  (j.vn||[]).forEach(function(v,i){L.push({k:'vn',n:i,lbl:(v.by||'')+' · '+fmtDT(v.ts)+' · '+(v.sec||0)+' s'});});return L;}
+function dpJob(id){dpNeed(function(){dpPick(id);},(LANG==='hi'?'हटाएँ — ':'Remove from ')+id);}
+function dpPick(id){var j=DB.jobs[id],o=document.getElementById('popArea'),hi=LANG==='hi';if(!j||!o)return;var sid=frId(id),L=dpItems(j),c=j.c||{};
+  o.innerHTML='<div class="popCard dpPick"><h3>🗑 '+(hi?'क्या हटाना है?':'What to remove?')+' — '+esc(id)+'</h3><div class="pdim">👤 '+esc(twsNm(j))+' · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</div>'
+    +'<div class="dpL">'+L.map(function(x){var K=BIN_K[x.k];return '<div class="dpR">'+(x.d?'<img src="'+imgSrc(x.d)+'" alt="">':'<i>'+K[0]+'</i>')+'<span><small>'+(hi?K[2]:K[1])+'</small>'+esc(x.lbl)+'</span><button class="dpRm" onclick="dpDo(\''+sid+'\',\''+x.k+'\','+x.n+')">🗑</button></div>';}).join('')
+      +'<div class="dpR job"><i>📱</i><span><small>'+(hi?'पूरा काम':'THE WHOLE JOB')+'</small>'+(hi?'हर स्क्रीन और सर्च से हट जाएगा':'leaves every screen and search')+'</span><button class="dpRm" onclick="dpDo(\''+sid+'\',\'job\',-1)">🗑</button></div></div>'
+    +'<div class="locRow2"><button class="bigBtn bGhost" onclick="binOpen()">🗑 '+(hi?'रीसायकल बिन':'Recycle bin')+'</button><button class="bigBtn bGhost" onclick="popClose()">✕ '+(hi?'बंद':'CLOSE')+'</button></div></div>';}
+function dpDo(id,k,n){dpNeed(function(){dpRemove(id,k,+n);},'');}
+function binPush(j,e){e.ts=now();e.by=me().name;e.id='B'+now().toString(36)+Math.random().toString(36).slice(2,5);j.bin=(j.bin||[]).concat([e]);}
+function dpRemove(id,k,n){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;var who=me().name,t=now(),lbl='';
+  if(k==='job'){if(j.del)return;j.del=t;j.delBy=who;j.delVia='pin';logA(j,'🗑 JOB REMOVED to the recycle bin by '+who,'','');save([id]);D1C.k='';
+    popClose();if(ovlJob===id)closeOvl();toast('🗑 '+esc(id)+' — '+(hi?'रीसायकल बिन में':'in the recycle bin'));render(1);return;}
+  if(k==='part'){var p=(j.parts||[])[n];if(!p)return;lbl=p.name||'';j.parts=j.parts.slice();j.parts.splice(n,1);binPush(j,{k:'part',v:p,at:n,lbl:lbl+' ×'+(p.qty||1)});
+    var ch=[];Object.keys(DB.msg||{}).forEach(function(mid){var m=DB.msg[mid];if(!m||m.jid!==id||typeof m.pi!=='number')return;if(m.pi===n){m.binned=t;m.up=t;ch.push(mid);}else if(m.pi>n){m.pi--;m.up=t;ch.push(mid);}});
+    if(ch.length)try{saveColl('msg',ch);}catch(e){}try{partResume(j);}catch(e){}}
+  else if(k==='ph'){var at=frPhIdx(j,n),q=photosOf(j)[n];if(!at||!q)return;lbl=q.t||'';var d=q.d;try{if(phIsData(d))d=phSave(d,q.by||who);}catch(e){}
+    if(at.s==='pF')j.pF='';else if(at.s==='pB')j.pB='';else{j.photos=(j.photos||[]).slice();j.photos.splice(at.k,1);}if(j.thr&&(j.thr===q.d||j.thr===d)){j.th='';j.thr='';}
+    j.phX=(j.phX||[]).concat([{t:q.t||'',ts:q.ts||0,by:q.by||'',d:d,src:at.s,x:'del',at:t,who:who,via:'pin'}]);}
+  else if(k==='fd'){var H=(j.fdH||[]).slice(),f=null;if(n>=0&&H[n]){f=H[n];H.splice(n,1);j.fdH=H;}else if(n<0&&j.fd){f=j.fd;}if(!f)return;lbl=f.t||'';
+    if(!j.fd||(j.fd.t===f.t&&(+j.fd.ts||0)===(+f.ts||0))){var last=H[H.length-1];j.fd=last?Object.assign({},last):null;}binPush(j,{k:'fd',v:f,lbl:lbl});}
+  else if(k==='vn'){var V=(j.vn||[]).slice(),x=V[n];if(!x)return;V.splice(n,1);j.vn=V;lbl=(x.by||'')+' · '+(x.sec||0)+' s';binPush(j,{k:'vn',v:x,lbl:lbl});}
+  else return;
+  logA(j,'🗑 '+BIN_K[k][1]+' REMOVED to the recycle bin: '+String(lbl).slice(0,80)+' — by '+who,'','');save([id]);
+  toast('🗑 ✔ '+(hi?BIN_K[k][2]:BIN_K[k][1].toLowerCase())+' — '+(hi?'रीसायकल बिन में':'in the recycle bin'));
+  if(document.querySelector('#popArea .dpPick'))dpPick(id);if(ovlJob===id)try{openJob(id);}catch(e){}}
+/* a technician cancelling a part request is a removal too */
+partCancel=(function(prev){return function(id,i){var a=arguments,self=this;if(USER&&role()==='tech'){dpNeed(function(){prev.apply(self,a);},LANG==='hi'?'पार्ट की माँग रद्द':'Cancel a part request');return;}return prev.apply(this,arguments);};})(partCancel);
+
+/* ================================ 🗑 RECYCLE BIN — kept for good, restore any time ================================ */
+function binAll(){var L=[];Object.keys(DB.jobs||{}).forEach(function(id){var j=DB.jobs[id];if(!j||j.arch===2)return;var nm=twsNm(j);
+  if(j.del)L.push({k:'job',jid:id,n:-1,ts:+j.del,by:j.delBy||'',lbl:((j.c||{}).brand||'')+' '+((j.c||{}).model||'')+' · '+((j.c||{}).prob||''),nm:nm});
+  (j.bin||[]).forEach(function(e,n){if(e)L.push({k:e.k,jid:id,n:n,ts:+e.ts||0,by:e.by||'',lbl:e.lbl||'',nm:nm,del:!!j.del});});
+  (j.phX||[]).forEach(function(e,n){if(e&&e.x==='del')L.push({k:'ph',jid:id,n:n,ts:+e.at||0,by:e.who||'',lbl:e.t||'',d:e.d,nm:nm,del:!!j.del});});});
+  return L.sort(function(a,b){return b.ts-a.ts;});}
+function binCounts(){var C={all:0};binAll().forEach(function(x){C.all++;C[x.k]=(C[x.k]||0)+1;});return C;}
+var BIN={f:'',q:''};
+function binCan(){return frOwner()||dpOn();}
+function binOpen(f){if(f!==undefined)BIN.f=f;var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;var A=binAll(),q=BIN.q.trim().toLowerCase();
+  var L=A.filter(function(x){return (!BIN.f||x.k===BIN.f)&&(!q||(x.jid+' '+x.nm+' '+x.lbl+' '+x.by).toLowerCase().indexOf(q)>=0);});
+  var chip=function(k,ic,t){var n=k?A.filter(function(x){return x.k===k;}).length:A.length;return '<button class="tab'+(BIN.f===k?' on':'')+'" onclick="binOpen(\''+k+'\')">'+ic+' '+t+' '+n+'</button>';};
+  o.innerHTML='<div class="popCard binPop"><h3>🗑 '+(hi?'रीसायकल बिन':'RECYCLE BIN')+' <small>— '+(hi?'यहाँ से कुछ अपने आप नहीं मिटता':'nothing here is ever wiped')+'</small></h3>'
+    +'<div class="binCh">'+chip('','🗂',hi?'सब':'All')+chip('job','📱',hi?'काम':'Jobs')+chip('part','🧩',hi?'पार्ट':'Parts')+chip('ph','📷',hi?'फोटो':'Photos')+chip('fd','📝',hi?'नोट':'Findings')+chip('vn','🎙',hi?'आवाज़':'Voice')+'</div>'
+    +'<input id="binQ" placeholder="🔎 '+(hi?'काम नंबर, नाम, पार्ट…':'job no., name, part…')+'" value="'+esc(BIN.q)+'" oninput="BIN.q=this.value;clearTimeout(window._binT);window._binT=setTimeout(function(){binOpen();var e=document.getElementById(\'binQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)">'
+    +(L.length?'<div class="binL">'+L.slice(0,250).map(function(x){var K=BIN_K[x.k]||['🗑',x.k,x.k],sid=frId(x.jid);
+      return '<div class="binR">'+(x.d?'<img src="'+imgSrc(x.d)+'" alt="">':'<i>'+K[0]+'</i>')+'<span><small>'+(hi?K[2]:K[1])+' · <b>'+esc(x.jid)+'</b> · 👤 '+esc(x.nm)+(x.del&&x.k!=='job'?' · 📱🗑':'')+'</small>'+esc(x.lbl||'—')+'<em>🗑 '+esc(x.by||'')+' · '+fmtDT(x.ts)+'</em></span>'
+        +'<button class="binBack" onclick="binBackGo(\''+sid+'\',\''+x.k+'\','+x.n+')">↺ '+(hi?'वापस':'Restore')+'</button></div>';}).join('')+(L.length>250?'<div class="pdim">+'+(L.length-250)+' — '+(hi?'सर्च करें':'search to see more')+'</div>':'')+'</div>'
+      :'<div class="pdim" style="padding:14px 0">'+(hi?'बिन खाली है':'The bin is empty')+'</div>')
+    +(binCan()?'':'<div class="pdim">🔐 '+(hi?'वापस लाने के लिए डिलीट PIN पूछा जाएगा':'Restoring asks for the delete PIN')+'</div>')
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕ '+(hi?'बंद':'CLOSE')+'</button></div>';}
+function binBackGo(id,k,n){if(frOwner()){binBack(id,k,+n);return;}dpNeed(function(){binBack(id,k,+n);},LANG==='hi'?'बिन से वापस':'Restore from the bin');}
+function binBack(id,k,n){var j=DB.jobs[id],hi=LANG==='hi',who=me().name;if(!j)return;var lbl='';
+  if(k==='job'){if(!j.del)return;j.del=0;j.delVia='';logA(j,'↺ JOB RESTORED from the recycle bin by '+who,'','');}
+  else if(k==='ph'){var X=(j.phX||[]).slice(),e=X[n];if(!e||e.x!=='del')return;X.splice(n,1);j.phX=X;lbl=e.t||'';var p={t:e.t,ts:e.ts,by:e.by,d:e.d};
+    if(e.src==='pF'&&!j.pF)j.pF=e.d;else if(e.src==='pB'&&!j.pB)j.pB=e.d;else j.photos=(j.photos||[]).concat([p]).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+    logA(j,'↺ PHOTO RESTORED from the recycle bin: '+lbl+' — by '+who,'','');}
+  else{var B=(j.bin||[]).slice(),b=B[n];if(!b||b.k!==k)return;B.splice(n,1);j.bin=B;lbl=b.lbl||'';var byTs=function(a,c){return (+a.ts||0)-(+c.ts||0);};
+    if(k==='part')j.parts=(j.parts||[]).concat([b.v]);
+    else if(k==='fd'){j.fdH=(j.fdH||[]).concat([b.v]).sort(byTs).slice(-15);if(!j.fd||(+b.v.ts||0)>=(+j.fd.ts||0))j.fd=Object.assign({},b.v);}
+    else if(k==='vn')j.vn=(j.vn||[]).concat([b.v]).sort(byTs);
+    logA(j,'↺ '+(BIN_K[k]||['',k])[1]+' RESTORED from the recycle bin: '+String(lbl).slice(0,80)+' — by '+who,'','');}
+  save([id]);D1C.k='';toast('↺ ✔ '+esc(id)+(lbl?' · '+esc(String(lbl).slice(0,30)):''));if(document.querySelector('#popArea .binPop'))binOpen();if(ovlJob===id)try{openJob(id);}catch(e){}render(1);}
+/* parts and photos are merged item by item between phones — what sits in the bin (or a hidden photo) must not come back from another phone's copy */
+function binClean(j){if(!j)return j;try{var B=j.bin||[],X=j.phX||[];
+  if(B.length&&Array.isArray(j.parts)){var pk={},n=0;B.forEach(function(e){if(e&&e.k==='part'&&e.v){pk[MERGE_ARR.parts(e.v)]=1;n++;}});if(n)j.parts=j.parts.filter(function(p){return !(p&&pk[MERGE_ARR.parts(p)]);});}
+  if(X.length&&Array.isArray(j.photos)){var hk={},m=0;X.forEach(function(e){if(e&&e.src==='photos'){hk[MERGE_ARR.photos(e)]=1;m++;}});if(m)j.photos=j.photos.filter(function(p){return !(p&&hk[MERGE_ARR.photos(p)]);});}}catch(e){}return j;}
+jobMerge=(function(prev){return function(l,r){return binClean(prev.apply(this,arguments));};})(jobMerge);
+/* the bin is kept for good: the phone never trims, the archiver never takes, a job with something in it */
+jobOld=(function(prev){return function(j){if(j&&(j.del||(j.bin&&j.bin.length)))return false;return prev.apply(this,arguments);};})(jobOld);
+msgArr=(function(prev){return function(){var a=prev.apply(this,arguments);try{if(FR.lvl>=2)return a;var any=false;for(var i=0;i<a.length;i++)if(a[i]&&a[i].binned){any=true;break;}return any?a.filter(function(m){return !m.binned;}):a;}catch(e){return a;}};})(msgArr);
+
+/* ================================ screens ================================ */
+/* technician workstation: 🗑 delete mode (PIN), day-1 note */
+vTWS=(function(prev){return function(v){var r=prev.apply(this,arguments);try{dpTwsDeco(v);}catch(e){}return r;};})(vTWS);
+function dpTwsDeco(v){var hi=LANG==='hi',tw=v&&v.querySelector('.tws');if(!tw)return;var top=tw.querySelector('.twsTop');
+  if(top&&!top.querySelector('.dpTop')){var b=top.querySelector('[onclick="twsSet(0)"]'),h='<button class="dpTop'+(dpOn()?' on':'')+'" onclick="dpMode()" title="'+(hi?'हटाएँ (PIN)':'Remove (PIN)')+'">🗑</button>';if(b)b.insertAdjacentHTML('beforebegin',h);else top.insertAdjacentHTML('beforeend',h);}
+  var d1=d1Me();if(d1&&top&&!tw.querySelector('.d1Strip'))top.insertAdjacentHTML('afterend','<div class="d1Strip">🌅 '+(hi?'पहला दिन — एडमिन ने ':'Day 1 — fresh screen from ')+fmtDT(d1)+(hi?' से स्क्रीन नई की · कुछ मिटा नहीं':' (by the admin) · nothing is deleted')+'</div>');
+  if(!dpOn())return;var anchor=tw.querySelector('.d1Strip')||top;
+  if(anchor&&!tw.querySelector('.dpBan'))anchor.insertAdjacentHTML('afterend','<div class="dpBan"><b>🗑 '+(hi?'हटाने का मोड':'DELETE MODE')+'</b><span>'+(hi?'किसी भी कार्ड पर 🗑 दबाएँ — सब बिन में जाता है':'tap 🗑 on any card — everything goes to the bin')+'</span><button class="tab" onclick="binOpen()">🗑 '+(hi?'बिन':'Bin')+'</button><button class="tab" onclick="dpMode()">✔ '+(hi?'बस':'Done')+'</button></div>');
+  [].forEach.call(tw.querySelectorAll('.twsC,.twsNrI,.twsRi'),function(el){if(el.querySelector('.dpX'))return;var m=(el.getAttribute('onclick')||'').match(/openJob\('([^']+)'\)/);if(!m)return;el.classList.add('dpHas');
+    el.insertAdjacentHTML('beforeend','<button class="dpX" onclick="event.stopPropagation();dpJob(\''+frId(m[1])+'\')">🗑</button>');});
+  var cj=tw.querySelector('.twsCur .twsH .jid');if(cj&&!cj.parentElement.querySelector('.dpX'))cj.parentElement.insertAdjacentHTML('beforeend','<button class="dpX in" onclick="dpJob(\''+frId(cj.textContent)+'\')">🗑</button>');}
+/* any job a technician opens: 🗑 Remove… (PIN) */
+openJob=(function(prev){return function(id){var r=prev.apply(this,arguments);try{if(!USER||role()!=='tech')return r;var j=DB.jobs[id],box=document.getElementById('ovlBox');if(!j||!box||ovlJob!==id||box.querySelector('.dpOv'))return r;
+  var hd=box.querySelector('.ovlHead'),h='<div class="dpOv"><button class="tab" onclick="dpJob(\''+frId(id)+'\')">🗑 '+(LANG==='hi'?'हटाएँ… (PIN)':'Remove… (PIN)')+'</button></div>';if(hd)hd.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h);}catch(e){}return r;};})(openJob);
+/* ADMIN: day 1 + delete PIN & bin, right under the eraser */
+vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(frOwner()&&!v.querySelector('#d1P')){var fc=v.querySelector('#frCard'),h=d1Panel()+dpPanel();if(fc)fc.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h);}}catch(e){}return r;};})(vAdmin);
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.d1Row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:12px;margin:6px 0;background:var(--panel2)}.d1Row.on{border-color:var(--amb)}.d1N{flex:1;min-width:0}.d1N b{display:block;font-size:14px}.d1N small{color:var(--dim);font-size:11.5px}'
++'.d1B{min-width:120px;min-height:44px;border-radius:12px;font-weight:900;font-size:14px;background:var(--amb);color:#05070a;border:0}.d1B.back{background:transparent;color:var(--grn);border:2px solid var(--grn)}'
++'.d1Strip{font-size:12.5px;color:var(--amb);border:1px dashed var(--amb);border-radius:10px;padding:6px 10px;margin:0 0 8px}'
++'.dpTop{background:var(--panel2);border:1px solid var(--line2);color:var(--tx);border-radius:999px;min-width:40px;height:32px;font-size:16px}.dpTop.on{background:var(--red);border-color:var(--red);color:#fff}'
++'.dpBan{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:rgba(255,77,77,.12);border:1px solid var(--red);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:12.5px}.dpBan b{color:var(--red)}.dpBan span{flex:1;min-width:150px}'
++'.dpHas{position:relative}.dpX{position:absolute;top:6px;right:6px;z-index:3;width:36px;height:36px;border-radius:10px;background:var(--red);color:#fff;border:0;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.4)}.dpX.in{position:static;margin-left:8px;width:32px;height:30px}'
++'.dpAsk input{font-size:24px;text-align:center;letter-spacing:8px;width:100%}.dpAsk input.bad{border-color:var(--red)}'
++'.dpL{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin:8px 0}.dpR,.binR{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:10px;padding:6px 8px;background:var(--panel2)}.dpR.job{border-color:var(--red)}'
++'.dpR img,.binR img{width:44px;height:44px;object-fit:cover;border-radius:8px}.dpR>i,.binR>i{font-style:normal;font-size:22px;width:44px;text-align:center}.dpR span,.binR span{flex:1;min-width:0;font-size:13px;word-break:break-word}.dpR small,.binR small{display:block;color:var(--dim);font-size:11px}.binR em{display:block;font-style:normal;color:var(--dim);font-size:11px}'
++'.dpRm{width:42px;height:40px;border-radius:10px;background:var(--red);color:#fff;border:0;font-size:17px}.binBack{min-width:84px;height:40px;border-radius:10px;background:transparent;color:var(--grn);border:2px solid var(--grn);font-weight:800}'
++'.binPop{max-width:640px}.binCh{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.binCh .tab.on{border-color:var(--cyn);color:var(--cyn)}#binQ{width:100%;margin:4px 0 8px}.binL{display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto}'
++'.dpF{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;margin:8px 0}.dpF input{font-size:18px;letter-spacing:4px;text-align:center}.dpF .bigBtn{margin:0}@media(max-width:620px){.dpF{grid-template-columns:1fr 1fr}.dpF .bigBtn{grid-column:1/3}}'
++'.binSum{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--dim);margin-top:6px}.dpOv{margin:6px 0}.dpOv .tab{color:var(--red);border-color:var(--red)}';
  document.head.appendChild(s);}catch(e){}})();
 
 </script>

@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.15",
+  "date": "2026-12-19",
+  "notes": "Day 1 for a technician: one tap in ADMIN and his screen starts fresh — pending work, parts asked, finished work and old messages leave his screen (nothing deleted, reception and admin still see all), one tap Bring back · Delete PIN: anything removed from the technician tab (a job, part request, photo, findings, voice note, cancelling a part) asks for the PIN the admin sets in ADMIN; 5 wrong tries lock it 5 minutes · Recycle bin: everything removed stays there for good — filter, search and Restore any time (admin, or with the PIN)",
+  "hi": "टेक्नीशियन का पहला दिन: ADMIN में एक टैप और उसकी स्क्रीन नई — पेंडिंग काम, माँगे पार्ट, पूरे काम और पुराने संदेश उसकी स्क्रीन से हट जाते हैं (कुछ मिटता नहीं, रिसेप्शन और एडमिन को सब दिखता है), एक टैप में वापस · डिलीट PIN: टेक्नीशियन टैब से कुछ भी हटाने पर (काम, पार्ट की माँग, फोटो, जाँच नोट, आवाज़ नोट, पार्ट रद्द) एडमिन का लगाया PIN पूछा जाएगा; 5 बार गलत पर 5 मिनट लॉक · रीसायकल बिन: हटाई हर चीज़ हमेशा वहीं रहती है — फ़िल्टर, सर्च और कभी भी वापस (एडमिन, या PIN से)"
+ },
+ {
   "v": "10.14",
   "date": "2026-12-19",
   "notes": "Eraser by place: choose whose screens start blank on day one — technicians, reception, billing, mobile manager, stock, admin — each with its own switch · Business numbers only for the admin: staff no longer see sales, total receivable, day totals, drawer cash, khata totals or stock value (each bill and customer due still shows for work) — switch in ADMIN · Computer photo → phone: pick your phone once and every photo goes straight to it; the phone rings with a notification even when the app is closed, requests wait 10 minutes, Ring again / Another phone on the waiting card · Complete company backup every day to Telegram — every job and bill from the cloud, voice notes, day-end books, archive index, photo links; big files go in parts · ⬇ complete file with every photo for the computer · ⬆ restore joins the parts and brings everything back",
