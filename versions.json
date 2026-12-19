@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.16",
+  "date": "2026-12-19",
+  "notes": "Many photos on a bill before saving: the camera stays open — tap for each photo, they line up in a row (✕ removes a bad one), ✔ DONE puts them all on the bill; SAVE with no photo opens the camera first and saves the bill when you're done; photos can be added to a saved bill too; Telegram gets the bill with every photo · Technician screen redesigned: every job in its own section — Urgent, New, Working on, Parts (asked / arrived — fit it), Customer approval, Quality test, Rework, Done today — with a sticky section bar, counts on top, newest/oldest switch, fold a section, Show all",
+  "hi": "बिल सेव से पहले कई फोटो: कैमरा खुला रहता है — हर फोटो के लिए टैप करें, फोटो एक लाइन में दिखती हैं (✕ से खराब हटाएँ), ✔ से सब बिल में; बिना फोटो SAVE दबाने पर पहले कैमरा खुलता है और हो जाने पर बिल सेव; सेव हुए बिल में भी फोटो जोड़ सकते हैं; टेलीग्राम पर बिल हर फोटो के साथ · टेक्नीशियन स्क्रीन नई: हर काम अपने हिस्से में — अर्जेंट, नया, चल रहा काम, पार्ट (माँगे / आ गए — लगाएँ), ग्राहक की हाँ, टेस्टिंग, दोबारा काम, आज पूरे — ऊपर चिपकी हिस्सों की पट्टी, गिनती, नया/पुराना ऊपर, हिस्सा बंद करें, सब दिखाएँ"
+ },
+ {
   "v": "10.15",
   "date": "2026-12-19",
   "notes": "Day 1 for a technician: one tap in ADMIN and his screen starts fresh — pending work, parts asked, finished work and old messages leave his screen (nothing deleted, reception and admin still see all), one tap Bring back · Delete PIN: anything removed from the technician tab (a job, part request, photo, findings, voice note, cancelling a part) asks for the PIN the admin sets in ADMIN; 5 wrong tries lock it 5 minutes · Recycle bin: everything removed stays there for good — filter, search and Restore any time (admin, or with the PIN)",
