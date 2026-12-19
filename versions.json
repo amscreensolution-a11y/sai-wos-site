@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.17",
+  "date": "2026-12-19",
+  "notes": "Party names fixed: a bill no longer shows under another person just because the same phone number was used — a party's page, statement and Take Payment use only that party's own bills; a new bill joins a party only when the phone AND the name fit; picking a party then typing a different customer no longer carries the first party's phone; 👥 Party names check (top of Biller, with a count, and a yellow strip on the party page) moves wrongly placed bills to their own party in one tap or keeps them; new party numbers can't clash between two phones · Printing: waits for the bill picture to be ready, a double tap prints once, the page size stays until the print is done, the app's printer is tried again by itself; new Android app reconnects a Bluetooth printer that went quiet",
+  "hi": "पार्टी के नाम ठीक: अब एक ही फोन नंबर होने से किसी का बिल दूसरे की पार्टी में नहीं दिखेगा — पार्टी का पेज, स्टेटमेंट और पेमेंट लेना सिर्फ़ उसी के बिलों से; नया बिल किसी पार्टी में तभी जुड़ेगा जब नंबर और नाम दोनों मिलें; पार्टी चुनकर दूसरा ग्राहक लिखने पर पहली पार्टी का नंबर साथ नहीं जाएगा; 👥 पार्टी नाम जाँच (बिलर में ऊपर गिनती के साथ, और पार्टी पेज पर पीली पट्टी) गलत जगह के बिल एक टैप में सही पार्टी में; दो फोन पर एक साथ बनी पार्टी का नंबर नहीं टकराएगा · प्रिंट: बिल की फोटो तैयार होने तक रुकता है, दो बार दबाने पर एक ही प्रिंट, प्रिंट पूरा होने तक पेज सेटिंग रहती है, ऐप का प्रिंटर अपने आप दोबारा कोशिश करता है; नया एंड्रॉइड ऐप सोए हुए ब्लूटूथ प्रिंटर से फिर जुड़ता है"
+ },
+ {
   "v": "10.16",
   "date": "2026-12-19",
   "notes": "Many photos on a bill before saving: the camera stays open — tap for each photo, they line up in a row (✕ removes a bad one), ✔ DONE puts them all on the bill; SAVE with no photo opens the camera first and saves the bill when you're done; photos can be added to a saved bill too; Telegram gets the bill with every photo · Technician screen redesigned: every job in its own section — Urgent, New, Working on, Parts (asked / arrived — fit it), Customer approval, Quality test, Rework, Done today — with a sticky section bar, counts on top, newest/oldest switch, fold a section, Show all",
