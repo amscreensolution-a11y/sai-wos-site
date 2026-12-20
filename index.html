@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.19';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.20';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.20</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.21</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.20';
+var APP_VER='10.21';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -19619,8 +19619,8 @@ function dkAsk(id){var j=DB.jobs[id],o=document.getElementById('popArea'),hi=LAN
     +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
 function dkNowHtml(){var hi=LANG==='hi',J=jobsArr(),ds=dayStart(),W=J.filter(function(j){return j.st==='NEW'&&!j.tech;}).sort(function(a,b){return (+a.createdAt||0)-(+b.createdAt||0);});
   var T=dkTechs();if(!T.length)return '<div class="pdim">'+(hi?'कोई टेक्नीशियन नहीं':'No technicians')+'</div>';
-  return T.map(function(s){var mine=J.filter(function(j){return j.tech===s.id&&open3(j)&&!(j.rtn&&j.rtn.back);}),run=mine.filter(function(j){return j.tm&&j.tm.run;})[0],
-      pz=mine.filter(function(j){return j.st==='REPAIR'&&!(j.tm&&j.tm.run);})[0],done=J.filter(function(j){return j.tech===s.id&&((j.tm||{}).finished||0)>=ds;}).length,x=run||pz,body;
+  return T.map(function(s){var mine=(jIdx().mine[s.id]||[]),run=mine.filter(function(j){return j.tm&&j.tm.run;})[0],
+      pz=mine.filter(function(j){return j.st==='REPAIR'&&!(j.tm&&j.tm.run);})[0],done=(jIdx().fin[s.id]||0),x=run||pz,body;
     if(run)body='<div class="dkTj" onclick="openJob(\''+esc(run.id)+'\')">'+jobThumb(run,'dkTh')+'<div><b class="jid">'+esc(run.id)+'</b> 👤 '+esc(twsNm(run))+'<div>'+esc((((run.c||{}).brand||'')+' '+((run.c||{}).model||'')).trim())+'</div><span class="tkClock on">● ⏱ '+wkTag(run)+'</span></div></div>';
     else if(pz){var p=null;try{p=twsPzOpen(pz);}catch(e){}body='<div class="dkTj" onclick="openJob(\''+esc(pz.id)+'\')">'+jobThumb(pz,'dkTh')+'<div><b class="jid">'+esc(pz.id)+'</b> 👤 '+esc(twsNm(pz))+'<div class="w">⏸ '+esc((p&&p.r)||(hi?'रुका':'paused'))+(p?' · '+dkAgo(p.s):'')+'</div></div></div>';}
     else if(mine.length)body='<div class="w">📋 '+mine.length+' '+(hi?'काम शुरू नहीं हुए':'jobs not started')+'</div>';
@@ -21161,7 +21161,7 @@ function vRpl(v){var hi=LANG==='hi';if(!USER)return;if(RPL.cid!==CID()||!DB.rpl)
 /* the counter's own task list (same rules as before: part asked first, then customer OK, test, receive, give back, give to a technician, keep, tell, remind)
    now gets the whole width at the top with big pictures, and "the shop right now" beside it */
 function dnHtml(L){var hi=LANG==='hi',N=dkNeeds(L).filter(function(x){return dkHit(x.j);}),t=now(),ds=dayStart(),n=DKB.all?60:8,T=[];try{T=dkTechs();}catch(e){}
-  var dl=0,run={},open={};jobsArr().forEach(function(j){if(j.st==='DELIVERED'&&((j.tm||{}).delivered||0)>=ds)dl++;if(j.tech&&open3(j)&&!(j.rtn&&j.rtn.back)){open[j.tech]=(open[j.tech]||0)+1;if(j.tm&&j.tm.run)run[j.tech]=j;}});
+  var X_=jIdx(),dl=X_.dl,run=X_.run,open=X_.open;
   var pw=L.parts.filter(function(x){return x.p.status==='WAITING';}).length;
   var B=[['⏳',hi?'टेक्नीशियन का इंतज़ार':'Waiting for a technician',L.wait.length,'#dc2626',"dkGo('wait')"],['🔧',hi?'रिपेयर में':'In repair',L.rep.length,'#2563eb',''],['🧩',hi?'पार्ट माँगे':'Parts asked',pw,'#7c3aed',"dkGo('parts')"],['🙋',hi?'ग्राहक की हाँ':'Customer OK',L.ask.length,'#db2777',"dkGo('ask')"],
     ['📤',hi?'रिपेयर से वापस':'Back from repair',L.back.length,'#0891b2',"dkGo('back')"],['✅',hi?'तैयार (रैक में)':'Ready (in rack)',L.rdy.length,'#16a34a',"dkGo('give')"],['🤝',hi?'आज दिए':'Delivered today',dl,'#0f766e','']];
@@ -21209,6 +21209,112 @@ vDesk=(function(prev){return function(v){var r=prev.apply(this,arguments);try{va
 +'.dnMore{width:100%;border-radius:12px;border:1px dashed var(--line2);background:transparent;color:var(--tx);padding:9px;font-weight:800}'
 +'.dnK{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.dnK a{display:flex;flex-direction:column;border-radius:14px;padding:9px;background:var(--panel2);border-left:5px solid var(--c);cursor:pointer;text-decoration:none;color:var(--tx)}.dnK b{font-size:24px;color:var(--c)}.dnK span{font-size:11.5px;color:var(--dim);font-weight:700}'
 +'.dnT{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.dnT div{border-radius:12px;padding:7px 9px;background:var(--panel2);display:flex;flex-direction:column;border-top:3px solid #64748b}.dnT div.r{border-top-color:var(--grn)}.dnT div.i{border-top-color:#eab308}.dnT div.f{border-top-color:var(--cyn,#06b6d4)}.dnT b{font-size:13px}.dnT small{font-size:11.5px;color:var(--dim)}.dnCtl{width:100%;margin-top:8px}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.21 — 🖨 one printer shared by many phones (no lost or half prints) · 🏷 one bill sticker per phone · ⚡
+   ====================================================================================== */
+
+/* ---------------- 🖨 shared printers ----------------
+   The phone app now lets go of the printer ~3 s after each job and, when another phone is printing, waits its turn
+   (up to a minute) instead of failing. Here: you SEE that it is waiting, and a job that still could not print is kept
+   and printed by itself as soon as the printer is free — nothing is lost. */
+var PQW={w:{},q:[],t:0,busy:0};
+function pqLoad(){try{PQW.q=JSON.parse(localStorage.getItem('SSM_PRQ')||'[]')||[];}catch(e){PQW.q=[];}}
+function pqStore(){try{localStorage.setItem('SSM_PRQ',JSON.stringify(PQW.q.slice(-12)));}catch(e){try{PQW.q=PQW.q.slice(-3);localStorage.setItem('SSM_PRQ',JSON.stringify(PQW.q));}catch(x){}}}
+function pqBar(){var hi=LANG==='hi',e=document.getElementById('pqBar'),w=Object.keys(PQW.w).filter(function(k){return now()-PQW.w[k].at<90000;}),n=PQW.q.length;
+  if(!w.length&&!n){if(e)e.remove();return;}
+  if(!e){e=document.createElement('div');e.id='pqBar';e.className='pqBar';document.body.appendChild(e);}
+  e.innerHTML=(w.length?'<div class="pqW"><i class="pqSpin"></i><span>🖨 '+(hi?'प्रिंटर दूसरे फोन से छाप रहा है — आपकी बारी का इंतज़ार…':'Printer is busy with another phone — waiting for your turn…')+' <b>'+(PQW.w[w[0]].t==='label'?(hi?'लेबल':'label'):(hi?'रसीद':'receipt'))+'</b></span></div>':'')
+    +(n?'<div class="pqQ"><span>⏸ <b>'+n+'</b> '+(hi?'प्रिंट रुके हैं — प्रिंटर खाली होते ही अपने-आप छपेंगे':(n>1?'prints are':'print is')+' waiting — they print by themselves when the printer is free')+'</span><button onclick="pqRun(1)">🖨 '+(hi?'अभी':'NOW')+'</button><button onclick="pqDrop()">✕</button></div>':'');}
+window.__saiPrintWait=function(id,tries,target){var j=BR.cbs[id];PQW.w[id]={at:now(),t:target||(j&&j.t)||'receipt',n:tries};pqBar();};
+(function(){var pd=window.__saiPrintDone;window.__saiPrintDone=function(id,ok,err,target){var j=BR.cbs[id];delete PQW.w[id];
+  /* after the app's own second try also failed: keep the job, it prints by itself later */
+  if(!ok&&j&&j.n&&err!=='NOPRINTER'&&j.b){delete BR.cbs[id];PQW.q.push({b:j.b,t:j.t,at:now(),e:''+(err||'')});pqStore();pqBar();toast('⏸ '+(LANG==='hi'?'प्रिंट रुका — प्रिंटर खाली होते ही अपने-आप छपेगा · प्रिंटर चालू है? ब्लूटूथ पास है?':'Print kept — it prints by itself when the printer is free · is the printer on and near?'));pqLater();return;}
+  if(ok&&j&&j.q){/* a kept job went through */}
+  var r=pd.apply(this,arguments);pqBar();if(ok&&PQW.q.length)pqLater(1500);return r;};})();
+function pqLater(ms){clearTimeout(PQW.t);PQW.t=setTimeout(function(){pqRun(0);},ms||20000);}
+function pqRun(user){if(!PQW.q.length){pqBar();return;}if(!brNative()){if(user)toast('⚠ '+(LANG==='hi'?'यह फोन प्रिंटर से नहीं जुड़ा':'This phone is not set up for the printer'));return;}
+  var x=PQW.q.shift();pqStore();pqBar();
+  if(now()-x.at>6*36e5){pqLater(500);return;}    /* older than 6 hours — not printed any more */
+  var id='q'+now().toString(36)+Math.random().toString(36).slice(2,6);BR.cbs[id]={t:x.t,b:x.b,n:1,q:1,at:now()};
+  try{SaiNative.print(x.t,btoa(x.b),id);}catch(e){delete BR.cbs[id];PQW.q.unshift(x);pqStore();}}
+function pqDrop(){PQW.q=[];pqStore();pqBar();}
+pqLoad();setTimeout(function(){if(PQW.q.length){pqBar();pqLater(3000);}},2500);
+/* the computer's print helper also waits its turn now (up to a minute) */
+brSend=(function(prev){return function(bytes,target,fallback){if(brNative()||!BR.ok)return prev.apply(this,arguments);
+  target=target==='label'?'label':'receipt';var ctl=null;try{ctl=new AbortController();}catch(e){}var tm=setTimeout(function(){try{if(ctl)ctl.abort();}catch(e){}},75000);
+  var wid='h'+now().toString(36);var wt=setTimeout(function(){PQW.w[wid]={at:now(),t:target,n:2};pqBar();},2500);
+  var done=function(){clearTimeout(tm);clearTimeout(wt);delete PQW.w[wid];pqBar();};
+  fetch(BR.url+'/print?target='+target,{method:'POST',body:brU8(bytes),headers:{'Content-Type':'application/octet-stream'},signal:ctl?ctl.signal:undefined})
+    .then(function(r){return r.json();}).then(function(j){done();if(j&&j.ok){BR.fail=0;return;}
+      if(j&&j.code==='noprinter'){toast('⚠ '+(LANG==='hi'?'SAI Print में '+(target==='label'?'लेबल':'रसीद')+' प्रिंटर चुनें':'Choose the '+target+' printer in the SAI Print app'));brSetupPop(target);return;}
+      toast('⚠ '+((j&&j.error)||'printer error'));})
+    .catch(function(){done();BR.ok=0;BR.fail++;if(fallback)fallback();setTimeout(brCheck,1500);});};})(brSend);
+
+/* ---------------- 🏷 bill sticker: one per phone ----------------
+   A bill with several phones (Y20 combo change, C11 battery change…) prints one sticker for each phone:
+   the bill number + barcode, the customer, THAT phone's work and "1/2", so every phone carries its own problem. */
+function blPerOn(sl){var B=blS();return B.per!==0&&blItems(sl).length>1;}
+function blItems(sl){return (sl&&sl.items||[]).map(function(x,i){return {x:x,i:i};}).filter(function(o){return o.x&&o.x.name&&!(+o.x.rate<0)&&!/^(discount|छूट)$/i.test(''+o.x.name);});}
+function blItemAmt(x){return Math.round((+x.amt||(+x.qty||1)*(+x.rate||0))*100)/100;}
+var _blCanvas1021=blCanvas;
+blCanvas=function(sl,B,dpi,k){if(k==null)return _blCanvas1021.apply(this,arguments);var L=blItems(sl),o=L[k];if(!o)return _blCanvas1021.call(this,sl,B,dpi);
+  var it=o.x,s2=Object.assign({},sl,{items:[],model:it.name+(+it.qty>1?' ×'+it.qty:''),job:(sl.job?sl.job+'  ·  ':'')+'#'+(k+1)+'/'+L.length,total:blItemAmt(it)});
+  return _blCanvas1021.call(this,s2,Object.assign({},B||blS(),{model:1,items:0}),dpi);};
+blPrint=(function(prev){return function(sid,copies,mode){var sl=DB.sale[sid];if(!sl)return;var per=mode==='per'||(mode!=='one'&&blPerOn(sl));if(!per)return prev.call(this,sid,copies);
+  var B=blS(),L=lblS(),n=Math.max(1,+copies||+B.copies||1),P=blItems(sl),rows=[],via;
+  P.forEach(function(o,k){var cv=blCanvas(sl,B,L.dpi,k);for(var i=0;i<n;i++)rows.push(cv);});
+  function browser(){ipImgPrint(rows.map(function(r){return r.toDataURL('image/png');}),B.w,B.h);}
+  if(L.lang==='browser'){browser();via='dialog';}
+  else if(L.lang==='tspl'){var t=rows.map(function(r){return tsplRow(r,{h:B.h,gap:L.gap,inv:L.inv,dens:L.dens},B.w);}).join('');
+    if(brOn()){brSend(t,'label',browser);via='bridge';}
+    else if((DB.settings.pmethod||'rawbt')==='bt'){btPrint(t);via='bt';}else if(/Android/i.test(navigator.userAgent||'')){rawbtSend(b64bin(t));via='rawbt';}else{browser();via='dialog';}}
+  else{var e='\x1b@';rows.forEach(function(r){e+=rasterEsc(r)+(L.paper==='gap'?'\x1d\x0c':'\n\n');});if(L.paper!=='gap')e+='\n\n\x1dVB\x00';via=ipSendBytes(e,browser,'label');}
+  window.__blLast={sid:sid,n:rows.length,per:P.length};
+  ipLog(sid,'bill-sticker-per-phone',via);toast('🏷 '+sid+' — '+P.length+' '+(LANG==='hi'?'फोन, हर फोन का अपना स्टिकर':'phones, one sticker each')+(n>1?' ×'+n:''));};})(blPrint);
+blSheet=(function(prev){return function(sid){var r=prev.apply(this,arguments);try{var sl=DB.sale[sid],P=blItems(sl),hi=LANG==='hi',box=document.querySelector('#popArea .bSheetIn');if(!box||P.length<2)return r;
+  var B=blS(),per=B.per!==0,img=box.querySelector('img');
+  if(per&&img){var w=img.style.width;img.outerHTML='<div class="blPer">'+P.map(function(o,k){return '<img src="'+blCanvas(sl,B,null,k).toDataURL()+'" style="width:'+w+';max-width:46%;aspect-ratio:'+B.w+'/'+B.h+'">';}).join('')+'</div>';}
+  var sw='<div class="blPerSw"><b>📱 '+P.length+' '+(hi?'फोन इस बिल में':'phones on this bill')+'</b><div><button class="'+(per?'on':'')+'" onclick="blSet(\'per\',1);blSheet(\''+frId(sid)+'\')">🏷 '+(hi?'हर फोन का अलग स्टिकर':'One sticker per phone')+' ('+P.length+')</button><button class="'+(per?'':'on')+'" onclick="blSet(\'per\',0);blSheet(\''+frId(sid)+'\')">🧾 '+(hi?'पूरे बिल का एक स्टिकर':'One sticker for the bill')+'</button></div></div>';
+  var t=box.querySelector('.bSheetT');if(t)t.insertAdjacentHTML('afterend',sw);
+  var pb=[].filter.call(box.querySelectorAll('button.bS'),function(b){return /Print sticker/.test(b.textContent);})[0];if(pb&&per)pb.textContent='🏷 '+(hi?'प्रिंट करें':'Print')+' '+P.length+' '+(hi?'स्टिकर':'stickers');}catch(e){}return r;};})(blSheet);
+
+/* ---------------- ⚡ speed: history numbers are worked out once a minute (or when a job is added), not on every draw ----------------
+   repeat-customer counts, comeback maps and history rows read every job ever kept (thousands) — they were rebuilt on every screen draw */
+function hcKey(){var s=spdStamp();if(s.n==null){var n=0;for(var k in DB.jobs)n++;s.n=n;}return s.n+'|'+Math.floor(Date.now()/60000);}
+var HC={vip:'',cb:'',cbm:null,ins:'',insR:null,icb:'',icbR:null};
+function hcKeyT(){return ''+Math.floor(Date.now()/120000);}   /* history (comebacks, insight rows): every 2 minutes is plenty */
+/* the counter's lists and a per-technician index are built once per drawing pass (were rebuilt by every part of the screen) */
+memoClear=(function(prev){return function(){MEMO.jx=null;MEMO.dkl=null;return prev.apply(this,arguments);};})(memoClear);
+dkLists=(function(prev){return function(){memoArm();if(MEMO.dkl)return MEMO.dkl;var r=prev.apply(this,arguments);MEMO.dkl=r;return r;};})(dkLists);
+function jIdx(){memoArm();if(MEMO.jx)return MEMO.jx;var ds=dayStart(),X={mine:{},fin:{},dl:0,run:{},open:{}};jobsArr().forEach(function(j){var tm=j.tm||{};if(j.st==='DELIVERED'){if((tm.delivered||0)>=ds)X.dl++;}
+    if(!j.tech)return;if((tm.finished||0)>=ds)X.fin[j.tech]=(X.fin[j.tech]||0)+1;if(j.st==='DELIVERED')return;
+    if(open3(j)&&!(j.rtn&&j.rtn.back)){(X.mine[j.tech]=X.mine[j.tech]||[]).push(j);X.open[j.tech]=(X.open[j.tech]||0)+1;if(tm.run)X.run[j.tech]=j;}});MEMO.jx=X;return X;}
+/* best technician: the history part (what each one has finished, how long it took) is kept 2 minutes; only "how busy now" is counted fresh */
+var BB={k:'',h:null};
+bestBase=function(){if(BT_C.v&&now()-(BT_C.t||0)<1500)return BT_C.v;var key=jobsKey();if(BT_C.k===key&&BT_C.v){BT_C.t=now();return BT_C.v;}
+  var T=(DB.staff||[]).filter(function(s){return s.role==='tech'&&s.active!==false;}),hk=hcKeyT()+'|'+T.map(function(s){return s.id;}).join(','),J=jobsArr();
+  if(BB.k!==hk||!BB.h){var H={},CB={};try{CB=insComebacks(insRows());}catch(e){}T.forEach(function(s){H[s.id]={done:0,cb:0,P:{},Bc:{},W:{}};});
+    J.forEach(function(x){var t=H[x.tech];if(!t)return;if(!(x.tm&&x.tm.finished)||['DONE','READY','DELIVERED'].indexOf(x.st)<0)return;t.done++;var xc=x.c||{},pk=insProbKey(xc.prob),br=anNm(xc.brand);
+      t.P[pk]=(t.P[pk]||0)+1;t.Bc[br]=(t.Bc[br]||0)+1;if(x.tm.work>60e3)(t.W[pk]=t.W[pk]||[]).push(x.tm.work);});
+    Object.keys(CB).forEach(function(k){var pv=CB[k],pj=pv&&DB.jobs[pv.id];if(pj&&H[pj.tech])H[pj.tech].cb++;});BB={k:hk,h:H};}
+  var S={};T.forEach(function(s){var h=BB.h[s.id]||{done:0,cb:0,P:{},Bc:{},W:{}};S[s.id]={id:s.id,n:s.name,load:0,done:h.done,cb:h.cb,P:h.P,Bc:h.Bc,W:h.W};});
+  J.forEach(function(x){var t=S[x.tech];if(t&&x.st!=='DELIVERED'&&['ASSIGNED','REPAIR','PARTS'].indexOf(x.st)>=0)t.load++;});
+  BT_C={k:key,v:S,t:now()};return S;};
+buildVip=(function(prev){return function(){var k=hcKey();if(HC.vip===k&&window._vipMap)return;HC.vip=k;return prev.apply(this,arguments);};})(buildVip);
+cbMap=(function(prev){return function(){var k=hcKeyT();if(HC.cb===k&&HC.cbm)return HC.cbm;CB_C.t=0;var m=prev.apply(this,arguments);HC.cb=k;HC.cbm=m;return m;};})(cbMap);
+insRows=(function(prev){return function(){var k=hcKeyT();if(HC.ins!==k||!HC.insR){HC.insR=prev.apply(this,arguments);HC.ins=k;}var r=HC.insR.slice();r.__hc=k;return r;};})(insRows);
+insComebacks=(function(prev){return function(rows){if(rows&&rows.__hc&&HC.icb===rows.__hc&&HC.icbR)return HC.icbR;var r=prev.apply(this,arguments);if(rows&&rows.__hc){HC.icb=rows.__hc;HC.icbR=r;}return r;};})(insComebacks);
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.pqBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:99980;display:flex;flex-direction:column;gap:6px;width:min(560px,94vw);pointer-events:none}'
++'.pqW,.pqQ{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:13px;color:#fff}.pqW{background:#1e3a8a}.pqQ{background:#92400e}.pqW span,.pqQ span{flex:1}'
++'.pqQ button{border:0;border-radius:10px;padding:8px 10px;font-weight:900;background:rgba(255,255,255,.18);color:#fff}.pqSpin{width:16px;height:16px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:pqS 0.8s linear infinite;flex:0 0 16px}@keyframes pqS{to{transform:rotate(360deg)}}'
++'.blPer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.blPer img{box-shadow:0 2px 10px rgba(0,0,0,.2)}'
++'.blPerSw{margin:8px 0;padding:8px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12}.blPerSw b{display:block;font-size:13px;margin:0 0 6px}.blPerSw div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.blPerSw button{border-radius:999px;border:1.5px solid #ea580c;background:#fff;color:#9a3412;padding:8px 12px;font-weight:800;font-size:13px}.blPerSw button.on{background:#ea580c;color:#fff}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
