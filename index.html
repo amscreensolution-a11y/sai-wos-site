@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.18';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.19';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.19</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.20</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.19';
+var APP_VER='10.20';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -8646,7 +8646,7 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
     if(curTab==='NEWJOB'||curTab==='SETTINGS'){
       if(curTab==='NEWJOB'){var sw=document.getElementById('sbWrap');if(sw)sw.innerHTML=subsBanner();}
       if(ovlJob)openJob(ovlJob,true);return;}}
-  var f={TCTL:function(x){vTctl(x);},DAYEND:vDayEnd,STORE:vStore,MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,RCHAT:vRChat,DCOPY:vDCopy,STKIN:vStkIn,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
+  var f={RPL:function(x){vRpl(x);},TCTL:function(x){vTctl(x);},DAYEND:vDayEnd,STORE:vStore,MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,RCHAT:vRChat,DCOPY:vDCopy,STKIN:vStkIn,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
   if(f){if(typing)swapKeep(v,f);else f(v);_renderedTab=curTab;} if(ovlJob)openJob(ovlJob,true);}
 function bilDraw(){var v=document.getElementById('view');if(!v)return;var fn=curTab==='BILLER'?vBiller:curTab==='QBILL'?vQuickBill:curTab==='OLDIN'?vOldIn:null;if(!fn)return;
   var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,fn);else fn(v);}
@@ -20980,6 +20980,235 @@ function tcPing(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j||!j.tech)return;try{m
 +'.tcS{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:10.5px;color:var(--dim);text-align:center}.tcS b{display:block;font-size:13px;color:var(--tx)}.tcS .a b{color:var(--amb)}.tcS .r b{color:var(--red)}'
 +'.tcQ{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}.tcQ button{border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);padding:4px 9px;font-size:11.5px}.tcQ button.u{border-color:var(--red);color:var(--red)}.tcB{display:flex;gap:6px;margin-top:8px}.tcB .tkB{flex:1}'
 +'.tcPr{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--line2);font-size:13px}.tcPr span{flex:1;color:var(--dim)}.tcPr em{font-style:normal;font-weight:800}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.20 — 🔑 PIN-only login for 📷 SCANNER / 🔁 REPLACEMENT · ⚡ faster · 🔁 REPLACEMENT tab
+            (accessories + spare parts, photo, party lists) · 🏠 Counter: DO NOW + shop right now
+   ====================================================================================== */
+
+/* ================================ ⚡ speed ================================ */
+var SPD={sf:{},sfk:'',sft:0,bt:{},btk:'',btt:0,sc:0,tm:0};
+/* one data stamp per drawing pass (counting 7,500 jobs once, not once per call) */
+memoClear=(function(prev){return function(){MEMO.spd=null;return prev.apply(this,arguments);};})(memoClear);
+function spdStamp(){memoArm();if(!MEMO.spd)MEMO.spd={j:DV+'|'+Object.keys(DB.jobs||{}).length,p:DV+'|'+Object.keys(DB.prod||{}).length};return MEMO.spd;}
+/* "in stock?" hints: worked out once per model + part, kept 20 s (was: every product checked again for every job on every draw) */
+stockFor=(function(prev){return function(j,part){try{var c=(j&&j.c)||{},k0=spdStamp().p,t=Date.now();
+  if(k0!==SPD.sfk||t-SPD.sft>20000){SPD.sf={};SPD.sfk=k0;SPD.sft=t;}var key=(''+(c.brand||'')+'|'+(c.model||'')).toLowerCase()+'|'+(part||''),r=SPD.sf[key];
+  if(!r){r=prev.apply(this,arguments);SPD.sf[key]=r;}return r.slice();}catch(e){return prev.apply(this,arguments);}};})(stockFor);
+/* best technician for a problem: once per problem + brand, kept 8 s */
+bestTechs=(function(prev){return function(j){try{var c=(j&&j.c)||{},k0=spdStamp().j,t=Date.now();
+  if(k0!==SPD.btk||t-SPD.btt>8000){SPD.bt={};SPD.btk=k0;SPD.btt=t;}var key=insProbKey(c.prob)+'|'+anNm(c.brand),r=SPD.bt[key];
+  if(!r){r=prev.apply(this,arguments);SPD.bt[key]=r;}return r.map(function(x){return Object.assign({},x);});}catch(e){return prev.apply(this,arguments);}};})(bestTechs);
+/* while a finger is scrolling, updates from other phones wait (the list never jumps or stutters under the finger) */
+(function(){var mark=function(){SPD.sc=Date.now();};try{window.addEventListener('scroll',mark,{passive:true,capture:true});window.addEventListener('touchmove',mark,{passive:true});window.addEventListener('wheel',mark,{passive:true});}catch(e){}})();
+render=(function(prev){return function(force){try{if(!force&&USER&&typeof applyingRemote!=='undefined'&&applyingRemote&&!(typeof userEv==='function'&&userEv())&&typeof _renderedTab!=='undefined'&&curTab===_renderedTab&&Date.now()-SPD.sc<700){
+    if(!SPD.tm)SPD.tm=setTimeout(function w(){if(Date.now()-SPD.sc<700){SPD.tm=setTimeout(w,400);return;}SPD.tm=0;try{render(1);}catch(e){}},700);return;}}catch(e){}
+  return prev.apply(this,arguments);};})(render);
+
+/* ================================ 🔑 PIN-only login ================================ */
+var PINP={to:'',bad:0,until:0};
+function pinStaff(p){return (DB.staff||[]).filter(function(s){return s&&s.active!==false&&s.pin&&(''+s.pin)===p;});}
+function pinPadOpen(to){var hi=LANG==='hi';PINP.to=to||'SCAN';var o=document.getElementById('pinPad');if(o)o.remove();o=document.createElement('div');o.id='pinPad';o.className='pinPad';
+  o.innerHTML='<div class="ppCard"><div class="ppT">'+(PINP.to==='RPL'?'🔁 '+(hi?'रिप्लेसमेंट':'REPLACEMENT'):'📷 '+(hi?'स्कैनर':'SCANNER'))+'</div><small>'+(hi?'सिर्फ़ अपना PIN डालें — नाम चुनने की ज़रूरत नहीं':'Just type your PIN — no need to pick your name')+'</small>'
+    +'<input id="ppIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" oninput="pinPadTry(0)" onkeydown="if(event.key===\'Enter\')pinPadTry(1)"><div id="ppWho" class="ppWho"></div>'
+    +'<div class="ppK">'+['1','2','3','4','5','6','7','8','9','⌫','0','✔'].map(function(k){return '<button class="'+(k==='✔'?'ok':k==='⌫'?'bk':'')+'" onclick="pinPadKey(\''+k+'\')">'+k+'</button>';}).join('')+'</div>'
+    +'<small class="ppNo">'+(hi?'PIN नहीं है? ऊपर अपना नाम चुनें फिर यह बटन दबाएँ':'No PIN? Pick your name above, then tap this button')+'</small><button class="ppX" onclick="pinPadClose()">✕ '+(hi?'बंद':'Close')+'</button></div>';
+  document.body.appendChild(o);if(!TOUCHUI)setTimeout(function(){var e=document.getElementById('ppIn');if(e)e.focus();},50);}
+function pinPadClose(){var o=document.getElementById('pinPad');if(o)o.remove();}
+function pinPadKey(k){var e=document.getElementById('ppIn');if(!e)return;if(k==='⌫')e.value=e.value.slice(0,-1);else if(k==='✔'){pinPadTry(1);return;}else if(e.value.length<8)e.value+=k;pinPadTry(0);}
+function pinDigits(v){return (''+(v||'')).replace(/[०-९]/g,function(d){return ''+'०१२३४५६७८९'.indexOf(d);}).replace(/\D/g,'');}
+function pinPadTry(enter){var e=document.getElementById('ppIn'),hi=LANG==='hi';if(!e)return;var p=pinDigits(e.value);
+  if(Date.now()<PINP.until){e.value='';toast('⏳ '+(hi?'बहुत बार गलत — थोड़ी देर रुकें':'Too many wrong tries — wait a moment'));return;}
+  if(!p){return;}
+  var L=pinStaff(p),longer=(DB.staff||[]).some(function(s){return s&&s.active!==false&&s.pin&&(''+s.pin).length>p.length&&(''+s.pin).indexOf(p)===0;});
+  if(L.length===1&&(!longer||enter)){pinPadGo(L[0]);return;}
+  if(L.length>1&&(enter||!longer)){var w=document.getElementById('ppWho');if(w)w.innerHTML='<b>'+(hi?'यह PIN कई लोगों का है — अपना नाम चुनें':'This PIN belongs to more than one person — pick your name')+'</b>'+L.map(function(s){return '<button onclick="pinPadGo(DB.staff.filter(function(x){return x.id===\''+frId(s.id)+'\';})[0])">'+esc(s.name)+'</button>';}).join('');return;}
+  if(enter||p.length>=8){PINP.bad++;if(PINP.bad>=5){PINP.until=Date.now()+30000;PINP.bad=0;}e.value='';var c=document.querySelector('#pinPad .ppCard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}toast('✕ '+T('Wrong PIN'));}}
+function pinPadGo(s){if(!s)return;pinPadClose();PINP.bad=0;selStaff=s.id;try{document.getElementById('pinInp').value=s.pin||'';}catch(e){}loginTo(PINP.to,1);}
+/* log in, then open that tab */
+function loginTo(to,already){if(!already&&!selStaff){pinPadOpen(to);return;}try{localStorage.setItem('SSM_WOS_DESK2','1');}catch(e){}SCN.go=now();doLogin();var k=0;
+  (function w(){if(!SCN.go)return;if(USER){SCN.go=0;if(tabList().indexOf(to)>=0){curTab=to;_renderedTab='';render();}return;}if(++k<75)setTimeout(w,200);else SCN.go=0;})();}
+scnLogin=function(){if(selStaff)return loginTo('SCAN',1);pinPadOpen('SCAN');};
+function rplLogin(){if(selStaff)return loginTo('RPL',1);pinPadOpen('RPL');}
+(function(){try{var g=document.getElementById('scnLoginB');if(g&&!document.getElementById('rplLoginB'))g.insertAdjacentHTML('afterend','<button class="goBtn rplLoginB" id="rplLoginB" onclick="rplLogin()">🔁 REPLACEMENT — रिप्लेसमेंट</button>');}catch(e){}})();
+
+/* ================================ 🔁 REPLACEMENT ================================ */
+var RPL={k:'acc',v:'new',ph:[],f:{name:'',brand:'',qty:1,why:'',party:'',note:''},q:'',st:'',lim:60,cid:'',ready:0,n:0,idb:null,busy:0};
+var RPL_WHY={acc:[['🔌','Not charging','चार्ज नहीं होता'],['💀','Dead / not working','बिल्कुल नहीं चलता'],['🔇','Sound problem','आवाज़ की दिक्कत'],['🎧','One side not working','एक तरफ़ नहीं चलता'],['📶','Bluetooth not connecting','ब्लूटूथ नहीं जुड़ता'],['🔋','Battery backup low','बैटरी जल्दी खत्म'],['✂','Cable / wire cut','तार कटा'],['🔩','Loose / broken','ढीला / टूटा'],['🌡','Heating','गर्म होता है'],['📦','Wrong item / sealed return','गलत सामान / सील पैक वापसी']],
+  spr:[['📱','Display lines / spots','डिस्प्ले में लाइन / धब्बे'],['👆','Touch not working','टच नहीं चलता'],['⬛','Display dead','डिस्प्ले बंद'],['💡','Brightness / colour problem','ब्राइटनेस / रंग की दिक्कत'],['🔋','Battery not charging / swelling','बैटरी चार्ज नहीं / फूली'],['🔌','Flex / connector broken','फ्लेक्स / कनेक्टर टूटा'],['📐','Not fitting / wrong model','फिट नहीं / गलत मॉडल'],['🔊','Speaker / mic not working','स्पीकर / माइक नहीं चलता'],['📷','Camera not working','कैमरा नहीं चलता'],['🚚','Broken in transit','रास्ते में टूटा']]};
+var RPL_BR={acc:['boAt','Realme','Mi','Samsung','Oppo','Vivo','Apple','U&I','Noise','JBL','OnePlus','Portronics'],spr:['KDM','CRP','Samsung','Vivo','Oppo','Realme','Redmi','Apple','Motorola','OnePlus']};
+var RPL_ST={PEND:['🏪','At the shop — to send','दुकान में — भेजना है','#d97706'],SENT:['📤','Sent to the party','पार्टी को भेजा','#2563eb'],DONE:['✔','Replaced / credit','बदल गया / क्रेडिट','#16a34a'],REJ:['✕','Party refused','पार्टी ने मना किया','#dc2626']};
+ALL_TABS.push('RPL');tabLbl.RPL='🔁 REPLACEMENT';try{HI['🔁 REPLACEMENT']='🔁 रिप्लेसमेंट';}catch(e){}
+tabListFor=(function(prev){return function(r,id){var L=prev.apply(this,arguments).slice();try{if(r&&r!=='odisp'&&L.indexOf('RPL')<0){
+  if(r==='tech')L.push('RPL');else{var at=L.indexOf('TCTL');if(at<0)at=L.indexOf('SCAN');L.splice(at>=0?at+1:Math.min(1,L.length),0,'RPL');}}}catch(e){}return L;};})(tabListFor);
+function rplAll(){DB.rpl=DB.rpl||{};return Object.keys(DB.rpl).map(function(k){return DB.rpl[k];}).filter(function(x){return x&&!x.del;});}
+function rplDb(cb){if(RPL.idb)return cb(RPL.idb);try{if(!window.indexedDB)return cb(null);var r=indexedDB.open('SSM_WOS_RPL',1);
+  r.onupgradeneeded=function(e){var d=e.target.result;if(!d.objectStoreNames.contains('e'))d.createObjectStore('e',{keyPath:'k'});};
+  r.onsuccess=function(e){RPL.idb=e.target.result;cb(RPL.idb);};r.onerror=function(){cb(null);};r.onblocked=function(){cb(null);};}catch(e){cb(null);}}
+function rplLoad(){var cid=CID();RPL.cid=cid;RPL.ready=0;DB.rpl=DB.rpl||{};
+  rplDb(function(d){if(!d){RPL.ready=1;rplListen();return;}try{var rq=d.transaction('e','readonly').objectStore('e').getAll();
+    rq.onsuccess=function(){(rq.result||[]).forEach(function(x){if(x&&x.cid===cid&&x.d&&x.d.id){var l=DB.rpl[x.d.id];if(!l||(+x.d.up||0)>(+l.up||0))DB.rpl[x.d.id]=x.d;}});
+      RPL.ready=1;RPL.n=Object.keys(DB.rpl).length;rplListen();if(USER&&curTab==='RPL'){_renderedTab='';render(1);}};rq.onerror=function(){RPL.ready=1;rplListen();};}catch(e){RPL.ready=1;rplListen();}});}
+function rplPut(ids){var cid=CID();rplDb(function(d){if(!d)return;try{var st=d.transaction('e','readwrite').objectStore('e');ids.forEach(function(id){var x=DB.rpl[id];if(x)st.put({k:cid+'|'+id,cid:cid,d:JSON.parse(JSON.stringify(x))});});}catch(e){}});}
+function rplListen(){try{if(!FB.db||FB.gate||!USER||FB._rpl===CID())return;FB._rpl=CID();var col=FB.db.collection('c_'+CID()+'_rpl'),q=col,cur=curGet('rpl');
+  if(cur>0&&RPL.n>0&&typeof col.where==='function'&&typeof firebase!=='undefined'&&firebase.firestore&&firebase.firestore.Timestamp){try{q=col.where('sup','>',firebase.firestore.Timestamp.fromMillis(cur-SYNC_MARGIN));}catch(e){q=col;}}
+  q.onSnapshot(function(snap){fbSeen('rpl',snap);var ids=[];DB.rpl=DB.rpl||{};
+    snap.docChanges().forEach(function(ch){var d=fbClean(ch.doc.data());if(!d||!d.id)return;var l=DB.rpl[d.id];if(!l||(+d.up||0)>(+l.up||0)){DB.rpl[d.id]=d;ids.push(d.id);}});
+    if(ids.length){RPL.n=Object.keys(DB.rpl).length;rplPut(ids);var o=applyingRemote;applyingRemote=true;try{render();}finally{applyingRemote=o;}}},function(){FB._rpl='';});}catch(e){FB._rpl='';}}
+function rplSave(ids){var t=now();ids.forEach(function(id){if(DB.rpl[id])DB.rpl[id].up=t;});RPL.n=Object.keys(DB.rpl).length;rplPut(ids);try{cw('rpl',ids);}catch(e){}try{localStorage.setItem('SSM_WOS_PING',''+t);}catch(e){}}
+function rplBoot(){try{if(!USER)return;if(RPL.cid!==CID()||!DB.rpl){DB.rpl={};FB._rpl='';rplLoad();}else rplListen();}catch(e){}}
+doLogin=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(USER)setTimeout(rplBoot,300);}catch(e){}return r;};})(doLogin);
+setInterval(function(){try{if(USER&&RPL.ready&&FB.db&&FB._rpl!==CID())rplListen();}catch(e){}},20000);
+/* suggestions */
+function rplTop(k,f,n){var c={};rplAll().forEach(function(x){if(x.k!==k)return;var v=(''+(x[f]||'')).trim();if(v)c[v]=(c[v]||0)+1;});return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,n||8);}
+function rplNames(k){var s={},L=[];var add=function(v){v=(''+(v||'')).trim();if(!v||s[v.toUpperCase()])return;s[v.toUpperCase()]=1;L.push(v);};rplTop(k,'name',200).forEach(add);
+  if(k==='acc')prodArr().slice(0,800).forEach(function(p){add(p.name);});else{var n=0;jobsArr().some(function(j){(j.parts||[]).forEach(function(p){if(p&&p.name)add(p.name);});return ++n>1500;});}return L.slice(0,600);}
+function rplParties(){var s={},L=[];var add=function(v){v=(''+(v||'')).trim();if(!v||s[v.toUpperCase()])return;s[v.toUpperCase()]=1;L.push(v);};rplTop('acc','party',50).concat(rplTop('spr','party',50)).forEach(add);
+  try{Object.keys(DB.party||{}).slice(0,400).forEach(function(k){add((DB.party[k]||{}).name);});}catch(e){}return L;}
+/* the form */
+function rplF(k,v){RPL.f[k]=v;}
+function rplChip(k,v){RPL.f[k]=v;var e=document.getElementById('rpF_'+k);if(e)e.value=v;[].forEach.call(document.querySelectorAll('.rpCh[data-k="'+k+'"] button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});}
+function rplQty(d){var q=Math.max(1,Math.min(9999,(+RPL.f.qty||1)+d));RPL.f.qty=q;var e=document.getElementById('rpF_qty');if(e)e.value=q;}
+function rplCam(){var hi=LANG==='hi';if(RPL.ph.length>=4){toast(hi?'4 फोटो तक':'Up to 4 photos');return;}
+  mcOpen({title:(hi?'📸 खराब सामान की फोटो':'📸 Photo of the defective item'),req:1,have:RPL.ph.length,done:function(L){RPL.ph=RPL.ph.concat(L||[]).slice(0,4);rplPhDraw();try{var n=document.getElementById('rpF_name');if(n&&!n.value&&!TOUCHUI)n.focus();}catch(e){}}});}
+function rplPhDel(i){RPL.ph.splice(i,1);rplPhDraw();}
+function rplPhHtml(){var hi=LANG==='hi';return RPL.ph.map(function(d,i){return '<div class="rpPh"><img src="'+d+'" alt=""><button onclick="rplPhDel('+i+')">✕</button></div>';}).join('')
+  +(RPL.ph.length<4?'<button class="rpPhAdd'+(RPL.ph.length?'':' need')+'" onclick="rplCam()"><i>📸</i><b>'+(RPL.ph.length?(hi?'और फोटो':'More'):(hi?'फोटो लें':'TAKE PHOTO'))+'</b>'+(RPL.ph.length?'':'<small>'+(hi?'ज़रूरी':'required')+'</small>')+'</button>':'');}
+function rplPhDraw(){var e=document.getElementById('rpPhs');if(e)e.innerHTML=rplPhHtml();}
+function rplFormHtml(){var hi=LANG==='hi',k=RPL.k,f=RPL.f,W=RPL_WHY[k],B=rplTop(k,'brand',6),P=rplTop(k,'party',6),sb={};B=B.concat(RPL_BR[k]).filter(function(x){var u=x.toUpperCase();if(sb[u])return false;sb[u]=1;return true;}).slice(0,10);
+  var chips=function(key,L,ic){return '<div class="rpCh" data-k="'+key+'">'+L.map(function(v){var tx=Array.isArray(v)?(hi?v[2]:v[1]):v,val=Array.isArray(v)?v[1]:v;return '<button data-v="'+esc(val)+'" class="'+(f[key]===val?'on':'')+'" onclick="rplChip(\''+key+'\',this.getAttribute(\'data-v\'))">'+(Array.isArray(v)?v[0]+' ':(ic||''))+esc(tx)+'</button>';}).join('')+'</div>';};
+  return '<div class="rpForm"><div class="rpPhs" id="rpPhs">'+rplPhHtml()+'</div>'
+    +'<label class="rpL">📦 '+(k==='acc'?(hi?'सामान का नाम':'Product name'):(hi?'पार्ट का नाम + मॉडल':'Part name + model'))+'<input id="rpF_name" list="rpNames" autocomplete="off" value="'+esc(f.name)+'" oninput="rplF(\'name\',this.value)" placeholder="'+(k==='acc'?(hi?'जैसे: boAt Airdopes 141':'e.g. boAt Airdopes 141'):(hi?'जैसे: Vivo Y21 display':'e.g. Vivo Y21 display'))+'"></label>'
+    +'<datalist id="rpNames">'+rplNames(k).map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>'
+    +'<div class="rpRow2"><label class="rpL">🏷 '+(hi?'ब्रांड':'Brand')+'<input id="rpF_brand" autocomplete="off" value="'+esc(f.brand)+'" oninput="rplF(\'brand\',this.value)"></label>'
+    +'<label class="rpL rpQty">🔢 '+(hi?'कितने':'Qty')+'<div><button onclick="rplQty(-1)">−</button><input id="rpF_qty" inputmode="numeric" value="'+(+f.qty||1)+'" oninput="rplF(\'qty\',+pinDigits(this.value)||1)"><button onclick="rplQty(1)">＋</button></div></label></div>'
+    +chips('brand',B,'')
+    +'<label class="rpL">⚠ '+(hi?'कारण — क्या खराबी है':'Reason — what is wrong')+'<input id="rpF_why" autocomplete="off" value="'+esc(f.why)+'" oninput="rplF(\'why\',this.value)"></label>'+chips('why',W)
+    +'<label class="rpL">🏢 '+(hi?'पार्टी (किसे वापस भेजना है)':'Party (who to send it back to)')+'<input id="rpF_party" list="rpParties" autocomplete="off" value="'+esc(f.party)+'" oninput="rplF(\'party\',this.value)"></label>'
+    +'<datalist id="rpParties">'+rplParties().map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>'+(P.length?chips('party',P,'🏢 '):'')
+    +'<details class="rpMore"'+(f.note?' open':'')+'><summary>＋ '+(hi?'नोट / बिल / ग्राहक (चाहें तो)':'Note / bill / customer (optional)')+'</summary><input id="rpF_note" autocomplete="off" value="'+esc(f.note)+'" oninput="rplF(\'note\',this.value)" placeholder="'+(hi?'जैसे: बिल S-1023, ग्राहक रमेश':'e.g. bill S-1023, customer Ramesh')+'"></details>'
+    +'<button class="rpSave" onclick="rplAdd()">✔ '+(hi?'सेव करें':'SAVE ENTRY')+'<small>🕘 '+(hi?'तारीख-समय और आपका नाम अपने-आप':'date, time and your name are added by themselves')+'</small></button></div>';}
+function rplAdd(){var hi=LANG==='hi',f=RPL.f,g=function(k){var e=document.getElementById('rpF_'+k);return e?(''+e.value).trim():(''+(f[k]||'')).trim();};
+  var name=g('name'),brand=g('brand'),why=g('why'),party=g('party'),note=g('note'),qty=Math.max(1,+pinDigits(g('qty'))||1);
+  if(!RPL.ph.length){toast('📸 '+(hi?'पहले फोटो लें':'Take the photo first'));return;}
+  if(!name){toast('📦 '+(hi?'नाम लिखें':'Write the name'));var e=document.getElementById('rpF_name');if(e)e.focus();return;}
+  if(!why){toast('⚠ '+(hi?'कारण चुनें':'Choose the reason'));return;}
+  if(RPL.busy)return;RPL.busy=1;var ph=RPL.ph.slice(),k=RPL.k,t=now(),id='RP-'+t.toString(36).toUpperCase()+'-'+(''+(typeof DEV!=='undefined'?DEV:'')).replace(/[^A-Za-z0-9]/g,'').slice(-3).toUpperCase();
+  var refs=ph.map(function(d){try{return phSave(d);}catch(e){return '';}}).filter(Boolean);
+  var fin=function(th){DB.rpl=DB.rpl||{};DB.rpl[id]={id:id,k:k,name:name,brand:brand,qty:qty,why:why,party:party,note:note,ph:refs,th:th||'',ts:t,by:me().name,byId:me().id,st:'PEND',up:t};
+    rplSave([id]);try{DB.audit.push({ts:t,by:me().name,jid:id,a:'🔁 REPLACEMENT '+(k==='acc'?'accessory':'spare part')+': '+name+' ×'+qty+' — '+why+(party?' · '+party:''),f:'',t:''});}catch(e){}
+    RPL.ph=[];RPL.f={name:'',brand:'',qty:1,why:'',party:party,note:''};RPL.busy=0;toast('✔ '+(hi?'सेव हो गया':'Saved')+' · '+name+' ×'+qty);_renderedTab='';render(1);};
+  try{sxThumb(ph[0]).then(fin,function(){fin('');});}catch(e){fin('');}}
+/* lists */
+function rplFmt(t){try{var d=new Date(t);return pad(d.getDate(),2)+'/'+pad(d.getMonth()+1,2)+' '+fmtT(t);}catch(e){return '';}}
+function rplRow(x,sel){var hi=LANG==='hi',S=RPL_ST[x.st]||RPL_ST.PEND;
+  return '<div class="rpR st-'+x.st+'" onclick="rplOpen(\''+frId(x.id)+'\')">'+(x.th?'<img class="rpTh" src="'+x.th+'" alt="">':'<div class="rpTh">'+(x.k==='acc'?'🎧':'🔩')+'</div>')
+    +'<div class="rpB"><b>'+esc(x.name)+' <em>×'+(+x.qty||1)+'</em></b><small>'+(x.brand?'🏷 '+esc(x.brand)+' · ':'')+'⚠ '+esc(x.why||'')+'</small><small>'+(x.party?'🏢 '+esc(x.party)+' · ':'')+'🕘 '+rplFmt(x.ts)+' · '+esc(x.by||'')+'</small></div>'
+    +'<span class="rpSt" style="--c:'+S[3]+'">'+S[0]+' '+(hi?S[2]:S[1]).split(' — ')[0]+'</span></div>';}
+function rplGroups(k,st){var G={};rplAll().forEach(function(x){if(x.k!==k||x.st!==st)return;var p=(''+(x.party||'')).trim()||'—';(G[p]=G[p]||[]).push(x);});
+  return Object.keys(G).map(function(p){var L=G[p].sort(function(a,b){return a.ts-b.ts;});return {p:p,L:L,q:L.reduce(function(s,x){return s+(+x.qty||1);},0),old:L[0].ts};}).sort(function(a,b){return a.old-b.old;});}
+function rplPartyCard(g,st){var hi=LANG==='hi',pk=encodeURIComponent(g.p),k=RPL.k;
+  return '<div class="rpG"><div class="rpGh"><b>🏢 '+esc(g.p==='—'?(hi?'पार्टी नहीं लिखी':'No party written'):g.p)+'</b><span>'+g.L.length+' '+(hi?'आइटम':'items')+' · '+g.q+' '+(hi?'पीस':'pcs')+' · '+(hi?'सबसे पुराना':'oldest')+' '+rplFmt(g.old)+'</span></div>'
+    +g.L.map(function(x){return rplRow(x);}).join('')
+    +'<div class="rpGb"><button class="tkB" onclick="rplWa(\''+k+'\',\''+st+'\',\''+pk+'\')">💬 WhatsApp</button><button class="tkB" onclick="rplPrint(\''+k+'\',\''+st+'\',\''+pk+'\')">🖨 '+(hi?'लिस्ट छापें':'Print list')+'</button>'
+    +(st==='PEND'?'<button class="tkB go" onclick="rplAllTo(\''+k+'\',\'PEND\',\''+pk+'\',\'SENT\')">📤 '+(hi?'सब भेज दिए':'ALL SENT')+'</button>':'<button class="tkB go" onclick="rplAllTo(\''+k+'\',\'SENT\',\''+pk+'\',\'DONE\')">✔ '+(hi?'सब बदल गए':'ALL REPLACED')+'</button>')+'</div></div>';}
+function rplList(k,st,p){p=decodeURIComponent(p);return rplGroups(k,st).filter(function(g){return g.p===p;})[0];}
+function rplTxt(k,st,p){var g=rplList(k,st,p),hi=LANG==='hi';if(!g)return '';
+  return '🔁 '+(k==='acc'?'ACCESSORIES':'SPARE PARTS')+' REPLACEMENT LIST\n'+(g.p!=='—'?'Party: '+g.p+'\n':'')+'From: '+(DB.settings.shop||'')+'\nDate: '+fmtD(now())+'\n—\n'
+    +g.L.map(function(x,i){return (i+1)+'. '+x.name+(x.brand?' ('+x.brand+')':'')+' × '+(+x.qty||1)+' — '+(x.why||'')+' · '+rplFmt(x.ts);}).join('\n')+'\n—\nTotal: '+g.L.length+' items · '+g.q+' pcs';}
+function rplWa(k,st,p){var t=rplTxt(k,st,p);if(!t)return;RPL.lastTxt=t;try{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}catch(e){}}
+function rplPrint(k,st,p){var g=rplList(k,st,p),hi=LANG==='hi';if(!g)return;
+  var rows=g.L.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+(x.th?'<img src="'+x.th+'">':'')+'</td><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.brand||'')+'</small></td><td>'+(+x.qty||1)+'</td><td>'+esc(x.why||'')+(x.note?'<br><small>'+esc(x.note)+'</small>':'')+'</td><td>'+rplFmt(x.ts)+'<br><small>'+esc(x.by||'')+'</small></td></tr>';}).join('');
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Replacement '+esc(g.p)+'</title><style>body{font:12px Arial,sans-serif;margin:12px}h2{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border:1px solid #999;padding:4px 5px;text-align:left;vertical-align:top}th{background:#eee}img{width:56px;height:56px;object-fit:cover}small{color:#555}</style></head><body>'
+    +'<h2>🔁 '+(k==='acc'?'Accessories':'Spare parts')+' replacement list — '+esc(g.p)+'</h2><div>'+esc(DB.settings.shop||'')+' · '+fmtD(now())+' · '+g.L.length+' items · '+g.q+' pcs</div>'
+    +'<table><tr><th>#</th><th>Photo</th><th>Product</th><th>Qty</th><th>Reason</th><th>Entered</th></tr>'+rows+'</table><p style="margin-top:24px">Received by: ______________________</p></body></html>';
+  window.__rplPrinted=html;var f=document.getElementById('rpPf');if(f)f.remove();f=document.createElement('iframe');f.id='rpPf';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  var d=f.contentWindow.document;d.open();d.write(html);d.close();setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}},300);}
+function rplSet(id,st,quiet){var x=DB.rpl[id];if(!x)return;var t=now();x.st=st;x.h=(x.h||[]).concat([{st:st,ts:t,by:me().name}]);if(st==='SENT')x.sent={ts:t,by:me().name};if(st==='DONE'||st==='REJ')x.done={ts:t,by:me().name};
+  if(!quiet){rplSave([id]);popClose();toast((RPL_ST[st]||[''])[0]+' '+esc(x.name));_renderedTab='';render(1);}}
+function rplAllTo(k,st,p,to){var g=rplList(k,st,p),hi=LANG==='hi';if(!g)return;var ids=g.L.map(function(x){return x.id;});ids.forEach(function(id){rplSet(id,to,1);});rplSave(ids);toast((RPL_ST[to]||[''])[0]+' '+ids.length+' · '+esc(g.p));_renderedTab='';render(1);}
+function rplOpen(id){var x=DB.rpl[id],o=document.getElementById('popArea'),hi=LANG==='hi';if(!x||!o)return;var S=RPL_ST[x.st]||RPL_ST.PEND;
+  o.innerHTML='<div class="popCard rpCard"><h3>'+(x.k==='acc'?'🎧':'🔩')+' '+esc(x.name)+' ×'+(+x.qty||1)+'</h3><div class="rpPhB">'+(x.ph||[]).map(function(r){return '<img src="'+imgSrc(r)+'" alt="" onclick="try{phView(\''+r+'\')}catch(e){}">';}).join('')+(!(x.ph||[]).length&&x.th?'<img src="'+x.th+'">':'')+'</div>'
+    +'<div class="rpD"><div>🏷 '+esc(x.brand||'—')+'</div><div>⚠ '+esc(x.why||'')+'</div><div>🏢 '+esc(x.party||'—')+'</div>'+(x.note?'<div>📝 '+esc(x.note)+'</div>':'')+'<div>🕘 '+fmtDT(x.ts)+' · '+esc(x.by||'')+'</div>'
+    +(x.sent?'<div>📤 '+fmtDT(x.sent.ts)+' · '+esc(x.sent.by)+'</div>':'')+(x.done?'<div>'+S[0]+' '+fmtDT(x.done.ts)+' · '+esc(x.done.by)+'</div>':'')+'<div class="rpSt" style="--c:'+S[3]+'">'+S[0]+' '+(hi?S[2]:S[1])+'</div></div>'
+    +'<label class="rpL">🏢 '+(hi?'पार्टी बदलें':'Change party')+'<input id="rpE_party" list="rpParties2" value="'+esc(x.party||'')+'"></label><datalist id="rpParties2">'+rplParties().map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>'
+    +'<button class="bigBtn bGhost" onclick="rplParty(\''+frId(id)+'\')">💾 '+(hi?'पार्टी सेव':'SAVE PARTY')+'</button>'
+    +'<div class="rpSb">'+['PEND','SENT','DONE','REJ'].filter(function(s){return s!==x.st;}).map(function(s){var Q=RPL_ST[s];return '<button class="bigBtn '+(s==='DONE'?'bAccept':'bGhost')+'" onclick="rplSet(\''+frId(id)+'\',\''+s+'\')">'+Q[0]+' '+(hi?Q[2]:Q[1])+'</button>';}).join('')+'</div>'
+    +'<button class="bigBtn bGhost rpDel" onclick="rplDel(\''+frId(id)+'\')">🗑 '+(hi?'हटाएँ (डिलीट PIN)':'Delete (delete PIN)')+'</button><button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+function rplParty(id){var x=DB.rpl[id],e=document.getElementById('rpE_party');if(!x||!e)return;x.party=(''+e.value).trim();rplSave([id]);popClose();toast('🏢 '+esc(x.party||'—'));_renderedTab='';render(1);}
+function rplDel(id){var hi=LANG==='hi',x=DB.rpl[id];if(!x)return;dpAsk((hi?'रिप्लेसमेंट एंट्री हटाएँ: ':'Delete the replacement entry: ')+x.name,function(){x.del=1;x.delBy=me().name;x.delTs=now();rplSave([id]);try{DB.audit.push({ts:now(),by:me().name,jid:id,a:'🗑 REPLACEMENT DELETED: '+x.name,f:'',t:''});}catch(e){}popClose();toast('🗑');_renderedTab='';render(1);});}
+function rplK(k){RPL.k=k;RPL.f={name:'',brand:'',qty:1,why:'',party:RPL.f.party||'',note:''};RPL.ph=[];_renderedTab='';render(1);}
+function rplV(v){RPL.v=v;_renderedTab='';render(1);}
+function vRpl(v){var hi=LANG==='hi';if(!USER)return;if(RPL.cid!==CID()||!DB.rpl){rplBoot();}
+  var A=rplAll(),k=RPL.k,ds=dayStart(),cnt=function(kk,st){return A.filter(function(x){return x.k===kk&&(!st||x.st===st);}).length;};
+  var h='<div class="rpW"><div class="rpHead"><b>🔁 '+(hi?'रिप्लेसमेंट':'REPLACEMENT')+'</b><small>'+(hi?'खराब सामान वापस — फोटो, नाम, ब्रांड, कितने, कारण · पार्टी की लिस्ट अपने-आप':'Defective items back — photo, name, brand, qty, reason · party lists made by themselves')+'</small></div>'
+    +'<div class="rpK"><button class="'+(k==='acc'?'on':'')+'" onclick="rplK(\'acc\')">🎧 '+(hi?'मोबाइल एक्सेसरीज़':'Mobile accessories')+'<b>'+cnt('acc','PEND')+'</b></button><button class="'+(k==='spr'?'on':'')+'" onclick="rplK(\'spr\')">🔩 '+(hi?'मोबाइल स्पेयर पार्ट्स':'Mobile spare parts')+'<b>'+cnt('spr','PEND')+'</b></button></div>'
+    +'<div class="rpV">'+[['new','＋ '+(hi?'नई एंट्री':'New entry')],['party','📋 '+(hi?'पार्टी की लिस्ट':'Party lists')],['all','🗂 '+(hi?'सारी एंट्री':'All entries')]].map(function(x){return '<button class="'+(RPL.v===x[0]?'on':'')+'" onclick="rplV(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
+  if(RPL.v==='new'){var Td=A.filter(function(x){return x.k===k&&x.ts>=ds;}).sort(function(a,b){return b.ts-a.ts;});
+    h+=rplFormHtml()+'<div class="rpSec">🕘 '+(hi?'आज की एंट्री':'Today\'s entries')+' <b>'+Td.length+'</b></div>'+(Td.length?Td.map(function(x){return rplRow(x);}).join(''):'<div class="pdim rpNone">'+(hi?'आज अभी कुछ नहीं':'Nothing yet today')+'</div>');}
+  else if(RPL.v==='party'){var G1=rplGroups(k,'PEND'),G2=rplGroups(k,'SENT');
+    h+='<div class="rpSec">🏪 '+(hi?'दुकान में — पार्टी को भेजना है':'At the shop — to send to the party')+' <b>'+G1.reduce(function(s,g){return s+g.L.length;},0)+'</b></div>'+(G1.length?G1.map(function(g){return rplPartyCard(g,'PEND');}).join(''):'<div class="locAllOk">✔ '+(hi?'भेजने को कुछ नहीं':'Nothing to send')+'</div>')
+      +'<div class="rpSec">📤 '+(hi?'पार्टी को भेजा — बदलकर आना है':'Sent — waiting for the replacement')+' <b>'+G2.reduce(function(s,g){return s+g.L.length;},0)+'</b></div>'+(G2.length?G2.map(function(g){return rplPartyCard(g,'SENT');}).join(''):'<div class="pdim rpNone">—</div>');}
+  else{var q=(RPL.q||'').trim().toLowerCase(),L=A.filter(function(x){return x.k===k&&(!RPL.st||x.st===RPL.st)&&(!q||[x.name,x.brand,x.why,x.party,x.note,x.by].join(' ').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return b.ts-a.ts;});
+    h+='<div class="rpQ"><input id="rpQ" autocomplete="off" placeholder="🔎 '+(hi?'नाम, ब्रांड, पार्टी, कारण…':'name, brand, party, reason…')+'" value="'+esc(RPL.q)+'" oninput="RPL.q=this.value;clearTimeout(window._rpq);window._rpq=setTimeout(function(){_renderedTab=\'\';render(1);var e=document.getElementById(\'rpQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},200)"></div>'
+      +'<div class="rpCh rpStF">'+[['',hi?'सब':'All']].concat(Object.keys(RPL_ST).map(function(s){return [s,RPL_ST[s][0]+' '+(hi?RPL_ST[s][2]:RPL_ST[s][1]).split(' — ')[0]];})).map(function(s){return '<button class="'+(RPL.st===s[0]?'on':'')+'" onclick="RPL.st=\''+s[0]+'\';_renderedTab=\'\';render(1)">'+esc(s[1])+' <b>'+(s[0]?cnt(k,s[0]):cnt(k))+'</b></button>';}).join('')+'</div>'
+      +(L.length?L.slice(0,RPL.lim).map(function(x){return rplRow(x);}).join('')+(L.length>RPL.lim?'<button class="dcpMore" onclick="RPL.lim+=60;_renderedTab=\'\';render(1)">▾ '+(hi?'और':'more')+' ('+RPL.lim+' / '+L.length+')</button>':''):'<div class="pdim rpNone">'+(hi?'कुछ नहीं मिला':'Nothing found')+'</div>');}
+  v.innerHTML=h+'</div>';}
+
+/* ================================ 🏠 COUNTER: DO NOW + the shop right now ================================ */
+/* the counter's own task list (same rules as before: part asked first, then customer OK, test, receive, give back, give to a technician, keep, tell, remind)
+   now gets the whole width at the top with big pictures, and "the shop right now" beside it */
+function dnHtml(L){var hi=LANG==='hi',N=dkNeeds(L).filter(function(x){return dkHit(x.j);}),t=now(),ds=dayStart(),n=DKB.all?60:8,T=[];try{T=dkTechs();}catch(e){}
+  var dl=0,run={},open={};jobsArr().forEach(function(j){if(j.st==='DELIVERED'&&((j.tm||{}).delivered||0)>=ds)dl++;if(j.tech&&open3(j)&&!(j.rtn&&j.rtn.back)){open[j.tech]=(open[j.tech]||0)+1;if(j.tm&&j.tm.run)run[j.tech]=j;}});
+  var pw=L.parts.filter(function(x){return x.p.status==='WAITING';}).length;
+  var B=[['⏳',hi?'टेक्नीशियन का इंतज़ार':'Waiting for a technician',L.wait.length,'#dc2626',"dkGo('wait')"],['🔧',hi?'रिपेयर में':'In repair',L.rep.length,'#2563eb',''],['🧩',hi?'पार्ट माँगे':'Parts asked',pw,'#7c3aed',"dkGo('parts')"],['🙋',hi?'ग्राहक की हाँ':'Customer OK',L.ask.length,'#db2777',"dkGo('ask')"],
+    ['📤',hi?'रिपेयर से वापस':'Back from repair',L.back.length,'#0891b2',"dkGo('back')"],['✅',hi?'तैयार (रैक में)':'Ready (in rack)',L.rdy.length,'#16a34a',"dkGo('give')"],['🤝',hi?'आज दिए':'Delivered today',dl,'#0f766e','']];
+  return '<div class="dn2"><section class="panel dnDo dkNeed"><h3>👉 '+(hi?'अभी यह करें':'DO NOW')+' <b class="'+(N.length?'':'ok')+'">'+N.length+'</b></h3><small class="dnHint">'+(hi?'टेक्नीशियन का पार्ट सबसे ऊपर · अर्जेंट और पुराना पहले · बटन दबाएँ, काम हो गया':'Technician\'s part first · urgent and oldest first · tap the button and it\'s done')+'</small>'
+    +(N.length?N.slice(0,n).map(function(x){return x.h;}).join('')+(N.length>8?'<button class="dnMore" onclick="DKB.all=DKB.all?0:1;render(1)">'+(DKB.all?'▴ '+(hi?'कम दिखाएँ':'show less'):'▾ '+(hi?'सब दिखाएँ':'show all')+' ('+N.length+')')+'</button>':''):'<div class="locAllOk">🎉 '+(hi?'अभी कुछ बाकी नहीं':'Nothing waiting on you')+'</div>')+'</section>'
+    +'<section class="dnBig"><h3>🗺 '+(hi?'दुकान अभी':'THE SHOP RIGHT NOW')+'</h3><div class="dnK">'+B.map(function(b){return '<a style="--c:'+b[3]+'" '+(b[4]?'onclick="'+b[4]+'"':'')+'><b>'+b[2]+'</b><span>'+b[0]+' '+esc(b[1])+'</span></a>';}).join('')+'</div>'
+    +(T.length?'<div class="dnT">'+T.map(function(s){var r=run[s.id],o=open[s.id]||0;return '<div class="'+(r?'r':o?'i':'f')+'"><b>🧑‍🔧 '+esc(s.name)+'</b><small>'+(r?'● '+esc(r.id)+' · ⏱ '+wkTag(r):o?'🟡 '+o+' '+(hi?'काम':'jobs'):'🟢 '+(hi?'खाली':'free'))+'</small></div>';}).join('')+'</div>':'')
+    +(tabList().indexOf('TCTL')>=0?'<button class="tkB dnCtl" onclick="curTab=\'TCTL\';render()">🎛 '+(hi?'टेक्नीशियन कंट्रोल':'TECH CONTROL')+' ›</button>':'')+'</section></div>';}
+vDesk=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var bd=v.querySelector('#dkV .dkBd'),nd=bd&&bd.querySelector('.dkNeed'),d=document.createElement('div');d.className='dnWrap';d.innerHTML=dnHtml(dkLists());
+  if(nd)nd.parentNode.replaceChild(d,nd);else if(bd)bd.insertBefore(d,bd.firstChild);else{var q=v.querySelector('#dkV .dkQuick');if(q)q.parentNode.insertBefore(d,q.nextSibling);}}catch(e){}return r;};})(vDesk);
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.rplLoginB{margin-top:10px;background:linear-gradient(135deg,#f59e0b,#d97706)!important;color:#fff!important}'
+/* long lists: rows far below the screen are not laid out until you scroll to them */
++'.dcpL:not(.dcpLH),.rpR{content-visibility:auto;contain-intrinsic-size:auto 64px}'
+/* pin pad */
++'.pinPad{position:fixed;inset:0;z-index:99990;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:14px}.ppCard{width:100%;max-width:340px;background:var(--panel,#fff);color:var(--tx,#111);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.4)}'
++'.ppCard.shake{animation:ppSh .35s}@keyframes ppSh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}.ppT{font-size:20px;font-weight:900;text-align:center}.ppCard>small{text-align:center;color:var(--dim,#666);font-size:12.5px}'
++'.ppCard input{font-size:28px;text-align:center;letter-spacing:10px;padding:10px;border-radius:14px}.ppK{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ppK button{height:58px;border-radius:16px;border:1px solid var(--line2,#ccc);background:var(--panel2,#f3f4f6);color:var(--tx,#111);font-size:24px;font-weight:800}.ppK button.ok{background:var(--grn,#16a34a);color:#fff;border-color:transparent}.ppK button.bk{font-size:20px}'
++'.ppWho{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ppWho b{width:100%;text-align:center;font-size:12.5px;color:var(--amb,#d97706)}.ppWho button{border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);padding:9px 12px;font-weight:800}.ppNo{font-size:11.5px!important}.ppX{border:0;background:transparent;color:var(--dim,#666);font-weight:700;padding:6px}'
+/* replacement */
++'.rpW{max-width:820px;margin:0 auto}.rpHead{display:flex;flex-direction:column;margin:2px 0 10px}.rpHead b{font-size:20px}.rpHead small{color:var(--dim);font-size:12.5px}'
++'.rpK{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.rpK button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:16px;border:2px solid var(--line2);background:var(--panel);color:var(--tx);font-size:15px;font-weight:900}.rpK button.on{border-color:#d97706;background:linear-gradient(135deg,rgba(245,158,11,.22),var(--panel))}.rpK b{min-width:26px;height:26px;border-radius:13px;background:#d97706;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}'
++'.rpV{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.rpV button{flex:1 0 auto;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);padding:9px 14px;font-weight:800;font-size:13.5px}.rpV button.on{background:var(--tx);color:var(--bg,#fff)}'
++'.rpForm{border-radius:18px;border:1px solid var(--line2);background:var(--panel);padding:12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;border-top:5px solid #d97706}'
++'.rpPhs{display:flex;gap:8px;flex-wrap:wrap}.rpPh{position:relative;width:92px;height:92px}.rpPh img{width:100%;height:100%;object-fit:cover;border-radius:14px}.rpPh button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:12px}'
++'.rpPhAdd{width:92px;height:92px;border-radius:14px;border:2px dashed var(--line2);background:var(--panel2);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px}.rpPhAdd.need{width:100%;height:96px;border-color:#d97706;font-size:15px}.rpPhAdd i{font-style:normal;font-size:26px}.rpPhAdd small{color:#d97706;font-size:11px}'
++'.rpL{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:var(--dim)}.rpL input{font-size:16px;padding:11px;color:var(--tx)}.rpRow2{display:grid;grid-template-columns:1fr 150px;gap:8px}.rpQty>div{display:flex;gap:4px}.rpQty input{width:100%;text-align:center;font-weight:900}.rpQty button{width:42px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);font-size:20px;font-weight:900}'
++'.rpCh{display:flex;flex-wrap:wrap;gap:6px}.rpCh button{border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);padding:7px 11px;font-size:13px}.rpCh button.on{background:#d97706;border-color:#d97706;color:#fff;font-weight:800}.rpCh button b{opacity:.7}'
++'.rpMore summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--dim)}.rpMore input{width:100%;margin-top:6px}'
++'.rpSave{display:flex;flex-direction:column;align-items:center;min-height:62px;border-radius:16px;border:0;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;font-size:19px;font-weight:900;cursor:pointer}.rpSave small{font-size:11.5px;font-weight:600;opacity:.9}'
++'.rpSec{font-weight:900;font-size:13.5px;margin:12px 2px 6px;display:flex;align-items:center;gap:8px}.rpSec b{min-width:26px;height:24px;border-radius:12px;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;padding:0 7px}.rpNone{padding:10px}'
++'.rpR{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);margin:0 0 6px;cursor:pointer}.rpTh{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:0 0 56px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:24px}'
++'.rpB{flex:1;min-width:0;display:flex;flex-direction:column}.rpB b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpB em{font-style:normal;color:#d97706}.rpB small{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'.rpSt{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:999px;padding:4px 8px;color:var(--c);border:1px solid var(--c);white-space:nowrap}'
++'.rpG{border-radius:16px;border:1px solid var(--line2);background:var(--panel2);padding:8px;margin:0 0 10px}.rpGh{display:flex;flex-direction:column;margin:2px 4px 8px}.rpGh b{font-size:15px}.rpGh span{font-size:12px;color:var(--dim)}.rpGb{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rpGb .tkB{flex:1}'
++'.rpQ input{width:100%;font-size:16px;padding:11px;margin:0 0 8px}.rpStF{margin:0 0 10px}'
++'.rpCard .rpPhB{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.rpCard .rpPhB img{height:150px;border-radius:12px;object-fit:cover}.rpD{display:flex;flex-direction:column;gap:3px;font-size:13.5px;margin:0 0 8px}.rpD .rpSt{align-self:flex-start;margin-top:4px}.rpSb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rpSb .bigBtn{margin:0}.rpDel{color:var(--red)!important;margin-top:8px}'
+/* counter: do now + shop right now */
++'.dn2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0 10px}@media(min-width:900px){.dn2{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}}'
++'.dnDo,.dnBig{border-radius:18px;border:1px solid var(--line2);background:var(--panel);padding:10px}.dnDo{border-top:5px solid #dc2626}.dnBig{border-top:5px solid var(--cyn,#06b6d4)}.dnDo h3,.dnBig h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}.dnDo h3 b{margin-left:auto;min-width:30px;height:28px;border-radius:14px;background:#dc2626;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}.dnDo h3 b.ok{background:var(--grn)}'
++'.dkBd>.dnWrap{grid-column:1/-1}.dnHint{display:block;color:var(--dim);font-size:12px;margin:-4px 0 8px}'
++'.dnDo .dkNi{padding:8px 10px;border-radius:14px;margin:0 0 7px;gap:10px}.dnDo .dkNi .dkTh{width:64px!important;height:64px!important;border-radius:14px;object-fit:cover;font-size:24px}.dnDo .dkNiT>b{font-size:15px}.dnDo .dkNiT{font-size:13px}.dnDo .dkNiB .tkB{min-height:46px;min-width:50px;font-size:14px}'
++'.dnMore{width:100%;border-radius:12px;border:1px dashed var(--line2);background:transparent;color:var(--tx);padding:9px;font-weight:800}'
++'.dnK{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.dnK a{display:flex;flex-direction:column;border-radius:14px;padding:9px;background:var(--panel2);border-left:5px solid var(--c);cursor:pointer;text-decoration:none;color:var(--tx)}.dnK b{font-size:24px;color:var(--c)}.dnK span{font-size:11.5px;color:var(--dim);font-weight:700}'
++'.dnT{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.dnT div{border-radius:12px;padding:7px 9px;background:var(--panel2);display:flex;flex-direction:column;border-top:3px solid #64748b}.dnT div.r{border-top-color:var(--grn)}.dnT div.i{border-top-color:#eab308}.dnT div.f{border-top-color:var(--cyn,#06b6d4)}.dnT b{font-size:13px}.dnT small{font-size:11.5px;color:var(--dim)}.dnCtl{width:100%;margin-top:8px}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
