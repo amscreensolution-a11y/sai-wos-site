@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.22",
+  "date": "2026-12-21",
+  "notes": "Hand over: choose who is taking the phone (the customer, or someone else with name and mobile) + the photo with the phone — kept in the history and on the scanned card · Rack check in the scanner: scan a rack label and the phones in it — found, not found (marked, with who had it), recorded elsewhere (one tap fixes) · Billing and technicians talk: technician taps Ready — make the bill / 10 more minutes / extra part / call the customer, quick billing sees it on a red TECH chip and replies in one tap; hold-to-talk to billing or to all technicians without changing the walkie's usual listeners · Technician phone: bottom bar NOW · ALL WORK · PARTS · SCAN · BILLING · Faster biller: first 60 rows, the rest with show more",
+  "hi": "फोन देना: कौन ले जा रहा है चुनें (ग्राहक खुद, या कोई और — नाम और मोबाइल) + फोन लेते हुए फोटो — इतिहास में और स्कैन कार्ड पर · स्कैनर में रैक जाँच: रैक का लेबल और उसके फोन स्कैन करें — मिले, नहीं मिले (किसके पास था), कहीं और दर्ज (एक टैप में ठीक) · बिलिंग और टेक्नीशियन की बात: टेक्नीशियन दबाए तैयार — बिल बना दें / 10 मिनट और / पार्ट और लगा / ग्राहक को फोन करें, क्विक बिलिंग को लाल TECH चिप पर दिखे और एक टैप में जवाब; दबाकर बोलें — बिलिंग को या सब टेक्नीशियन को, वॉकी की सेटिंग वैसी ही · टेक्नीशियन फोन: नीचे बटन — अभी · सब काम · पार्ट · स्कैन · बिलिंग · बिलर तेज़: पहले 60 लाइन, बाकी और दिखाएँ से"
+ },
+ {
   "v": "10.21",
   "date": "2026-12-20",
   "notes": "Printers shared by many phones: the phone app now lets go of the Bluetooth printer 3 seconds after each job so the next phone can print, and a phone that finds the printer busy waits its turn (up to a minute, jobs in order) instead of failing or printing half — a blue bar shows it is waiting; a print that still could not go is kept and prints by itself when the printer is free (even after reopening the app) · Bill stickers: a bill with several phones prints one sticker per phone — each with the bill number and barcode, the customer, THAT phone's work and #1/2 — switch to one sticker for the bill any time · Faster: saving a job, new Express entries, the Counter and search are 2-4 times quicker with a big shop (history numbers worked out once a minute instead of on every screen)",
