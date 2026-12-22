@@ -15,7 +15,7 @@ button.off{background:var(--red);color:#fff}#live{min-height:28px;font-size:18px
 <button id="tg" onclick="LS.toggle()">🔊 ON</button><div id="log"></div></div>
 <script>
 /* Live walkie-talkie listener. Runs inside the SAI WOS Android app in the background (no login needed),
-   or on any phone/tablet left open on this page. It only listens — talking is in the app. */
+   or on any phone/tablet left open on this page. It listens, and with the app closed the phone's 🎙 Talk screen sends through it. */
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var ADPCM_STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
 var ADPCM_IDX=[-1,-1,-1,-1,2,4,6,8];
@@ -57,11 +57,11 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
     LS.cu=LS.db.collection('c_'+c.cid+'_cam').where('to','==',dev).onSnapshot(function(sn){sn.docChanges().forEach(function(ch){var d=ch.doc.data();if(!d||d.st!=='ASK'||Date.now()-(+d.ts||0)>600000||LS.camSeen[d.id])return;LS.camSeen[d.id]=1;if(LS.appVisible())return;
       LS.note((hi?'📷 लैपटॉप को फोटो चाहिए':'📷 Laptop needs a photo')+(d.fromName?' — '+d.fromName:''),(d.title||'')+(hi?' · टैप करें — कैमरा खुलेगा':' · tap to open the camera'),'cam:'+d.id,true);try{LS.log('📷 '+(d.fromName||'laptop'));}catch(e){}});},
       function(){LS.cu=null;LS.cuK='';setTimeout(LS.cam,20000);});}catch(e){}},
-  note:function(title,body,sid,loud){var v=LS.svc();try{if(v&&typeof v.note==='function')v.note(title,body,sid||'',!!loud);}catch(e){}},
+  note:function(title,body,sid,loud,fid,from){var v=LS.svc();try{if(v&&typeof v.noteFrom==='function'&&!/^cam:/.test(sid||''))v.noteFrom(title,body,sid||'',!!loud,fid||'',from||'');else if(v&&typeof v.note==='function')v.note(title,body,sid||'',!!loud);}catch(e){}},
   missed:function(){try{if(!LS.db)return;var since=Date.now()-30*60000;LS.db.collection('c_'+LS.c.cid+'_vmeta').where('ts','>',since).get().then(function(sn){var L=[];(sn.docs||[]).forEach(function(x){var d=x.data();if(d&&d.sid&&LS.forMe(d)&&LS.pl().indexOf(d.sid)<0&&!LS.sess[d.sid])L.push(d);});
-    L.sort(function(a,b){return a.ts-b.ts;}).forEach(function(d){LS.mark(d.sid);if(LS.appVisible())return;LS.note('📻 Missed voice — '+(d.from||''),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' · '+(d.dur||0)+'s — tap to listen',d.sid,true);LS.log('📻 missed '+(d.from||''));});}).catch(function(){});}catch(e){}},
-  recv:function(d){if(!LS.forMe(d))return;if(LS.appVisible()){if(d.sid)LS.mark(d.sid);return;}   /* the open app plays it itself */
-    var s=LS.sess[d.sid];if(!s){s=LS.sess[d.sid]={next:0,buf:{},t:0,from:d.from,fin:0};LS.mark(d.sid);LS.note('🔊 '+(d.from||'Walkie'),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' — tap to play again',d.sid,false);LS.chirp(1);LS.live(s);LS.log('🔊 '+(d.from||'')+' → '+(d.to||'all'));}
+    L.sort(function(a,b){return a.ts-b.ts;}).forEach(function(d){LS.mark(d.sid);if(LS.appVisible())return;LS.note('📻 Missed voice — '+(d.from||''),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' · '+(d.dur||0)+'s — tap to listen',d.sid,true,d.fid,d.from);LS.log('📻 missed '+(d.from||''));});}).catch(function(){});}catch(e){}},
+  recv:function(d){if(LS.mine[d.sid])return;if(!LS.forMe(d))return;if(LS.appVisible()){if(d.sid)LS.mark(d.sid);return;}   /* the open app plays it itself */
+    var s=LS.sess[d.sid];if(!s){s=LS.sess[d.sid]={next:0,buf:{},t:0,from:d.from,fin:0};LS.mark(d.sid);LS.note('🔊 '+(d.from||'Walkie'),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' — tap to play again · 🎙 Reply to answer',d.sid,false,d.fid,d.from);LS.chirp(1);LS.live(s);LS.log('🔊 '+(d.from||'')+' → '+(d.to||'all'));}
     s.buf[d.seq]=d;s.lastIn=Date.now();LS.drain(d.sid);clearTimeout(s.gapT);s.gapT=setTimeout(function(){LS.gap(d.sid);},1600);},
   drain:function(sid){var s=LS.sess[sid];if(!s)return;while(s.buf[s.next]){var c=s.buf[s.next];delete s.buf[s.next];s.next++;LS.play(s,c);if(c.last){LS.fin(sid);return;}}},
   gap:function(sid){var s=LS.sess[sid];if(!s||s.fin)return;var ks=Object.keys(s.buf).map(Number).sort(function(a,b){return a-b;});if(ks.length){s.next=ks[0];LS.drain(sid);}else if(Date.now()-(s.lastIn||0)>8000)LS.fin(sid);},
@@ -75,7 +75,22 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   ui:function(t){var e=document.getElementById('st');if(e)e.textContent=t;var b=document.getElementById('tg'),on=!(LS.c&&LS.voiceOff(LS.c));if(b){b.textContent=on?'🔊 ON — tap to turn off':'🔇 OFF — tap to turn on';b.className=on?'':'off';}},
   log:function(t){var e=document.getElementById('log');if(e){var d=new Date();e.innerHTML=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+t.replace(/</g,'&lt;')+'<br>'+e.innerHTML.split('<br>').slice(0,9).join('<br>');}},
   toggle:function(){LS.ac();var c=LS.c||LS.lsCfg();c.on=(c.on===false);try{localStorage.setItem('SSM_WT_MUTE',c.on?'0':'1');}catch(e){}LS.update(c);if(c.on&&!LS.un)LS.start(c);},
-  alive:function(){return (LS.un||LS.cu)?'ok':'down';}};
+  alive:function(){return (LS.un||LS.cu)?'ok':'down';},
+  /* 🎙 talking with the app closed: the phone records (TalkActivity) and sends the pieces here, in the app's own format */
+  mine:{},tx:{},
+  pad3:function(n){return ('00'+n).slice(-3);},
+  coll:function(k){return LS.db.collection('c_'+LS.c.cid+'_'+k);},
+  txStart:function(to,tl){var c=LS.c||{};if(!LS.db||!c.cid)return '';var sid=(LS.dev()||'bg')+'-'+Date.now();
+    LS.tx={sid:sid,seq:0,to:to||'all',tl:(to==='grp'&&tl&&tl.length)?tl:null,t0:Date.now(),from:c.name||(c.lang==='hi'?'📱 फोन':'📱 Phone'),fid:c.user||'',sk:(c.sk&&c.sk.length)?c.sk:null,ids:[]};
+    LS.mine[sid]=1;LS.mark(sid);LS.log('🎙 → '+LS.toLbl({to:LS.tx.to}));return sid;},
+  txChunk:function(b64,n,p,i,last){var x=LS.tx;if(!x||!x.sid||!LS.db)return 'no';
+    var d={sid:x.sid,seq:x.seq,from:x.from,fid:x.fid,to:x.to,ts:Date.now(),r:16000,n:n|0,p:p|0,i:i|0,d:b64||'',last:last?1:0};if(x.tl)d.tl=x.tl;if(x.sk)d.sk=x.sk;
+    var id=x.sid+'_'+LS.pad3(x.seq);x.ids.push(id);x.seq++;
+    try{LS.coll('ptt').doc(id).set(d).catch(function(e){LS.log('⚠ send '+(e&&e.code||''));});}catch(e){return 'err';}return 'ok';},
+  txSave:function(b64,n){var x=LS.tx;if(!x||!x.sid||!LS.db)return 'no';LS.tx={};if((n|0)<16000*0.3)return 'short';
+    var meta={sid:x.sid,from:x.from,fid:x.fid,to:x.to,tl:x.tl||null,sk:x.sk||null,ts:x.t0,dur:Math.round(n/16000*10)/10},full={};for(var k in meta)full[k]=meta[k];full.r=16000;full.n=n|0;full.p=0;full.i=0;full.d=b64||'';
+    try{LS.coll('vmsg').doc(x.sid).set(full).then(function(){return LS.coll('vmeta').doc(x.sid).set(meta);})
+      .then(function(){setTimeout(function(){x.ids.forEach(function(id){try{LS.coll('ptt').doc(id).delete();}catch(e){}});},20000);LS.log('✔ sent '+meta.dur+'s');}).catch(function(e){LS.log('⚠ save '+(e&&e.code||''));});}catch(e){return 'err';}return 'ok';}};
 /* opened on its own (not inside the app's background service): start from this phone's saved setup */
 document.addEventListener('pointerdown',function(){LS.ac();},{passive:true});
 setTimeout(function(){if(!LS.c&&!LS.svc())LS.start(null);},300);

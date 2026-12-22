@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.21';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.22';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.22</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.23</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.22';
+var APP_VER='10.23';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -6745,7 +6745,7 @@ function connLocalOnly(){try{var c=fbCfg();c.enabled=0;localStorage.setItem(FBK,
    while you are still talking. Every other phone plays each piece the moment it lands (about 1½ s
    behind) — nobody has to press anything to listen. Each message is also kept 3 days to replay.
    Voice is 16 kHz, 4-bit IMA-ADPCM (≈8 KB per second), so it is light on the free cloud plan. */
-var WT_RATE=16000,WT_CHUNK=12800,WT_MAX=30000,WT_KEEP=3*864e5,WT_DEL=20000;
+var WT_RATE=16000,WT_CHUNK=6400,WT_MAX=30000,WT_KEEP=3*864e5,WT_DEL=20000;
 var ADPCM_STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
 var ADPCM_IDX=[-1,-1,-1,-1,2,4,6,8];
 function adpcmEnc(pcm,st){var out=new Uint8Array(Math.ceil(pcm.length/2)),p=st.p,i=st.i;
@@ -8646,7 +8646,7 @@ function render(force){if(!USER)return;var _TL=tabList();if(_TL.indexOf(curTab)<
     if(curTab==='NEWJOB'||curTab==='SETTINGS'){
       if(curTab==='NEWJOB'){var sw=document.getElementById('sbWrap');if(sw)sw.innerHTML=subsBanner();}
       if(ovlJob)openJob(ovlJob,true);return;}}
-  var f={RPL:function(x){vRpl(x);},TCTL:function(x){vTctl(x);},DAYEND:vDayEnd,STORE:vStore,MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,RCHAT:vRChat,DCOPY:vDCopy,STKIN:vStkIn,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
+  var f={INOUT:function(x){vInOut(x);},RPL:function(x){vRpl(x);},TCTL:function(x){vTctl(x);},DAYEND:vDayEnd,STORE:vStore,MOBILES:vMobiles,OLDIN:vOldIn,AUDIT:vAudit,ODISP:vODisp,ACC:vAcc,LABELS:vLabels,RCHAT:vRChat,DCOPY:vDCopy,STKIN:vStkIn,DESK:vDesk,ADMIN:vAdmin,OVERVIEW:vOverview,TEAM:vTeam,QBILL:vQuickBill,EXPRESS:vExpress,LIVE:vLive,NEWJOB:vNewJob,BOARD:vBoard,JOBS:vTech,SEARCH:vSearch,SCAN:vScan,SHOP:vShop,QUICK:vQuick,TRACK:vTrack,FASTBILL:vFastBill,DAYBOOK:vDayBook2,ANALYTICS:vAnalytics,TODAY:vToday,RATES:vRates,REGISTER:vRegister,ITEMS:vItems,STOCK:vStock,PHOTOS:vPhotos,PRINTS:vPrints,DASH:vDash,INSIGHTS:vInsights,BILLER:vBiller,STAFF:vStaff2,REPORTS:vReports,AUDIT:vAudit,SETTINGS:vSettings}[curTab];
   if(f){if(typing)swapKeep(v,f);else f(v);_renderedTab=curTab;} if(ovlJob)openJob(ovlJob,true);}
 function bilDraw(){var v=document.getElementById('view');if(!v)return;var fn=curTab==='BILLER'?vBiller:curTab==='QBILL'?vQuickBill:curTab==='OLDIN'?vOldIn:null;if(!fn)return;
   var a=document.activeElement;if(a&&v.contains(a)&&isTyping(a))swapKeep(v,fn);else fn(v);}
@@ -21435,6 +21435,119 @@ tw4CurHero=(function(prev){return function(j){var h=prev.apply(this,arguments);t
 +'.tbBar{position:fixed;left:0;right:0;bottom:0;z-index:9985;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px);background:var(--panel,#fff);border-top:1px solid var(--line2);box-shadow:0 -6px 20px rgba(0,0,0,.12)}'
 +'.tbBar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:12px;background:transparent;color:var(--dim);padding:6px 2px;font-size:11px;font-weight:800}.tbBar button i{font-style:normal;font-size:22px}.tbBar button.on{background:rgba(37,99,235,.12);color:var(--blu,#2563eb)}.tbBar button b{position:absolute;top:2px;right:14%;min-width:18px;height:18px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px}'
 +'body.tbOn #view{padding-bottom:86px}body.tbOn #wtDock{bottom:92px!important}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.23 — 🔙 quick billing back fixed · 📻 walkie: on by default, move it anywhere, faster voice
+            · 📒 IN / OUT book (phones in, out, inside) · 🧩 parts given inside (fitted? returned?)
+   ====================================================================================== */
+
+/* ---------------- 🔙 quick billing: "back" from labels / other screens returns to the bill, never stuck ---------------- */
+bilGo=(function(prev){return function(scr){if(curTab==='QBILL'&&scr==='home'){if(BIL.f){BIL.scr='sale';bilDraw();try{window.scrollTo(0,0);}catch(e){}return;}try{bilSaleStart('','',1);}catch(e){}BIL.scr='sale';bilDraw();return;}return prev.apply(this,arguments);};})(bilGo);
+
+/* ---------------- 📻 walkie ---------------- */
+/* on for everybody after this update (each phone can still mute it; a mute chosen after today stays) */
+(function(){try{if(localStorage.getItem('SSM_WT_V23')!=='1'){localStorage.setItem('SSM_WT_V23','1');if(WR.muted){WR.muted=false;try{wtPref('MUTE','0');}catch(e){}try{localStorage.removeItem('SSM_WT_MUTE');}catch(e){}setTimeout(function(){try{wtNativeSync();}catch(e){}},2500);}}}catch(e){}})();
+/* the voice goes out in shorter pieces: the listener hears you after ~0.4 s instead of ~0.8 s */
+
+/* move it anywhere: it stays exactly where you drop it (no jump to the edge); a small ✥ grip drags without talking */
+wtBallUp=(function(prev){return function(e){if(WB&&WB.drag&&WB.id===e.pointerId){clearTimeout(WB.tm);var w=document.getElementById('wtDock');WB={};try{e.preventDefault();}catch(x){}if(w){w.classList.remove('drag');var r=w.getBoundingClientRect();wtBallPos(r.left,r.top);wtBallSave();}return;}return prev.apply(this,arguments);};})(wtBallUp);
+var WG={};
+function wtGripDown(e){try{e.preventDefault();e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);}catch(x){}var w=document.getElementById('wtDock');if(!w)return;var r=w.getBoundingClientRect();WG={id:e.pointerId,x0:e.clientX,y0:e.clientY,l:r.left,t:r.top};w.classList.add('drag');}
+function wtGripMove(e){if(WG.id!==e.pointerId)return;try{e.preventDefault();}catch(x){}wtBallPos(WG.l+e.clientX-WG.x0,WG.t+e.clientY-WG.y0);}
+function wtGripUp(e){if(WG.id!==e.pointerId)return;WG={};var w=document.getElementById('wtDock');if(w)w.classList.remove('drag');wtBallSave();}
+/* a sensible first place on billing screens (above the bill's bottom bar, away from the TECH chip) */
+wtBallPlace=(function(prev){return function(){var has=false;try{has=!!localStorage.getItem('SSM_WOS_WTPOS');}catch(e){}if(!has&&USER&&(curTab==='QBILL'||curTab==='BILLER'||role()==='billing')){wtBallPos(window.innerWidth-74,Math.round(window.innerHeight*0.38));return;}return prev.apply(this,arguments);};})(wtBallPlace);
+wtUi=(function(prev){return function(){var r=prev.apply(this,arguments);try{var w=document.getElementById('wtDock');if(w&&!w.querySelector('.wtGrip')){w.insertAdjacentHTML('beforeend','<i class="wtGrip" title="move" onpointerdown="wtGripDown(event)" onpointermove="wtGripMove(event)" onpointerup="wtGripUp(event)" onpointercancel="wtGripUp(event)">✥</i>');}}catch(e){}return r;};})(wtUi);
+window.addEventListener('resize',function(){try{if(document.getElementById('wtDock'))wtBallPlace();}catch(e){}});
+/* 🧑‍🔧 TECH chip on billing screens: no longer sits on the bill's buttons — starts mid-left, drag it anywhere (tap = open) */
+function bqPos(x,y){var e=document.getElementById('bqChip');if(!e)return;var W=window.innerWidth,H=window.innerHeight,w=e.offsetWidth||110,h=e.offsetHeight||44;
+  x=Math.max(4,Math.min(W-w-4,x));y=Math.max(8,Math.min(H-h-8,y));e.style.left=x+'px';e.style.top=y+'px';e.style.bottom='auto';e.style.right='auto';}
+function bqPlace(){var p=null;try{p=JSON.parse(localStorage.getItem('SSM_BQ_POS')||'null');}catch(e){}var W=window.innerWidth,H=window.innerHeight;
+  if(p&&typeof p.fx==='number')bqPos(p.fx*W,p.fy*H);else bqPos(10,Math.round(H*0.5));}
+function bqDrag(e){if(e._dg)return;e._dg=1;var S=null;
+  e.addEventListener('pointerdown',function(v){var r=e.getBoundingClientRect();S={id:v.pointerId,x0:v.clientX,y0:v.clientY,l:r.left,t:r.top,mv:0};try{e.setPointerCapture(v.pointerId);}catch(x){}});
+  e.addEventListener('pointermove',function(v){if(!S||S.id!==v.pointerId)return;var dx=v.clientX-S.x0,dy=v.clientY-S.y0;if(!S.mv&&Math.abs(dx)+Math.abs(dy)<10)return;S.mv=1;try{v.preventDefault();}catch(x){}bqPos(S.l+dx,S.t+dy);});
+  var end=function(){if(!S)return;var mv=S.mv;S=null;if(mv){e._skip=now();var r=e.getBoundingClientRect();try{localStorage.setItem('SSM_BQ_POS',JSON.stringify({fx:r.left/window.innerWidth,fy:r.top/window.innerHeight}));}catch(x){}}};
+  e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);
+  e.onclick=function(){if(e._skip&&now()-e._skip<350)return;billTechSheet();};e.style.touchAction='none';}
+billChip=(function(prev){return function(){var had=!!document.getElementById('bqChip');var r=prev.apply(this,arguments);try{var e=document.getElementById('bqChip');if(e){bqDrag(e);if(!had)bqPlace();}}catch(x){}return r;};})(billChip);
+window.addEventListener('resize',function(){try{if(document.getElementById('bqChip'))bqPlace();}catch(e){}});
+
+
+/* 📻 the phone's background walkie also gets: who I talk to by default, who should not hear me — so 🎙 Talk from the
+   notification / lock screen (app closed) sends exactly like the app does */
+wtNativeSync=(function(prev){return function(){try{if(!wtNativeOwns()||!FB||FB.mode==='phone')return;var cfg=null;try{cfg=JSON.parse(fbCfg().config);}catch(e){}if(!cfg||!cfg.projectId)cfg=DEFAULT_FB;var w=wtWho(),lbl='';try{lbl=wtToLbl(WT.to,WT.tl);}catch(e){}
+  SaiNative.wtCfg(JSON.stringify({on:true,mute:!!WR.muted,cam:1,dev:DEV,cid:CID(),fb:cfg,user:w.id||'',role:w.role||'',name:w.name||'',url:'https://sai-workshop-os.web.app/walkie.html',lang:LANG,to:WT.to||'all',tl:WT.tl||null,tolbl:lbl,sk:w.id?wtSkipOf(w.id):[]}));}catch(e){try{prev();}catch(x){}}};})(wtNativeSync);
+wtPickOk=(function(prev){return function(){var r=prev.apply(this,arguments);try{wtNativeSync();}catch(e){}return r;};})(wtPickOk);
+
+/* ================================ 📒 IN / OUT book ================================ */
+var IO={v:'ph',d:0,q:''};
+ALL_TABS.push('INOUT');tabLbl.INOUT='📒 IN / OUT';try{HI['📒 IN / OUT']='📒 आया / गया';}catch(e){}
+tabListFor=(function(prev){return function(r){var L=prev.apply(this,arguments).slice();try{if(['owner','reception','manager'].indexOf(r)>=0&&L.indexOf('INOUT')<0){var at=L.indexOf('RPL');if(at<0)at=L.indexOf('TCTL');L.splice(at>=0?at+1:Math.min(2,L.length),0,'INOUT');}}catch(e){}return L;};})(tabListFor);
+function ioDay(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()+IO.d*864e5;}
+function ioHit(j){var q=(IO.q||'').trim().toLowerCase();if(!q)return true;var c=j.c||{};return [j.id,c.name,c.mob,c.brand,c.model,c.prob,(j.dlv||{}).to].join(' ').toLowerCase().indexOf(q)>=0;}
+function ioRow(j,kind){var hi=LANG==='hi',c=j.c||{},tm=j.tm||{},t=kind==='out'?tm.delivered:j.createdAt,at='';try{at=kind==='in'||kind==='inside'?locOf(j):'';}catch(e){}
+  var sub=kind==='out'?('🤝 '+esc((j.dlv&&j.dlv.to)||(c.name||'').split(' ')[0])+(j.dlv&&!j.dlv.self?' ('+(hi?'ग्राहक के लिए':'for the customer')+')':'')+(j.dlv&&j.dlv.by?' · '+(hi?'दिया: ':'by ')+esc(j.dlv.by):'')+(j.rtn&&j.rtn.back?' · ❌ '+(hi?'बिना रिपेयर':'not repaired'):''))
+    :('🔧 '+esc(c.prob||'')+(j.tech?' · 🧑‍🔧 '+esc(techName(j.tech)):'')+(at?' · '+locIc(at)+' '+esc(locName(at)):''));
+  return '<div class="ioR k-'+kind+'" onclick="openJob(\''+frId(j.id)+'\')">'+jobThumb(j,'ioTh')+'<div class="ioB"><b><span class="jid">'+esc(j.id)+'</span> · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</b><small>👤 '+esc(c.name||'')+(t?' · 🕘 '+fmtT(t):'')+'</small><small>'+sub+'</small></div>'
+    +(kind==='inside'?'<span class="pill p'+j.st+'">'+esc(stName(j.st))+'</span>':'')+'</div>';}
+function ioPhones(){var hi=LANG==='hi',d0=ioDay(),d1=d0+864e5,J=jobsArr().filter(function(j){return !j.del;}),IN=[],OUT=[],INS=[];
+  J.forEach(function(j){var tm=j.tm||{};if(j.createdAt>=d0&&j.createdAt<d1)IN.push(j);if(j.st==='DELIVERED'&&tm.delivered>=d0&&tm.delivered<d1)OUT.push(j);if(j.st!=='DELIVERED'&&!j.noRep)INS.push(j);});
+  IN.sort(function(a,b){return b.createdAt-a.createdAt;});OUT.sort(function(a,b){return (b.tm.delivered||0)-(a.tm.delivered||0);});INS.sort(function(a,b){return a.createdAt-b.createdAt;});
+  var g={};INS.forEach(function(j){g[j.st]=(g[j.st]||0)+1;});var inF=IN.filter(ioHit),outF=OUT.filter(ioHit),insF=INS.filter(ioHit);
+  return '<div class="ioK"><div class="in"><b>'+IN.length+'</b>📥 '+(hi?'आए':'came in')+'</div><div class="out"><b>'+OUT.length+'</b>📤 '+(hi?'गए':'went out')+'</div><div class="ins"><b>'+INS.length+'</b>🏪 '+(hi?'अभी अंदर (कुल)':'inside now (all)')+'</div></div>'
+    +'<div class="ioG">'+Object.keys(g).map(function(s){return '<span class="pill p'+s+'">'+esc(stName(s))+' '+g[s]+'</span>';}).join('')+'</div>'
+    +'<div class="io3"><section><h3>📥 '+(hi?'आए':'CAME IN')+' <b>'+inF.length+'</b></h3>'+(inF.length?inF.slice(0,120).map(function(j){return ioRow(j,'in');}).join(''):'<div class="pdim ioNo">—</div>')+'</section>'
+    +'<section><h3>📤 '+(hi?'गए — किसने लिया':'WENT OUT — who took it')+' <b>'+outF.length+'</b></h3>'+(outF.length?outF.slice(0,120).map(function(j){return ioRow(j,'out');}).join(''):'<div class="pdim ioNo">—</div>')+'</section>'
+    +'<section><h3>🏪 '+(hi?'अभी अंदर — सबसे पुराने पहले':'INSIDE NOW — oldest first')+' <b>'+insF.length+'</b></h3>'+(insF.length?insF.slice(0,80).map(function(j){return ioRow(j,'inside');}).join('')+(insF.length>80?'<div class="pdim ioNo">+'+(insF.length-80)+'</div>':''):'<div class="pdim ioNo">—</div>')+'</section></div>';}
+/* 🧩 parts given inside */
+function ioPartsData(){var t=now(),G=[],F=[],R=[],X=[],ds=ioDay();
+  jobsArr().forEach(function(j){(j.parts||[]).forEach(function(p,i){if(!p)return;var h=p.hist||[],last=h.length?h[h.length-1].ts:p.ts,o={j:j,p:p,i:i,ts:last};
+    if(p.status==='RECEIVED'){if(j.st==='DELIVERED'||j.st==='DONE'||j.st==='READY'||(j.rtn&&j.rtn.back))X.push(o);else G.push(o);}
+    else if(p.status==='INSTALLED'&&last>=ds&&last<ds+864e5)F.push(o);
+    else if(p.status==='RETURN_REQ'||(p.status==='RETURNED'&&last>=ds&&last<ds+864e5))R.push(o);});});
+  var by=function(a,b){return a.ts-b.ts;};return {G:G.sort(by),F:F.sort(by),R:R.sort(by),X:X.sort(by)};}
+function ioPRow(o,kind){var hi=LANG==='hi',j=o.j,p=o.p,c=j.c||{},id=frId(j.id);
+  var b=kind==='g'||kind==='x'?'<button class="tkB go" onclick="event.stopPropagation();ioPartSet(\''+id+'\','+o.i+',\'INSTALLED\')">✔ '+(hi?'लगा':'FITTED')+'</button><button class="tkB" onclick="event.stopPropagation();ioPartSet(\''+id+'\','+o.i+',\'RETURNED\')">↩ '+(hi?'वापस आया':'CAME BACK')+'</button>'
+    :kind==='r'&&p.status==='RETURN_REQ'?'<button class="tkB go" onclick="event.stopPropagation();ioPartSet(\''+id+'\','+o.i+',\'RETURNED\')">↩ '+(hi?'वापस मिला':'GOT IT BACK')+'</button>':'';
+  return '<div class="ioR k-p'+kind+'" onclick="openJob(\''+id+'\')"><div class="ioPi">🧩</div><div class="ioB"><b>'+esc(p.name||'')+' ×'+(p.qty||1)+'</b><small><span class="jid">'+esc(j.id)+'</span> · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' · 🧑‍🔧 '+esc(techName(j.tech||'')||'—')+'</small><small>'
+    +ioPWhy(o,kind)+' · ⏳ '+dkAgo(o.ts)+'</small></div><div class="ioA">'+b+'</div></div>';}
+function ioPartSet(id,i,st){var j=DB.jobs[id],p=j&&(j.parts||[])[i],hi=LANG==='hi';if(!p)return;
+  if(st==='INSTALLED'){if(p.status==='INSTALLED')return;setPart(id,i,'INSTALLED');}
+  else{if(p.status!=='RETURN_REQ'){var r0=p.reason;if(!/NOT (USED|NEEDED)/.test(r0||''))p.reason='NOT USED — came back at the counter';if(!partRetOk(p)){p.reason=r0;toast('⚠ '+T('Only admin can approve returns'));return;}p.status='RETURN_REQ';partHist(p,'RETURN ASKED','IN/OUT');}approveReturn(id,i);}
+  setTimeout(function(){if(curTab==='INOUT'){_renderedTab='';render(1);}},80);}
+function ioPWhy(o,kind){var hi=LANG==='hi',j=o.j,p=o.p;
+  if(kind==='x')return '⚠ '+(hi?'फोन '+stName(j.st)+' — पार्ट लगा या नहीं, दर्ज नहीं':'phone is '+stName(j.st)+' — part not marked fitted or returned');
+  if(kind==='g')return p.recv?'✋ '+(hi?'टेक्नीशियन के हाथ में':'in the technician\'s hand'):'📦 '+(hi?'काउंटर से दिया':'given at the counter');
+  if(kind==='f')return '✔ '+(hi?'लगा दिया':'fitted');
+  return '↩ '+(p.status==='RETURN_REQ'?(hi?'वापस करना है':'to come back'):(hi?'वापस आया':'came back'))+(p.reason?' · '+esc(p.reason):'');}
+function ioParts(){var hi=LANG==='hi',D=ioPartsData(),f=function(L){return L.filter(function(o){return ioHit(o.j)||(o.p.name||'').toLowerCase().indexOf((IO.q||'').toLowerCase())>=0;});},G=f(D.G),X=f(D.X),F=f(D.F),R=f(D.R);
+  var sec=function(ic,t,L,k,empty){return '<section><h3>'+ic+' '+t+' <b>'+L.length+'</b></h3>'+(L.length?L.slice(0,120).map(function(o){return ioPRow(o,k);}).join(''):'<div class="pdim ioNo">'+(empty||'—')+'</div>')+'</section>';};
+  return '<div class="ioK"><div class="out"><b>'+D.G.length+'</b>🧩 '+(hi?'अंदर दिए — अभी लगे नहीं':'given inside — not fitted yet')+'</div><div class="'+(D.X.length?'warn':'in')+'"><b>'+D.X.length+'</b>⚠ '+(hi?'जाँचें':'check these')+'</div><div class="in"><b>'+D.F.length+'</b>✔ '+(hi?'आज लगे':'fitted today')+'</div><div class="ins"><b>'+D.R.length+'</b>↩ '+(hi?'वापसी':'coming back')+'</div></div>'
+    +'<div class="io3">'+sec('⚠',hi?'जाँचें — फोन बन गया/गया, पार्ट दर्ज नहीं':'CHECK — phone finished or gone, part not marked',X,'x',hi?'सब ठीक':'all clear')+sec('🧩',hi?'अंदर दिए — लगे नहीं':'GIVEN INSIDE — not fitted yet',G,'g')+sec('↩',hi?'वापस आने हैं / आए':'TO COME BACK / CAME BACK',R,'r')+sec('✔',hi?'आज लगे':'FITTED TODAY',F,'f')+'</div>';}
+function vInOut(v){var hi=LANG==='hi',dt=new Date(ioDay());
+  v.innerHTML='<div class="ioW"><div class="ioHead"><b>📒 '+(hi?'आया / गया':'IN / OUT')+'</b><small>'+(hi?'कौन-सा फोन आया, कौन-सा गया (किसने लिया), कौन अंदर है · अंदर दिए पार्ट: लगे या नहीं':'which phone came in, which went out (who took it), what is inside · parts given inside: fitted or not')+'</small></div>'
+    +'<div class="ioV"><button class="'+(IO.v==='ph'?'on':'')+'" onclick="IO.v=\'ph\';_renderedTab=\'\';render(1)">📥📤 '+(hi?'फोन':'Phones')+'</button><button class="'+(IO.v==='pt'?'on':'')+'" onclick="IO.v=\'pt\';_renderedTab=\'\';render(1)">🧩 '+(hi?'अंदर दिए पार्ट':'Parts given inside')+'</button></div>'
+    +'<div class="ioD"><button onclick="IO.d--;_renderedTab=\'\';render(1)">◀</button><b>'+(IO.d===0?(hi?'आज':'Today'):IO.d===-1?(hi?'कल':'Yesterday'):fmtD(dt.getTime()))+'</b><button onclick="IO.d=Math.min(0,IO.d+1);_renderedTab=\'\';render(1)" '+(IO.d>=0?'disabled':'')+'>▶</button>'
+    +'<input id="ioQ" autocomplete="off" placeholder="🔎 '+(hi?'नाम, मोबाइल, मॉडल, R-नं, पार्ट':'name, mobile, model, R-no, part')+'" value="'+esc(IO.q)+'" oninput="IO.q=this.value;clearTimeout(window._ioq);window._ioq=setTimeout(function(){_renderedTab=\'\';render(1);var e=document.getElementById(\'ioQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},220)"></div>'
+    +(IO.v==='pt'?ioParts():ioPhones())+'</div>';}
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ 'body.ux-m.uxFull:not(.kbOpen)~#wtDock,body.ux-m.uxFull:not(.kbOpen) #wtDock{display:block!important}'
++'#wtDock .wtGrip{position:absolute;left:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:rgba(15,23,42,.75);color:#fff;font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;z-index:2}#wtDock.drag{opacity:.85}'
++'.ioW{max-width:1300px;margin:0 auto}.ioHead{display:flex;flex-direction:column;margin:2px 0 10px}.ioHead b{font-size:20px}.ioHead small{color:var(--dim);font-size:12.5px}'
++'.ioV{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.ioV button{min-height:48px;border-radius:14px;border:2px solid var(--line2);background:var(--panel);color:var(--tx);font-weight:900;font-size:14.5px}.ioV button.on{border-color:#0f766e;background:linear-gradient(135deg,rgba(15,118,110,.2),var(--panel))}'
++'.ioD{display:flex;align-items:center;gap:6px;margin:0 0 10px}.ioD button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);font-size:16px}.ioD button:disabled{opacity:.35}.ioD b{min-width:90px;text-align:center}.ioD input{flex:1;font-size:15px;padding:10px;min-width:0}'
++'.ioK{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:0 0 8px}.ioK div{border-radius:14px;background:var(--panel);border:1px solid var(--line2);padding:9px;font-size:12px;color:var(--dim);font-weight:700}.ioK b{display:block;font-size:26px;color:var(--tx)}.ioK .in b{color:#16a34a}.ioK .out b{color:#2563eb}.ioK .ins b{color:#d97706}.ioK .warn{border-color:#dc2626}.ioK .warn b{color:#dc2626}'
++'.ioG{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}'
++'.io3{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}@media(min-width:980px){.io3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}'
++'.io3 section{border-radius:16px;border:1px solid var(--line2);background:var(--panel);padding:8px}.io3 h3{margin:2px 4px 8px;font-size:14px;display:flex;align-items:center;gap:6px}.io3 h3 b{margin-left:auto;min-width:28px;height:24px;border-radius:12px;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;padding:0 7px}'
++'.ioR{display:flex;align-items:center;gap:9px;padding:7px;border-radius:12px;background:var(--panel2);margin:0 0 5px;cursor:pointer;border-left:4px solid #64748b}.ioR.k-in{border-left-color:#16a34a}.ioR.k-out{border-left-color:#2563eb}.ioR.k-inside{border-left-color:#d97706}.ioR.k-px{border-left-color:#dc2626}.ioR.k-pg{border-left-color:#7c3aed}.ioR.k-pf{border-left-color:#16a34a}.ioR.k-pr{border-left-color:#0891b2}'
++'.ioTh{width:52px;height:52px;border-radius:11px;object-fit:cover;flex:0 0 52px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:22px}.ioPi{width:40px;height:40px;border-radius:10px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 40px}'
++'.ioB{flex:1;min-width:0;display:flex;flex-direction:column}.ioB b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ioB small{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ioA{display:flex;gap:4px;flex:0 0 auto}.ioNo{padding:8px}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

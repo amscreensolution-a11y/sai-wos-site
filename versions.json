@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.23",
+  "date": "2026-12-23",
+  "notes": "🔙 Back in quick billing always steps back to the bill · 📻 walkie ON for everyone, move the 🎤 (✥ grip) and the 🧑‍🔧 TECH chip anywhere, voice reaches 2× faster · 🎙 talk from the notification / lock screen with the app closed (update the SAI WOS phone app) · 📒 new IN / OUT tab: phones in, out (who took it), still inside · 🧩 parts given inside: fitted or not, one-tap ✔ / ↩",
+  "hi": "🔙 क्विक बिलिंग में पीछे हमेशा बिल पर लौटता है · 📻 वॉकी सबके लिए चालू, 🎤 (✥ पकड़कर) और 🧑‍🔧 TECH बटन कहीं भी रखें, आवाज़ 2× जल्दी पहुँचती है · 🎙 ऐप बंद हो तब भी नोटिफिकेशन / लॉक स्क्रीन से बोलें (फोन ऐप अपडेट करें) · 📒 नया आया / गया टैब: आए फोन, गए (किसने लिया), अंदर बचे · 🧩 अंदर दिए पार्ट: लगे या नहीं, एक टैप ✔ / ↩"
+ },
+ {
   "v": "10.22",
   "date": "2026-12-21",
   "notes": "Hand over: choose who is taking the phone (the customer, or someone else with name and mobile) + the photo with the phone — kept in the history and on the scanned card · Rack check in the scanner: scan a rack label and the phones in it — found, not found (marked, with who had it), recorded elsewhere (one tap fixes) · Billing and technicians talk: technician taps Ready — make the bill / 10 more minutes / extra part / call the customer, quick billing sees it on a red TECH chip and replies in one tap; hold-to-talk to billing or to all technicians without changing the walkie's usual listeners · Technician phone: bottom bar NOW · ALL WORK · PARTS · SCAN · BILLING · Faster biller: first 60 rows, the rest with show more",
