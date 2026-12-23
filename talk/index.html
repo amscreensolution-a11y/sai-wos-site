@@ -89,7 +89,7 @@ input:focus,select:focus{border-color:var(--g)}
    • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
    Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
    ========================================================================================== */
-var VER='1.3';
+var VER='1.4';
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
 var BG_URL='https://sai-workshop-os.web.app/walkie.html';
@@ -189,7 +189,7 @@ function listen(){S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];
 /* ---------------- ⏰ reminders set in SAI WOS for walkie people ---------------- */
 S.rems={};S.remTold=lsj('REMT')||{};
 function remMine(m){if(!S.me||!m)return false;var t=m.rto||'';return t==='all'||t==='u:'+S.me.id||t==='r:'+S.me.role;}
-function remTick(){try{var t=now(),hit=null;Object.keys(S.rems).forEach(function(id){var m=S.rems[id];if(!m||m.done||m.del||!remMine(m))return;var due=+m.due||0;if(due>t||due<t-12*36e5)return;var k=id+'@'+due;if(S.remTold[k])return;if(native()&&document.hidden)return;S.remTold[k]=t;hit=hit||id;});
+function remTick(){try{var t=now(),hit=null;Object.keys(S.rems).forEach(function(id){var m=S.rems[id];if(!m||m.done||m.del||m.q||!remMine(m))return;var due=+m.due||0;if(due>t||due<t-12*36e5)return;var k=id+'@'+due;if(S.remTold[k])return;if(native()&&document.hidden)return;S.remTold[k]=t;hit=hit||id;});
   if(hit){ls('REMT',S.remTold);chirp(1);setTimeout(function(){chirp(1);},350);vib(300);remShow(hit);}}catch(e){}}
 setInterval(remTick,20000);
 function remShow(id){var m=S.rems[id];if(!m)return;sheet('⏰ '+L('Reminder','याद दिलाना'),'<div style="font-size:20px;font-weight:800;margin:4px 0 8px">'+esc(m.text||'')+'</div><div class="dim">'+hm(m.due)+' · '+esc(m.fromName||'')+(m.jid?' · '+esc(m.jid):'')+'</div>'

@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.26",
+  "date": "2026-12-24",
+  "notes": "🐢 Pace guard: every stage has a time limit (not taken, not started, part not given, customer not asked, at the counter, customer not told, not collected) — over it the right person's phone rings by itself (max one ring per 10 min), twice as long → the owner; it closes itself when the phone moves on · live slow-phones board + where time went today · 🔄 owner: update all phones now",
+  "hi": "🐢 पेस गार्ड: हर चरण की समय सीमा (नहीं लिया, शुरू नहीं, पार्ट नहीं दिया, ग्राहक से नहीं पूछा, काउंटर पर, बताया नहीं, ले नहीं गए) — सीमा पार होते ही सही आदमी के फोन पर अपने आप घंटी (10 मिनट में एक), दोगुना → मालिक; फोन आगे बढ़े तो अपने आप बंद · धीमे फोन की लाइव लिस्ट + आज समय कहाँ गया · 🔄 मालिक: सभी फोन अभी अपडेट"
+ },
+ {
   "v": "10.25",
   "date": "2026-12-24",
   "notes": "⏰ Reminders: tap ⏰ on any job (call the customer at 6, part comes tomorrow…) — it rings on the right person's phone on time, even with the app closed · 🚫 Watch list (owner): flag an IMEI, mobile or name (stolen, does not pay, trouble) — the counter gets a red warning the moment it is typed · 🔐 Hand-over: type the last 4 digits of the customer's mobile — right phone to the right person",
