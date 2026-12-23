@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.22';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.23';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.23</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.24</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.23';
+var APP_VER='10.24';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -18603,8 +18603,9 @@ function wosBack(){var hi=LANG==='hi';
       var L=tabList();while(NAV.stack.length){var p=NAV.stack.pop();if(p&&p!==curTab&&(L.indexOf(p)>=0||p==='QBILL')){navGoTab(p);return 'h';}}
       var home=navHome();if(home&&curTab!==home){navGoTab(home);return 'h';}}
   }catch(e){}
+  if(USER){if(now()-NAV.ask<2500){NAV.ask=0;try{logout();}catch(e){}return 'h';}NAV.ask=now();toast('◀ '+(hi?'मुख्य स्क्रीन (नाम / PIN) पर जाने के लिए फिर से पीछे करें':'Back again → main screen (names / PIN)'));return 'a';}
   if(now()-NAV.ask<2500){NAV.ask=0;return 'x';}
-  NAV.ask=now();toast('◀ '+(hi?'बाहर जाने के लिए फिर से पीछे करें':'Back again to leave the app'));return 'a';}
+  NAV.ask=now();toast('◀ '+(hi?'ऐप बंद करने के लिए फिर से पीछे करें':'Back again to close the app'));return 'a';}
 /* screen history: every screen change is remembered (the back step itself is not) */
 render=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(!USER){NAV.stack=[];NAV.cur='';}else if(curTab!==NAV.cur){if(NAV.cur&&!NAV.skip){NAV.stack.push(NAV.cur);if(NAV.stack.length>30)NAV.stack.shift();}NAV.skip=0;NAV.cur=curTab;}}catch(e){}return r;};})(render);
 /* older Android app / installed web app: keep one history step ready (made during a tap, so the phone honours it) */
@@ -21548,6 +21549,112 @@ function vInOut(v){var hi=LANG==='hi',dt=new Date(ioDay());
 +'.ioR{display:flex;align-items:center;gap:9px;padding:7px;border-radius:12px;background:var(--panel2);margin:0 0 5px;cursor:pointer;border-left:4px solid #64748b}.ioR.k-in{border-left-color:#16a34a}.ioR.k-out{border-left-color:#2563eb}.ioR.k-inside{border-left-color:#d97706}.ioR.k-px{border-left-color:#dc2626}.ioR.k-pg{border-left-color:#7c3aed}.ioR.k-pf{border-left-color:#16a34a}.ioR.k-pr{border-left-color:#0891b2}'
 +'.ioTh{width:52px;height:52px;border-radius:11px;object-fit:cover;flex:0 0 52px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:22px}.ioPi{width:40px;height:40px;border-radius:10px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 40px}'
 +'.ioB{flex:1;min-width:0;display:flex;flex-direction:column}.ioB b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ioB small{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ioA{display:flex;gap:4px;flex:0 0 auto}.ioNo{padding:8px}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.24 — 🖥→📱 desktop layout on a phone falls back to the phone layout · 👉 technician bottom bar works
+            (the page scrolls inside the body, not the window) · 🚪 EXIT always on top · ◀ Back on the first
+            screen goes to the MAIN screen (then closes) · 🧑‍🔧 quick billing: choose the technician to talk to ·
+            📻 SAI Walkie (staff walkie app on the same data): walkie-only people, join codes, no double voices
+   ====================================================================================== */
+
+/* ---------------- 🖥→📱 the desktop layout needs a wide screen ---------------- */
+var UX_MINW=700;
+uxKind=(function(prev){return function(){try{var w=window.innerWidth||document.documentElement.clientWidth||400;if(uxPref()==='desktop'&&w<UX_MINW)return 'm';}catch(e){}return prev.apply(this,arguments);};})(uxKind);
+(function(){try{var w=window.innerWidth||400;if(localStorage.getItem('SSM_WOS_UX')==='desktop'&&w<UX_MINW){localStorage.setItem('SSM_WOS_UX','auto');UX.cls='?';setTimeout(function(){try{uxApply();_renderedTab='';if(USER)render(1);toast('📱 '+(LANG==='hi'?'डेस्कटॉप लेआउट बड़ी स्क्रीन के लिए है — फोन लेआउट वापस चालू':'The desktop layout is for wide screens — phone layout is back'),4000);}catch(e){}},600);}}catch(e){}})();
+uxSet=(function(prev){return function(p){var w=window.innerWidth||400;if(p==='desktop'&&w<UX_MINW){toast('📱 '+(LANG==='hi'?'डेस्कटॉप लेआउट के लिए टैबलेट / कंप्यूटर चाहिए':'The desktop layout needs a tablet or computer screen'),3000);p='auto';}return prev.call(this,p);};})(uxSet);
+uxMore=(function(prev){return function(){var r=prev.apply(this,arguments);try{var w=window.innerWidth||400,o=document.getElementById('popArea');if(!o)return r;
+  if(w<UX_MINW){var b=o.querySelector('[onclick="uxSet(\'desktop\')"]');if(b){b.disabled=true;b.style.opacity='.4';b.title=(LANG==='hi'?'सिर्फ बड़ी स्क्रीन':'wide screens only');}}
+  if(USER&&role()==='owner'){var out=o.querySelector('.uxOut');if(out&&!o.querySelector('.uxWk'))out.insertAdjacentHTML('beforebegin','<button class="uxRow uxWk" onclick="uxClose();wkPanel()"><i>📻</i><span>'+(LANG==='hi'?'SAI Walkie ऐप (स्टाफ का वॉकी)':'SAI Walkie app (staff walkie)')+'</span></button>');}}catch(e){}return r;};})(uxMore);
+
+/* ---------------- 👉 technician bottom bar: scroll the element that really scrolls ---------------- */
+function scrEl(){try{var b=document.body,cs=getComputedStyle(b);if(/(auto|scroll)/.test(cs.overflowY)&&b.scrollHeight>b.clientHeight+2)return b;}catch(e){}return document.scrollingElement||document.documentElement;}
+function scrTop(){var e=scrEl();try{e.scrollTo({top:0,behavior:'smooth'});}catch(x){e.scrollTop=0;}try{window.scrollTo(0,0);}catch(x){}}
+function scrToEl(el,off){if(!el)return;var e=scrEl(),y=el.getBoundingClientRect().top+e.scrollTop-(off==null?70:off);try{e.scrollTo({top:Math.max(0,y),behavior:'smooth'});}catch(x){e.scrollTop=Math.max(0,y);}}
+function tbFlash(sel){try{var e=document.querySelector(sel);if(!e)return;e.classList.remove('tbFl');void e.offsetWidth;e.classList.add('tbFl');setTimeout(function(){e.classList.remove('tbFl');},1300);}catch(x){}}
+tbGo=function(k){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
+  if(k==='scan'){curTab='SCAN';_renderedTab='';render(1);try{tbBar();}catch(e){}return;}
+  if(curTab!=='JOBS'){curTab='JOBS';_renderedTab='';}
+  var want=k==='parts'?'parts':'jobs';
+  if(((typeof TW3!=='undefined'&&TW3.view)||'jobs')!==want){TW3.view=want;try{localStorage.setItem('SSM_TW3_VIEW',want);}catch(e){}}
+  render(1);try{tbBar();}catch(e){}
+  setTimeout(function(){
+    if(k==='now'){scrTop();tbFlash('#view .tw4Now');return;}
+    var t=document.querySelector('#view .tw3Views');if(k!=='parts'){var s=document.querySelector('#view .tw3Secs');if(s)t=s;}
+    scrToEl(t,70);tbFlash(k==='parts'?'#view .tw3Views':'#view .tw3Secs');},90);};
+/* window.scrollTo / scrollBy also move the body when the body is the scroller (used all over the app) */
+(function(){try{var o=window.scrollTo.bind(window);window.scrollTo=function(a,b){try{o(a,b);}catch(e){}try{var e=scrEl();if(e===document.body){if(typeof a==='object'&&a)e.scrollTo(a);else e.scrollTo(a||0,b||0);}}catch(x){}};}catch(e){}})();
+
+/* ---------------- 🚪 EXIT is always on top (phones too) ---------------- */
+/* ---------------- ◀ Back on the first screen: once more → the MAIN screen (names / PIN); there, once more → closes ---------------- */
+/* (done in the build: the last step of wosBack) */
+
+/* ---------------- 🧑‍🔧 quick billing: choose WHICH technician to talk to ---------------- */
+var BQS={to:'tech'};
+var BQ_S=[['🙋','Come to billing','बिलिंग पर आइए'],['👤','The customer is here','ग्राहक आ गया है'],['❓','Is the phone ready?','फोन तैयार है?'],['⚡','Urgent — do this first','अर्जेंट — पहले यह करें'],['🧾','Bill made — send the phone','बिल बन गया — फोन भेजें']];
+var BQM=null;
+function bqTechInfo(s){var M=BQM||{},L=M[s.id]||[],run=L.filter(function(j){return j.tm&&j.tm.run;})[0],c=run?(run.c||{}):null,hi=LANG==='hi';
+  return run?('🔧 '+run.id+' '+((c.brand||'')+' '+(c.model||'')).trim()):(L.length?('⏸ '+L.length+' '+(hi?'काम':(L.length===1?'job':'jobs'))):(hi?'🙂 खाली':'🙂 free'));}
+function bqPickHtml(){BQM={};jobsArr().forEach(function(j){if(j&&!j.del&&j.tech&&['ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0)(BQM[j.tech]=BQM[j.tech]||[]).push(j);});var hi=LANG==='hi',T=dkTechs(),sel=BQS.to,cur=T.filter(function(s){return s.id===sel;})[0],nm=cur?cur.name:(hi?'सब टेक्नीशियन':'all technicians');
+  return '<div class="bqPk"><button class="bqT'+(sel==='tech'?' on':'')+'" onclick="bqSel(\'tech\')"><b>🧑‍🔧 '+(hi?'सब':'ALL')+'</b><small>'+(hi?'सब टेक्नीशियन':'every technician')+'</small></button>'
+    +T.map(function(s){return '<button class="bqT'+(sel===s.id?' on':'')+'" onclick="bqSel(\''+frId(s.id)+'\')"><b>'+esc(s.name)+'</b><small>'+esc(bqTechInfo(s))+'</small></button>';}).join('')+'</div>'
+    +wtHoldBtn(sel==='tech'?'tech':'u:'+frId(sel),(hi?'दबाकर बोलें → ':'HOLD TO TALK → ')+esc(nm))
+    +'<div class="bqSnd">'+BQ_S.map(function(q,i){return '<button onclick="bqSend('+i+')">'+q[0]+' '+esc(hi?q[2]:q[1])+'</button>';}).join('')+'</div>';}
+function bqSel(k){BQS.to=k;try{localStorage.setItem('SSM_BQ_TO',k);}catch(e){}billTechSheet();}
+try{var _bq=localStorage.getItem('SSM_BQ_TO');if(_bq)BQS.to=_bq;}catch(e){}
+function bqSend(i){var q=BQ_S[i],hi=LANG==='hi',s=(DB.staff||[]).filter(function(x){return x.id===BQS.to;})[0];if(BQS.to!=='tech'&&!s)BQS.to='tech';
+  msgSend({to:BQS.to==='tech'?'tech:*':'tech:'+BQS.to,kind:'msg',jid:'',text:q[0]+' '+q[1]});toast('✔ '+esc(q[0]+' '+(hi?q[2]:q[1]))+' → '+esc(s?s.name:(hi?'सब टेक्नीशियन':'all technicians')));}
+billTechSheet=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(BQS.to!=='tech'&&!dkTechs().some(function(s){return s.id===BQS.to;}))BQS.to='tech';
+  var c=document.querySelector('#popArea .tbS');if(!c)return r;var old=[].filter.call(c.children,function(e){return e.classList&&e.classList.contains('wtHold');})[0];
+  var box=document.createElement('div');box.className='bqPick';box.innerHTML=bqPickHtml();if(old)old.parentNode.replaceChild(box,old);else{var h=c.querySelector('h3');if(h)h.insertAdjacentElement('afterend',box);}}catch(e){}return r;};})(billTechSheet);
+
+/* ---------------- 📻 SAI Walkie: walkie-only people ---------------- */
+try{ROLE_IC.walkie='📻';ROLE_NM.walkie=['Walkie only','सिर्फ वॉकी'];ACC_ROLES.push(['walkie','📻 Walkie only (SAI Walkie app)','सिर्फ वॉकी (SAI Walkie ऐप)']);}catch(e){}
+try{WT_GRP.splice(WT_GRP.length-1,0,['r:walkie','📻','Walkie-only staff','सिर्फ वॉकी वाले']);}catch(e){}
+/* they use the SAI Walkie app, not this one: hidden on the names screen, and cannot log in here */
+renderLogin=(function(prev){return function(){var r=prev.apply(this,arguments);try{var g=document.getElementById('staffGrid');if(!g)return r;var L=(DB.staff||[]).filter(function(s){return s.active;}),B=g.children;
+  for(var i=0;i<L.length&&i<B.length;i++){if(L[i].role==='walkie')B[i].style.display='none';}}catch(e){}return r;};})(renderLogin);
+doLogin=(function(prev){return function(){try{var s=selStaff&&(DB.staff||[]).filter(function(x){return x&&x.id===selStaff;})[0];if(s&&s.role==='walkie'){toast('📻 '+esc(s.name)+(LANG==='hi'?' — SAI Walkie ऐप इस्तेमाल करें':' uses the SAI Walkie app'),3500);return;}}catch(e){}return prev.apply(this,arguments);};})(doLogin);
+try{tabListFor=(function(prev){return function(r){if(r==='walkie')return [];return prev.apply(this,arguments);};})(tabListFor);}catch(e){}
+
+/* both apps on one phone: the SAI Walkie app plays the voices, so SAI WOS stays quiet (no double voices) */
+var WK_EXT={t:0,v:false};
+function wkElsewhere(){try{if(now()-WK_EXT.t>60000){WK_EXT.t=now();WK_EXT.v=!!(window.SaiNative&&typeof SaiNative.walkieApp==='function'&&SaiNative.walkieApp());}}catch(e){WK_EXT.v=false;}return WK_EXT.v;}
+wtRecv=(function(prev){return function(d){if(wkElsewhere())return;return prev.apply(this,arguments);};})(wtRecv);
+
+/* owner: everything about the walkie app in one place */
+var WK_URL='https://sai-workshop-os.web.app/talk/';
+function wkPanel(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;
+  var P=(DB.staff||[]).filter(function(s){return s.active&&s.role!=='tv';});
+  o.innerHTML='<div class="popCard wkP"><h3>📻 SAI Walkie</h3><div class="pdim">'+(hi?'स्टाफ के लिए अलग वॉकी-टॉकी ऐप — इसी कंपनी का डेटा, कोई नया सेटअप नहीं। ऐप बंद हो तब भी सुनाई देता है, नोटिफिकेशन से बोल सकते हैं। SAI WOS और SAI Walkie एक-दूसरे को सुनते हैं।':'A separate walkie-talkie app for staff — same company data, no new setup. It hears voices with the app closed and can talk from the notification. SAI WOS and SAI Walkie hear each other.')+'</div>'
+    +'<a class="bigBtn bAccept" style="display:block;text-decoration:none;margin-top:10px" href="'+WK_URL+'sai-walkie.apk">⬇ '+(hi?'एंड्रॉयड ऐप (APK)':'Android app (APK)')+'</a>'
+    +'<a class="bigBtn bGhost" style="display:block;text-decoration:none" href="'+WK_URL+'" target="_blank">🌐 '+(hi?'वेब पर खोलें':'Open on the web')+'</a>'
+    +'<div class="pdim" style="margin:12px 0 6px">🔑 '+(hi?'किसी को जोड़ें: नाम पर टैप → 24 घंटे का जॉइन कोड (एक फोन) → व्हाट्सऐप। वहाँ वे कोड डालें और अपना PIN।':'Add someone: tap the name → a 24-hour join code (one phone) → WhatsApp. They type the code there, then their PIN.')+'</div>'
+    +'<div class="wkL">'+P.map(function(s){return '<button class="tab" onclick="wkInvite(\''+frId(s.id)+'\')">'+(ROLE_IC[s.role]||'👤')+' '+esc(s.name)+(s.pin?'':' <small style="color:var(--amb)">'+(hi?'(PIN नहीं)':'(no PIN)')+'</small>')+'</button>';}).join('')+'</div>'
+    +'<div class="pdim" style="margin-top:8px">'+(hi?'सिर्फ वॉकी वाले लोग (जैसे डिलीवरी बॉय): स्टाफ में काम "📻 सिर्फ वॉकी" चुनें — या SAI Walkie के 🔐 एडमिन में जोड़ें।':'Walkie-only people (e.g. a delivery boy): pick the work "📻 Walkie only" in staff — or add them in SAI Walkie → 🔐 Admin.')+'</div>'
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+function wkInvite(sid){var hi=LANG==='hi';if(!USER||role()!=='owner'){toast('⚠ '+(hi?'सिर्फ मालिक':'owner only'));return;}
+  var s=(DB.staff||[]).filter(function(x){return x.id===sid;})[0];if(!s)return;var code=String(100000+Math.floor(Math.random()*900000)),cf=fbCfg();
+  fsSet('wos_codes/'+ccHash(code),{kind:'join',cid:CID(),cname:cf.cname||DB.settings.shop||'',proj:ccCfg().projectId,staff:sid,staffName:s.name,role:s.role,exp:now()+864e5,used:'',by:me().name+' (walkie)',up:now()}).then(function(){
+    DB.audit.push({ts:now(),by:me().name,jid:'—',a:'📻 WALKIE JOIN CODE made for '+s.name,f:'',t:''});
+    var msg='📻 SAI Walkie — '+(DB.settings.shop||'')+'\n'+(hi?'आपका जॉइन कोड':'Your join code')+': '+code+' ('+(hi?'24 घंटे वैध':'valid 24 hours')+')\n'+(hi?'एंड्रॉयड ऐप':'Android app')+': '+WK_URL+'sai-walkie.apk\n'+(hi?'या खोलें':'or open')+': '+WK_URL;
+    var o=document.getElementById('popArea');if(!o)return;
+    o.innerHTML='<div class="popCard" style="border-color:var(--grn)"><h3 style="color:var(--grn)">📻 '+esc(s.name)+'</h3><div class="pdim">'+(hi?'यह कोड भेजें — 24 घंटे, एक फोन':'Send this code — valid 24 hours, one phone')+(s.pin?'':' · ⚠ '+(hi?'इनका PIN नहीं है — स्टाफ में PIN डालें':'no PIN yet — set one in staff'))+'</div>'
+      +'<div style="font-size:42px;font-weight:900;letter-spacing:.2em;margin:12px 0;color:var(--grn)">'+code+'</div>'
+      +'<a class="bigBtn bAccept" style="display:block;text-decoration:none" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank">💬 '+(hi?'व्हाट्सऐप पर भेजें':'SEND ON WHATSAPP')+'</a>'
+      +'<button class="bigBtn bGhost" onclick="wkPanel()">← '+(hi?'वापस':'BACK')+'</button></div>';},
+    function(){toast('⚠ '+(hi?'कोड नहीं बना — इंटरनेट चेक करें':'could not make the code — check the internet'));});}
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ 'body.ux-m #top #outBtn{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:12px;font-size:0;border:1px solid var(--line2);background:var(--panel2)}body.ux-m #top #outBtn::before{content:"🚪";font-size:18px}'
++'.tbFl{animation:tbFl 1.2s ease}@keyframes tbFl{0%{box-shadow:0 0 0 0 rgba(6,182,212,.9)}40%{box-shadow:0 0 0 8px rgba(6,182,212,.35)}100%{box-shadow:0 0 0 0 rgba(6,182,212,0)}}'
++'#tbBar button:active{transform:scale(.94)}'
++'.bqPk{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 8px}.bqT{border-radius:12px;border:2px solid var(--line2);background:var(--panel2);color:var(--tx);padding:8px;text-align:left;display:flex;flex-direction:column;min-height:52px}'
++'.bqT b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqT small{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqT.on{border-color:#16a34a;background:linear-gradient(135deg,rgba(22,163,74,.22),var(--panel2))}'
++'.bqSnd{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.bqSnd button{border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--tx);padding:9px 10px;font-weight:800;font-size:13px}'
++'.wkL{display:flex;flex-wrap:wrap;gap:6px}.wkL .tab{margin:0}.bqChip{z-index:390!important}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

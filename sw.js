@@ -1,4 +1,4 @@
-var C='saiwos-v1023';
+var C='saiwos-v1024';
 /* the app lives on several free hosts; this page keeps its own address but takes files from whichever host
    is up and has the newest version (so a host that is down, out of free credit or one update behind never stops the shop) */
 var HOSTS=['https://sai-workshop-os.pages.dev/','https://sai-workshop-os.web.app/','https://amscreensolution-a11y.github.io/sai-wos-site/','https://unique-chaja-2fb526.netlify.app/'];
@@ -42,6 +42,8 @@ self.addEventListener('fetch',function(e){
   var offline=function(){return caches.match(e.request).then(function(r){if(r)return r;
     if(e.request.mode==='navigate'){var p=u.pathname;return caches.match(/\/tv\/?$/.test(p)?'./tv/':/\/desk\/?$/.test(p)?'./desk/':'./index.html');}
     return Response.error();});};
+  /* 📻 SAI Walkie (talk/) is its own small app: always from this host, saved copy only when offline */
+  if(bare!==null&&/^talk\//.test(bare)){e.respondWith(fetch(e.request).then(function(r){if(r&&r.ok&&!u.search){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp);});}return r;}).catch(function(){return caches.match(e.request).then(function(r){return r||Response.error();});}));return;}
   if(bare!==null&&SHELL.test(bare)){
     var key=base+bare;
     e.respondWith(caches.open(C).then(function(c){return c.match(key).then(function(hit){

@@ -1,5 +1,1 @@
-{"hosting":{"public":".","ignore":["firebase.json","_headers","**/.*","bridge-src/**","**/*.apk"],
- "redirects":[{"source":"/bridge/sai-print.apk","destination":"https://sai-workshop-os.pages.dev/bridge/sai-print.apk","type":302}],
- "headers":[{"source":"**","headers":[{"key":"Access-Control-Allow-Origin","value":"*"}]},
-  {"source":"@(index.html|versions.json|hosts.json|sw.js|walkie.html)","headers":[{"key":"Cache-Control","value":"no-cache"}]},
-  {"source":"/","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}
+{"hosting":{"public":".","ignore":["firebase.json","_headers","**/.*","bridge-src/**","**/*.apk"],"redirects":[{"source":"/bridge/sai-print.apk","destination":"https://sai-workshop-os.pages.dev/bridge/sai-print.apk","type":302},{"source":"/talk/sai-walkie.apk","destination":"https://sai-workshop-os.pages.dev/talk/sai-walkie.apk","type":302}],"headers":[{"source":"**","headers":[{"key":"Access-Control-Allow-Origin","value":"*"}]},{"source":"@(index.html|versions.json|hosts.json|sw.js|walkie.html)","headers":[{"key":"Cache-Control","value":"no-cache"}]},{"source":"/","headers":[{"key":"Cache-Control","value":"no-cache"}]},{"source":"/talk/**","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}

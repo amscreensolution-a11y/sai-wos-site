@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.24",
+  "date": "2026-12-23",
+  "notes": "📱 a phone with the Desktop layout ticked goes back to the phone layout · 👉 technician bottom bar (NOW / ALL WORK / PARTS / SCAN / BILLING) works · 🚪 EXIT always on top · ◀ Back on the first screen → main screen, then closes · 🧑‍🔧 quick billing: pick the technician to talk to · 📻 NEW: SAI Walkie app for staff (same data, join code + PIN, hears with the app closed)",
+  "hi": "📱 डेस्कटॉप लेआउट वाले फोन पर फिर से फोन लेआउट · 👉 टेक्नीशियन का नीचे वाला बार (अभी / सब काम / पार्ट / स्कैन / बिलिंग) चलता है · 🚪 बाहर निकलें हमेशा ऊपर · ◀ पहली स्क्रीन पर पीछे → मुख्य स्क्रीन, फिर बंद · 🧑‍🔧 क्विक बिलिंग: किस टेक्नीशियन से बात करनी है चुनें · 📻 नया: स्टाफ के लिए SAI Walkie ऐप (वही डेटा, जॉइन कोड + PIN, ऐप बंद पर भी सुनाई देता है)"
+ },
+ {
   "v": "10.23",
   "date": "2026-12-23",
   "notes": "🔙 Back in quick billing always steps back to the bill · 📻 walkie ON for everyone, move the 🎤 (✥ grip) and the 🧑‍🔧 TECH chip anywhere, voice starts playing ~0.4 s sooner · 🎙 talk from the notification / lock screen with the app closed (update the SAI WOS phone app) · 📒 new IN / OUT tab: phones in, out (who took it), still inside · 🧩 parts given inside: fitted or not, one-tap ✔ / ↩",

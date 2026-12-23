@@ -12,3 +12,7 @@
   Cache-Control: no-cache
 /walkie.html
   Cache-Control: no-cache
+/talk/
+  Cache-Control: no-cache
+/talk/index.html
+  Cache-Control: no-cache

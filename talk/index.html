@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>SAI Walkie</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0b1220;--p1:#111a2e;--p2:#18233b;--ln:#26324d;--tx:#e8eefc;--dim:#8fa0c2;--g:#10b981;--g2:#059669;--r:#ef4444;--a:#f59e0b;--b:#3b82f6;--v:#8b5cf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:12px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--g)}
+.hide{display:none!important}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;position:sticky;top:0;background:linear-gradient(var(--bg) 70%,transparent);z-index:5}
+.top .lg{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--g),var(--g2));display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 36px}
+.top .tt{flex:1;min-width:0}.top .tt b{display:block;font-size:17px}.top .tt small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border-radius:12px;background:var(--p2);display:flex;align-items:center;justify-content:center;font-size:19px;position:relative}
+.ib .bd{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--r);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.net{width:9px;height:9px;border-radius:50%;background:var(--g);display:inline-block;margin-right:4px}.net.off{background:var(--r)}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:14px;margin:8px 12px}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}.card h3 b{margin-left:auto;font-size:12px;color:var(--dim)}
+.big{display:block;width:100%;padding:15px;border-radius:14px;background:linear-gradient(135deg,var(--g),var(--g2));font-weight:800;font-size:17px;color:#04130d;margin-top:10px}
+.big.gh{background:var(--p2);color:var(--tx)}.big.rd{background:var(--r);color:#fff}
+.dim{color:var(--dim);font-size:13px}.ctr{text-align:center}
+/* join + who */
+.hero{text-align:center;padding:34px 18px 10px}.hero .lg2{width:86px;height:86px;border-radius:24px;margin:0 auto 12px;background:linear-gradient(135deg,var(--g),var(--g2));display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 10px 40px rgba(16,185,129,.35)}
+.hero h1{margin:0;font-size:26px}.hero p{margin:6px 0 0;color:var(--dim)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pp{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--p2);border:1px solid var(--ln);text-align:left}
+.pp i{font-style:normal;font-size:22px}.pp span{flex:1;min-width:0}.pp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp small{color:var(--dim);font-size:12px}
+.pinbox{display:flex;justify-content:center;gap:10px;margin:14px 0}.pinbox i{width:16px;height:16px;border-radius:50%;border:2px solid var(--dim)}.pinbox i.on{background:var(--g);border-color:var(--g)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}.pad button{height:62px;border-radius:16px;background:var(--p2);font-size:24px;font-weight:700}.pad button:active{background:var(--ln)}
+/* main */
+.live{margin:6px 12px;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(59,130,246,.35)}
+.live b{font-size:16px}.live small{display:block;opacity:.85;font-size:12px}.live .bars{display:flex;gap:3px;align-items:flex-end;height:26px;margin-left:auto}
+.live .bars i{width:4px;background:#fff;border-radius:2px;animation:bb .5s infinite alternate}.live .bars i:nth-child(2){animation-delay:.1s}.live .bars i:nth-child(3){animation-delay:.2s}.live .bars i:nth-child(4){animation-delay:.3s}
+@keyframes bb{from{height:5px}to{height:26px}}
+.tgs{display:flex;gap:7px;overflow-x:auto;padding:4px 12px 6px;scrollbar-width:none}.tgs::-webkit-scrollbar{display:none}
+.tg{flex:0 0 auto;padding:10px 14px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);font-weight:700;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tg.on{background:var(--g);color:#04130d;border-color:var(--g)}.tg .dt{width:8px;height:8px;border-radius:50%;background:#64748b}.tg .dt.on{background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.3)}
+.pttW{display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}
+.ptt{width:min(62vw,240px);height:min(62vw,240px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#34d399,#059669 60%,#065f46);box-shadow:0 0 0 10px rgba(16,185,129,.15),0 20px 50px rgba(16,185,129,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;touch-action:none;transition:transform .08s}
+.ptt i{font-style:normal;font-size:56px;line-height:1}.ptt b{font-size:17px;margin-top:6px;letter-spacing:.04em}.ptt small{font-size:12px;opacity:.9;margin-top:3px;max-width:80%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptt.on{background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 60%,#7f1d1d);box-shadow:0 0 0 14px rgba(239,68,68,.25),0 20px 60px rgba(239,68,68,.45);transform:scale(1.04)}
+.ptt.wait{background:radial-gradient(circle at 35% 30%,#64748b,#334155);box-shadow:none}
+.lock{margin-top:12px;padding:10px 16px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);font-weight:700;font-size:14px}.lock.on{background:var(--r);border-color:var(--r)}
+.vr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--p2);margin-bottom:6px}
+.vr .pl{width:44px;height:44px;border-radius:50%;background:var(--b);font-size:18px;flex:0 0 44px;display:flex;align-items:center;justify-content:center}
+.vr.new .pl{background:var(--a)}.vr.mine .pl{background:#334155}
+.vr span{flex:1;min-width:0}.vr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vr small{color:var(--dim);font-size:12px}
+.vr .rp{padding:8px 10px;border-radius:10px;background:var(--p1);font-size:13px;font-weight:700}
+.on1{display:flex;flex-wrap:wrap;gap:6px}.on1 span{padding:6px 10px;border-radius:999px;background:var(--p2);font-size:13px}.on1 span.y{background:rgba(34,197,94,.18);color:#86efac}
+.ban{margin:6px 12px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fcd34d;font-size:13px;display:flex;gap:8px;align-items:center}
+.ban button{margin-left:auto;padding:7px 10px;border-radius:9px;background:var(--a);color:#1c1300;font-weight:800}
+/* sheets */
+#sh{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sh .in{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--p1);border-radius:22px 22px 0 0;padding:16px 14px 22px;border-top:1px solid var(--ln)}
+#sh h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}#sh h2 button{margin-left:auto;font-size:20px;width:38px;height:38px;border-radius:10px;background:var(--p2)}
+.row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--p2);margin-bottom:6px;width:100%;text-align:left}
+.row i{font-style:normal;font-size:20px;width:28px;text-align:center}.row span{flex:1;min-width:0}.row small{display:block;color:var(--dim);font-size:12px}
+.atabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.atabs button{padding:10px 4px;border-radius:12px;background:var(--p2);font-weight:700;font-size:13px}.atabs button.on{background:var(--g);color:#04130d}
+.pill{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}.pill.ok{background:rgba(34,197,94,.2);color:#86efac}.pill.no{background:rgba(239,68,68,.2);color:#fca5a5}.pill.wt{background:rgba(245,158,11,.2);color:#fcd34d}
+.sb{padding:9px 11px;border-radius:10px;background:var(--p1);font-weight:700;font-size:13px;white-space:nowrap}.sb.g{background:var(--g);color:#04130d}.sb.r{background:var(--r);color:#fff}
+.hold{display:block;width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--r),#b91c1c);color:#fff;font-weight:800;font-size:16px;touch-action:none;margin:6px 0}
+.hold.on{filter:brightness(1.25);box-shadow:0 0 0 6px rgba(239,68,68,.3)}
+.fl{display:grid;gap:8px;margin:8px 0}.fl label{font-size:12px;color:var(--dim)}
+.code{font-size:44px;font-weight:900;letter-spacing:.2em;text-align:center;color:var(--g);margin:10px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0f172a;border:1px solid var(--ln);padding:11px 16px;border-radius:14px;z-index:40;max-width:90vw;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .2s}
+.foot{padding:16px;text-align:center;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="hide"></div>
+<script>
+/* ==========================================================================================
+   📻 SAI Walkie — the shop's walkie-talkie, on the SAME company data as SAI WOS (no new setup).
+   • join with the company code or a person's join code → pick your name → PIN → you are on the air
+   • hold the big button: the voice goes out live in small pieces and is saved for replay
+   • the Android app (SAI Walkie) keeps listening with the app closed and can talk from the notification
+   • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
+   Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
+   ========================================================================================== */
+var VER='1.0';
+var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
+var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
+var BG_URL='https://sai-workshop-os.web.app/walkie.html';
+function sha256hex(s){function R(n,x){return (x>>>n)|(x<<(32-n));}var K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  var b=unescape(encodeURIComponent(s)),l=b.length,w=[],i;for(i=0;i<l;i++)w[i>>2]|=(b.charCodeAt(i)&255)<<(24-(i%4)*8);w[l>>2]|=128<<(24-(l%4)*8);w[((l+8>>6)<<4)+15]=l*8;
+  var H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+  for(var j=0;j<w.length;j+=16){var a=H.slice(),W=[];for(i=0;i<64;i++){if(i<16)W[i]=w[j+i]|0;else{var s0=R(7,W[i-15])^R(18,W[i-15])^(W[i-15]>>>3),s1=R(17,W[i-2])^R(19,W[i-2])^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+    var t1=(a[7]+(R(6,a[4])^R(11,a[4])^R(25,a[4]))+((a[4]&a[5])^(~a[4]&a[6]))+K[i]+W[i])|0,t2=((R(2,a[0])^R(13,a[0])^R(22,a[0]))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
+    for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
+  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');}
+var ADPCM_STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+var ADPCM_IDX=[-1,-1,-1,-1,2,4,6,8];
+function adpcmEnc(pcm,st){var out=new Uint8Array(Math.ceil(pcm.length/2)),p=st.p,i=st.i;
+  for(var n=0;n<pcm.length;n++){var step=ADPCM_STEP[i],diff=pcm[n]-p,code=0,dq=step>>3;
+    if(diff<0){code=8;diff=-diff;}
+    if(diff>=step){code|=4;diff-=step;dq+=step;}step>>=1;
+    if(diff>=step){code|=2;diff-=step;dq+=step;}step>>=1;
+    if(diff>=step){code|=1;dq+=step;}
+    p=(code&8)?p-dq:p+dq;if(p>32767)p=32767;else if(p<-32768)p=-32768;
+    i+=ADPCM_IDX[code&7];if(i<0)i=0;else if(i>88)i=88;
+    if(n&1)out[n>>1]|=code<<4;else out[n>>1]=code;}
+  st.p=p;st.i=i;return out;}
+function adpcmDec(b,n,st){var out=new Float32Array(n),p=st.p,i=st.i;
+  for(var k=0;k<n;k++){var code=(k&1)?(b[k>>1]>>4):(b[k>>1]&15),step=ADPCM_STEP[i],dq=step>>3;
+    if(code&4)dq+=step;if(code&2)dq+=step>>1;if(code&1)dq+=step>>2;
+    p=(code&8)?p-dq:p+dq;if(p>32767)p=32767;else if(p<-32768)p=-32768;
+    i+=ADPCM_IDX[code&7];if(i<0)i=0;else if(i>88)i=88;out[k]=p/32768;}
+  st.p=p;st.i=i;return out;}
+function u8b64(u){var s='',k;for(k=0;k<u.length;k+=8192)s+=String.fromCharCode.apply(null,u.subarray(k,k+8192));return btoa(s);}
+function b64u8(b){var s=atob(b||''),u=new Uint8Array(s.length);for(var k=0;k<s.length;k++)u[k]=s.charCodeAt(k);return u;}
+
+var CC_SALT='SAIWOS-CC-v1|';
+function ccNorm(c){return String(c||'').trim().toUpperCase().replace(/\s+/g,'');}
+function ccHash(c){return sha256hex(CC_SALT+ccNorm(c));}
+function now(){return Date.now();}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem('SAW_'+k);if(v===null)localStorage.removeItem('SAW_'+k);else localStorage.setItem('SAW_'+k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}return null;}
+function lsj(k){try{return JSON.parse(ls(k)||'null');}catch(e){return null;}}
+function $(id){return document.getElementById(id);}
+var S={lang:ls('LANG')||'hi',co:lsj('CO'),dev:ls('DEV'),db:null,staff:[],settings:{},shop:'',me:null,live:{},devs:{},meta:[],heard:lsj('HEARD')||{},to:lsj('TO')||{to:'all',tl:null},
+  scr:'',pin:'',pinFor:'',adm:0,atab:'ppl',ready:{meta:0,ptt:0,vm:0},unsub:[],lock:0,seen:{},sess:{},mine:{},net:navigator.onLine!==false,acOk:0};
+(function(){var m=lsj('META');if(m&&m.staff){S.staff=m.staff;S.settings=m.settings||{};S.shop=m.shop||'';S.ready.meta=1;var u=ls('USER');S.me=u?S.staff.filter(function(s){return s.id===u&&s.active!==false;})[0]||null:null;}})();
+if(!S.dev){S.dev='W'+Math.random().toString(36).slice(2,8).toUpperCase()+now().toString(36).slice(-4).toUpperCase();ls('DEV',S.dev);}
+function hi(){return S.lang==='hi';}
+function L(en,h){return hi()?h:en;}
+function toast(t,ms){var e=$('toast');e.innerHTML=t;e.classList.remove('hide');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.add('hide');},ms||2600);}
+function vib(ms){try{if(window.SaiNative&&SaiNative.vibrate)SaiNative.vibrate(ms);else if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function native(){return !!(window.SaiNative&&typeof SaiNative.wtCfg==='function');}
+function model(){var ua=navigator.userAgent||'',m=ua.match(/Android [\d.]+; ([^;)]+)/);return m?m[1].replace(/ Build.*/,'').trim():/iPhone/.test(ua)?'iPhone':/Windows/.test(ua)?'Windows PC':'Phone';}
+function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return (h%12||12)+':'+(m<10?'0':'')+m+(h<12?' am':' pm');}
+function ago(t){var s=Math.max(0,Math.round((now()-t)/1000));if(s<60)return L('now','अभी');if(s<3600)return Math.round(s/60)+L(' min',' मि');if(s<86400)return Math.round(s/3600)+L(' h',' घं');return Math.round(s/86400)+L(' d',' दिन');}
+var ROLE_IC={owner:'👑',reception:'🧾',tech:'🧑‍🔧',stockman:'📦',billing:'⚡',manager:'📱',odisp:'🖥',acc:'🛍',rchat:'💬',walkie:'📻'};
+var ROLES=[['walkie','📻','Walkie only','सिर्फ वॉकी'],['tech','🧑‍🔧','Technician','टेक्नीशियन'],['reception','🧾','Reception','रिसेप्शन'],['billing','⚡','Quick billing','क्विक बिलिंग'],
+  ['manager','📱','Mobile manager','मोबाइल मैनेजर'],['stockman','📦','Stock','स्टॉक'],['acc','🛍','Accessories','एक्सेसरीज़'],['owner','👑','Owner / admin','मालिक / एडमिन']];
+var RN={odisp:['Original display','ओरिजिनल डिस्प्ले'],rchat:['Repair chat','रिपेयर चैट']};
+function roleNm(r){var x=ROLES.filter(function(q){return q[0]===r;})[0];if(x)return hi()?x[3]:x[2];if(RN[r])return hi()?RN[r][1]:RN[r][0];return r||'';}
+var GRP=[['all','📢','Everyone','सब लोग'],['r:tech','🧑‍🔧','Technicians','टेक्नीशियन'],['r:reception','🧾','Reception','रिसेप्शन'],['r:billing','⚡','Billing','बिलिंग'],['r:owner','👑','Owner','मालिक']];
+
+/* ---------------- the cloud (same project as SAI WOS) ---------------- */
+function cfg(){return (S.co&&S.co.cfg&&S.co.cfg.projectId)?S.co.cfg:DEFAULT_FB;}
+function rest(p){var c=cfg();return 'https://firestore.googleapis.com/v1/projects/'+c.projectId+'/databases/(default)/documents/'+p+'?key='+encodeURIComponent(c.apiKey);}
+function fsEnc(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+  if(Array.isArray(v))return {arrayValue:{values:v.map(fsEnc)}};if(typeof v==='object'){var f={};Object.keys(v).forEach(function(k){f[k]=fsEnc(v[k]);});return {mapValue:{fields:f}};}return {stringValue:String(v)};}
+function fsDec(x){if(!x)return null;if('stringValue' in x)return x.stringValue;if('integerValue' in x)return +x.integerValue;if('doubleValue' in x)return x.doubleValue;if('booleanValue' in x)return x.booleanValue;if('nullValue' in x)return null;
+  if(x.arrayValue)return (x.arrayValue.values||[]).map(fsDec);if(x.mapValue){var o={},f=x.mapValue.fields||{};Object.keys(f).forEach(function(k){o[k]=fsDec(f[k]);});return o;}return null;}
+function fsGet(p){return fetch(rest(p)).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('cloud '+r.status);return r.json();}).then(function(j){return j&&j.fields?fsDec({mapValue:{fields:j.fields}}):null;});}
+function fsSet(p,o,merge){var u=rest(p);if(merge)Object.keys(o).forEach(function(k){u+='&updateMask.fieldPaths='+encodeURIComponent(k);});
+  return fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fsEnc(o).mapValue.fields})}).then(function(r){if(!r.ok)throw new Error('cloud '+r.status);return r.json();});}
+function loadJS(src,cb,err){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=err||function(){};document.head.appendChild(s);}
+function col(k){return S.db.collection('c_'+S.co.cid+'_'+k);}
+function fbStart(cb){var go=function(){try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(cfg());S.db=firebase.firestore();cb();}catch(e){toast('⚠ '+esc(e.message));}};
+  if(window.firebase&&firebase.firestore)return go();
+  var B='https://www.gstatic.com/firebasejs/10.12.2/';loadJS(B+'firebase-app-compat.js',function(){loadJS(B+'firebase-firestore-compat.js',go,function(){toast(L('⚠ No internet','⚠ इंटरनेट नहीं'));});},function(){toast(L('⚠ No internet','⚠ इंटरनेट नहीं'));setTimeout(function(){fbStart(cb);},5000);});}
+
+/* ---------------- start ---------------- */
+function boot(){if(!S.co||!S.co.cid){S.scr='join';draw();return;}
+  S.scr=S.me?'main':'who';draw();
+  fbStart(function(){listen();draw();if(S.me)nativeSync();});}
+function listen(){S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];
+  S.unsub.push(col('meta').doc('main').onSnapshot(function(d){var x=d&&d.exists?d.data():{};S.staff=(x.staff||[]).filter(function(s){return s&&s.id;});S.settings=x.settings||{};S.shop=(S.settings.shop)||x.shop||S.co.cname||'';S.ready.meta=1;ls('META',{staff:S.staff,settings:S.settings,shop:S.shop});
+    var u=ls('USER');S.me=u?S.staff.filter(function(s){return s.id===u&&s.active!==false;})[0]||null:null;if(u&&!S.me&&S.staff.length){ls('USER',null);}
+    if(S.me&&S.scr==='who')S.scr='main';if(!S.me&&S.scr==='main')S.scr='who';draw();nativeSync();},function(e){S.ready.meta=1;draw();}));
+  S.unsub.push(col('dev').onSnapshot(function(q){q.docChanges().forEach(function(c){var d=c.doc.data();if(c.type==='removed')delete S.devs[c.doc.id];else S.devs[c.doc.id]=Object.assign({id:c.doc.id},d||{});});
+    var m=S.devs[S.dev];if(m&&m.st==='BLOCKED'){blocked();return;}if(S.adm)draw();},function(){}));
+  S.unsub.push(col('live').onSnapshot(function(q){q.docChanges().forEach(function(c){if(c.type==='removed')delete S.live[c.doc.id];else S.live[c.doc.id]=c.doc.data()||{};});if(S.scr==='main')drawSoft();},function(){}));
+  var pq=col('ptt');try{pq=pq.where('ts','>',now()-60000);}catch(e){}
+  S.unsub.push(pq.onSnapshot(function(q){var first=!S.ready.ptt;q.docChanges().forEach(function(c){if(c.type&&c.type!=='added')return;var id=c.doc.id,d=c.doc.data();if(!d||S.seen[id])return;S.seen[id]=1;
+    if(first&&now()-(+d.ts||0)>8000)return;recv(d);});S.ready.ptt=1;},function(){}));
+  var mq=col('vmeta');try{mq=mq.where('ts','>',now()-KEEP);}catch(e){}
+  S.unsub.push(mq.onSnapshot(function(q){q.docChanges().forEach(function(c){if(c.type==='removed')return;var d=c.doc.data();if(!d||!d.sid)return;if(!S.meta.some(function(x){return x.sid===d.sid;}))S.meta.push(d);});
+    S.meta.sort(function(a,b){return b.ts-a.ts;});if(S.meta.length>300)S.meta.length=300;S.ready.vm=1;if(S.scr==='main')drawSoft();},function(){}));
+  presence(1);}
+
+/* ---------------- 🔑 join the company ---------------- */
+function join(){var c=ccNorm(($('jc')||{}).value);if(c.length<4){toast(L('⚠ Code too short','⚠ कोड छोटा है'));return;}
+  var b=$('jb');if(b){b.disabled=true;b.textContent=L('Checking…','जाँच रहे हैं…');}
+  fsGet('wos_codes/'+ccHash(c)).then(function(d){
+    if(!d||d.revoked||!d.cid)throw {m:L('Wrong code','कोड गलत है')};
+    if(d.kind==='join'){if((+d.exp||0)<now())throw {m:L('Code expired — ask the owner for a new one','कोड की मियाद खत्म — मालिक से नया लें')};if(d.used&&d.used!==S.dev)throw {m:L('Code already used on another phone','यह कोड दूसरे फोन पर इस्तेमाल हो चुका')};}
+    var t=now(),rec={id:S.dev,mdl:model(),ua:(navigator.userAgent||'').slice(0,60),t:t,v:'walkie '+VER,st:'ALLOWED',via:d.kind==='join'?'joincode':'companycode',u:t,req:t,nm:d.kind==='join'?(d.staffName||''):'',app:'walkie',label:'📻 '+model()};
+    return fsSet('c_'+d.cid+'_dev/'+S.dev,rec,true).then(function(){
+      if(d.kind==='join')fsSet('wos_codes/'+ccHash(c),{used:S.dev,usedAt:t},true).catch(function(){});
+      S.co={cid:d.cid,cname:d.cname||'',cfg:DEFAULT_FB};ls('CO',S.co);if(d.kind==='join'&&d.staff)ls('AUTO',d.staff);
+      toast('✔ '+L('Joined','जुड़ गए')+(d.cname?' · '+esc(d.cname):''));boot();});})
+  .catch(function(e){toast('⚠ '+esc((e&&e.m)||L('Check the internet','इंटरनेट चेक करें')));if(b){b.disabled=false;b.textContent=L('JOIN','जुड़ें');}});}
+function blocked(){try{nativeOff();}catch(e){}ls('CO',null);ls('USER',null);S.co=null;S.me=null;S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];S.scr='blocked';draw();}
+function leaveCo(){if(!confirm(L('Leave this company on this phone?','इस फोन से कंपनी हटाएँ?')))return;try{col('live').doc(S.dev).delete();}catch(e){}nativeOff();ls('CO',null);ls('USER',null);S.co=null;S.me=null;S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];closeSh();S.scr='join';draw();}
+
+/* ---------------- 👤 who are you + PIN ---------------- */
+function people(){return S.staff.filter(function(s){return s.active!==false&&s.role!=='tv'&&s.role!=='rchat';});}
+function pick(id){var s=S.staff.filter(function(x){return x.id===id;})[0];if(!s)return;if(!s.pin){login(s);return;}S.pinFor=id;S.pin='';S.scr='pin';draw();}
+function pinKey(k){vib(12);if(k==='<'){S.pin=S.pin.slice(0,-1);}else if(k==='x'){S.scr=S.me?'main':'who';S.adm=0;S.pin='';draw();return;}else if(S.pin.length<8)S.pin+=k;
+  var s=S.staff.filter(function(x){return x.id===S.pinFor;})[0];if(!s){S.scr='who';draw();return;}
+  if(S.pin===s.pin){if(S.adm===2){S.adm=1;S.scr=S.me?'main':'who';S.pin='';draw();openAdmin();return;}login(s);return;}
+  if(S.pin.length>=(s.pin||'').length&&S.pin.length>=4){var p=document.querySelector('.pinbox');if(p){p.style.animation='none';p.offsetWidth;p.style.animation='shk .3s';}toast(L('Wrong PIN','PIN गलत'));S.pin='';}
+  drawPin();}
+function login(s){S.me=s;ls('USER',s.id);S.scr='main';acUnlock();draw();toast('📻 '+L('You are on the walkie','आप वॉकी पर हैं')+' · '+esc(s.name));
+  try{fsSet('c_'+S.co.cid+'_dev/'+S.dev,{nm:s.name,sid:s.id,u:now(),app:'walkie',v:'walkie '+VER},true).catch(function(){});}catch(e){}presence(1);nativeSync();}
+function logout(){ls('USER',null);S.me=null;S.adm=0;nativeOff();presence(1);closeSh();S.scr='who';draw();}
+
+/* ---------------- 📡 who is online ---------------- */
+function presence(force){try{if(!S.db||!S.co)return;var d={dev:S.dev,mdl:model(),lab:'📻 Walkie',nm:S.me?S.me.name:'',sid:S.me?S.me.id:'',role:S.me?S.me.role:'',tab:S.me?'WALKIE':'LOGIN',job:'',v:'walkie '+VER,
+    vis:document.hidden?0:1,net:navigator.onLine===false?0:1,app:native()?1:0,wk:1,up:now()};var sig=[d.sid,d.vis,d.net].join('|');
+  if(!force&&sig===S.pSig&&now()-(S.pT||0)<4*6e4)return;S.pSig=sig;S.pT=now();col('live').doc(S.dev).set(d).catch(function(){});}catch(e){}}
+setInterval(function(){presence(0);},30000);
+document.addEventListener('visibilitychange',function(){presence(1);if(!document.hidden&&S.scr==='main')drawSoft();});
+window.addEventListener('online',function(){S.net=true;presence(1);drawSoft();});window.addEventListener('offline',function(){S.net=false;drawSoft();});
+function onlineIds(){var t=now(),o={};Object.keys(S.live).forEach(function(k){var d=S.live[k];if(d&&d.sid&&(+d.up||0)>t-ON_MS&&d.net!==0)o[d.sid]=Math.max(o[d.sid]||0,+d.up||0);});return o;}
+
+/* ---------------- 🎯 who hears me ---------------- */
+function tgKey(){var t=S.to||{};if(t.to==='all')return 'all';if(t.to==='tech')return 'r:tech';if(t.to==='grp')return (t.tl||[])[0]||'all';return 'u:'+t.to;}
+function setTg(k){if(S.lock&&T.on)return;if(k==='all')S.to={to:'all',tl:null};else if(k==='r:tech')S.to={to:'tech',tl:null};else if(k.indexOf('u:')===0)S.to={to:k.slice(2),tl:null};else S.to={to:'grp',tl:[k]};ls('TO',S.to);vib(10);draw();nativeSync();}
+function tgLbl(to,tl){if(!to||to==='all')return L('Everyone','सब लोग');if(to==='tech')return L('Technicians','टेक्नीशियन');
+  if(to==='grp')return (tl||[]).map(function(k){var g=GRP.filter(function(x){return x[0]===k;})[0];if(g)return hi()?g[3]:g[2];var s=S.staff.filter(function(x){return 'u:'+x.id===k;})[0];return s?s.name:k;}).join(', ')||L('chosen','चुने हुए');
+  var s=S.staff.filter(function(x){return x.id===to;})[0];return s?s.name:to;}
+function skipOf(id){try{var X=(S.settings&&S.settings.wtSkip)||{};return (X[id]||[]).filter(Boolean);}catch(e){return [];}}
+function forMe(d){if(!d||!S.me)return false;var w=S.me;if(d.fid===w.id||S.mine[d.sid])return false;if(d.sk&&d.sk.indexOf(w.id)>=0)return false;var t=d.to||'all';
+  if(t==='all')return true;if(t==='tech')return w.role==='tech';if(t==='grp'){var l=d.tl||[];return l.indexOf('all')>=0||l.indexOf('u:'+w.id)>=0||l.indexOf('r:'+w.role)>=0;}return t===w.id;}
+
+/* ---------------- 🔊 sound out ---------------- */
+var AC=null;
+function acUnlock(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;AC=new C();}if(AC.state==='suspended')AC.resume();S.acOk=AC.state==='running';}catch(e){}return AC;}
+document.addEventListener('pointerdown',function(){if(!S.acOk){acUnlock();setTimeout(drawSoft,200);}},true);
+function chirp(up){try{acUnlock();var t=AC.currentTime;[up?1200:900,up?1600:600].forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t+i*.07);g.gain.exponentialRampToValueAtTime(.18,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.06);o.connect(g);g.connect(AC.destination);o.start(t+i*.07);o.stop(t+i*.07+.07);});}catch(e){}}
+function playPcm(f,rate,at){var a=acUnlock();if(!a||!f.length)return at;var b=a.createBuffer(1,f.length,rate||WT_RATE);b.getChannelData(0).set(f);var s=a.createBufferSource();s.buffer=b;s.connect(a.destination);
+  var t=Math.max(at||0,a.currentTime+0.03);s.start(t);return t+b.duration;}
+function recv(d){if(!forMe(d))return;var hidden=document.hidden;if(native()&&hidden)return;   /* app closed / hidden: the phone app plays it */
+  var ks=Object.keys(S.sess);if(ks.length>40)ks.forEach(function(k){if(now()-(S.sess[k].ts||0)>120000)delete S.sess[k];});
+  var s=S.sess[d.sid];if(!s){s=S.sess[d.sid]={ts:now(),from:d.from,to:d.to,tl:d.tl,t:0,next:0,buf:{},end:0,fid:d.fid};chirp(1);}
+  s.buf[d.seq]=d;while(s.buf[s.next]){var c=s.buf[s.next];delete s.buf[s.next];s.next++;
+    if(c.n){var f=adpcmDec(b64u8(c.d),c.n,{p:c.p,i:c.i});var a=acUnlock();if(!s.t)s.t=(a?a.currentTime:0)+0.25;s.t=playPcm(f,c.r,s.t);}
+    if(c.last){s.end=1;S.heard[d.sid]=1;saveHeard();}}
+  S.liveNow={sid:d.sid,from:d.from,to:d.to,tl:d.tl,until:(AC?(s.t-AC.currentTime)*1000:2000)+now()+400};drawLive();
+  clearTimeout(S.liveT);S.liveT=setTimeout(function(){if(S.liveNow&&now()>=S.liveNow.until-50){S.liveNow=null;drawLive();drawSoft();}},Math.max(500,S.liveNow.until-now()));}
+function saveHeard(){var k=Object.keys(S.heard);if(k.length>400){k.slice(0,k.length-400).forEach(function(x){delete S.heard[x];});}ls('HEARD',S.heard);}
+function playSaved(sid){var m=S.meta.filter(function(x){return x.sid===sid;})[0];toast('▶ '+L('loading…','आ रहा है…'),900);acUnlock();
+  col('vmsg').doc(sid).get().then(function(d){var x=d&&d.exists?d.data():null;if(!x||!x.n){toast(L('⚠ This voice is gone','⚠ यह आवाज़ अब नहीं है'));return;}
+    var f=adpcmDec(b64u8(x.d),x.n,{p:x.p||0,i:x.i||0});playPcm(f,x.r,0);S.heard[sid]=1;saveHeard();
+    S.liveNow={sid:sid,from:x.from,to:x.to,tl:x.tl,until:now()+f.length/(x.r||WT_RATE)*1000+300,rep:1};drawLive();setTimeout(function(){S.liveNow=null;drawLive();drawSoft();},f.length/(x.r||WT_RATE)*1000+400);drawSoft();})
+  .catch(function(){toast(L('⚠ Check the internet','⚠ इंटरनेट चेक करें'));});}
+window.wtFromNote=function(){try{var s=window.SaiNative&&SaiNative.wtPending?SaiNative.wtPending():'';if(s)setTimeout(function(){playSaved(s);},400);}catch(e){}};
+
+/* ---------------- 🎙 talking ---------------- */
+var T={on:0,stream:null,ctx:null,src:null,proc:null,q:[],len:0,st:null,sid:'',seq:0,t0:0,parts:[],total:0,rs:{a:0,c:0,p:0},relT:0,tm:0,to:null};
+function talkDown(ev,k){try{if(ev){ev.preventDefault();if(ev.pointerId!==undefined&&ev.currentTarget&&ev.currentTarget.setPointerCapture)ev.currentTarget.setPointerCapture(ev.pointerId);}}catch(e){}
+  if(S.lock){if(T.on){talkStop();}else talkStart(k);return;}talkStart(k);}
+function talkUp(ev){try{if(ev)ev.preventDefault();}catch(e){}if(S.lock)return;talkStop();}
+function tgOf(k){if(!k)return {to:S.to.to,tl:S.to.tl};if(k==='all')return {to:'all',tl:null};if(k==='r:tech')return {to:'tech',tl:null};if(k.indexOf('u:')===0)return {to:k.slice(2),tl:null};return {to:'grp',tl:[k]};}
+function talkStart(k){if(T.on||!S.me||!S.db)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('🎤 '+L('Allow the microphone','माइक की अनुमति दें'));try{SaiNative.fixPermissions();}catch(e){}return;}
+  acUnlock();clearTimeout(T.relT);T.on=1;T.sid=S.dev+'-'+now();T.seq=0;T.st={p:0,i:0};T.q=[];T.len=0;T.t0=now();T.parts=[];T.total=0;T.rs={a:0,c:0,p:0};T.to=tgOf(k);T.k=k||'';
+  S.mine[T.sid]=1;vib(30);pttUi();
+  mic(function(ok){if(!ok){T.on=0;pttUi();return;}if(!T.on)return;chirp(1);T.tm=setTimeout(talkStop,WT_MAX);T.tick=setInterval(pttUi,250);});}
+function mic(cb){if(T.stream&&T.ctx&&T.stream.active!==false){hook();cb(1);return;}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(function(s){T.stream=s;var C=window.AudioContext||window.webkitAudioContext;
+    try{T.ctx=new C({sampleRate:WT_RATE});}catch(e){T.ctx=new C();}T.src=T.ctx.createMediaStreamSource(s);hook();cb(1);})
+  .catch(function(){toast('🎤 '+L('Allow the microphone','माइक की अनुमति दें'));try{SaiNative.fixPermissions();}catch(e){}cb(0);});}
+function hook(){try{if(T.proc){try{T.proc.disconnect();}catch(e){}}var pr=T.ctx.createScriptProcessor(2048,1,1),z=T.ctx.createGain();z.gain.value=0;
+  pr.onaudioprocess=function(e){if(!T.on)return;var p=resample(e.inputBuffer.getChannelData(0),T.ctx.sampleRate);if(p.length){T.q.push(p);T.len+=p.length;}
+    var need=T.seq===0?CH1:CH;while(T.len>=need){flush(0);need=CH;}if(T.total+T.len>=WT_MAX/1000*WT_RATE)talkStop();};
+  T.src.connect(pr);pr.connect(z);z.connect(T.ctx.destination);T.proc=pr;if(T.ctx.state==='suspended')T.ctx.resume();}catch(e){}}
+function resample(x,r){var out,k;if(Math.abs(r-WT_RATE)<1){out=new Int16Array(x.length);for(k=0;k<x.length;k++){var v=x[k]*32767;out[k]=v>32767?32767:v<-32768?-32768:v;}return out;}
+  var ratio=r/WT_RATE,o=[],s=T.rs;for(k=0;k<x.length;k++){s.a+=x[k];s.c++;s.p+=1;if(s.p>=ratio){var m=s.a/s.c*32767;o.push(m>32767?32767:m<-32768?-32768:m);s.a=0;s.c=0;s.p-=ratio;}}return Int16Array.from(o);}
+function take(n){var out=new Int16Array(n),f=0;while(f<n&&T.q.length){var h=T.q[0],need=n-f;if(h.length<=need){out.set(h,f);f+=h.length;T.q.shift();}else{out.set(h.subarray(0,need),f);T.q[0]=h.subarray(need);f+=need;}}T.len-=n;return out;}
+function pad3(n){return ('00'+n).slice(-3);}
+function flush(last){var n=last?(T.len-(T.len%2)):(T.seq===0?CH1:CH);if(n<0)n=0;var pcm=take(n);if(last){T.q=[];T.len=0;}
+  var st0={p:T.st.p,i:T.st.i},enc=adpcmEnc(pcm,T.st);T.total+=n;
+  var d={sid:T.sid,seq:T.seq,from:S.me.name,fid:S.me.id,to:T.to.to,ts:now(),r:WT_RATE,n:n,p:st0.p,i:st0.i,d:u8b64(enc),last:last?1:0};
+  if(T.to.to==='grp'&&T.to.tl)d.tl=T.to.tl.slice();var sk=skipOf(S.me.id);if(sk.length)d.sk=sk;
+  T.parts.push(d);T.seq++;try{col('ptt').doc(T.sid+'_'+pad3(d.seq)).set(d).catch(function(){toast(L('⚠ Not sent — check the internet','⚠ नहीं गया — इंटरनेट चेक करें'));});}catch(e){}}
+function talkStop(){if(!T.on)return;T.on=0;clearTimeout(T.tm);clearInterval(T.tick);try{if(T.proc)T.proc.disconnect();}catch(e){}
+  if(T.total+T.len<WT_RATE*0.35&&!T.parts.length){T.q=[];T.len=0;pttUi();toast('🎤 '+L('Hold the button while you speak','बटन दबाए रखें और बोलें'));T.relT=setTimeout(release,30000);return;}
+  flush(1);chirp(0);vib(15);pttUi();save();T.relT=setTimeout(release,30000);toast('✔ '+L('Sent','भेज दिया')+' → '+esc(tgLbl(T.to.to,T.to.tl)),1400);}
+function release(){try{if(T.stream)T.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}try{if(T.ctx)T.ctx.close();}catch(e){}T.stream=null;T.ctx=null;T.src=null;T.proc=null;}
+function save(){var parts=T.parts.slice(),sid=T.sid,t0=T.t0;if(!parts.length)return;var n=0,bs=[];parts.forEach(function(p){n+=p.n;bs.push(b64u8(p.d));});if(n<WT_RATE*0.3)return;
+  var all=new Uint8Array(bs.reduce(function(s,b){return s+b.length;},0)),o=0;bs.forEach(function(b){all.set(b,o);o+=b.length;});
+  var meta={sid:sid,from:parts[0].from,fid:parts[0].fid,to:parts[0].to,tl:parts[0].tl||null,sk:parts[0].sk||null,ts:t0,dur:Math.round(n/WT_RATE*10)/10};S.heard[sid]=1;saveHeard();
+  col('vmsg').doc(sid).set(Object.assign({},meta,{r:WT_RATE,n:n,p:parts[0].p,i:parts[0].i,d:u8b64(all)})).then(function(){return col('vmeta').doc(sid).set(meta);})
+  .then(function(){setTimeout(function(){parts.forEach(function(p){try{col('ptt').doc(sid+'_'+pad3(p.seq)).delete();}catch(e){}});},WT_DEL);}).catch(function(){});}
+
+/* ---------------- 📱 the phone app keeps listening with the app closed ---------------- */
+function nativeSync(){if(!native()||!S.co)return;try{if(!S.me){nativeOff();return;}
+  SaiNative.wtCfg(JSON.stringify({on:true,mute:false,cam:0,dev:S.dev,cid:S.co.cid,fb:cfg(),user:S.me.id,role:S.me.role||'',name:S.me.name||'',url:BG_URL,lang:S.lang,to:S.to.to,tl:S.to.tl||null,tolbl:tgLbl(S.to.to,S.to.tl),sk:skipOf(S.me.id),app:'walkie'}));}catch(e){}}
+function nativeOff(){if(!native())return;try{SaiNative.wtCfg(JSON.stringify({on:false}));}catch(e){}}
+window.wosBack=function(){if($('sh')){closeSh();return 'h';}if(S.scr==='pin'){pinKey('x');return 'h';}return 'x';};
+
+/* ---------------- drawing ---------------- */
+function hdr(sub){return '<div class="top"><div class="lg">📻</div><div class="tt"><b>SAI Walkie</b><small><span class="net'+(S.net?'':' off')+'"></span>'+esc(sub||'')+'</small></div>'
+  +(S.scr==='main'?'<button class="ib" onclick="openList()">🗂'+(unheard()?'<span class="bd">'+unheard()+'</span>':'')+'</button>':'')
+  +(S.co?'<button class="ib" onclick="openMenu()">⚙</button>':'<button class="ib" onclick="setLang()">'+(hi()?'EN':'हि')+'</button>')+'</div>';}
+function draw(){var a=$('app'),h='';
+  if(S.scr==='join'){h=hdr(L('Not joined','जुड़े नहीं'))+'<div class="hero"><div class="lg2">📻</div><h1>SAI Walkie</h1><p>'+L('The shop walkie-talkie — talk to everyone instantly','दुकान का वॉकी-टॉकी — सबसे तुरंत बात करें')+'</p></div>'
+    +'<div class="card"><h3>🔑 '+L('Join your shop','अपनी दुकान से जुड़ें')+'</h3><div class="dim" style="margin-bottom:10px">'+L('Type the company code, or the join code the owner sent you.','कंपनी कोड डालें, या मालिक का भेजा जॉइन कोड।')+'</div>'
+    +'<input id="jc" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="'+L('Company code / join code','कंपनी कोड / जॉइन कोड')+'" onkeydown="if(event.key===\'Enter\')join()">'
+    +'<button class="big" id="jb" onclick="join()">'+L('JOIN','जुड़ें')+'</button></div>'+apkCard()+'<div class="foot">v'+VER+' · '+L('same data as SAI WOS — no new setup','SAI WOS वाला ही डेटा — नया सेटअप नहीं')+'</div>';}
+  else if(S.scr==='blocked'){h=hdr('')+'<div class="hero"><div class="lg2" style="background:var(--r)">🚫</div><h1>'+L('This phone is blocked','यह फोन ब्लॉक है')+'</h1><p>'+L('The admin removed this phone from the walkie.','एडमिन ने यह फोन वॉकी से हटा दिया है।')+'</p></div><div class="card"><button class="big" onclick="S.scr=\'join\';draw()">🔑 '+L('Join again','फिर से जुड़ें')+'</button></div>';}
+  else if(S.scr==='who'){var P=people(),auto=ls('AUTO');h=hdr(S.shop||S.co.cname||'')+'<div class="hero" style="padding-top:18px"><h1>👋 '+L('Who are you?','आप कौन हैं?')+'</h1><p>'+L('Tap your name','अपना नाम चुनें')+'</p></div>'
+    +'<div class="card">'+(!S.ready.meta?'<div class="dim ctr">⏳ '+L('loading…','आ रहा है…')+'</div>':P.length?'<div class="ppl">'+P.map(function(s){return '<button class="pp"'+(auto===s.id?' style="border-color:var(--g)"':'')+' onclick="pick(\''+esc(s.id)+'\')"><i>'+(ROLE_IC[s.role]||'👤')+'</i><span><b>'+esc(s.name)+'</b><small>'+esc(roleNm(s.role))+'</small></span></button>';}).join('')+'</div>'
+      :'<div class="dim ctr">'+L('No people yet — the owner adds them in 🔐 Admin','अभी कोई नहीं — मालिक 🔐 एडमिन में जोड़ें')+'</div>')+'</div>'
+    +'<div class="card"><button class="big gh" onclick="adminAsk()">🔐 '+L('Admin','एडमिन')+'</button></div>';}
+  else if(S.scr==='pin'){var s=S.staff.filter(function(x){return x.id===S.pinFor;})[0]||{};h=hdr(S.shop||'')+'<div class="hero" style="padding-top:18px"><div class="lg2" style="width:70px;height:70px;font-size:36px">'+(S.adm===2?'🔐':(ROLE_IC[s.role]||'👤'))+'</div><h1>'+esc(S.adm===2?L('Admin PIN','एडमिन PIN'):s.name)+'</h1><p>'+L('Enter your PIN','अपना PIN डालें')+'</p></div>'
+    +'<div id="pinW"></div>';}
+  else if(S.scr==='main'){h=hdr((S.me?S.me.name:'')+' · '+(S.shop||S.co.cname||''))+'<div id="ban"></div><div id="liveB"></div><div class="tgs" id="tgs"></div>'
+    +'<div class="pttW"><button class="ptt" id="ptt" onpointerdown="talkDown(event)" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false"></button>'
+    +'<button class="lock'+(S.lock?' on':'')+'" onclick="S.lock=!S.lock;if(!S.lock&&T.on)talkStop();draw()">'+(S.lock?'🔒 '+L('Tap to talk — ON','टैप से बोलें — चालू'):'🔓 '+L('Tap-to-talk (hands free)','टैप से बोलें (हाथ खाली)'))+'</button></div>'
+    +'<div class="card"><h3>🗂 '+L('Recent voices','हाल की आवाज़ें')+'<b>24 '+L('h','घं')+'</b></h3><div id="vl"></div></div>'
+    +'<div class="card"><h3>🟢 '+L('On the walkie now','अभी ऑनलाइन')+'</h3><div id="onl"></div></div><div class="foot">v'+VER+' · '+esc(S.dev)+'</div>';}
+  a.innerHTML=h;if(S.scr==='pin')drawPin();if(S.scr==='main'){drawSoft();pttUi();drawLive();}}
+function drawPin(){var e=$('pinW');if(!e)return;var s=S.staff.filter(function(x){return x.id===S.pinFor;})[0]||{},n=Math.max(4,(s.pin||'').length);
+  e.innerHTML='<div class="pinbox">'+Array.apply(null,Array(n)).map(function(_,i){return '<i class="'+(i<S.pin.length?'on':'')+'"></i>';}).join('')+'</div><div class="pad">'
+    +['1','2','3','4','5','6','7','8','9','x','0','<'].map(function(k){return '<button onclick="pinKey(\''+k+'\')">'+(k==='x'?'✕':k==='<'?'⌫':k)+'</button>';}).join('')+'</div>';}
+function unheard(){if(!S.me)return 0;return S.meta.filter(function(m){return forMe(m)&&!S.heard[m.sid]&&now()-m.ts<KEEP;}).length;}
+function drawSoft(){if(S.scr!=='main')return;var on=onlineIds(),k=tgKey();
+  var tg=$('tgs');if(tg)tg.innerHTML=GRP.map(function(g){return '<button class="tg'+(k===g[0]?' on':'')+'" onclick="setTg(\''+g[0]+'\')">'+g[1]+' '+(hi()?g[3]:g[2])+'</button>';}).join('')
+    +people().filter(function(s){return !S.me||s.id!==S.me.id;}).sort(function(a,b){return (on[b.id]?1:0)-(on[a.id]?1:0);}).map(function(s){var kk='u:'+s.id;return '<button class="tg'+(k===kk?' on':'')+'" onclick="setTg(\''+esc(kk)+'\')"><span class="dt'+(on[s.id]?' on':'')+'"></span>'+esc(s.name)+'</button>';}).join('');
+  var vl=$('vl');if(vl){var M=S.meta.filter(function(m){return S.me&&(forMe(m)||m.fid===S.me.id);}).slice(0,25);
+    vl.innerHTML=M.length?M.map(function(m){var mine=S.me&&m.fid===S.me.id,nw=!mine&&!S.heard[m.sid];return '<div class="vr'+(nw?' new':'')+(mine?' mine':'')+'"><button class="pl" onclick="playSaved(\''+esc(m.sid)+'\')">▶</button><span><b>'+(mine?L('You','आप'):esc(m.from||''))+' → '+esc(tgLbl(m.to,m.tl))+'</b><small>'+hm(m.ts)+' · '+(m.dur||0)+'s'+(nw?' · 🟠 '+L('new','नई'):'')+'</small></span>'
+      +(!mine&&m.fid?'<button class="rp" onpointerdown="talkDown(event,\'u:'+esc(m.fid)+'\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">🎙 '+L('Reply','जवाब')+'</button>':'')+'</div>';}).join('')
+      :'<div class="dim">'+(S.ready.vm?L('No voices yet — hold the green button and speak','अभी कोई आवाज़ नहीं — हरा बटन दबाकर बोलें'):'⏳')+'</div>';}
+  var ol=$('onl');if(ol){var P=people();ol.innerHTML='<div class="on1">'+P.map(function(s){return '<span class="'+(on[s.id]?'y':'')+'">'+(on[s.id]?'🟢':'⚪')+' '+esc(s.name)+'</span>';}).join('')+'</div>';}
+  var bn=$('ban');if(bn){var x='';if(!S.net)x='<div class="ban">📵 '+L('No internet — voices will not go','इंटरनेट नहीं — आवाज़ नहीं जाएगी')+'</div>';
+    else if(!S.acOk&&!native())x='<div class="ban">🔈 '+L('Tap once to turn on the sound','आवाज़ चालू करने के लिए एक बार टैप करें')+'<button onclick="acUnlock();setTimeout(drawSoft,200)">🔊</button></div>';
+    else if(!native())x='<div class="ban">📱 '+L('To hear voices with the app closed, install the SAI Walkie Android app','ऐप बंद होने पर भी सुनने के लिए SAI Walkie एंड्रॉयड ऐप लगाएँ')+'<button onclick="openApk()">⬇</button></div>';bn.innerHTML=x;}
+  var b=document.querySelector('.top .ib .bd'),u=unheard(),ib=document.querySelector('.top .ib');if(ib&&ib.textContent.indexOf('🗂')===0)ib.innerHTML='🗂'+(u?'<span class="bd">'+u+'</span>':'');}
+function drawLive(){var e=$('liveB');if(!e)return;var x=S.liveNow;if(!x){e.innerHTML='';return;}
+  e.innerHTML='<div class="live"><div style="font-size:26px">🔊</div><div><b>'+esc(x.from||'')+'</b><small>'+(x.rep?L('replay','दोबारा')+' · ':'')+'→ '+esc(tgLbl(x.to,x.tl))+'</small></div><div class="bars"><i></i><i></i><i></i><i></i></div></div>';}
+function pttUi(){var b=$('ptt');if(!b)return;var lbl=tgLbl((T.on&&T.to?T.to:S.to).to,(T.on&&T.to?T.to:S.to).tl);b.className='ptt'+(T.on?' on':'')+(!S.db?' wait':'');
+  if(T.on){var s=Math.floor((now()-T.t0)/1000);b.innerHTML='<i>🎙</i><b>'+L('TALKING','बोलिए')+' 0:'+(s<10?'0':'')+s+'</b><small>→ '+esc(lbl)+'</small>';}
+  else b.innerHTML='<i>🎤</i><b>'+(S.lock?L('TAP TO TALK','टैप करके बोलें'):L('HOLD TO TALK','दबाकर बोलें'))+'</b><small>→ '+esc(lbl)+'</small>';
+  document.querySelectorAll('.hold').forEach(function(h){h.classList.toggle('on',!!T.on&&h.getAttribute('data-k')===T.k);});}
+function setLang(){S.lang=hi()?'en':'hi';ls('LANG',S.lang);draw();nativeSync();if($('sh'))openMenu();}
+function apkCard(){if(native())return '';return '<div class="card"><h3>📱 '+L('Android app','एंड्रॉयड ऐप')+'</h3><div class="dim">'+L('Hears voices even when the app is closed, and you can talk from the notification / lock screen.','ऐप बंद हो तब भी आवाज़ सुनाई देती है, और नोटिफिकेशन / लॉक स्क्रीन से बोल सकते हैं।')+'</div><a class="big" style="text-align:center;text-decoration:none" href="sai-walkie.apk" download>⬇ SAI Walkie APK</a></div>';}
+function openApk(){sheet('📱 SAI Walkie',apkCard()||'<div class="dim">✔</div>');}
+
+/* ---------------- sheets ---------------- */
+function sheet(title,body){closeSh();var d=document.createElement('div');d.id='sh';d.innerHTML='<div class="in"><h2>'+title+'<button onclick="closeSh()">✕</button></h2>'+body+'</div>';d.onclick=function(e){if(e.target===d)closeSh();};document.body.appendChild(d);}
+function closeSh(){var e=$('sh');if(e)e.remove();if(S.adm===1&&!$('sh')){}}
+function openMenu(){var b='';
+  if(S.me)b+='<div class="row"><i>'+(ROLE_IC[S.me.role]||'👤')+'</i><span><b>'+esc(S.me.name)+'</b><small>'+esc(roleNm(S.me.role))+' · '+esc(S.shop||S.co.cname||'')+'</small></span></div>';
+  b+='<button class="row" onclick="setLang()"><i>🌐</i><span>'+(hi()?'English':'हिंदी')+'</span></button>'
+   +'<button class="row" onclick="acUnlock();chirp(1);setTimeout(function(){chirp(0);},300)"><i>🔊</i><span>'+L('Test the sound','आवाज़ जाँचें')+'</span></button>'
+   +'<button class="row" onclick="closeSh();adminAsk()"><i>🔐</i><span>'+L('Admin (owner PIN)','एडमिन (मालिक का PIN)')+'<small>'+L('people, PINs, phones, join codes','लोग, PIN, फोन, जॉइन कोड')+'</small></span></button>'
+   +(native()?'':'<button class="row" onclick="openApk()"><i>📱</i><span>'+L('Android app (hear with the app closed)','एंड्रॉयड ऐप (ऐप बंद पर भी सुनें)')+'</span></button>')
+   +(S.me?'<button class="row" onclick="logout()"><i>🔁</i><span>'+L('Change person (log out)','दूसरा व्यक्ति (लॉग आउट)')+'</span></button>':'')
+   +'<button class="row" onclick="leaveCo()"><i>🚪</i><span>'+L('Leave this company on this phone','इस फोन से कंपनी हटाएँ')+'</span></button><div class="foot">SAI Walkie v'+VER+' · '+esc(S.dev)+'</div>';
+  sheet('⚙ '+L('Menu','मेन्यू'),b);}
+function openList(){var M=S.meta.filter(function(m){return S.me&&(forMe(m)||m.fid===S.me.id);});
+  sheet('🗂 '+L('Voices — last 24 h','आवाज़ें — पिछले 24 घंटे'),M.length?M.map(function(m){var mine=m.fid===(S.me||{}).id,nw=!mine&&!S.heard[m.sid];return '<div class="vr'+(nw?' new':'')+(mine?' mine':'')+'"><button class="pl" onclick="playSaved(\''+esc(m.sid)+'\')">▶</button><span><b>'+(mine?L('You','आप'):esc(m.from||''))+' → '+esc(tgLbl(m.to,m.tl))+'</b><small>'+hm(m.ts)+' · '+ago(m.ts)+' · '+(m.dur||0)+'s</small></span></div>';}).join(''):'<div class="dim">—</div>');}
+
+/* ================= 🔐 ADMIN ================= */
+function owners(){return S.staff.filter(function(s){return s.role==='owner'&&s.active!==false;});}
+function adminAsk(){var o=owners();if(!S.ready.meta){toast('⏳');return;}if(!o.length){toast(L('⚠ No owner in the staff list','⚠ स्टाफ में कोई मालिक नहीं'));return;}
+  var w=o.filter(function(s){return s.pin;})[0];if(!w){S.adm=1;openAdmin();toast(L('⚠ The owner has no PIN — set one in People','⚠ मालिक का PIN नहीं — लोग में PIN डालें'),4000);return;}
+  if(S.adm===1){openAdmin();return;}S.adm=2;S.pinFor=w.id;S.pin='';S.scr='pin';draw();}
+function openAdmin(){var tabs=[['ppl','👥',L('People','लोग')],['ph','📱',L('Phones','फोन')],['code','🔑',L('Join code','जॉइन कोड')],['all','📢',L('Talk / all','बोलें / सब')]];
+  var b='<div class="atabs">'+tabs.map(function(t){return '<button class="'+(S.atab===t[0]?'on':'')+'" onclick="S.atab=\''+t[0]+'\';openAdmin()">'+t[1]+'<br>'+t[2]+'</button>';}).join('')+'</div>';
+  if(S.atab==='ppl')b+=admPeople();else if(S.atab==='ph')b+=admPhones();else if(S.atab==='code')b+=admCode();else b+=admAll();
+  b+='<button class="big gh" onclick="S.adm=0;closeSh();toast(\'🔒\')">🔒 '+L('Close admin','एडमिन बंद करें')+'</button>';
+  var keep=$('sh')?$('sh').querySelector('.in').scrollTop:0;sheet('🔐 '+L('Admin','एडमिन')+' · '+esc(S.shop||''),b);try{$('sh').querySelector('.in').scrollTop=keep;}catch(e){}}
+function admPeople(){var on=onlineIds();return '<button class="big" onclick="editP(\'\')">➕ '+L('Add a person','व्यक्ति जोड़ें')+'</button><div style="height:8px"></div>'
+  +S.staff.filter(function(s){return s.role!=='tv';}).map(function(s){return '<div class="row"><i>'+(ROLE_IC[s.role]||'👤')+'</i><span><b>'+esc(s.name)+(s.active===false?' · '+L('off','बंद'):'')+'</b><small>'+esc(roleNm(s.role))+' · PIN '+(s.pin?'✔':'—')+(on[s.id]?' · 🟢':'')+'</small></span>'
+    +'<button class="sb" onclick="editP(\''+esc(s.id)+'\')">✏</button><button class="sb" onclick="admCodeFor(\''+esc(s.id)+'\')">🔑</button></div>';}).join('');}
+function editP(id){var s=id?S.staff.filter(function(x){return x.id===id;})[0]:null;if(id&&!s)return;
+  sheet((s?'✏ ':'➕ ')+(s?esc(s.name):L('New person','नया व्यक्ति')),'<div class="fl"><label>'+L('Name','नाम')+'</label><input id="pn" value="'+esc(s?s.name:'')+'" placeholder="'+L('e.g. Ramesh','जैसे रमेश')+'" autocomplete="off">'
+    +'<label>'+L('Work','काम')+'</label><select id="pr">'+ROLES.map(function(r){return '<option value="'+r[0]+'"'+((s?s.role:'walkie')===r[0]?' selected':'')+'>'+r[1]+' '+(hi()?r[3]:r[2])+'</option>';}).join('')
+    +(s&&!ROLES.some(function(r){return r[0]===s.role;})?'<option value="'+esc(s.role)+'" selected>'+esc(s.role)+'</option>':'')+'</select>'
+    +'<label>'+(s?L('New PIN (leave empty to keep the old one)','नया PIN (पुराना रखना हो तो खाली छोड़ें)'):L('PIN (4–6 digits)','PIN (4–6 अंक)'))+'</label><input id="pp" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"></div>'
+    +'<button class="big" onclick="saveP(\''+esc(id||'')+'\')">✔ '+L('SAVE','सेव करें')+'</button>'
+    +(s&&s.role!=='owner'?'<button class="big gh" onclick="actP(\''+esc(id)+'\','+(s.active===false?'true':'false')+')">'+(s.active===false?'✅ '+L('Turn on again','फिर चालू करें'):'⏸ '+L('Turn off (cannot log in)','बंद करें (लॉगिन नहीं होगा)'))+'</button><button class="big rd" onclick="delP(\''+esc(id)+'\')">🗑 '+L('Remove','हटाएँ')+'</button>':'')
+    +'<button class="big gh" onclick="openAdmin()">← '+L('Back','वापस')+'</button>');}
+function staffTx(fn,okMsg){if(!S.db)return;var ref=col('meta').doc('main');
+  return S.db.runTransaction(function(tx){return tx.get(ref).then(function(d){var x=d&&d.exists?d.data():{};var st=(x.staff||[]).slice(),del=Object.assign({},x.staffDel||{});var r=fn(st,del);if(r===false)throw {stop:1};
+    tx.update(ref,{staff:JSON.parse(JSON.stringify(st)),staffDel:del,up:now()});});}).then(function(){toast(okMsg||'✔');openAdmin();},function(e){if(e&&e.stop)return;toast('⚠ '+L('Not saved — check the internet','सेव नहीं हुआ — इंटरनेट चेक करें'));});}
+function saveP(id){var nm=($('pn').value||'').trim(),rl=$('pr').value,pn=($('pp').value||'').trim();
+  if(nm.length<2){toast(L('⚠ Type the name','⚠ नाम लिखें'));return;}if(pn&&!/^\d{4,8}$/.test(pn)){toast(L('⚠ PIN: 4 to 8 digits','⚠ PIN: 4 से 8 अंक'));return;}if(!id&&!pn){toast(L('⚠ Give a PIN','⚠ PIN दें'));return;}
+  if(pn&&S.staff.some(function(s){return s.id!==id&&s.pin===pn;})){toast(L('⚠ Someone already has this PIN — choose another','⚠ यह PIN किसी और का है — दूसरा चुनें'));return;}
+  if(rl==='owner'&&!pn&&!(id&&(S.staff.filter(function(s){return s.id===id;})[0]||{}).pin)){toast(L('⚠ The owner needs a PIN','⚠ मालिक के लिए PIN ज़रूरी'));return;}
+  staffTx(function(st){var t=now();if(id){var s=st.filter(function(x){return x.id===id;})[0];if(!s)return false;s.name=nm;s.role=rl;if(pn)s.pin=pn;s.up=t;}
+    else{var nid='WK'+t.toString(36).toUpperCase().slice(-5);while(st.some(function(x){return x.id===nid;}))nid+='1';st.push({id:nid,name:nm,role:rl,pin:pn,active:true,up:t,by:'walkie'});}},'✔ '+esc(nm));}
+function actP(id,on){staffTx(function(st){var s=st.filter(function(x){return x.id===id;})[0];if(!s)return false;s.active=on;s.up=now();},on?'✅':'⏸');}
+function delP(id){var s=S.staff.filter(function(x){return x.id===id;})[0];if(!s||s.role==='owner')return;if(!confirm(L('Remove ','हटाएँ: ')+s.name+'?'))return;
+  staffTx(function(st,del){var i=st.findIndex(function(x){return x.id===id;});if(i<0)return false;st.splice(i,1);del[id]=now();},'🗑 '+esc(s.name));}
+function admPhones(){var on=S.live,L2=Object.keys(S.devs).map(function(k){return S.devs[k];}).sort(function(a,b){var r=function(x){return x.st==='PENDING'?0:x.st==='ALLOWED'?1:2;};return r(a)-r(b)||((on[b.id]||{}).up||0)-((on[a.id]||{}).up||0);});
+  return '<div class="dim" style="margin-bottom:8px">'+L('Every phone of the shop (SAI WOS and SAI Walkie). Allow or block, or hold 🎙 to talk only to that phone\'s person.','दुकान के सारे फोन (SAI WOS और SAI Walkie)। अनुमति दें / ब्लॉक करें, या 🎙 दबाकर सिर्फ उस फोन वाले से बात करें।')+'</div>'
+    +(L2.length?L2.map(function(d){var lv=on[d.id]||{},sid=lv.sid||d.sid||'',who=lv.nm||d.nm||'',seen=lv.up||d.t||d.u||0,live=seen>now()-ON_MS&&lv.sid;
+      var st=d.st==='ALLOWED'?'<span class="pill ok">'+L('allowed','अनुमति')+'</span>':d.st==='BLOCKED'?'<span class="pill no">'+L('blocked','ब्लॉक')+'</span>':'<span class="pill wt">'+L('waiting','इंतज़ार')+'</span>';
+      return '<div class="row" style="flex-wrap:wrap"><i>'+(d.app==='walkie'||lv.wk?'📻':'🧰')+'</i><span><b>'+esc(d.label||d.mdl||d.id)+' '+st+'</b><small>'+(who?'👤 '+esc(who)+' · ':'')+(live?'🟢 '+L('online','ऑनलाइन'):(seen?'⏱ '+ago(seen):''))+' · '+esc(d.id)+'</small></span>'
+        +(d.id!==S.dev?(d.st!=='ALLOWED'?'<button class="sb g" onclick="devSt(\''+esc(d.id)+'\',\'ALLOWED\')">✅</button>':'')+(d.st!=='BLOCKED'?'<button class="sb r" onclick="devSt(\''+esc(d.id)+'\',\'BLOCKED\')">🚫</button>':''):'<span class="pill ok">'+L('this phone','यह फोन')+'</span>')
+        +(sid&&d.st==='ALLOWED'&&(!S.me||sid!==S.me.id)?'<button class="hold" data-k="u:'+esc(sid)+'" onpointerdown="talkDown(event,\'u:'+esc(sid)+'\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">🎙 '+L('Hold — talk to ','दबाकर — बात करें: ')+esc(who||sid)+'</button>':'')+'</div>';}).join(''):'<div class="dim">—</div>');}
+function devSt(id,st){var d=S.devs[id];if(!d)return;if(st==='BLOCKED'&&!confirm(L('Block this phone? It leaves the walkie and SAI WOS.','यह फोन ब्लॉक करें? यह वॉकी और SAI WOS से हट जाएगा।')))return;
+  var by=S.me?S.me.name:'Admin';col('dev').doc(id).set({st:st,u:now(),by:by+' (walkie)'},{merge:true}).then(function(){toast((st==='ALLOWED'?'✅ ':'🚫 ')+esc(d.label||d.mdl||id));},function(){toast(L('⚠ Not saved','⚠ सेव नहीं हुआ'));});}
+function admCode(){return '<div class="dim" style="margin-bottom:8px">'+L('Make a one-time code (24 hours, one phone) for a person. They open SAI Walkie → type the code → PIN.','एक व्यक्ति के लिए एक बार का कोड (24 घंटे, एक फोन)। वे SAI Walkie खोलें → कोड डालें → PIN।')+'</div>'
+  +S.staff.filter(function(s){return s.active!==false&&s.role!=='tv';}).map(function(s){return '<button class="row" onclick="admCodeFor(\''+esc(s.id)+'\')"><i>'+(ROLE_IC[s.role]||'👤')+'</i><span><b>'+esc(s.name)+'</b><small>'+esc(roleNm(s.role))+'</small></span><span class="sb g" style="flex:0 0 auto">🔑 '+L('code','कोड')+'</span></button>';}).join('');}
+function admCodeFor(id){var s=S.staff.filter(function(x){return x.id===id;})[0];if(!s)return;var code=String(100000+Math.floor(Math.random()*900000)),h=ccHash(code);
+  fsSet('wos_codes/'+h,{kind:'join',cid:S.co.cid,cname:S.co.cname||S.shop||'',proj:cfg().projectId,staff:s.id,staffName:s.name,role:s.role,exp:now()+864e5,used:'',by:(S.me?S.me.name:'Admin')+' (walkie)',up:now()}).then(function(){
+    var link=location.origin+location.pathname.replace(/[^/]*$/,''),msg='📻 SAI Walkie — '+(S.shop||'')+'\n'+L('Your join code','आपका जॉइन कोड')+': '+code+' ('+L('valid 24 hours','24 घंटे वैध')+')\n'+L('Android app','एंड्रॉयड ऐप')+': '+link+'sai-walkie.apk\n'+L('or open','या खोलें')+': '+link;
+    sheet('🔑 '+esc(s.name),'<div class="dim">'+L('Send this code — 24 hours, one phone','यह कोड भेजें — 24 घंटे, एक फोन')+'</div><div class="code">'+code+'</div>'
+      +'<a class="big" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/?text='+encodeURIComponent(msg)+'">💬 '+L('SEND ON WHATSAPP','व्हाट्सऐप पर भेजें')+'</a><button class="big gh" onclick="openAdmin()">← '+L('Back','वापस')+'</button>');},
+    function(){toast(L('⚠ Could not make the code — check the internet','⚠ कोड नहीं बना — इंटरनेट चेक करें'));});}
+function admAll(){var on=onlineIds(),M=S.meta.slice(0,60);
+  return '<button class="hold" data-k="all" onpointerdown="talkDown(event,\'all\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">📢 '+L('HOLD — talk to EVERYONE','दबाकर — सबसे बात करें')+'</button>'
+    +people().filter(function(s){return on[s.id]&&(!S.me||s.id!==S.me.id);}).map(function(s){return '<button class="hold" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)" data-k="u:'+esc(s.id)+'" onpointerdown="talkDown(event,\'u:'+esc(s.id)+'\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">🎙 🟢 '+esc(s.name)+'</button>';}).join('')
+    +'<h3 style="margin:14px 0 8px">🗂 '+L('All voices (24 h)','सारी आवाज़ें (24 घंटे)')+'</h3>'+(M.length?M.map(function(m){return '<div class="vr"><button class="pl" onclick="playSaved(\''+esc(m.sid)+'\')">▶</button><span><b>'+esc(m.from||'')+' → '+esc(tgLbl(m.to,m.tl))+'</b><small>'+hm(m.ts)+' · '+(m.dur||0)+'s</small></span></div>';}).join(''):'<div class="dim">—</div>');}
+
+boot();
+</script>
+<style>@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}</style>
+</body>
+</html>
