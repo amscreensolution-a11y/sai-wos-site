@@ -89,7 +89,7 @@ input:focus,select:focus{border-color:var(--g)}
    • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
    Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
    ========================================================================================== */
-var VER='1.0';
+var VER='1.1';
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
 var BG_URL='https://sai-workshop-os.web.app/walkie.html';
@@ -184,17 +184,29 @@ function listen(){S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];
   presence(1);}
 
 /* ---------------- 🔑 join the company ---------------- */
+/* the code is looked up through the plain web address first; if that road is closed on this phone, through the
+   same cloud library SAI WOS uses all day (a different road to the same data) — and the real reason is shown */
+function why(e){var m=String((e&&(e.code||e.message))||e||'');if(/Failed to fetch|NetworkError|network|Load failed|unavailable|offline/i.test(m))return L('no connection','कनेक्शन नहीं');return m.slice(0,40);}
+function withSdk(fn,ms){return new Promise(function(res,rej){var done=0,t=setTimeout(function(){if(!done){done=1;rej(new Error('timeout'));}},ms||15000);
+  fbStart(function(){if(done)return;Promise.resolve().then(function(){return fn(S.db);}).then(function(v){if(!done){done=1;clearTimeout(t);res(v);}},function(e){if(!done){done=1;clearTimeout(t);rej(e);}});});});}
+function retry(fn,n){return fn().catch(function(e){if(n<=0||(e&&e.m))throw e;return new Promise(function(r){setTimeout(r,700);}).then(function(){return retry(fn,n-1);});});}
+function codeGet(h){var p='wos_codes/'+h;return retry(function(){return fsGet(p);},1).catch(function(e1){
+  return withSdk(function(db){return db.collection('wos_codes').doc(h).get().then(function(d){return d&&d.exists?d.data():null;});}).catch(function(e2){throw {m:L('Could not reach the shop cloud','दुकान के क्लाउड तक नहीं पहुँचे')+' ('+why(e1)+' · '+why(e2)+')'};});});}
+function docMerge(coll,id,o){return retry(function(){return fsSet(coll+'/'+id,o,true);},1).catch(function(e1){
+  return withSdk(function(db){return db.collection(coll).doc(id).set(o,{merge:true});}).catch(function(e2){throw {m:L('Could not save this phone','यह फोन सेव नहीं हुआ')+' ('+why(e1)+' · '+why(e2)+')'};});});}
 function join(){var c=ccNorm(($('jc')||{}).value);if(c.length<4){toast(L('⚠ Code too short','⚠ कोड छोटा है'));return;}
   var b=$('jb');if(b){b.disabled=true;b.textContent=L('Checking…','जाँच रहे हैं…');}
-  fsGet('wos_codes/'+ccHash(c)).then(function(d){
-    if(!d||d.revoked||!d.cid)throw {m:L('Wrong code','कोड गलत है')};
-    if(d.kind==='join'){if((+d.exp||0)<now())throw {m:L('Code expired — ask the owner for a new one','कोड की मियाद खत्म — मालिक से नया लें')};if(d.used&&d.used!==S.dev)throw {m:L('Code already used on another phone','यह कोड दूसरे फोन पर इस्तेमाल हो चुका')};}
+  if(navigator.onLine===false){toast(L('⚠ This phone has no internet','⚠ इस फोन पर इंटरनेट नहीं'));if(b){b.disabled=false;b.textContent=L('JOIN','जुड़ें');}return;}
+  var h=ccHash(c);
+  codeGet(h).then(function(d){
+    if(!d||d.revoked||!d.cid)throw {m:L('Wrong code — check it with the owner','कोड गलत है — मालिक से दोबारा लें')};
+    if(d.kind==='join'){if((+d.exp||0)<now())throw {m:L('Code expired — ask the owner for a new one','कोड की मियाद खत्म — मालिक से नया लें')};if(d.used&&d.used!==S.dev)throw {m:L('Code already used on another phone — ask for a new one','यह कोड दूसरे फोन पर इस्तेमाल हो चुका — नया लें')};}
     var t=now(),rec={id:S.dev,mdl:model(),ua:(navigator.userAgent||'').slice(0,60),t:t,v:'walkie '+VER,st:'ALLOWED',via:d.kind==='join'?'joincode':'companycode',u:t,req:t,nm:d.kind==='join'?(d.staffName||''):'',app:'walkie',label:'📻 '+model()};
-    return fsSet('c_'+d.cid+'_dev/'+S.dev,rec,true).then(function(){
-      if(d.kind==='join')fsSet('wos_codes/'+ccHash(c),{used:S.dev,usedAt:t},true).catch(function(){});
+    return docMerge('c_'+d.cid+'_dev',S.dev,rec).then(function(){
+      if(d.kind==='join')docMerge('wos_codes',h,{used:S.dev,usedAt:t}).catch(function(){});
       S.co={cid:d.cid,cname:d.cname||'',cfg:DEFAULT_FB};ls('CO',S.co);if(d.kind==='join'&&d.staff)ls('AUTO',d.staff);
       toast('✔ '+L('Joined','जुड़ गए')+(d.cname?' · '+esc(d.cname):''));boot();});})
-  .catch(function(e){toast('⚠ '+esc((e&&e.m)||L('Check the internet','इंटरनेट चेक करें')));if(b){b.disabled=false;b.textContent=L('JOIN','जुड़ें');}});}
+  .catch(function(e){toast('⚠ '+esc((e&&e.m)||(L('Something went wrong','कुछ गड़बड़ हुई')+' ('+why(e)+')')),6000);if(b){b.disabled=false;b.textContent=L('JOIN','जुड़ें');}});}
 function blocked(){try{nativeOff();}catch(e){}ls('CO',null);ls('USER',null);S.co=null;S.me=null;S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];S.scr='blocked';draw();}
 function leaveCo(){if(!confirm(L('Leave this company on this phone?','इस फोन से कंपनी हटाएँ?')))return;try{col('live').doc(S.dev).delete();}catch(e){}nativeOff();ls('CO',null);ls('USER',null);S.co=null;S.me=null;S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];closeSh();S.scr='join';draw();}
 
