@@ -89,7 +89,7 @@ input:focus,select:focus{border-color:var(--g)}
    • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
    Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
    ========================================================================================== */
-var VER='1.1';
+var VER='1.2';
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
 var BG_URL='https://sai-workshop-os.web.app/walkie.html';
@@ -155,9 +155,10 @@ function fsEnc(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v
   if(Array.isArray(v))return {arrayValue:{values:v.map(fsEnc)}};if(typeof v==='object'){var f={};Object.keys(v).forEach(function(k){f[k]=fsEnc(v[k]);});return {mapValue:{fields:f}};}return {stringValue:String(v)};}
 function fsDec(x){if(!x)return null;if('stringValue' in x)return x.stringValue;if('integerValue' in x)return +x.integerValue;if('doubleValue' in x)return x.doubleValue;if('booleanValue' in x)return x.booleanValue;if('nullValue' in x)return null;
   if(x.arrayValue)return (x.arrayValue.values||[]).map(fsDec);if(x.mapValue){var o={},f=x.mapValue.fields||{};Object.keys(f).forEach(function(k){o[k]=fsDec(f[k]);});return o;}return null;}
-function fsGet(p){return fetch(rest(p)).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('cloud '+r.status);return r.json();}).then(function(j){return j&&j.fields?fsDec({mapValue:{fields:j.fields}}):null;});}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},ms||8000);})]);}
+function fsGet(p){return tmo(fetch(rest(p)),8000).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('cloud '+r.status);return r.json();}).then(function(j){return j&&j.fields?fsDec({mapValue:{fields:j.fields}}):null;});}
 function fsSet(p,o,merge){var u=rest(p);if(merge)Object.keys(o).forEach(function(k){u+='&updateMask.fieldPaths='+encodeURIComponent(k);});
-  return fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fsEnc(o).mapValue.fields})}).then(function(r){if(!r.ok)throw new Error('cloud '+r.status);return r.json();});}
+  return tmo(fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fsEnc(o).mapValue.fields})}),8000).then(function(r){if(!r.ok)throw new Error('cloud '+r.status);return r.json();});}
 function loadJS(src,cb,err){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=err||function(){};document.head.appendChild(s);}
 function col(k){return S.db.collection('c_'+S.co.cid+'_'+k);}
 function fbStart(cb){var go=function(){try{if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(cfg());S.db=firebase.firestore();cb();}catch(e){toast('⚠ '+esc(e.message));}};
@@ -169,7 +170,7 @@ function boot(){if(!S.co||!S.co.cid){S.scr='join';draw();return;}
   S.scr=S.me?'main':'who';draw();
   fbStart(function(){listen();draw();if(S.me)nativeSync();});}
 function listen(){S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];
-  S.unsub.push(col('meta').doc('main').onSnapshot(function(d){var x=d&&d.exists?d.data():{};S.staff=(x.staff||[]).filter(function(s){return s&&s.id;});S.settings=x.settings||{};S.shop=(S.settings.shop)||x.shop||S.co.cname||'';S.ready.meta=1;ls('META',{staff:S.staff,settings:S.settings,shop:S.shop});
+  S.unsub.push(col('meta').doc('main').onSnapshot(function(d){var x=d&&d.exists?d.data():{};S.metaRaw=x;S.staff=(x.staff||[]).filter(function(s){return s&&s.id;});S.settings=x.settings||{};S.shop=(S.settings.shop)||x.shop||S.co.cname||'';S.ready.meta=1;ls('META',{staff:S.staff,settings:S.settings,shop:S.shop});
     var u=ls('USER');S.me=u?S.staff.filter(function(s){return s.id===u&&s.active!==false;})[0]||null:null;if(u&&!S.me&&S.staff.length){ls('USER',null);}
     if(S.me&&S.scr==='who')S.scr='main';if(!S.me&&S.scr==='main')S.scr='who';draw();nativeSync();},function(e){S.ready.meta=1;draw();}));
   S.unsub.push(col('dev').onSnapshot(function(q){q.docChanges().forEach(function(c){var d=c.doc.data();if(c.type==='removed')delete S.devs[c.doc.id];else S.devs[c.doc.id]=Object.assign({id:c.doc.id},d||{});});
@@ -194,6 +195,10 @@ function codeGet(h){var p='wos_codes/'+h;return retry(function(){return fsGet(p)
   return withSdk(function(db){return db.collection('wos_codes').doc(h).get().then(function(d){return d&&d.exists?d.data():null;});}).catch(function(e2){throw {m:L('Could not reach the shop cloud','दुकान के क्लाउड तक नहीं पहुँचे')+' ('+why(e1)+' · '+why(e2)+')'};});});}
 function docMerge(coll,id,o){return retry(function(){return fsSet(coll+'/'+id,o,true);},1).catch(function(e1){
   return withSdk(function(db){return db.collection(coll).doc(id).set(o,{merge:true});}).catch(function(e2){throw {m:L('Could not save this phone','यह फोन सेव नहीं हुआ')+' ('+why(e1)+' · '+why(e2)+')'};});});}
+/* once connected: write through the live connection SAI WOS uses (works on phones where the plain web road fails) */
+function cloudSet(coll,id,o){if(!S.db)return docMerge(coll,id,o);
+  return tmo(S.db.collection(coll).doc(id).set(o,{merge:true}),15000).catch(function(e1){if(e1&&e1.message!=='timeout'&&/permission|denied/i.test(String(e1.code||e1.message)))throw {m:L('Not allowed by the cloud','क्लाउड ने मना किया')+' ('+why(e1)+')'};
+    return tmo(fsSet(coll+'/'+id,o,true),8000).catch(function(e2){throw {m:L('Not saved','सेव नहीं हुआ')+' ('+why(e1)+' · '+why(e2)+')'};});});}
 function join(){var c=ccNorm(($('jc')||{}).value);if(c.length<4){toast(L('⚠ Code too short','⚠ कोड छोटा है'));return;}
   var b=$('jb');if(b){b.disabled=true;b.textContent=L('Checking…','जाँच रहे हैं…');}
   if(navigator.onLine===false){toast(L('⚠ This phone has no internet','⚠ इस फोन पर इंटरनेट नहीं'));if(b){b.disabled=false;b.textContent=L('JOIN','जुड़ें');}return;}
@@ -219,7 +224,7 @@ function pinKey(k){vib(12);if(k==='<'){S.pin=S.pin.slice(0,-1);}else if(k==='x')
   if(S.pin.length>=(s.pin||'').length&&S.pin.length>=4){var p=document.querySelector('.pinbox');if(p){p.style.animation='none';p.offsetWidth;p.style.animation='shk .3s';}toast(L('Wrong PIN','PIN गलत'));S.pin='';}
   drawPin();}
 function login(s){S.me=s;ls('USER',s.id);S.scr='main';acUnlock();draw();toast('📻 '+L('You are on the walkie','आप वॉकी पर हैं')+' · '+esc(s.name));
-  try{fsSet('c_'+S.co.cid+'_dev/'+S.dev,{nm:s.name,sid:s.id,u:now(),app:'walkie',v:'walkie '+VER},true).catch(function(){});}catch(e){}presence(1);nativeSync();}
+  try{cloudSet('c_'+S.co.cid+'_dev',S.dev,{nm:s.name,sid:s.id,u:now(),app:'walkie',v:'walkie '+VER}).catch(function(){});}catch(e){}presence(1);nativeSync();}
 function logout(){ls('USER',null);S.me=null;S.adm=0;nativeOff();presence(1);closeSh();S.scr='who';draw();}
 
 /* ---------------- 📡 who is online ---------------- */
@@ -393,9 +398,12 @@ function editP(id){var s=id?S.staff.filter(function(x){return x.id===id;})[0]:nu
     +'<button class="big" onclick="saveP(\''+esc(id||'')+'\')">✔ '+L('SAVE','सेव करें')+'</button>'
     +(s&&s.role!=='owner'?'<button class="big gh" onclick="actP(\''+esc(id)+'\','+(s.active===false?'true':'false')+')">'+(s.active===false?'✅ '+L('Turn on again','फिर चालू करें'):'⏸ '+L('Turn off (cannot log in)','बंद करें (लॉगिन नहीं होगा)'))+'</button><button class="big rd" onclick="delP(\''+esc(id)+'\')">🗑 '+L('Remove','हटाएँ')+'</button>':'')
     +'<button class="big gh" onclick="openAdmin()">← '+L('Back','वापस')+'</button>');}
-function staffTx(fn,okMsg){if(!S.db)return;var ref=col('meta').doc('main');
-  return S.db.runTransaction(function(tx){return tx.get(ref).then(function(d){var x=d&&d.exists?d.data():{};var st=(x.staff||[]).slice(),del=Object.assign({},x.staffDel||{});var r=fn(st,del);if(r===false)throw {stop:1};
-    tx.update(ref,{staff:JSON.parse(JSON.stringify(st)),staffDel:del,up:now()});});}).then(function(){toast(okMsg||'✔');openAdmin();},function(e){if(e&&e.stop)return;toast('⚠ '+L('Not saved — check the internet','सेव नहीं हुआ — इंटरनेट चेक करें'));});}
+function staffTx(fn,okMsg){if(!S.db||!S.co){toast(L('⏳ Connecting…','⏳ जुड़ रहा है…'));return;}
+  var cur=S.metaRaw||{},st=JSON.parse(JSON.stringify(cur.staff||S.staff||[])),del=Object.assign({},cur.staffDel||{});if(fn(st,del)===false)return;
+  var ref=col('meta').doc('main'),done=0;toast('⏳ '+L('Saving…','सेव हो रहा है…'),9000);
+  ref.set({staff:st,staffDel:del,up:now()},{merge:true}).then(function(){done=1;toast(okMsg||'✔');if(S.adm&&!$('pn'))openAdmin();},function(e){done=1;toast('⚠ '+L('Not saved','सेव नहीं हुआ')+' ('+why(e)+')',7000);});
+  setTimeout(function(){if(S.adm)openAdmin();},250);
+  setTimeout(function(){if(!done)toast('⏳ '+L('Still sending — keep the app open, it finishes by itself','भेज रहे हैं — ऐप खुला रखें, अपने आप पूरा होगा'),6000);},9500);}
 function saveP(id){var nm=($('pn').value||'').trim(),rl=$('pr').value,pn=($('pp').value||'').trim();
   if(nm.length<2){toast(L('⚠ Type the name','⚠ नाम लिखें'));return;}if(pn&&!/^\d{4,8}$/.test(pn)){toast(L('⚠ PIN: 4 to 8 digits','⚠ PIN: 4 से 8 अंक'));return;}if(!id&&!pn){toast(L('⚠ Give a PIN','⚠ PIN दें'));return;}
   if(pn&&S.staff.some(function(s){return s.id!==id&&s.pin===pn;})){toast(L('⚠ Someone already has this PIN — choose another','⚠ यह PIN किसी और का है — दूसरा चुनें'));return;}
@@ -413,15 +421,15 @@ function admPhones(){var on=S.live,L2=Object.keys(S.devs).map(function(k){return
         +(d.id!==S.dev?(d.st!=='ALLOWED'?'<button class="sb g" onclick="devSt(\''+esc(d.id)+'\',\'ALLOWED\')">✅</button>':'')+(d.st!=='BLOCKED'?'<button class="sb r" onclick="devSt(\''+esc(d.id)+'\',\'BLOCKED\')">🚫</button>':''):'<span class="pill ok">'+L('this phone','यह फोन')+'</span>')
         +(sid&&d.st==='ALLOWED'&&(!S.me||sid!==S.me.id)?'<button class="hold" data-k="u:'+esc(sid)+'" onpointerdown="talkDown(event,\'u:'+esc(sid)+'\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">🎙 '+L('Hold — talk to ','दबाकर — बात करें: ')+esc(who||sid)+'</button>':'')+'</div>';}).join(''):'<div class="dim">—</div>');}
 function devSt(id,st){var d=S.devs[id];if(!d)return;if(st==='BLOCKED'&&!confirm(L('Block this phone? It leaves the walkie and SAI WOS.','यह फोन ब्लॉक करें? यह वॉकी और SAI WOS से हट जाएगा।')))return;
-  var by=S.me?S.me.name:'Admin';col('dev').doc(id).set({st:st,u:now(),by:by+' (walkie)'},{merge:true}).then(function(){toast((st==='ALLOWED'?'✅ ':'🚫 ')+esc(d.label||d.mdl||id));},function(){toast(L('⚠ Not saved','⚠ सेव नहीं हुआ'));});}
+  var by=S.me?S.me.name:'Admin';cloudSet('c_'+S.co.cid+'_dev',id,{st:st,u:now(),by:by+' (walkie)'}).then(function(){toast((st==='ALLOWED'?'✅ ':'🚫 ')+esc(d.label||d.mdl||id));},function(e){toast('⚠ '+esc((e&&e.m)||why(e)),7000);});}
 function admCode(){return '<div class="dim" style="margin-bottom:8px">'+L('Make a one-time code (24 hours, one phone) for a person. They open SAI Walkie → type the code → PIN.','एक व्यक्ति के लिए एक बार का कोड (24 घंटे, एक फोन)। वे SAI Walkie खोलें → कोड डालें → PIN।')+'</div>'
   +S.staff.filter(function(s){return s.active!==false&&s.role!=='tv';}).map(function(s){return '<button class="row" onclick="admCodeFor(\''+esc(s.id)+'\')"><i>'+(ROLE_IC[s.role]||'👤')+'</i><span><b>'+esc(s.name)+'</b><small>'+esc(roleNm(s.role))+'</small></span><span class="sb g" style="flex:0 0 auto">🔑 '+L('code','कोड')+'</span></button>';}).join('');}
 function admCodeFor(id){var s=S.staff.filter(function(x){return x.id===id;})[0];if(!s)return;var code=String(100000+Math.floor(Math.random()*900000)),h=ccHash(code);
-  fsSet('wos_codes/'+h,{kind:'join',cid:S.co.cid,cname:S.co.cname||S.shop||'',proj:cfg().projectId,staff:s.id,staffName:s.name,role:s.role,exp:now()+864e5,used:'',by:(S.me?S.me.name:'Admin')+' (walkie)',up:now()}).then(function(){
+  cloudSet('wos_codes',h,{kind:'join',cid:S.co.cid,cname:S.co.cname||S.shop||'',proj:cfg().projectId,staff:s.id,staffName:s.name,role:s.role,exp:now()+864e5,used:'',by:(S.me?S.me.name:'Admin')+' (walkie)',up:now()}).then(function(){
     var link=location.origin+location.pathname.replace(/[^/]*$/,''),msg='📻 SAI Walkie — '+(S.shop||'')+'\n'+L('Your join code','आपका जॉइन कोड')+': '+code+' ('+L('valid 24 hours','24 घंटे वैध')+')\n'+L('Android app','एंड्रॉयड ऐप')+': '+link+'sai-walkie.apk\n'+L('or open','या खोलें')+': '+link;
     sheet('🔑 '+esc(s.name),'<div class="dim">'+L('Send this code — 24 hours, one phone','यह कोड भेजें — 24 घंटे, एक फोन')+'</div><div class="code">'+code+'</div>'
       +'<a class="big" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/?text='+encodeURIComponent(msg)+'">💬 '+L('SEND ON WHATSAPP','व्हाट्सऐप पर भेजें')+'</a><button class="big gh" onclick="openAdmin()">← '+L('Back','वापस')+'</button>');},
-    function(){toast(L('⚠ Could not make the code — check the internet','⚠ कोड नहीं बना — इंटरनेट चेक करें'));});}
+    function(e){toast('⚠ '+L('Could not make the code','कोड नहीं बना')+' ('+esc((e&&e.m)||why(e))+')',7000);});}
 function admAll(){var on=onlineIds(),M=S.meta.slice(0,60);
   return '<button class="hold" data-k="all" onpointerdown="talkDown(event,\'all\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">📢 '+L('HOLD — talk to EVERYONE','दबाकर — सबसे बात करें')+'</button>'
     +people().filter(function(s){return on[s.id]&&(!S.me||s.id!==S.me.id);}).map(function(s){return '<button class="hold" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)" data-k="u:'+esc(s.id)+'" onpointerdown="talkDown(event,\'u:'+esc(s.id)+'\')" onpointerup="talkUp(event)" onpointercancel="talkUp(event)" oncontextmenu="return false">🎙 🟢 '+esc(s.name)+'</button>';}).join('')
