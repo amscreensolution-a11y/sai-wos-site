@@ -89,7 +89,7 @@ input:focus,select:focus{border-color:var(--g)}
    • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
    Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
    ========================================================================================== */
-var VER='1.2';
+var VER='1.3';
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
 var BG_URL='https://sai-workshop-os.web.app/walkie.html';
@@ -182,7 +182,20 @@ function listen(){S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];
   var mq=col('vmeta');try{mq=mq.where('ts','>',now()-KEEP);}catch(e){}
   S.unsub.push(mq.onSnapshot(function(q){q.docChanges().forEach(function(c){if(c.type==='removed')return;var d=c.doc.data();if(!d||!d.sid)return;if(!S.meta.some(function(x){return x.sid===d.sid;}))S.meta.push(d);});
     S.meta.sort(function(a,b){return b.ts-a.ts;});if(S.meta.length>300)S.meta.length=300;S.ready.vm=1;if(S.scr==='main')drawSoft();},function(){}));
+  var rq=col('msg');try{rq=rq.where('due','>',now()-2*864e5);}catch(e){}
+  S.unsub.push(rq.onSnapshot(function(q){q.docChanges().forEach(function(c){var d=c.doc.data();if(c.type==='removed'||!d||d.kind!=='rem')delete S.rems[c.doc.id];else S.rems[c.doc.id]=Object.assign({id:c.doc.id},d);});remTick();},function(){}));
   presence(1);}
+
+/* ---------------- ⏰ reminders set in SAI WOS for walkie people ---------------- */
+S.rems={};S.remTold=lsj('REMT')||{};
+function remMine(m){if(!S.me||!m)return false;var t=m.rto||'';return t==='all'||t==='u:'+S.me.id||t==='r:'+S.me.role;}
+function remTick(){try{var t=now(),hit=null;Object.keys(S.rems).forEach(function(id){var m=S.rems[id];if(!m||m.done||m.del||!remMine(m))return;var due=+m.due||0;if(due>t||due<t-12*36e5)return;var k=id+'@'+due;if(S.remTold[k])return;if(native()&&document.hidden)return;S.remTold[k]=t;hit=hit||id;});
+  if(hit){ls('REMT',S.remTold);chirp(1);setTimeout(function(){chirp(1);},350);vib(300);remShow(hit);}}catch(e){}}
+setInterval(remTick,20000);
+function remShow(id){var m=S.rems[id];if(!m)return;sheet('⏰ '+L('Reminder','याद दिलाना'),'<div style="font-size:20px;font-weight:800;margin:4px 0 8px">'+esc(m.text||'')+'</div><div class="dim">'+hm(m.due)+' · '+esc(m.fromName||'')+(m.jid?' · '+esc(m.jid):'')+'</div>'
+  +'<button class="big" onclick="remDone(\''+esc(id)+'\')">✔ '+L('DONE','हो गया')+'</button><button class="big gh" onclick="remLater(\''+esc(id)+'\')">⏰ +10 '+L('min','मि')+'</button>');}
+function remDone(id){cloudSet('c_'+S.co.cid+'_msg',id,{done:now(),doneBy:S.me?S.me.name:'',up:now()}).then(function(){toast('✔');},function(e){toast('⚠ '+esc((e&&e.m)||why(e)));});closeSh();}
+function remLater(id){cloudSet('c_'+S.co.cid+'_msg',id,{due:now()+6e5,up:now()}).catch(function(){});closeSh();toast('⏰ +10');}
 
 /* ---------------- 🔑 join the company ---------------- */
 /* the code is looked up through the plain web address first; if that road is closed on this phone, through the
@@ -268,7 +281,7 @@ function playSaved(sid){var m=S.meta.filter(function(x){return x.sid===sid;})[0]
     var f=adpcmDec(b64u8(x.d),x.n,{p:x.p||0,i:x.i||0});playPcm(f,x.r,0);S.heard[sid]=1;saveHeard();
     S.liveNow={sid:sid,from:x.from,to:x.to,tl:x.tl,until:now()+f.length/(x.r||WT_RATE)*1000+300,rep:1};drawLive();setTimeout(function(){S.liveNow=null;drawLive();drawSoft();},f.length/(x.r||WT_RATE)*1000+400);drawSoft();})
   .catch(function(){toast(L('⚠ Check the internet','⚠ इंटरनेट चेक करें'));});}
-window.wtFromNote=function(){try{var s=window.SaiNative&&SaiNative.wtPending?SaiNative.wtPending():'';if(s)setTimeout(function(){playSaved(s);},400);}catch(e){}};
+window.wtFromNote=function(){try{var s=window.SaiNative&&SaiNative.wtPending?SaiNative.wtPending():'';if(!s)return;if(s.indexOf('rem:')===0){var id=s.slice(4);setTimeout(function(){if(S.rems[id])remShow(id);},600);return;}setTimeout(function(){playSaved(s);},400);}catch(e){}};
 
 /* ---------------- 🎙 talking ---------------- */
 var T={on:0,stream:null,ctx:null,src:null,proc:null,q:[],len:0,st:null,sid:'',seq:0,t0:0,parts:[],total:0,rs:{a:0,c:0,p:0},relT:0,tm:0,to:null};

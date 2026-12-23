@@ -34,11 +34,11 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   start:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){c=null;}c=c||LS.lsCfg();LS.c=c;if(!c.fb||!c.fb.projectId)c.fb=DEFAULT_FB;
     if(c.mode==='phone'){LS.ui('Offline mode — no live walkie');return 'phone';}
     try{var app=firebase.apps.filter(function(a){return a.name==='wt';})[0]||firebase.initializeApp(c.fb,'wt');LS.db=app.firestore();}catch(e){LS.ui('⚠ '+e.message);return 'err';}
-    LS.cam();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
+    LS.cam();LS.rem();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
     LS.listen();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):'')+' — no login needed');return 'ok';},
   update:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){return;}var o=LS.c||{};LS.c=c;
-    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else LS.cam();return;}
-    if(!LS.un||o.cid!==c.cid)LS.start(c);else LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));},
+    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else{LS.cam();LS.rem();}return;}
+    if(!LS.un||o.cid!==c.cid)LS.start(c);else{LS.rem();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));}},
   stop:function(){try{if(LS.un)LS.un();}catch(e){}LS.un=null;LS.ready=false;},
   listen:function(){LS.stop();var q=LS.db.collection('c_'+LS.c.cid+'_ptt').where('ts','>',Date.now()-60000);
     LS.un=q.onSnapshot(function(snap){var first=!LS.ready;snap.docChanges().forEach(function(ch){if(ch.type!=='added')return;var id=ch.doc.id,d=ch.doc.data();if(!d||LS.seen[id])return;LS.seen[id]=1;if(first)return;LS.recv(d);});if(first)setTimeout(LS.missed,1500);LS.ready=true;},
@@ -57,6 +57,16 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
     LS.cu=LS.db.collection('c_'+c.cid+'_cam').where('to','==',dev).onSnapshot(function(sn){sn.docChanges().forEach(function(ch){var d=ch.doc.data();if(!d||d.st!=='ASK'||Date.now()-(+d.ts||0)>600000||LS.camSeen[d.id])return;LS.camSeen[d.id]=1;if(LS.appVisible())return;
       LS.note((hi?'📷 लैपटॉप को फोटो चाहिए':'📷 Laptop needs a photo')+(d.fromName?' — '+d.fromName:''),(d.title||'')+(hi?' · टैप करें — कैमरा खुलेगा':' · tap to open the camera'),'cam:'+d.id,true);try{LS.log('📷 '+(d.fromName||'laptop'));}catch(e){}});},
       function(){LS.cu=null;LS.cuK='';setTimeout(LS.cam,20000);});}catch(e){}},
+  /* ⏰ reminders set in SAI WOS ring here too when the app is closed (even with the walkie voice muted) */
+  ru:null,ruK:'',rems:{},remTold:null,
+  rem:function(){try{var c=LS.c||{},k=(c.cid||'')+'|'+(c.user||'');if(!LS.db||!c.cid||c.mode==='phone')return;if(LS.ru&&LS.ruK===k)return;if(LS.ru){try{LS.ru();}catch(e){}}LS.ruK=k;LS.rems={};
+    LS.ru=LS.db.collection('c_'+c.cid+'_msg').where('due','>',Date.now()-2*864e5).onSnapshot(function(sn){sn.docChanges().forEach(function(ch){var d=ch.doc.data();if(ch.type==='removed'||!d||d.kind!=='rem')delete LS.rems[ch.doc.id];else LS.rems[ch.doc.id]=d;});LS.remTick();},
+      function(){LS.ru=null;LS.ruK='';setTimeout(LS.rem,20000);});}catch(e){}},
+  remMine:function(m){var c=LS.c||{},t=m.rto||'';if(!c.user)return false;return t==='all'||t==='u:'+c.user||(!!c.role&&t==='r:'+c.role)||(t==='r:reception'&&c.role==='manager');},
+  remTick:function(){try{if(!LS.remTold){try{LS.remTold=JSON.parse(localStorage.getItem('WTBG_REM')||'{}');}catch(e){LS.remTold={};}}var t=Date.now(),hi=(LS.c||{}).lang==='hi',ch=0;
+    Object.keys(LS.rems).forEach(function(id){var m=LS.rems[id];if(!m||m.done||m.del||m.binned||!LS.remMine(m))return;var due=+m.due||0;if(due>t||due<t-12*36e5)return;var k=id+'@'+due;if(LS.remTold[k]||LS.appVisible())return;
+      LS.remTold[k]=t;ch=1;LS.note('⏰ '+(hi?'याद दिलाना':'Reminder')+(m.fromName?' — '+m.fromName:''),(m.text||'')+(m.jid?' · '+m.jid:''),'rem:'+id,true,'','');try{LS.log('⏰ '+(m.text||''));}catch(e){}});
+    if(ch){var K=Object.keys(LS.remTold);if(K.length>300)K.slice(0,K.length-300).forEach(function(x){delete LS.remTold[x];});try{localStorage.setItem('WTBG_REM',JSON.stringify(LS.remTold));}catch(e){}}}catch(e){}},
   note:function(title,body,sid,loud,fid,from){var v=LS.svc();try{if(v&&typeof v.noteFrom==='function'&&!/^cam:/.test(sid||''))v.noteFrom(title,body,sid||'',!!loud,fid||'',from||'');else if(v&&typeof v.note==='function')v.note(title,body,sid||'',!!loud);}catch(e){}},
   missed:function(){try{if(!LS.db)return;var since=Date.now()-30*60000;LS.db.collection('c_'+LS.c.cid+'_vmeta').where('ts','>',since).get().then(function(sn){var L=[];(sn.docs||[]).forEach(function(x){var d=x.data();if(d&&d.sid&&LS.forMe(d)&&LS.pl().indexOf(d.sid)<0&&!LS.sess[d.sid])L.push(d);});
     L.sort(function(a,b){return a.ts-b.ts;}).forEach(function(d){LS.mark(d.sid);if(LS.appVisible())return;LS.note('📻 Missed voice — '+(d.from||''),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' · '+(d.dur||0)+'s — tap to listen',d.sid,true,d.fid,d.from);LS.log('📻 missed '+(d.from||''));});}).catch(function(){});}catch(e){}},
@@ -97,4 +107,5 @@ setTimeout(function(){if(!LS.c&&!LS.svc())LS.start(null);},300);
 /* a new version of the site: load it (every 30 minutes, also catches up on missed voices) */
 var WV0='';setInterval(function(){try{fetch('versions.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var v=(t.match(/"v"\s*:\s*"([^"]+)"/)||[])[1]||'';if(!WV0)WV0=v;else if(v&&v!==WV0)location.reload();}).catch(function(){});LS.missed();}catch(e){}},30*60000);
 setTimeout(function(){try{fetch('versions.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){WV0=(t.match(/"v"\s*:\s*"([^"]+)"/)||[])[1]||'';}).catch(function(){});}catch(e){}},5000);
+setInterval(function(){try{LS.remTick();}catch(e){}},30000);
 </script></body></html>

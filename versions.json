@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.25",
+  "date": "2026-12-24",
+  "notes": "⏰ Reminders: tap ⏰ on any job (call the customer at 6, part comes tomorrow…) — it rings on the right person's phone on time, even with the app closed · 🚫 Watch list (owner): flag an IMEI, mobile or name (stolen, does not pay, trouble) — the counter gets a red warning the moment it is typed · 🔐 Hand-over: type the last 4 digits of the customer's mobile — right phone to the right person",
+  "hi": "⏰ याद दिलाना: किसी भी काम में ⏰ दबाएँ (6 बजे ग्राहक को कॉल, कल पार्ट आएगा…) — सही समय पर सही आदमी के फोन पर बजेगा, ऐप बंद हो तब भी · 🚫 वॉच लिस्ट (मालिक): IMEI, मोबाइल या नाम (चोरी, पैसे नहीं देता, झगड़ा) — काउंटर पर लिखते ही लाल चेतावनी · 🔐 ग्राहक को देते समय: मोबाइल के आखिरी 4 अंक — सही फोन सही आदमी को"
+ },
+ {
   "v": "10.24",
   "date": "2026-12-23",
   "notes": "📱 a phone with the Desktop layout ticked goes back to the phone layout · 👉 technician bottom bar (NOW / ALL WORK / PARTS / SCAN / BILLING) works · 🚪 EXIT always on top · ◀ Back on the first screen → main screen, then closes · 🧑‍🔧 quick billing: pick the technician to talk to · 📻 NEW: SAI Walkie app for staff (same data, join code + PIN, hears with the app closed)",
