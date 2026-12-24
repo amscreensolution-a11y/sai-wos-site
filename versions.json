@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.31",
+  "date": "2026-12-25",
+  "notes": "🧾 Quick billing: the customer's phones + every part (fitted / given / came back, with photos, which bill took them) right under the customer — by party, mobile or name — with one-tap 🔗 Bill this phone · 📒 Party Details and every bill card show the phone and its parts · ⚡ READY TO BILL strip on a new bill, ➕ ADD ALL missing parts, last rate charged fills in, late photos fill in by themselves",
+  "hi": "🧾 क्विक बिलिंग: ग्राहक के नाम के नीचे उसके फोन और हर पार्ट (लगा / दिया / वापस, फोटो के साथ, किस बिल में) — पार्टी, मोबाइल या नाम से — एक टैप में 🔗 यह फोन बिल करें · 📒 पार्टी डिटेल और हर बिल कार्ड पर फोन और पार्ट · ⚡ नए बिल पर 'बिल के लिए तैयार' · ➕ सब बिल में · पिछला रेट अपने आप"
+ },
+ {
   "v": "10.30",
   "date": "2026-12-25",
   "notes": "🧾 Quick billing sees the phone: bill a phone (or type the customer's mobile → 🔗 Bill this phone) and the top of the bill shows its picture, estimate + advance, every part with photos and final state, ⚠ parts fitted but not in the bill, ➕ add a part with its shop price, 🕘 full history · 🔗 phone-lock, tracking, display, join and app-download links now open on the always-updated Google address (Netlify no longer used)",
