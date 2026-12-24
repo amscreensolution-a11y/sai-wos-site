@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.29",
+  "date": "2026-12-25",
+  "notes": "📸 A part is saved only with its photo — given, fitted or came back (cancel = nothing saved) · 🧩 Parts desk shows the phone picture, every part photo and its final state, plus 'phone gone — part not closed' · 📒 Daily control in ADMIN: every part entry of the day with photos + timeline — fit, return, cancel, edit, delete — and bills without a device photo · 📷 bill photo switch: owner only, back ON · 🔎 SCAN in quick billing: a phone's whole history",
+  "hi": "📸 पार्ट अब सिर्फ फोटो के साथ सेव — दिया, लगा या वापस आया · 🧩 पार्ट डेस्क पर फोन की फोटो, हर पार्ट की फोटो और आखिरी हाल, 'फोन गया — पार्ट बंद नहीं' · 📒 ADMIN में रोज़ का कंट्रोल: दिन की हर पार्ट एंट्री फोटो + समय के साथ — लगा, वापस, रद्द, बदलें, हटाएँ — और बिना फोटो के बिल · 📷 बिल फोटो का स्विच सिर्फ मालिक के पास · 🔎 क्विक बिलिंग में स्कैन: मोबाइल का पूरा इतिहास"
+ },
+ {
   "v": "10.28",
   "date": "2026-12-24",
   "notes": "⚡ Direct hand-over: scan the sticker → HAND OVER NOW even when the technician never entered start / done — middle steps filled in by themselves, pick who repaired it · 📸 hand-over photo always required (the scan picture no longer counts) · 🐢 board shows who skipped entries",

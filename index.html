@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.27';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.28';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.28</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.29</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.28';
+var APP_VER='10.29';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -22165,6 +22165,238 @@ pgBoard=(function(prev){return function(){var r=prev.apply(this,arguments);try{v
 +'.dhQ{font-weight:900;font-size:13px;margin:8px 0 4px}.dhT{display:flex;flex-wrap:wrap;gap:5px}.dhT .tab{margin:0}.dhT .tab.on{background:#0f766e;color:#fff;border-color:#0f766e}'
 +'.scnBig.hand.dh{background:linear-gradient(135deg,#b45309,#f59e0b)!important;color:#fff}.scnBig.hand.dh small{display:block;font-size:11.5px;font-weight:700;opacity:.92}.dhJb{background:#b45309!important;color:#fff!important;border-color:#b45309!important}'
 +'.dhTopW{padding:0 10px 8px}.dhTopW .scnBig{width:100%}.dhSt{margin-top:10px}.dhSR{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:var(--panel2);margin-bottom:4px}.dhSR span{flex:1}.dhSR b{font-size:16px}.dhSR small{color:var(--dim)}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.29 — 📸 a part is saved only WITH its photo (given / fitted / came back) · 🧩 parts desk shows the
+            phone picture + every part photo + its final state, and a "phone gone — part not closed" list ·
+            📒 DAILY CONTROL (owner, ADMIN): every part entry of the day with photos and a timeline — fit,
+            return, cancel, edit or delete — plus bills saved without a device photo · 📷 bills: the photo
+            switch is owner-only and comes back on · 🔎 SCAN in quick billing: scan / type → the phone's whole
+            history (photos, parts, bills, every step)
+   ====================================================================================== */
+var PX={skip:0,np:0,gal:null,login:0};
+var PXL={GIVEN:['📦','PART GIVEN','पार्ट दिया'],FITTED:['🔧','PART FITTED','पार्ट लगा'],RETURNED:['↩','PART RETURNED','पार्ट वापस']};
+function pxLbl(st,p){var x=PXL[st]||['','PART','पार्ट'];return (LANG==='hi'?x[2]:x[1])+(p&&p.name?': '+p.name:'');}
+function pxRef(d){try{return phSave(d,me().name);}catch(e){return d;}}
+function pxAttach(j,p,st,d,ref){ref=ref||pxRef(d);p.phs=p.phs||[];p.phs.push({s:st,ts:now(),by:me().name,d:ref});
+  try{logA(j,'📸 '+PXL[st][1]+' PHOTO: '+p.name,'','');}catch(e){}try{tgJobPhoto(j,PXL[st][1]+': '+p.name,d,ref);}catch(e){}return ref;}
+function pxRefresh(){setTimeout(function(){try{if(document.querySelector('#popArea .pdS'))pdOpen();else if(document.querySelector('#popArea .pcS'))pcOpen();}catch(e){}},60);}
+function pxSnap(cb,title){var hi=LANG==='hi';snapPhoto(cb,{title:title});try{var b=document.querySelector('#snapOvl .snapSkip');if(b)b.textContent='✕ '+(hi?'रद्द — कुछ सेव नहीं होगा':'Cancel — nothing is saved');}catch(e){}}
+/* photo first; nothing is changed until the photo is in */
+function pxNeed(id,i,st,go){var j=DB.jobs[id],p=j&&j.parts&&j.parts[i],hi=LANG==='hi';if(!p)return;var nm=p.name,ts=p.ts;
+  toast('📸 '+(hi?'पहले पार्ट की फोटो — बिना फोटो सेव नहीं होगा':'photo of the part first — nothing is saved without it'));
+  pxSnap(function(d){if(!d)return;var jj=DB.jobs[id],pp=jj&&jj.parts&&jj.parts[i];if(!pp||pp.name!==nm||pp.ts!==ts){toast('⚠ '+(hi?'पार्ट बदल गया — फिर करें':'the part changed — try again'));return;}
+    pxAttach(jj,pp,st,d);go(jj,pp);try{save([id]);}catch(e){}pxRefresh();},'📸 '+pxLbl(st,p)+' — '+(hi?'फोटो ज़रूरी':'photo required'));}
+setPart=function(id,i,st){if(st==='RECEIVED'||st==='INSTALLED'){pxNeed(id,i,st==='RECEIVED'?'GIVEN':'FITTED',function(){_setPart(id,i,st);});return;}_setPart(id,i,st);};
+approveReturn=(function(prev){return function(id,i){var j=DB.jobs[id],p=j&&j.parts&&j.parts[i];
+  if(PX.skip||!p||p.status!=='RETURN_REQ'||!partRetOk(p))return prev.apply(this,arguments);
+  pxNeed(id,i,'RETURNED',function(){window._noAskPh=1;try{prev(id,i);}finally{window._noAskPh=0;}});};})(approveReturn);
+/* technician "were the parts fitted?" sheet at job done */
+pfSet=function(id,i,fit){var j=DB.jobs[id],p=j&&j.parts[i];if(!p||p.status!=='RECEIVED')return;
+  if(!fit){if(!p.recv)p.recv={ts:now(),by:me().name};var ss=DB.settings.strict;DB.settings.strict=0;window._noAskPh=1;try{_reqReturn(id,i,'NOT USED');}finally{DB.settings.strict=ss;window._noAskPh=0;}setTimeout(function(){pfPop(id);},30);return;}
+  pxNeed(id,i,'FITTED',function(jj,pp){if(!pp.recv)pp.recv={ts:now(),by:me().name};_setPart(id,i,'INSTALLED');setTimeout(function(){pfPop(id);},30);});};
+pfAll=function(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;var L=[];(j.parts||[]).forEach(function(p,i){if(p&&p.status==='RECEIVED')L.push(i);});if(!L.length)return;
+  pxSnap(function(d){if(!d)return;var jj=DB.jobs[id],ref=pxRef(d),k=0;L.forEach(function(i){var p=jj.parts[i];if(!p||p.status!=='RECEIVED')return;if(!p.recv)p.recv={ts:now(),by:me().name};pxAttach(jj,p,'FITTED',k++?null:d,ref);_setPart(id,i,'INSTALLED');});save([id]);setTimeout(function(){pfPop(id);},30);},
+    '🔧 '+(hi?'सब पार्ट लगे — एक फोटो':'All parts fitted — one photo'));};
+/* the parts desk: give / came back only with a photo */
+function pdRetReason(p){var r0=p.reason||'';return /NOT (USED|NEEDED)/.test(r0)?r0:('NOT USED — came back at the desk'+(r0?' ('+r0+')':''));}
+pdBack=function(id,i){var j=DB.jobs[id],p=j&&j.parts[i];if(!p)return;var ok1=partRetOk(p),rs=(ok1&&p.status==='RETURN_REQ')?p.reason:pdRetReason(p);
+  if(!ok1&&!partRetOk({reason:rs})){toast('⚠ '+T('Only admin can approve returns'));return;}
+  pxNeed(id,i,'RETURNED',function(jj,pp){if(pp.status!=='RETURN_REQ'){pp.reason=rs;pp.status='RETURN_REQ';partHist(pp,'RETURN ASKED','desk');}else if(!partRetOk(pp))pp.reason=rs;
+    PX.skip=1;window._noAskPh=1;try{approveReturn(id,i);}finally{PX.skip=0;window._noAskPh=0;}});};
+pdGotBack=pdBack;
+pdGive=function(){var hi=LANG==='hi',j=PD.jid&&DB.jobs[PD.jid],nm=((document.getElementById('pdP')||{}).value||'').trim(),q=Math.max(1,+((document.getElementById('pdQ')||{}).value)||1);
+  if(!j){toast('⚠ '+(hi?'पहले फोन टैग करें (R-नंबर)':'tag the phone first (R-number)'));var e=document.getElementById('pdJ');if(e)e.focus();return;}
+  if(nm.length<2){toast('⚠ '+(hi?'पार्ट लिखें':'type the part'));return;}
+  var jid=j.id;toast('📸 '+(hi?'पहले पार्ट की फोटो — बिना फोटो सेव नहीं होगा':'photo of the part first — nothing is saved without it'));
+  pxSnap(function(d){if(!d)return;var j=DB.jobs[jid];if(!j)return;j.parts=j.parts||[];
+    var p={ts:now(),by:me().name,name:nm,qty:q,rem:'',cost:0,status:'RECEIVED',hist:[{s:'GIVEN',ts:now(),by:me().name}],desk:1};j.parts.push(p);var i=j.parts.length-1;pxAttach(j,p,'GIVEN',d);
+    logA(j,'🧩 PART GIVEN at the desk: '+nm+' ×'+q+' by '+me().name,'','');try{if(j.tech)msgSend({to:'tech:'+j.tech,kind:'partsent',jid:j.id,pi:i,text:nm+' ×'+q});}catch(e){}
+    try{tgPartEv(j.id,i,'PART GIVEN');}catch(e){}try{partResume(j);}catch(e){}save([j.id]);
+    toast('⬆ '+esc(nm)+' ×'+q+' → '+esc(j.id)+(j.tech?' · '+esc(techName(j.tech)):''));pxRefresh();},'📸 '+pxLbl('GIVEN',{name:nm})+' → '+jid+' — '+(hi?'फोटो ज़रूरी':'photo required'));};
+
+/* part photos show up with the phone's photos (job card, gallery); the phone's own picture stays first */
+photosOf=(function(prev){return function(j){var r=prev.apply(this,arguments);if(PX.np)return r;try{(j&&j.parts||[]).forEach(function(p){(p&&p.phs||[]).forEach(function(x){r.push({t:(PXL[x.s]?PXL[x.s][1]:'PART')+': '+p.name,ts:x.ts,by:x.by,d:x.d,part:1});});});}catch(e){}return r;};})(photosOf);
+jobPic=(function(prev){return function(){PX.np++;try{return prev.apply(this,arguments);}finally{PX.np--;}};})(jobPic);
+
+/* ---------------- 🖼 big photo viewer (above any sheet) ---------------- */
+function pxList(j){var L=photosOf(j).slice(),seen={};L.forEach(function(x){seen[x.d]=1;});var S=[];try{if(j.billed&&DB.sale[j.billed])S.push(DB.sale[j.billed]);Object.keys(DB.sale||{}).forEach(function(k){var s=DB.sale[k];if(s&&s.job===j.id&&S.indexOf(s)<0)S.push(s);});}catch(e){}
+  S.forEach(function(s){[s.photo].concat(s.photos||[]).forEach(function(r){if(r&&!seen[r]){seen[r]=1;L.unshift({t:'🧾 '+s.id,ts:s.ts,by:s.by,d:r});}});});return L;}
+function pxGal(jid,n){var j=DB.jobs[jid];if(!j)return;var L=pxList(j);if(!L.length){toast('📵 '+(LANG==='hi'?'फोटो नहीं':'no photo'));return;}PX.gal={jid:jid,L:L,k:Math.max(0,Math.min(L.length-1,+n||0))};pxGalDraw();}
+function pxGalRef(jid,ref){var j=DB.jobs[jid];if(!j)return;var L=pxList(j),k=0;for(var i=0;i<L.length;i++)if(L[i].d===ref){k=i;break;}pxGal(jid,k);}
+function pxGalDraw(){var G=PX.gal;if(!G)return;var o=document.getElementById('pxOv');if(!o){o=document.createElement('div');o.id='pxOv';document.body.appendChild(o);}var x=G.L[G.k]||{};
+  o.innerHTML='<div class="pxTop"><b>📸 '+esc(G.jid)+' · '+esc(x.t||'')+'</b><button onclick="pxGalClose()">✕</button></div><div class="pxBig" onclick="pxGalStep(1)">'+bigImg(x.d,'max-width:100%;max-height:68vh;border-radius:12px;display:block;margin:auto')+'</div>'
+    +'<div class="pxMeta">'+(x.ts?fmtDT(x.ts):'')+(x.by?' · '+esc(x.by):'')+' · '+(G.k+1)+'/'+G.L.length+'</div>'
+    +'<div class="pxStrip">'+G.L.map(function(y,i){return '<img src="'+imgSrc(y.d)+'" class="'+(i===G.k?'on':'')+'" onclick="PX.gal.k='+i+';pxGalDraw()" loading="lazy">';}).join('')+'</div>';}
+function pxGalStep(d){var G=PX.gal;if(!G)return;G.k=(G.k+d+G.L.length)%G.L.length;pxGalDraw();}
+function pxGalClose(){var o=document.getElementById('pxOv');if(o)o.remove();PX.gal=null;}
+wosBack=(function(prev){return function(){try{if(document.getElementById('pxOv')){pxGalClose();return 'h';}var s=document.getElementById('snapOvl');if(s){snapClose();return 'h';}}catch(e){}return prev.apply(this,arguments);};})(wosBack);
+
+/* ---------------- final state of a part ---------------- */
+var PCF={ask:['📨','Asked','माँगा','#d97706'],open:['📦','Given — not closed','दिया — बंद नहीं','#7c3aed'],lost:['⚠','Phone gone — not closed','फोन चला गया — बंद नहीं','#dc2626'],fit:['✔','Fitted','लगा','#16a34a'],
+  rq:['↩','Return asked','वापसी माँगी','#0891b2'],ret:['↩','Returned','वापस आया','#0f766e'],ns:['✕','No stock','स्टॉक नहीं','#64748b'],cx:['🚫','Cancelled','रद्द','#64748b']};
+function pcFin(j,p){var s=p&&p.status,gone=j.st==='DELIVERED'||!!(j.rtn&&j.rtn.back);if(s==='WAITING')return 'ask';if(s==='RECEIVED')return gone?'lost':'open';if(s==='INSTALLED')return 'fit';if(s==='RETURN_REQ')return 'rq';if(s==='RETURNED')return 'ret';if(s==='REJECTED')return 'ns';if(s==='CANCELLED')return 'cx';return 'open';}
+function pcChip(f){var F=PCF[f]||PCF.open;return '<i class="pcC" style="background:'+F[3]+'">'+F[0]+' '+(LANG==='hi'?F[2]:F[1])+'</i>';}
+function pcNeed(p){var s=p.status;return s==='RECEIVED'?'GIVEN':s==='INSTALLED'?'FITTED':s==='RETURNED'?'RETURNED':'';}
+function pcPhOk(j,p){var need=pcNeed(p);if(!need)return true;if((p.phs||[]).some(function(x){return x.s===need;}))return true;
+  var old={GIVEN:['PART GIVEN: ','PART RECEIVED: '],FITTED:['PART INSTALLED: ','PART FITTED: '],RETURNED:['PART RETURN RECEIVED: ']}[need]||[];
+  return (j.photos||[]).some(function(x){return old.some(function(o){return x.t===o+p.name;});});}
+function pxMini(j,p){var L=pxList(j),id=frId(j.id),h='';(p.phs||[]).forEach(function(x){var k=0;for(var i=0;i<L.length;i++)if(L[i].d===x.d){k=i;break;}
+    h+='<span class="pxM" onclick="event.stopPropagation();pxGal(\''+id+'\','+k+')"><img src="'+imgSrc(x.d)+'" loading="lazy"><i>'+(PXL[x.s]||['📷'])[0]+'</i></span>';});
+  if(!pcPhOk(j,p))h+='<span class="pxNo">📷✕ '+(LANG==='hi'?'फोटो नहीं':'no photo')+'</span>';return h?'<div class="pxMs">'+h+'</div>':'';}
+
+/* ---------------- 🧩 parts desk rows: phone picture, part photos, final state ---------------- */
+pdRow=function(o,kind){var j=o.j,p=o.p,id=frId(j.id),c=j.c||{},hi=LANG==='hi',b='';
+  if(kind==='A')b='<button class="tkB go" onclick="pdGiveReq(\''+id+'\','+o.i+')">✔ '+(hi?'दें':'GIVE')+'</button><button class="tkB" onclick="pdNoStock(\''+id+'\','+o.i+')">✕ '+(hi?'स्टॉक नहीं':'NO STOCK')+'</button>';
+  if(kind==='G'||kind==='X')b='<button class="tkB go" onclick="pdBack(\''+id+'\','+o.i+')">↩ '+(hi?'वापस आया':'CAME BACK')+'</button><button class="tkB" onclick="pdFit(\''+id+'\','+o.i+')">✔ '+(hi?'लगा':'FITTED')+'</button>';
+  if(kind==='B')b='<button class="tkB go" onclick="pdGotBack(\''+id+'\','+o.i+')">↩ '+(hi?'वापस मिला':'GOT IT BACK')+'</button>';
+  return '<div class="pdR k-'+kind+'"><span class="pdThW" onclick="pxGal(\''+id+'\')">'+jobThumb(j,'pdTh')+'</span><div class="pdRB" onclick="pdPick(\''+id+'\')"><b>🧩 '+esc(p.name||'')+' ×'+(p.qty||1)+(p.rem?' <small>· '+esc(p.rem)+'</small>':'')+'</b>'
+    +'<div class="pdJl"><span class="jid">'+esc(j.id)+'</span> '+pcChip(pcFin(j,p))+'</div><small class="pdD">'+esc(((c.brand||'')+' '+(c.model||'')).trim())+(c.prob?' · '+esc(c.prob):'')+' · 🧑‍🔧 '+esc(j.tech?techName(j.tech):(hi?'कोई नहीं':'nobody'))+' · ⏳ '+dkAgo(o.ts)+(kind==='G'&&p.recv?' · ✋ '+(hi?'हाथ में':'in hand'):'')+(p.reason&&kind==='B'?' · '+esc(p.reason):'')+'</small>'+pxMini(j,p)+'</div><div class="pdA">'+b+'</div></div>';};
+pdAll=(function(prev){return function(){var D=prev.apply(this,arguments);try{var t0=now()-60*864e5,X=[];jobsArr().forEach(function(j){if(!j||j.del||!j.parts||!(j.st==='DELIVERED'||(j.rtn&&j.rtn.back)))return;
+  j.parts.forEach(function(p,i){if(p&&p.status==='RECEIVED'){var ts=pdTs(p);if(ts>=t0)X.push({j:j,p:p,i:i,ts:ts});}});});D.X=X.sort(function(a,b){return a.ts-b.ts;});}catch(e){D.X=[];}return D;};})(pdAll);
+pdOpen=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(PD.mode!=='back')return r;var D=pdAll(),q=(PD.q||'').toLowerCase(),X=D.X.filter(function(x){return !q||(x.j.id+' '+(x.p.name||'')+' '+((x.j.c||{}).model||'')).toLowerCase().indexOf(q)>=0;}),hi=LANG==='hi';
+  var h1=document.querySelector('#popArea .pdS .pdH');if(h1&&X.length)h1.insertAdjacentHTML('beforebegin','<div class="pdH pdHX">⚠ '+(hi?'बंद नहीं — फोन ग्राहक को जा चुका':'NOT CLOSED — the phone is already with the customer')+' <b>'+X.length+'</b></div>'+X.slice(0,40).map(function(x){return pdRow(x,'X');}).join(''));}catch(e){}return r;};})(pdOpen);
+
+/* ================================ 📒 DAILY CONTROL (owner) ================================ */
+var PC={d:0,f:'all',t:'',tab:'parts'};
+function pcDay(){return dayStart(PC.d||now());}
+function pcOwner(){return USER&&role()==='owner';}
+function pcRowsAll(){var d0=pcDay(),d1=d0+864e5,R=[],any=PC.f==='openall';jobsArr().forEach(function(j){if(!j||j.del)return;(j.parts||[]).forEach(function(p,i){if(!p)return;var fin=pcFin(j,p);
+    if(any){if(['ask','open','lost','rq'].indexOf(fin)<0)return;}else{var hit=(p.ts>=d0&&p.ts<d1)||(p.hist||[]).some(function(h){return h&&h.ts>=d0&&h.ts<d1;});if(!hit)return;}
+    R.push({j:j,p:p,i:i,fin:fin,ts:pdTs(p),ph:pcPhOk(j,p)});});});return R.sort(function(a,b){return b.ts-a.ts;});}
+function pcBills(){var d0=pcDay(),d1=d0+864e5,L=[];Object.keys(DB.sale||{}).forEach(function(k){var s=DB.sale[k];if(!s||s.src!=='biller'||!(s.ts>=d0&&s.ts<d1)||s.del)return;L.push(s);});return L.sort(function(a,b){return b.ts-a.ts;});}
+function pcHasPh(s){return !!(s.photo||(s.photos&&s.photos.length));}
+function pcTl(j,p){var hi=LANG==='hi',ph={};(p.phs||[]).forEach(function(x){ph[x.s]=1;});var H=(p.hist||[]).slice(-6);if(!H.length&&p.ts)H=[{s:'ASKED',ts:p.ts,by:p.by}];
+  return '<div class="pcTl">'+H.map(function(h){var s=h.s||'',k=s==='GIVEN'?'GIVEN':s==='FITTED'?'FITTED':s==='RETURNED'?'RETURNED':'';return '<span>'+esc(s)+(k&&ph[k]?' 📷':'')+' <i>'+fmtT(h.ts)+(fmtD&&dayStart(h.ts)!==dayStart(now())?' '+fmtD(h.ts):'')+'</i>'+(h.by?' · '+esc(h.by):'')+(h.n?' · '+esc(h.n):'')+'</span>';}).join('<b>›</b>')+'</div>';}
+function pcRow(x){var j=x.j,p=x.p,id=frId(j.id),c=j.c||{},hi=LANG==='hi',f=x.fin,b='';
+  if(f==='ask')b+='<button class="tkB go" onclick="pdGiveReq(\''+id+'\','+x.i+')">📦 '+(hi?'दें':'GIVE')+'</button>';
+  if(f==='open'||f==='lost'||f==='rq')b+='<button class="tkB go" onclick="pcSet(\''+id+'\','+x.i+',\'INSTALLED\')">✔ '+(hi?'लगा':'FITTED')+'</button><button class="tkB" onclick="pcSet(\''+id+'\','+x.i+',\'RETURNED\')">↩ '+(hi?'वापस':'RETURNED')+'</button>';
+  if(f!=='cx')b+='<button class="tkB" onclick="pcCancel(\''+id+'\','+x.i+')">🚫 '+(hi?'रद्द':'CANCEL')+'</button>';else b+='<button class="tkB" onclick="pcUndo(\''+id+'\','+x.i+')">↺ '+(hi?'वापस चालू':'UNDO')+'</button>';
+  b+='<div class="pcAx"><button class="tkB" onclick="pcEdit(\''+id+'\','+x.i+')">✏</button><button class="tkB del" onclick="pcDel(\''+id+'\','+x.i+')">🗑</button></div>';
+  return '<div class="pcR f-'+f+(x.ph?'':' noph')+'"><span class="pdThW" onclick="pxGal(\''+id+'\')">'+jobThumb(j,'pdTh')+'</span><div class="pcRB"><b>🧩 '+esc(p.name||'')+' ×'+(p.qty||1)+'</b><div class="pdJl"><span class="jid" onclick="popClose();openJob(\''+id+'\')">'+esc(j.id)+'</span> '+pcChip(f)+'</div>'
+    +'<small>'+esc(((c.brand||'')+' '+(c.model||'')).trim())+' · 🧑‍🔧 '+esc(j.tech?techName(j.tech):'—')+(p.cx&&p.cx.why?' · 🚫 '+esc(p.cx.why):'')+'</small>'+pcTl(j,p)+pxMini(j,p)+'</div><div class="pcA">'+b+'</div></div>';}
+function pcOpen(tab){if(tab)PC.tab=tab;var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;if(!pcOwner()){toast('🔐 '+(hi?'सिर्फ मालिक':'owner only'));return;}
+  var d0=pcDay(),isT=d0===dayStart(now()),lbl=isT?(hi?'आज':'Today'):d0===dayStart(now()-864e5)?(hi?'कल':'Yesterday'):fmtD(d0),R=pcRowsAll(),B=pcBills(),nb=B.filter(function(s){return !pcHasPh(s);});
+  var n={};R.forEach(function(x){n[x.fin]=(n[x.fin]||0)+1;if(!x.ph)n.noph=(n.noph||0)+1;});var tech={};R.forEach(function(x){if(x.j.tech)tech[x.j.tech]=1;});
+  var F=R.filter(function(x){var f=PC.f;if(PC.t&&x.j.tech!==PC.t)return false;if(f==='all'||f==='openall')return true;if(f==='noph')return !x.ph;if(f==='open')return ['ask','open','lost','rq'].indexOf(x.fin)>=0;return x.fin===f;});
+  var tiles=[['all','🧩',hi?'सब':'All',R.length],['open','⏳',hi?'खुले':'Open',(n.ask||0)+(n.open||0)+(n.lost||0)+(n.rq||0)],['lost','⚠',hi?'फोन गया, बंद नहीं':'Phone gone, open',n.lost||0],['fit','✔',hi?'लगे':'Fitted',n.fit||0],['ret','↩',hi?'वापस':'Returned',n.ret||0],['cx','🚫',hi?'रद्द':'Cancelled',n.cx||0],['noph','📷✕',hi?'फोटो नहीं':'No photo',n.noph||0],['openall','📋',hi?'सारे खुले (हर दिन)':'All open (any day)','']];
+  var body='';
+  if(PC.tab==='parts'){body='<div class="pcT">'+tiles.map(function(t){return '<button class="pcTile'+(PC.f===t[0]?' on':'')+(t[3]&&t[0]!=='all'&&t[0]!=='fit'&&t[0]!=='ret'?' warn':'')+'" onclick="PC.f=\''+t[0]+'\';pcOpen()"><b>'+t[3]+'</b><span>'+t[1]+' '+t[2]+'</span></button>';}).join('')+'</div>'
+      +(Object.keys(tech).length>1?'<div class="pdTk"><button class="tab'+(!PC.t?' on':'')+'" onclick="PC.t=\'\';pcOpen()">'+(hi?'सब':'all')+'</button>'+Object.keys(tech).map(function(t){return '<button class="tab'+(PC.t===t?' on':'')+'" onclick="PC.t=\''+frId(t)+'\';pcOpen()">🧑‍🔧 '+esc(techName(t))+'</button>';}).join('')+'</div>':'')
+      +(F.length?F.slice(0,120).map(pcRow).join(''):'<div class="pdim pdNo">✅ '+(hi?'कुछ नहीं':'nothing here')+'</div>');}
+  else body='<div class="pcBs">🧾 '+B.length+' '+(hi?'बिल':'bills')+' · 📷 '+(B.length-nb.length)+' '+(hi?'फोटो के साथ':'with photo')+' · <b>'+nb.length+' '+(hi?'बिना फोटो':'without photo')+'</b></div>'
+      +(nb.length?nb.map(function(s){return '<div class="pcR noph"><div class="pcRB"><b>🧾 '+esc(s.id)+' · '+money(s.total)+'</b><small>'+fmtT(s.ts)+' · 👤 '+esc(s.cust||'—')+(s.model?' · 📱 '+esc(s.model):'')+' · ✍ '+esc(s.by||'')+'</small></div><div class="pcA"><button class="tkB go" onclick="bcamSale(\''+frId(s.id)+'\')">📷 '+(hi?'फोटो जोड़ें':'ADD PHOTO')+'</button></div></div>';}).join(''):'<div class="pdim pdNo">✅ '+(hi?'हर बिल में फोटो है':'every bill has its photo')+'</div>');
+  o.innerHTML='<div class="popCard pdS pcS"><h3>📒 '+(hi?'रोज़ का कंट्रोल — पार्ट + फोटो':'DAILY CONTROL — parts + photos')+'</h3>'
+    +'<div class="pcDay"><button class="tab" onclick="PC.d=pcDay()-864e5;pcOpen()">◀</button><b>'+esc(lbl)+'</b><input type="date" value="'+new Date(d0-new Date(d0).getTimezoneOffset()*6e4).toISOString().slice(0,10)+'" onchange="var v=this.value;if(v){var a=v.split(\'-\');PC.d=new Date(+a[0],+a[1]-1,+a[2]).getTime();pcOpen();}"><button class="tab" '+(isT?'disabled':'')+' onclick="PC.d=Math.min(dayStart(now()),pcDay()+864e5);pcOpen()">▶</button></div>'
+    +'<div class="pdM"><button class="'+(PC.tab==='parts'?'on':'')+'" onclick="pcOpen(\'parts\')">🧩 '+(hi?'पार्ट':'PARTS')+' <b>'+R.length+'</b></button><button class="'+(PC.tab==='bills'?'on':'')+'" onclick="pcOpen(\'bills\')">📷 '+(hi?'बिल फोटो':'BILL PHOTOS')+(nb.length?' <b>'+nb.length+'</b>':'')+'</button></div>'
+    +body+'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+function pcAudit(j,a){try{DB.audit.push({ts:now(),by:me().name,jid:j.id,a:a,f:'',t:''});}catch(e){}}
+function pcSet(id,i,st){var j=DB.jobs[id],p=j&&j.parts[i],hi=LANG==='hi';if(!p||!pcOwner())return;var from=p.status;if(from===st)return;p.status=st;p.rv=now();if(st==='INSTALLED'&&!p.recv)p.recv={ts:now(),by:me().name};
+  partHist(p,st==='INSTALLED'?'FITTED':st,'owner check');logA(j,'📒 OWNER CHECK: '+p.name+' ×'+(p.qty||1)+' '+from+' → '+st,'','');try{partResume(j);}catch(e){}save([id]);
+  try{tgPartEv(id,i,st==='INSTALLED'?'PART FITTED (owner check)':'PART RETURNED (owner check)');}catch(e){}toast('✔ '+esc(p.name)+' → '+(st==='INSTALLED'?(hi?'लगा':'fitted'):(hi?'वापस':'returned')));pcOpen();}
+function pcCancel(id,i){var j=DB.jobs[id],p=j&&j.parts[i],hi=LANG==='hi';if(!p||!pcOwner())return;var why=prompt((hi?'रद्द करने का कारण (खाली भी चलेगा):':'Why cancel? (can be empty)')+'\n🧩 '+p.name+' ×'+(p.qty||1)+' — '+j.id,hi?'गलत एंट्री':'wrong entry');if(why===null)return;
+  p.cx={ts:now(),by:me().name,why:(''+why).trim(),from:p.status};p.status='CANCELLED';p.rv=now();partHist(p,'CANCELLED',p.cx.why);logA(j,'🚫 PART ENTRY CANCELLED: '+p.name+' ×'+(p.qty||1)+(p.cx.why?' — '+p.cx.why:'')+' (by '+me().name+')','','');try{partResume(j);}catch(e){}save([id]);toast('🚫 '+esc(p.name));pcOpen();}
+function pcUndo(id,i){var j=DB.jobs[id],p=j&&j.parts[i];if(!p||!pcOwner()||p.status!=='CANCELLED')return;p.status=(p.cx&&p.cx.from)||'WAITING';p.rv=now();partHist(p,'UNCANCELLED');logA(j,'↺ PART ENTRY BACK: '+p.name+' → '+p.status,'','');save([id]);pcOpen();}
+function pcEdit(id,i){var j=DB.jobs[id],p=j&&j.parts[i],hi=LANG==='hi';if(!p||!pcOwner())return;var nm=prompt(hi?'पार्ट का नाम':'Part name',p.name||'');if(nm===null)return;nm=(''+nm).trim();if(nm.length<2){toast('⚠');return;}
+  var q=prompt(hi?'कितने':'Quantity',''+(p.qty||1));if(q===null)return;q=Math.max(1,Math.round(+q)||1);if(nm===p.name&&q===(p.qty||1))return;var was=p.name+' ×'+(p.qty||1);
+  if(nm!==p.name){/* the name is part of how phones match a part: the old one goes to the bin, the edited copy takes its place */
+    var np=JSON.parse(JSON.stringify(p));np.name=nm;np.qty=q;np.ts=(+p.ts||now())+1;np.rv=now();partHist(np,'EDITED',was+' → '+nm+' ×'+q);binPush(j,{k:'part',v:p,at:i,lbl:was+' (edited)'});j.parts=j.parts.slice();j.parts[i]=np;}
+  else{p.qty=q;p.rv=now();partHist(p,'EDITED',was+' → '+nm+' ×'+q);}
+  logA(j,'✏ PART ENTRY EDITED: '+was+' → '+nm+' ×'+q+' (by '+me().name+')','','');save([id]);pcOpen();}
+function pcDel(id,i){var j=DB.jobs[id],p=j&&j.parts[i],hi=LANG==='hi';if(!p||!pcOwner())return;var why='🗑 '+(hi?'पार्ट एंट्री हटाएँ (रीसायकल बिन में रहेगी): ':'Delete this part entry (it stays in the recycle bin): ')+p.name+' ×'+(p.qty||1)+' — '+j.id,nm=p.name,ts=p.ts;
+  var go=function(){var jj=DB.jobs[id],pp=jj&&jj.parts[i];if(!pp||pp.name!==nm||pp.ts!==ts)return;dpRemove(id,'part',i);setTimeout(function(){PC.tab='parts';pcOpen();},60);};
+  if(typeof dpSet==='function'&&dpSet())dpNeed(go,why);else if(confirm(why))go();}
+/* an owner fix (cancel, undo, edit, close) must win on every phone even when it is not a "higher" step */
+partPick=(function(prev){return function(a,b){var va=+(a&&a.rv)||0,vb=+(b&&b.rv)||0;if(va!==vb){var w=vb>va?b:a,o=w===a?b:a;var r=Object.assign({},o,w);if(a.recv||b.recv)r.recv=w.recv||o.recv;return r;}return prev.apply(this,arguments);};})(partPick);
+dpItems=(function(prev){return function(){PX.np++;try{return prev.apply(this,arguments);}finally{PX.np--;}};})(dpItems);
+dpRemove=(function(prev){return function(){PX.np++;try{return prev.apply(this,arguments);}finally{PX.np--;}};})(dpRemove);
+partPill=(function(prev){return function(st){if(st==='CANCELLED')return '<span class="pill pDELIVERED">🚫 '+(LANG==='hi'?'रद्द':'CANCELLED')+'</span>';return prev.apply(this,arguments);};})(partPill);
+/* ADMIN: the daily control sits on top */
+function pcSumHtml(){var hi=LANG==='hi',d=PC.d;PC.d=0;var R=pcRowsAll(),B=pcBills();PC.d=d;var open=0,lost=0,noph=0;R.forEach(function(x){if(['ask','open','lost','rq'].indexOf(x.fin)>=0)open++;if(x.fin==='lost')lost++;if(!x.ph)noph++;});var nb=B.filter(function(s){return !pcHasPh(s);}).length;
+  return '<div class="panel adP pcAd"><h2>📒 '+(hi?'रोज़ का कंट्रोल — आज':'DAILY CONTROL — today')+'</h2><div class="pcAdN"><span>🧩 <b>'+R.length+'</b> '+(hi?'पार्ट एंट्री':'part entries')+'</span><span class="'+(open?'w':'')+'">⏳ <b>'+open+'</b> '+(hi?'खुले':'open')+'</span><span class="'+(lost?'w':'')+'">⚠ <b>'+lost+'</b> '+(hi?'फोन गया, बंद नहीं':'phone gone, open')+'</span><span class="'+(noph?'w':'')+'">📷✕ <b>'+noph+'</b> '+(hi?'पार्ट बिना फोटो':'parts without photo')+'</span><span class="'+(nb?'w':'')+'">🧾 <b>'+nb+'</b> '+(hi?'बिल बिना फोटो':'bills without photo')+'</span></div>'
+    +'<button class="bigBtn bAccept" onclick="PC.d=0;PC.f=\'all\';pcOpen(\'parts\')">📒 '+(hi?'खोलें — पार्ट':'OPEN — PARTS')+'</button><button class="bigBtn bGhost" onclick="PC.d=0;pcOpen(\'bills\')">📷 '+(hi?'बिल बिना फोटो':'BILLS WITHOUT PHOTO')+'</button></div>';}
+vAdmin=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(pcOwner()){var w=v.querySelector('.adW');if(w&&!w.querySelector('.pcAd')){var fr=w.querySelector(':scope > #frCard');if(fr)fr.insertAdjacentHTML('afterend',pcSumHtml());else w.insertAdjacentHTML('afterbegin',pcSumHtml());}}}catch(e){}return r;};})(vAdmin);
+uxMore=(function(prev){return function(){var r=prev.apply(this,arguments);try{var o=document.getElementById('popArea'),out=o&&o.querySelector('.uxOut'),hi=LANG==='hi';if(!pcOwner()||!out||o.querySelector('.uxPc'))return r;
+  out.insertAdjacentHTML('beforebegin','<button class="uxRow uxPc" onclick="uxClose();PC.d=0;pcOpen(\'parts\')"><i>📒</i><span>'+(hi?'रोज़ का कंट्रोल — पार्ट + बिल फोटो':'Daily control — parts + bill photos')+'</span></button>');}catch(e){}return r;};})(uxMore);
+bcamSaleSave=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(document.querySelector('#popArea .pcS'))setTimeout(pcOpen,80);else if(document.querySelector('#popArea .mpS'))setTimeout(mpOpen,80);MP.t=0;fcSync();}catch(e){}return r;};})(bcamSaleSave);
+
+/* ================================ 📷 bill photos ================================ */
+/* the "device photo after every bill" switch: only the owner may turn it off */
+ipSet=(function(prev){return function(path,val){var hi=LANG==='hi';if(path==='photoReq'){if(USER&&role()!=='owner'){toast('🔐 '+(hi?'यह सिर्फ मालिक बदल सकता है':'only the owner can change this'));try{bilKeepDraw();}catch(e){}return;}
+    try{DB.audit.push({ts:now(),by:me().name,jid:'',a:'📷 device photo after every bill → '+(val?'ON':'OFF'),f:'',t:''});}catch(e){}}return prev.apply(this,arguments);};})(ipSet);
+setInterval(function(){try{if(!USER||role()!=='owner'||!DB.settings){PX.login=0;return;}if(!PX.login){PX.login=now();return;}if(now()-PX.login<25000||DB.settings.ph29)return;
+  DB.settings.ph29=1;if(ipS().photoReq===0){ipSet('photoReq',1);try{DB.audit.push({ts:now(),by:me().name,jid:'',a:'📷 device photo after every bill switched back ON (v10.29)',f:'',t:''});}catch(e){}}else metaSave();}catch(e){}},10000);
+/* today's bills without a device photo — a red chip on the billing screens */
+var MP={t:0,L:[]};
+function mpList(){if(now()-MP.t<20000)return MP.L;var d0=dayStart(now()),L=[];Object.keys(DB.sale||{}).forEach(function(k){var s=DB.sale[k];if(s&&s.src==='biller'&&s.ts>=d0&&!s.del&&!pcHasPh(s))L.push(s);});MP.L=L.sort(function(a,b){return b.ts-a.ts;});MP.t=now();return MP.L;}
+function mpOpen(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;MP.t=0;var L=mpList(),own=role()==='owner'||role()==='billing'||role()==='reception'||role()==='manager';
+  o.innerHTML='<div class="popCard pdS mpS"><h3>📷 '+(hi?'आज के बिल — मोबाइल फोटो नहीं':'TODAY\'S BILLS WITHOUT A DEVICE PHOTO')+'</h3><div class="hint">'+(hi?'हर बिल के साथ मोबाइल की फोटो ज़रूरी है — अभी जोड़ें':'Every bill needs the device photo — add it now')+'</div>'
+    +(L.length?L.map(function(s){return '<div class="pcR noph"><div class="pcRB"><b>🧾 '+esc(s.id)+(own?' · '+money(s.total):'')+'</b><small>'+fmtT(s.ts)+' · 👤 '+esc(s.cust||'—')+(s.model?' · 📱 '+esc(s.model):'')+' · ✍ '+esc(s.by||'')+'</small></div><div class="pcA"><button class="tkB go" onclick="bcamSale(\''+frId(s.id)+'\')">📷 '+(hi?'फोटो जोड़ें':'ADD PHOTO')+'</button></div></div>';}).join(''):'<div class="pdim pdNo">✅ '+(hi?'हर बिल में फोटो है':'every bill has its photo')+'</div>')
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+
+/* ================================ 🔎 FIND A PHONE (quick billing) ================================ */
+function qfOpen(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;
+  o.innerHTML='<div class="popCard qfS"><h3>🔎 '+(hi?'मोबाइल खोजें — पूरा इतिहास':'FIND A PHONE — its whole history')+'</h3>'
+    +'<button class="bigBtn bAccept" onclick="qfCam()">📷 '+(hi?'स्टिकर / बिल स्कैन करें':'SCAN THE STICKER / BILL')+'</button>'
+    +'<input id="qfQ" autocomplete="off" placeholder="🔎 '+(hi?'R-नंबर, मोबाइल नंबर, नाम या मॉडल':'R-number, mobile number, name or model')+'" oninput="clearTimeout(window._qft);window._qft=setTimeout(qfFind,150)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();qfEnter();}"><div id="qfRes"></div>'
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';setTimeout(function(){var e=document.getElementById('qfQ');if(e&&!('ontouchstart' in window))e.focus();},60);}
+function qfCam(){var hi=LANG==='hi';scanCam(function(t){try{scanStop();}catch(e){}setTimeout(function(){scanDetails(t);},60);return '';},{title:'📷 '+(hi?'मोबाइल का स्टिकर या बिल स्कैन करें':'Scan the phone sticker or the bill')});}
+function qfHits(q){q=(''+(q||'')).trim().toLowerCase();if(q.length<2)return [];var d=q.replace(/\D/g,''),L=[];jobsArr().forEach(function(j){if(!j||j.del)return;var c=j.c||{},id=j.id.toLowerCase(),m=(''+(c.mob||'')).replace(/\D/g,'');
+    var ok=id===q||(d.length>=3&&id.replace(/\D/g,'').slice(-d.length)===d)||(d.length>=4&&m.indexOf(d)>=0)||(q.length>=3&&/[a-z]/.test(q)&&((c.name||'')+' '+(c.brand||'')+' '+(c.model||'')).toLowerCase().indexOf(q)>=0);if(ok)L.push(j);});
+  return L.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,12);}
+function qfFind(){var e=document.getElementById('qfRes'),q=(document.getElementById('qfQ')||{}).value||'',hi=LANG==='hi';if(!e)return;var L=qfHits(q);
+  e.innerHTML=L.map(function(j){var c=j.c||{};return '<div class="qfR" onclick="scanDetails(\''+frId(j.id)+'\')">'+jobThumb(j,'pdTh')+'<div><b><span class="jid">'+esc(j.id)+'</span> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</b><small>👤 '+esc(c.name||'—')+(c.mob?' · '+esc(c.mob):'')+' · '+fmtD(j.createdAt)+'</small></div><span class="pill p'+j.st+'">'+stName(j.st)+'</span></div>';}).join('')||(q.trim().length>=2?'<div class="pdim">— '+(hi?'नहीं मिला':'not found')+'</div>':'');}
+function qfEnter(){var q=(document.getElementById('qfQ')||{}).value||'',r=scanFind(q);if(r){scanDetails(q);return;}var L=qfHits(q);if(L.length===1)scanDetails(L[0].id);else qfFind();}
+/* the scan card: every photo, the parts with their photos + final state, all bills, the full history */
+scanDetails=(function(prev){return function(t){var r=prev.apply(this,arguments);try{var R=scanFind(t),c=document.querySelector('#popArea .scDet');if(!R||!R.j||!c||c.querySelector('.sdX'))return r;
+  var j=R.j,hi=LANG==='hi',tech=role()==='tech',id=frId(j.id),L=pxList(j),h='<div class="sdX">';
+  if(L.length)h+='<div class="sdH">📸 '+(hi?'फोटो':'Photos')+' <b>'+L.length+'</b></div><div class="sdPh">'+L.map(function(x,i){return '<span onclick="pxGal(\''+id+'\','+i+')"><img src="'+imgSrc(x.d)+'" loading="lazy"><i>'+esc((x.t||'').slice(0,18))+'</i></span>';}).join('')+'</div>';
+  if((j.parts||[]).length)h+='<div class="sdH">🧩 '+(hi?'पार्ट — आखिरी हाल':'Parts — final state')+' <b>'+j.parts.length+'</b></div>'+j.parts.map(function(p){var H=(p.hist||[]),la=H[H.length-1];return '<div class="sdP"><b>'+esc(p.name||'')+' ×'+(p.qty||1)+'</b> '+pcChip(pcFin(j,p))+(la?'<small>'+esc(la.s)+' · '+fmtDT(la.ts)+(la.by?' · '+esc(la.by):'')+'</small>':'')+pxMini(j,p)+'</div>';}).join('');
+  if(!tech){var S=[];try{Object.keys(DB.sale||{}).forEach(function(k){var s=DB.sale[k];if(s&&(s.job===j.id||j.billed===s.id))S.push(s);});}catch(e){}
+    if(S.length)h+='<div class="sdH">🧾 '+(hi?'बिल':'Bills')+' <b>'+S.length+'</b></div>'+S.map(function(s){return '<div class="sdB" onclick="popClose();curTab=\'BILLER\';render();setTimeout(function(){bilOpenSale(\''+frId(s.id)+'\');},80)"><b>'+esc(s.id)+'</b> · '+fmtDT(s.ts)+' · '+money(s.total)+(+s.due?' · <b style="color:var(--red)">'+(hi?'बाकी':'due')+' '+money(s.due)+'</b>':'')+(pcHasPh(s)?' · 📷':' · <b style="color:var(--red)">📷✕</b>')+'</div>';}).join('');}
+  var G=(j.log||[]).slice().reverse();if(tech)G=G.filter(function(e){return !/₹|\bRs\.?\s?\d|PAID|DUE|BILL/i.test(e.a||'');});
+  if(G.length)h+='<details class="sdLog"><summary>🕘 '+(hi?'पूरा इतिहास':'Full history')+' <b>'+G.length+'</b></summary>'+G.slice(0,300).map(function(e){var a=''+(e.a||'');if(tech)a=a.replace(/\b\d{10}\b/g,'••••');return '<div><i>'+fmtDT(e.ts)+'</i> '+esc(a)+(e.by?' <u>'+esc(e.by)+'</u>':'')+'</div>';}).join('')+'</details>';
+  h+='</div>';var b=c.querySelector('.bigBtn');if(b)b.insertAdjacentHTML('beforebegin',h);else c.insertAdjacentHTML('beforeend',h);}catch(e){}return r;};})(scanDetails);
+
+/* ================================ floating chips on the billing screens ================================ */
+function fcPos(e,x,y){var W=window.innerWidth,H=window.innerHeight,w=e.offsetWidth||110,h=e.offsetHeight||44;x=Math.max(4,Math.min(W-w-4,x));y=Math.max(8,Math.min(H-h-8,y));e.style.left=x+'px';e.style.top=y+'px';e.style.bottom='auto';e.style.right='auto';}
+function fcPlace(e,dy){var p=null;try{p=JSON.parse(localStorage.getItem('SSM_FC_'+e.id)||'null');}catch(x){}var W=window.innerWidth,H=window.innerHeight;if(p&&typeof p.fx==='number')fcPos(e,p.fx*W,p.fy*H);else fcPos(e,10,Math.round(H*0.5)+dy);}
+function fcDrag(e,tap){var S=null;e.style.touchAction='none';
+  e.addEventListener('pointerdown',function(v){var r=e.getBoundingClientRect();S={id:v.pointerId,x0:v.clientX,y0:v.clientY,l:r.left,t:r.top,mv:0};try{e.setPointerCapture(v.pointerId);}catch(x){}});
+  e.addEventListener('pointermove',function(v){if(!S||S.id!==v.pointerId)return;var dx=v.clientX-S.x0,dy=v.clientY-S.y0;if(!S.mv&&Math.abs(dx)+Math.abs(dy)<10)return;S.mv=1;try{v.preventDefault();}catch(x){}fcPos(e,S.l+dx,S.t+dy);});
+  var end=function(){if(!S)return;var mv=S.mv;S=null;if(mv){e._skip=now();var r=e.getBoundingClientRect();try{localStorage.setItem('SSM_FC_'+e.id,JSON.stringify({fx:r.left/window.innerWidth,fy:r.top/window.innerHeight}));}catch(x){}}};
+  e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);e.onclick=function(){if(e._skip&&now()-e._skip<350)return;tap();};}
+function fcMake(id,cls,dy,tap){var e=document.getElementById(id);if(e)return e;e=document.createElement('button');e.id=id;e.className='bqChip '+cls;document.body.appendChild(e);fcDrag(e,tap);return e;}
+function fcSync(){try{var bq=document.getElementById('bqChip'),hi=LANG==='hi',s=document.getElementById('qfChip'),m=document.getElementById('mpChip');
+  if(!bq||!USER){if(s)s.remove();if(m)m.remove();return;}
+  if(!s){s=fcMake('qfChip','qfChip',112,qfOpen);s.innerHTML='🔎 '+(hi?'स्कैन':'SCAN');fcPlace(s,112);}
+  var n=mpList().length;if(n){if(!m){m=fcMake('mpChip','mpChip',168,mpOpen);}m.innerHTML='📷✕ <b>'+n+'</b>';if(!m._pl){m._pl=1;fcPlace(m,168);}}else if(m)m.remove();}catch(e){}}
+billChip=(function(prev){return function(){var r=prev.apply(this,arguments);fcSync();return r;};})(billChip);
+window.addEventListener('resize',function(){try{['qfChip','mpChip'].forEach(function(k){var e=document.getElementById(k);if(e)fcPlace(e,k==='qfChip'?112:168);});}catch(e){}});
+setInterval(function(){try{if(document.getElementById('bqChip'))fcSync();}catch(e){}},20000);
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.pdThW{flex:0 0 auto;cursor:zoom-in}.pdTh{width:56px;height:56px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--panel);font-size:26px;border:1px solid var(--line2)}'
++'.pdR,.pcR{align-items:flex-start}.pdR .pdA,.pcR .pcA{align-self:center}.pdJl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0}.pdJl .jid{font-weight:900;font-size:14px}.pdD{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
++'.pcC{font-style:normal;font-weight:800;font-size:11px;color:#fff;border-radius:7px;padding:1px 6px;white-space:nowrap}'
++'.pxMs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.pxM{position:relative;cursor:zoom-in}.pxM img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--line2);display:block}.pxM i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:12px;background:var(--panel);border-radius:6px;padding:0 2px}'
++'.pxNo{font-size:11.5px;font-weight:900;color:#dc2626;border:1px dashed #dc2626;border-radius:8px;padding:2px 6px;align-self:center}.pdR.k-X{border-left-color:#dc2626}.pdHX{color:#dc2626}'
++'#pxOv{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.97);display:flex;flex-direction:column;padding:10px;gap:8px}#pxOv .pxTop{display:flex;align-items:center;gap:8px;color:#fff}#pxOv .pxTop b{flex:1;font-size:14px}#pxOv .pxTop button{background:#fff;color:#000;border:0;border-radius:50%;width:40px;height:40px;font-size:18px}'
++'#pxOv .pxBig{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}#pxOv .pxMeta{color:#cbd5e1;font-size:12px;text-align:center}#pxOv .pxStrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}#pxOv .pxStrip img{width:58px;height:58px;object-fit:cover;border-radius:8px;opacity:.6;flex:0 0 auto}#pxOv .pxStrip img.on{opacity:1;outline:2px solid #22c55e}'
++'.pcS .pdM button b{background:#dc2626;color:#fff;border-radius:9px;padding:0 6px}.pcDay{display:flex;align-items:center;gap:6px;margin:4px 0 2px}.pcDay b{flex:1;font-size:16px}.pcDay input{width:150px}.pcDay .tab{margin:0}'
++'.pcT{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}.pcTile{border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);padding:6px 3px;display:flex;flex-direction:column;align-items:center;min-height:58px}.pcTile b{font-size:20px}.pcTile span{font-size:10.5px;font-weight:700;text-align:center;color:var(--dim)}.pcTile.on{border:2px solid #0f766e;background:rgba(15,118,110,.18)}.pcTile.warn b{color:#dc2626}'
++'.pcR{display:flex;gap:7px;padding:8px;border-radius:12px;background:var(--panel2);margin-bottom:6px;border-left:4px solid #64748b}.pcR.f-lost,.pcR.noph{border-left-color:#dc2626}.pcR.f-open,.pcR.f-ask,.pcR.f-rq{border-left-color:#7c3aed}.pcR.f-fit,.pcR.f-ret{border-left-color:#16a34a}.pcR.f-cx{opacity:.6}'
++'.pcRB{flex:1;min-width:0}.pcRB>b{display:block;font-size:14.5px}.pcRB>small{display:block;font-size:11.5px;color:var(--dim)}.pcA{display:flex;flex-direction:column;gap:4px}.pcA .tkB{min-width:96px}.pcAx{display:flex;gap:4px}.pcAx .tkB{min-width:0;flex:1}.tkB.del{color:#dc2626}'
++'.pcTl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:11px;margin-top:4px;color:var(--tx);border-left:2px solid var(--line2);padding-left:6px}.pcTl span{background:var(--panel);border-radius:6px;padding:1px 5px}.pcTl i{font-style:normal;color:var(--dim)}.pcTl>b{display:none}'
++'.pcBs{margin:8px 0;font-size:13.5px}.pcAd .pcAdN{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pcAd .pcAdN span{background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px}.pcAd .pcAdN span.w{color:#dc2626;border:1px solid #dc2626}'
++'.qfChip{background:linear-gradient(135deg,#0369a1,#0ea5e9)!important;border-color:#0ea5e9!important}.mpChip{background:linear-gradient(135deg,#b91c1c,#ef4444)!important;border-color:#ef4444!important}.mpChip b{background:#fff;color:#b91c1c;border-radius:9px;padding:0 6px;margin-left:3px}'
++'.qfS input{width:100%;font-size:17px;margin-top:8px}.qfR{display:flex;align-items:center;gap:8px;padding:7px;border-radius:12px;background:var(--panel2);margin-top:5px;cursor:pointer}.qfR>div{flex:1;min-width:0}.qfR b{display:block;font-size:14px}.qfR small{display:block;font-size:11.5px;color:var(--dim)}'
++'.sdX{margin:8px 0}.sdH{font-weight:900;font-size:13px;margin:10px 0 5px;display:flex;gap:6px}.sdH b{margin-left:auto;background:var(--panel2);border-radius:9px;padding:0 7px}.sdPh{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.sdPh span{flex:0 0 auto;width:76px;cursor:zoom-in}.sdPh img{width:76px;height:76px;border-radius:10px;object-fit:cover;display:block}.sdPh i{display:block;font-style:normal;font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.sdP{padding:7px 8px;border-radius:10px;background:var(--panel2);margin-bottom:4px}.sdP small{display:block;font-size:11px;color:var(--dim)}.sdB{padding:7px 8px;border-radius:10px;background:var(--panel2);margin-bottom:4px;font-size:13px;cursor:pointer}'
++'.sdLog{margin-top:8px}.sdLog summary{font-weight:900;cursor:pointer;padding:8px;border-radius:10px;background:var(--panel2)}.sdLog div{font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line2)}.sdLog i{font-style:normal;color:var(--dim);margin-right:4px}.sdLog u{text-decoration:none;color:var(--dim)}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
