@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.30",
+  "date": "2026-12-25",
+  "notes": "🧾 Quick billing sees the phone: bill a phone (or type the customer's mobile → 🔗 Bill this phone) and the top of the bill shows its picture, estimate + advance, every part with photos and final state, ⚠ parts fitted but not in the bill, ➕ add a part with its shop price, 🕘 full history · 🔗 phone-lock, tracking, display, join and app-download links now open on the always-updated Google address (Netlify no longer used)",
+  "hi": "🧾 क्विक बिलिंग में फोन दिखेगा: फोन का बिल बनाएँ (या ग्राहक का मोबाइल लिखें → 🔗 यह फोन बिल करें) — ऊपर फोटो, अनुमान + एडवांस, हर पार्ट फोटो और आखिरी हाल के साथ, ⚠ लगे पर बिल में नहीं, ➕ दुकान के रेट से जोड़ें, 🕘 पूरा इतिहास · 🔗 लॉक, ट्रैकिंग, डिस्प्ले, जॉइन और ऐप डाउनलोड के लिंक अब हमेशा-अपडेट Google पते पर (Netlify नहीं)"
+ },
+ {
   "v": "10.29",
   "date": "2026-12-25",
   "notes": "📸 A part is saved only with its photo — given, fitted or came back (cancel = nothing saved) · 🧩 Parts desk shows the phone picture, every part photo and its final state, plus 'phone gone — part not closed' · 📒 Daily control in ADMIN: every part entry of the day with photos + timeline — fit, return, cancel, edit, delete — and bills without a device photo · 📷 bill photo switch: owner only, back ON · 🔎 SCAN in quick billing: a phone's whole history",

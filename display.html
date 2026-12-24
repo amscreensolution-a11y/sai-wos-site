@@ -676,7 +676,7 @@ setInterval(function(){if(!AUTO)return;rotT++;if(SCR==='dep'&&PAGE!==0)return;if
 setInterval(function(){render();},30000);
 window.addEventListener('resize',render);
 window.addEventListener('hashchange',function(){if(/k=/.test(location.hash))location.reload();});   /* a new link pasted into an open screen */
-if(location.protocol==='file:'){var fb=document.createElement('div');fb.className='filebar';var lu=(CFG&&CFG.u)||'https://unique-chaja-2fb526.netlify.app/';
+if(location.protocol==='file:'){var fb=document.createElement('div');fb.className='filebar';var lu=(CFG&&CFG.u)||'https://sai-workshop-os.web.app/';
   fb.innerHTML='⚠ '+t('fileOld')+' <a href="'+esc(lu)+'display.html'+location.hash+'">'+t('fileGo')+' →</a>';document.body.appendChild(fb);}
 render();loadFb(start);setTimeout(paTapBanner,1500);
 </script>
