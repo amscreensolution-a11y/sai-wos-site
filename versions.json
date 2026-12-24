@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.27",
+  "date": "2026-12-24",
+  "notes": "🧩 Parts desk in quick billing and the counter: give a part to a phone (scan / type the R-number or pick the technician) and take parts back in the same place · 🧑‍🔧 Technician MY WORK board: working now, to start, parts to fit / asked, waiting customer OK, at the counter, done today, free phones — one tap each",
+  "hi": "🧩 क्विक बिलिंग और काउंटर पर पार्ट डेस्क: फोन टैग करके (R-नंबर स्कैन / लिखें या टेक्नीशियन चुनें) पार्ट दें और वहीं वापस लें · 🧑‍🔧 टेक्नीशियन का 'मेरा काम' बोर्ड: अभी चल रहा, शुरू करने हैं, पार्ट, ग्राहक OK, काउंटर, आज पूरे — हर काम एक टैप में"
+ },
+ {
   "v": "10.26",
   "date": "2026-12-24",
   "notes": "🐢 Pace guard: every stage has a time limit (not taken, not started, part not given, customer not asked, at the counter, customer not told, not collected) — over it the right person's phone rings by itself (max one ring per 10 min), twice as long → the owner; it closes itself when the phone moves on · live slow-phones board + where time went today · 🔄 owner: update all phones now",
