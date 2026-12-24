@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.26';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.27';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.27</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.28</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.27';
+var APP_VER='10.28';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -22094,6 +22094,77 @@ uxMore=(function(prev){return function(){var r=prev.apply(this,arguments);try{va
 +'.tmR{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:12px;background:var(--panel2);margin-bottom:5px;border-left:4px solid #64748b}.tmR.k-hand{border-left-color:#7c3aed}.tmR.k-todo{border-left-color:#16a34a}.tmR.k-ask{border-left-color:#d97706}.tmR.k-ok{border-left-color:#0891b2}.tmR.k-free{border-left-color:#2563eb}.tmR.k-give{border-left-color:#dc2626}'
 +'.tmRB{flex:1;min-width:0;cursor:pointer}.tmRB b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tmRB small{display:block;font-size:11.5px;color:var(--dim)}.tmRB i{font-style:normal;font-weight:900;margin-right:5px;padding:0 5px;border-radius:6px}.tmRB i.u{background:#dc2626;color:#fff}.tmRB i.p{background:#f59e0b;color:#1c1300}.tmRB i.e{background:var(--panel);color:var(--tx)}'
 +'.tmA .tkB{min-width:92px}.tmMore{width:100%;border:0;background:none;color:#14b8a6;font-weight:900;padding:6px;font-size:13px}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.28 — ⚡ DIRECT HAND-OVER: scan the sticker → "HAND OVER NOW" straight away, even when the
+            technician never entered start / done (first step + last step is enough). The middle steps
+            are filled in by themselves (repaired, at the counter, ready) and logged, the technician can be
+            picked, and the hand-over PHOTO is always required (the scan frame no longer counts as the photo).
+            Owner sees who skipped entries on the 🐢 board.
+   ====================================================================================== */
+var DH={id:'',tech:''};
+function dhOpen(j){return !!(j&&['NEW','ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0&&!(j.rtn&&j.rtn.back&&!j.noRep));}
+function dhDesk(){return USER&&['owner','reception','manager'].indexOf(role())>=0;}
+function dhBoxHtml(j){var hi=LANG==='hi',T=dkTechs(),cur=DH.tech;
+  return '<div class="dhBox" id="dhBox"><b>⚡ '+(hi?'सीधे ग्राहक को — बीच के स्टेप अपने आप':'DIRECT HAND-OVER — middle steps filled in by themselves')+'</b>'
+    +'<small>'+(hi?'टेक्नीशियन ने शुरू / पूरा दर्ज नहीं किया। देते ही यह फोन "रिपेयर हुआ → काउंटर पर → दिया" दर्ज होगा।':'The technician did not enter start / done. On hand-over this phone is recorded as repaired → at the counter → handed over.')+'</small>'
+    +'<div class="dhQ">🧑‍🔧 '+(hi?'किसने रिपेयर किया?':'Who repaired it?')+'</div><div class="dhT">'
+    +T.map(function(s){return '<button class="tab'+(cur===s.id?' on':'')+'" data-t="'+esc(s.id)+'" onclick="dhTech(\''+frId(s.id)+'\')">'+esc(s.name)+'</button>';}).join('')
+    +'<button class="tab'+(!cur?' on':'')+'" data-t="" onclick="dhTech(\'\')">— '+(hi?'पता नहीं / काउंटर':'not known / counter')+'</button></div></div>';}
+function dhTech(t){DH.tech=t||'';[].forEach.call(document.querySelectorAll('#dhBox .dhT button'),function(b){b.classList.toggle('on',(b.getAttribute('data-t')||'')===DH.tech);});}
+/* every hand-over sheet of a phone still in the middle steps gets the box (scanner, counter, typed R-number) */
+mmHandover=(function(prev){return function(id){var j=DB.jobs[id];if(!dhOpen(j)){if(DH.id===id)DH.id='';return prev.apply(this,arguments);}
+  var gesture=userEv();DH.id=id;DH.tech=j.tech||'';var r=prev.apply(this,arguments);
+  try{window._dlvPh=null;var pc=document.querySelector('#popArea .popCard'),s=pc&&pc.querySelector('.kpStep');if(pc&&!pc.querySelector('#dhBox')){if(s)s.insertAdjacentHTML('beforebegin',dhBoxHtml(j));else pc.insertAdjacentHTML('afterbegin',dhBoxHtml(j));}
+    try{mmHoUpd(id);}catch(x){}
+    var inp=document.querySelector('#_dlvPhL input');if(TOUCHUI&&gesture&&inp)inp.click();}catch(e){}return r;};})(mmHandover);
+function dhFill(j,from){var t=now(),hi=LANG==='hi',tech=(DH.id===j.id?DH.tech:j.tech)||'';j.tm=j.tm||{};try{wkStop(j);}catch(e){}
+  if(tech)j.tech=tech;if(j.tech&&!j.tm.accepted)j.tm.accepted=t;if(!j.tm.started)j.tm.started=j.tm.accepted||t;j.tm.finished=t;j.tm.ready=t;
+  j.mm=j.mm||{};if(!j.mm.counter)j.mm.counter={ts:t,by:me().name};j.direct={ts:t,by:me().name,from:from,tech:j.tech||''};
+  logA(j,'⚡ DIRECT HAND-OVER by '+me().name+' — middle steps not entered'+(j.tech?' by '+techName(j.tech):'')+'; marked repaired + at the counter',from,'READY');j.st='READY';}
+/* the middle steps are filled in only when the hand-over really happens (cancel = nothing changes) */
+deliverJob=(function(prev){return function(id){var j=DB.jobs[id];if(!dhOpen(j)||!window._dlvPh)return prev.apply(this,arguments);
+  var bk=JSON.stringify(j),from=j.st;dhFill(j,from);var r=prev.apply(this,arguments);
+  try{if(j.st!=='DELIVERED'){var o=JSON.parse(bk);Object.keys(j).forEach(function(k){delete j[k];});Object.assign(j,o);}}catch(e){}
+  if(DH.id===id)DH.id='';return r;};})(deliverJob);
+
+/* ---- scanner: HAND OVER NOW right on the scanned phone; photo must be taken at the hand-over ---- */
+scnHand=function(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j)return;
+  if(j.rtn&&j.rtn.back&&!j.noRep){rtnSheet(id);return;}
+  if(j.st==='DONE'){var f=j.st;j.mm=j.mm||{};if(!j.mm.counter)j.mm.counter={ts:now(),by:me().name};j.st='READY';j.tm=j.tm||{};j.tm.ready=now();logA(j,'📥 RECEIVED AT COUNTER + READY (scanner) by '+me().name,f,'READY');save([id]);}
+  if(j.st!=='READY'&&!dhOpen(j)){toast('⚠ '+(hi?'पहले ✅ / ❌ बताएँ':'mark it ✅ / ❌ first'));return;}
+  mmHandover(id);window._dlvPh=null;var e=document.getElementById('mmChk');if(e&&SCN.j===id)e.value=id;try{mmHoUpd(id);}catch(x){}};
+scnCardHtml=(function(prev){return function(j){var h=prev.apply(this,arguments);try{var hi=LANG==='hi';
+  h=h.replace(/<small>📸 [^<]*<\/small>/,'');
+  if(j&&scnRole()==='desk'&&dhOpen(j)){var ft='<div class="pdim">'+(hi?'पहले ऊपर ✅ / ❌ बताएँ':'First tick ✅ / ❌ above')+'</div>';
+    var bt='<button class="scnBig hand dh" onclick="scnHand(\''+frId(j.id)+'\')">⚡ '+(hi?'अभी ग्राहक को दें':'HAND OVER NOW')+'<small>'+(hi?'ग्राहक आ गया? बीच के स्टेप छोड़कर सीधे दें — 📸 फोटो ज़रूरी':'customer is here? skip the middle steps — 📸 photo required')+'</small></button>';
+    if(h.indexOf(ft)>=0)h=h.replace(ft,bt);
+    var s2='<div class="scnRow'+(h.indexOf('<div class="scnRow hl"><h4><i>2</i>')>=0?' hl':'')+'"><h4><i>2</i>',k=h.indexOf(s2);if(k>0)h=h.slice(0,k)+'<div class="dhTopW">'+bt+'</div>'+h.slice(k);}}catch(e){}return h;};})(scnCardHtml);
+
+/* ---- job card: ⚡ hand over now (counter roles, phone still in the middle steps) ---- */
+openJob=(function(prev){return function(id){var r=prev.apply(this,arguments);try{var j=DB.jobs[id],box=document.getElementById('ovlBox');if(!j||!box||ovlJob!==id||box.querySelector('.dhJb')||!dhDesk()||!dhOpen(j))return r;var hi=LANG==='hi';
+  var b='<button class="tab dhJb" onclick="closeOvl();mmHandover(\''+frId(id)+'\')">⚡ '+(hi?'अभी ग्राहक को दें':'Hand over now')+'</button>';
+  var ls=box.querySelector('.locStrip');if(ls)ls.insertAdjacentHTML('beforeend',b);else{var hd=box.querySelector('.ovlHead');if(hd)hd.insertAdjacentHTML('afterend','<div class="locStrip">'+b+'</div>');}}catch(e){}return r;};})(openJob);
+
+/* ---- parts asked for a phone that is already with the customer are not "to give" any more ---- */
+pdAll=(function(prev){return function(){var D=prev.apply(this,arguments);try{D.A=D.A.filter(function(x){return x.j.st!=='DELIVERED';});}catch(e){}return D;};})(pdAll);
+
+/* ---- 🐢 board: who skipped entries (direct hand-overs) ---- */
+function dhStats(days){var t0=now()-days*864e5,d0=new Date();d0.setHours(0,0,0,0);d0=d0.getTime();var by={},n=0,td=0;
+  jobsArr().forEach(function(j){var d=j&&j.direct;if(!d||d.ts<t0)return;n++;if(d.ts>=d0)td++;var k=d.tech||'';by[k]=by[k]||{n:0,td:0};by[k].n++;if(d.ts>=d0)by[k].td++;});
+  return {n:n,td:td,by:Object.keys(by).map(function(k){return {t:k,n:by[k].n,td:by[k].td};}).sort(function(a,b){return b.n-a.n;})};}
+pgBoard=(function(prev){return function(){var r=prev.apply(this,arguments);try{var pc=document.querySelector('#popArea .pgB'),hi=LANG==='hi';if(!pc||pc.querySelector('.dhSt'))return r;var S=dhStats(7);
+  var h='<div class="dhSt"><div class="remH">⚡ '+(hi?'सीधे दिए — टेक्नीशियन ने दर्ज नहीं किया (7 दिन)':'Handed over directly — technician did not enter (7 days)')+'<b>'+S.n+'</b></div>'
+    +(S.n?S.by.map(function(x){return '<div class="dhSR"><span>🧑‍🔧 '+esc(x.t?techName(x.t):(hi?'पता नहीं':'not known'))+'</span><b>'+x.n+'</b><small>'+(hi?'आज ':'today ')+x.td+'</small></div>';}).join(''):'<div class="pgOk">✅ '+(hi?'सबने एंट्री की':'everyone entered their work')+'</div>')+'</div>';
+  var cl=[].filter.call(pc.querySelectorAll('.bigBtn'),function(b){return /✕/.test(b.textContent);})[0];if(cl)cl.insertAdjacentHTML('beforebegin',h);else pc.insertAdjacentHTML('beforeend',h);}catch(e){}return r;};})(pgBoard);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.dhBox{border:2px solid #f59e0b;border-radius:14px;padding:10px;margin:8px 0;background:linear-gradient(135deg,rgba(245,158,11,.16),var(--panel2))}.dhBox>b{display:block;color:#f59e0b;font-size:14px}.dhBox>small{display:block;color:var(--dim);font-size:12px;margin-top:2px}'
++'.dhQ{font-weight:900;font-size:13px;margin:8px 0 4px}.dhT{display:flex;flex-wrap:wrap;gap:5px}.dhT .tab{margin:0}.dhT .tab.on{background:#0f766e;color:#fff;border-color:#0f766e}'
++'.scnBig.hand.dh{background:linear-gradient(135deg,#b45309,#f59e0b)!important;color:#fff}.scnBig.hand.dh small{display:block;font-size:11.5px;font-weight:700;opacity:.92}.dhJb{background:#b45309!important;color:#fff!important;border-color:#b45309!important}'
++'.dhTopW{padding:0 10px 8px}.dhTopW .scnBig{width:100%}.dhSt{margin-top:10px}.dhSR{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:var(--panel2);margin-bottom:4px}.dhSR span{flex:1}.dhSR b{font-size:16px}.dhSR small{color:var(--dim)}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

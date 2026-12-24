@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.28",
+  "date": "2026-12-24",
+  "notes": "⚡ Direct hand-over: scan the sticker → HAND OVER NOW even when the technician never entered start / done — middle steps filled in by themselves, pick who repaired it · 📸 hand-over photo always required (the scan picture no longer counts) · 🐢 board shows who skipped entries",
+  "hi": "⚡ सीधे ग्राहक को: स्टिकर स्कैन करें → अभी ग्राहक को दें, चाहे टेक्नीशियन ने शुरू / पूरा दर्ज न किया हो — बीच के स्टेप अपने आप, किसने रिपेयर किया चुनें · 📸 देते समय फोटो हमेशा ज़रूरी · 🐢 बोर्ड पर दिखेगा किसने एंट्री नहीं की"
+ },
+ {
   "v": "10.27",
   "date": "2026-12-24",
   "notes": "🧩 Parts desk in quick billing and the counter: give a part to a phone (scan / type the R-number or pick the technician) and take parts back in the same place · 🧑‍🔧 Technician MY WORK board: working now, to start, parts to fit / asked, waiting customer OK, at the counter, done today, free phones — one tap each",
