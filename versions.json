@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.34",
+  "date": "2026-12-25",
+  "notes": "Billing works like the old billing app: tap a bill or payment → its own page (Delete | Edit, ⋮ Duplicate, Receive Payment, Return, Payment History, Print, Share); bill cards say PAID / UNPAID / PARTIAL; Items show Sale Price / In Stock → Item Details with Stock Transactions and Adjust Stock; owner Sale Report; search bills by item name. Phone pictures on parties, bills, customer picks and search; parts used shown in the scan and on the party's bills. READY TO BILL box removed. No more 'New SAI WOS app' bar.",
+  "hi": "बिलिंग अब पुराने बिलिंग ऐप जैसी: बिल या पेमेंट पर टैप → उसका अपना पेज (डिलीट | एडिट, ⋮ डुप्लिकेट, पेमेंट लें, रिटर्न, पेमेंट हिस्ट्री, प्रिंट, शेयर); बिल कार्ड पर PAID / UNPAID / PARTIAL; आइटम में सेल प्राइस / स्टॉक → आइटम डिटेल, स्टॉक एंट्री, स्टॉक एडजस्ट; मालिक के लिए सेल रिपोर्ट; आइटम के नाम से बिल खोजें। पार्टी, बिल, ग्राहक चुनते समय और खोज में फोन की फोटो; स्कैन और पार्टी के बिलों में लगे पार्ट। READY TO BILL हटाया। 'नया SAI WOS ऐप' वाली पट्टी हटाई।"
+ },
+ {
   "v": "10.33",
   "date": "2026-12-25",
   "notes": "Technician: the running repair's timer is pinned at the top with Pause / Done / Part / Photo; MY WORK works as tabs in one place; less scrolling. Reminders can be switched off for the whole shop (owner) or muted on one phone (⋮ menu). Quick billing: the 🔎 chip becomes 🧭 R-number when the bill is linked — one tap shows the phone's journey and parts; the scan sheet lists today's phones with part moves. TV: TODAY / WEEK / MONTH selector, pending day book, waiting for parts.",
