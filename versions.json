@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.36",
+  "date": "2026-12-26",
+  "notes": "🗑 Delete works everywhere: a deleted bill leaves every list, search, report and the party page — stock comes back, money paid later stays with the party as unused money, the phone made from that bill goes too (bills deleted before are cleaned up the same way) · 🗑 Recycle bin now has bills and payments too — ↺ restore exactly as it was · ✋ Press and hold any bill, payment or phone on any screen (or tap ⋮) for its menu: open, print, share, edit, delete with the delete PIN · 🛒 New bills start as plain bills — 🔧 repair job only when you pick it (owner can change the default)",
+  "hi": "🗑 डिलीट हर जगह: हटाया बिल हर लिस्ट, सर्च, रिपोर्ट और पार्टी पेज से हटता है — स्टॉक वापस, बाद में मिली रकम पार्टी के पास बिना इस्तेमाल रहती है, उस बिल से बना फोन भी हटता है · 🗑 रीसायकल बिन में अब बिल और पेमेंट भी — ↺ जैसा था वैसा वापस · ✋ किसी भी स्क्रीन पर बिल, पेमेंट या फोन को दबाकर रखें (या ⋮): खोलें, प्रिंट, भेजें, बदलें, डिलीट PIN से हटाएँ · 🛒 नया बिल सिर्फ़ बिक्री — 🔧 रिपेयर जॉब तभी जब आप चुनें"
+ },
+ {
   "v": "10.35",
   "date": "2026-12-25",
   "notes": "Every search shows the phone's picture: type a customer number → the customer with all their phones; bill or receipt number → that phone; payments found too. Search is about 10× faster with big data. Owner's phone: every shop event (phone in, part asked/given/fitted/returned, repaired, ready, delivered, bill, payment, deletions) as a notification with the phone's picture big, even with the app closed — ⋮ → Shop notifications / Shop activity. Walkie: background check + loudness. TV: long lists scroll by themselves, touch/remote scroll, every screen size.",
