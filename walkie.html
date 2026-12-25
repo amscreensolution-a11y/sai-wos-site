@@ -34,11 +34,11 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   start:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){c=null;}c=c||LS.lsCfg();LS.c=c;if(!c.fb||!c.fb.projectId)c.fb=DEFAULT_FB;
     if(c.mode==='phone'){LS.ui('Offline mode — no live walkie');return 'phone';}
     try{var app=firebase.apps.filter(function(a){return a.name==='wt';})[0]||firebase.initializeApp(c.fb,'wt');LS.db=app.firestore();}catch(e){LS.ui('⚠ '+e.message);return 'err';}
-    LS.cam();LS.rem();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
+    LS.cam();LS.rem();LS.ev();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
     LS.listen();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):'')+' — no login needed');return 'ok';},
   update:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){return;}var o=LS.c||{};LS.c=c;
-    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else{LS.cam();LS.rem();}return;}
-    if(!LS.un||o.cid!==c.cid)LS.start(c);else{LS.rem();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));}},
+    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else{LS.cam();LS.rem();LS.ev();}return;}
+    if(!LS.un||o.cid!==c.cid)LS.start(c);else{LS.rem();LS.ev();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));}},
   stop:function(){try{if(LS.un)LS.un();}catch(e){}LS.un=null;LS.ready=false;},
   listen:function(){LS.stop();var q=LS.db.collection('c_'+LS.c.cid+'_ptt').where('ts','>',Date.now()-60000);
     LS.un=q.onSnapshot(function(snap){var first=!LS.ready;snap.docChanges().forEach(function(ch){if(ch.type!=='added')return;var id=ch.doc.id,d=ch.doc.data();if(!d||LS.seen[id])return;LS.seen[id]=1;if(first)return;LS.recv(d);});if(first)setTimeout(LS.missed,1500);LS.ready=true;},
@@ -67,6 +67,25 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
     Object.keys(LS.rems).forEach(function(id){var m=LS.rems[id];if(!m||m.done||m.del||m.binned||m.q||!LS.remMine(m))return;var due=+m.due||0;if(due>t||due<t-12*36e5)return;var k=id+'@'+due;if(LS.remTold[k]||LS.appVisible())return;
       LS.remTold[k]=t;ch=1;LS.note('⏰ '+(hi?'याद दिलाना':'Reminder')+(m.fromName?' — '+m.fromName:''),(m.text||'')+(m.jid?' · '+m.jid:''),'rem:'+id,true,'','');try{LS.log('⏰ '+(m.text||''));}catch(e){}});
     if(ch){var K=Object.keys(LS.remTold);if(K.length>300)K.slice(0,K.length-300).forEach(function(x){delete LS.remTold[x];});try{localStorage.setItem('WTBG_REM',JSON.stringify(LS.remTold));}catch(e){}}}catch(e){}},
+  /* 📲 shop activity for the owner — phone came in, parts asked / given / fitted / returned, repaired, ready, delivered, bills, payments —
+     with the phone's picture big, even with the SAI WOS app closed and the screen locked */
+  eu:null,euK:'',evSeen:{},evShown:null,
+  ntOn:function(){var c=LS.c||{};if(c.nt===1||c.nt===true)return true;if(c.nt===0||c.nt===false)return false;return c.role==='owner';},
+  ev:function(){try{var c=LS.c||{},on=LS.ntOn(),k=(c.cid||'')+'|'+(on?1:0);if(!LS.db||!c.cid||c.mode==='phone')return;if(LS.euK===k&&(LS.eu||!on))return;if(LS.eu){try{LS.eu();}catch(e){}LS.eu=null;}LS.euK=k;if(!on)return;
+    if(!LS.evShown){try{LS.evShown=JSON.parse(localStorage.getItem('WTBG_EV')||'[]');}catch(e){LS.evShown=[];}}
+    LS.eu=LS.db.collection('c_'+c.cid+'_ev').where('ts','>',Date.now()-90000).onSnapshot(function(sn){sn.docChanges().forEach(function(ch){if(ch.type!=='added')return;var id=ch.doc.id,d=ch.doc.data();if(!d||LS.evSeen[id]||LS.evShown.indexOf(id)>=0)return;LS.evSeen[id]=1;LS.evShow(id,d);});},
+      function(){LS.eu=null;LS.euK='';setTimeout(LS.ev,20000);});}catch(e){}},
+  evN:{in:['📥','New phone','नया फोन'],pask:['🧩','Part asked','पार्ट माँगा'],pgive:['📦','Part given','पार्ट दिया'],pfit:['✅','Part fitted','पार्ट लगा'],pretq:['↩','Return asked','वापसी माँगी'],pret:['↩','Part returned','पार्ट वापस'],
+    pcx:['✖','Part cancelled','पार्ट रद्द'],fix:['🔧','Repaired','रिपेयर हुआ'],ready:['🟢','Ready at counter','काउंटर पर तैयार'],out:['🛫','Delivered','दे दिया'],bill:['🧾','Bill','बिल'],pay:['💰','Payment','पेमेंट'],del:['🗑','Deleted','हटाया']},
+  evShow:function(id,d){try{var c=LS.c||{},hi=c.lang==='hi',k=d.k||'';if(d.dev&&d.dev===LS.dev())return;
+    if(c.ntk!=null&&c.ntk!==''&&(','+c.ntk+',').indexOf(','+k+',')<0)return;if({bill:1,pay:1,del:1}[k]&&c.role!=='owner')return;
+    if(LS.appVisible()&&{in:1,pask:1,pretq:1,fix:1}[k])return;            /* the open app shows these itself */
+    var N=LS.evN[k]||['•',k,k],money={bill:1,pay:1,del:1}[k],ref=(money?d.sid:d.jid)||d.jid||d.sid||'',own=c.role==='owner';
+    var t=N[0]+' '+(hi?N[2]:N[1])+(ref?' · '+ref:'')+(own&&d.amt?' · ₹'+Math.round(Math.abs(d.amt)):'');
+    var b=[d.pt?d.pt+(d.q>1?' ×'+d.q:''):'',money&&d.jid?'📱 '+d.jid:'',d.md||'',d.cn||'',d.tech&&k.charAt(0)==='p'?'🧑‍🔧 '+d.tech:'',d.note||'',d.by?(hi?'— ':'by ')+d.by:''].filter(Boolean).join(' · ');
+    var sid='ev:'+ref+'|'+id,v=LS.svc();
+    if(v&&typeof v.notePic==='function')v.notePic(t,b,sid,d.im||'',false);else LS.note(t,b,sid,false,'','');
+    LS.evShown.push(id);if(LS.evShown.length>300)LS.evShown.splice(0,LS.evShown.length-300);try{localStorage.setItem('WTBG_EV',JSON.stringify(LS.evShown));}catch(e){}try{LS.log(t);}catch(e){}}catch(e){}},
   note:function(title,body,sid,loud,fid,from){var v=LS.svc();try{if(v&&typeof v.noteFrom==='function'&&!/^cam:/.test(sid||''))v.noteFrom(title,body,sid||'',!!loud,fid||'',from||'');else if(v&&typeof v.note==='function')v.note(title,body,sid||'',!!loud);}catch(e){}},
   missed:function(){try{if(!LS.db)return;var since=Date.now()-30*60000;LS.db.collection('c_'+LS.c.cid+'_vmeta').where('ts','>',since).get().then(function(sn){var L=[];(sn.docs||[]).forEach(function(x){var d=x.data();if(d&&d.sid&&LS.forMe(d)&&LS.pl().indexOf(d.sid)<0&&!LS.sess[d.sid])L.push(d);});
     L.sort(function(a,b){return a.ts-b.ts;}).forEach(function(d){LS.mark(d.sid);if(LS.appVisible())return;LS.note('📻 Missed voice — '+(d.from||''),'→ '+LS.toLbl(d)+' · '+LS.hm(d.ts)+' · '+(d.dur||0)+'s — tap to listen',d.sid,true,d.fid,d.from);LS.log('📻 missed '+(d.from||''));});}).catch(function(){});}catch(e){}},
@@ -85,7 +104,7 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   ui:function(t){var e=document.getElementById('st');if(e)e.textContent=t;var b=document.getElementById('tg'),on=!(LS.c&&LS.voiceOff(LS.c));if(b){b.textContent=on?'🔊 ON — tap to turn off':'🔇 OFF — tap to turn on';b.className=on?'':'off';}},
   log:function(t){var e=document.getElementById('log');if(e){var d=new Date();e.innerHTML=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+t.replace(/</g,'&lt;')+'<br>'+e.innerHTML.split('<br>').slice(0,9).join('<br>');}},
   toggle:function(){LS.ac();var c=LS.c||LS.lsCfg();c.on=(c.on===false);try{localStorage.setItem('SSM_WT_MUTE',c.on?'0':'1');}catch(e){}LS.update(c);if(c.on&&!LS.un)LS.start(c);},
-  alive:function(){return (LS.un||LS.cu)?'ok':'down';},
+  alive:function(){return (LS.un||LS.cu||LS.eu)?'ok':'down';},
   /* 🎙 talking with the app closed: the phone records (TalkActivity) and sends the pieces here, in the app's own format */
   mine:{},tx:{},
   pad3:function(n){return ('00'+n).slice(-3);},

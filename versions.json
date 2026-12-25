@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.35",
+  "date": "2026-12-25",
+  "notes": "Every search shows the phone's picture: type a customer number → the customer with all their phones; bill or receipt number → that phone; payments found too. Search is about 10× faster with big data. Owner's phone: every shop event (phone in, part asked/given/fitted/returned, repaired, ready, delivered, bill, payment, deletions) as a notification with the phone's picture big, even with the app closed — ⋮ → Shop notifications / Shop activity. Walkie: background check + loudness. TV: long lists scroll by themselves, touch/remote scroll, every screen size.",
+  "hi": "हर खोज में फोन की फोटो: ग्राहक का नंबर लिखें → ग्राहक और उसके सारे फोन; बिल या रसीद नंबर → वही फोन; पेमेंट भी मिलेंगे। बड़े डेटा में खोज लगभग 10 गुना तेज़। मालिक के फोन पर हर काम की सूचना (फोन आया, पार्ट माँगा/दिया/लगा/वापस, रिपेयर, तैयार, दे दिया, बिल, पेमेंट, डिलीट) फोन की बड़ी फोटो के साथ, ऐप बंद हो तब भी — ⋮ → दुकान की सूचनाएँ / दुकान की गतिविधि। वॉकी: बैकग्राउंड जाँच + आवाज़। TV: लंबी लिस्ट अपने आप स्क्रॉल, टच/रिमोट से स्क्रॉल, हर स्क्रीन साइज़।"
+ },
+ {
   "v": "10.34",
   "date": "2026-12-25",
   "notes": "Billing works like the old billing app: tap a bill or payment → its own page (Delete | Edit, ⋮ Duplicate, Receive Payment, Return, Payment History, Print, Share); bill cards say PAID / UNPAID / PARTIAL; Items show Sale Price / In Stock → Item Details with Stock Transactions and Adjust Stock; owner Sale Report; search bills by item name. Phone pictures on parties, bills, customer picks and search; parts used shown in the scan and on the party's bills. READY TO BILL box removed. No more 'New SAI WOS app' bar.",

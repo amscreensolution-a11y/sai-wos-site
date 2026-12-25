@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.33';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.34';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.34</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.35</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.34';
+var APP_VER='10.35';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -23118,6 +23118,195 @@ bilPCust=(function(prev){return function(){var r=prev.apply(this,arguments);try{
 +'.sdPUr{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed rgba(18,161,80,.3)}.sdPUr>div{flex:1;min-width:0}.sdPUr b{font-size:14px}.sdPUr small{display:block;font-size:11.5px;opacity:.7}.sdPU0{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.06);border-radius:8px}.sdPUr .pxMi,.sdPUr img{width:34px;height:34px;border-radius:7px;object-fit:cover}.sdPUe{font-size:13px;opacity:.7;padding:4px 0}'
 +'#bil .bvSugR{display:flex!important;align-items:center;gap:8px}#bil .bvSugR>div{flex:1;min-width:0}#bil .bvSugT{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:#E8EEF6;font-size:14px;color:#5A6B80}'
 +'.qsBv{display:flex;align-items:center;gap:8px}.qsBvTh{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.06)}';
+document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.35 — 🔎 every search shows the phone's picture (customer number → the customer with all their phones,
+            bill / receipt number → that phone, payments, parties) and searches stay fast with 20,000+ repairs
+            · 📲 the owner's phone gets every shop event (phone in, part asked / given / fitted / returned,
+            repaired, ready, delivered, bill, payment, deletions) with the phone's picture big — even with the
+            app closed · 📻 walkie: background check + loudness · 📋 shop activity list
+   ====================================================================================== */
+
+/* ================================ 🔎 one search index (rebuilt only when data changes) ================================ */
+/* searches see everything (also what "fresh start" hides from the plain lists), like before */
+function fr1(fn){return function(){return (typeof frAt==='function')?frAt(1,fn,this,arguments):fn.apply(this,arguments);};}
+var QIXS={};
+function qsIx(){var lv=(typeof FR==='object'&&FR)?(FR.lvl|0):0,k=dataFp(),QIX=QIXS[lv];if(QIX&&QIX.k===k)return QIX;var J=[],S=[],M={};
+  jobsArr().forEach(function(j){if(!j||!j.id)return;var c=j.c||{},id=String(j.id);
+    J.push({j:j,a:(id+' '+(c.name||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')).toLowerCase(),m:String(c.mob||'').replace(/\D/g,''),im:String(c.imei||''),idd:id.replace(/\D/g,'').replace(/^0+/,''),f:null});
+    var mk=tdMob(c.mob);if(mk&&mk.length>=10){var o=M[mk];if(!o||(j.createdAt||0)>(o.createdAt||0))M[mk]=j;}});
+  saleArr().forEach(function(s){if(s&&s.id)S.push({s:s,a:(String(s.id)+' '+(s.cust||'')).toLowerCase(),m:String(s.mob||'').replace(/\D/g,'')});});
+  QIXS[lv]={k:k,J:J,S:S,M:M};return QIXS[lv];}
+/* the phone of a customer: their party's latest phone, else the latest repair with that mobile */
+function qsPhoneOf(mob,party){var j=null;try{if(party)j=bvPartyPhone(party);}catch(e){}if(!j){var mk=tdMob(mob||'');if(mk&&mk.length>=10)j=qsIx().M[mk]||null;}return j;}
+var QSCU={};
+qsFind=(function(prev){return function(q){var ql=String(q||'').toLowerCase().trim();if(ql.length<2)return prev.apply(this,arguments);
+  var X=(typeof frAt==='function')?frAt(1,qsIx):qsIx(),dg=String(q).replace(/\D/g,''),dz=dg.replace(/^0+/,''),J=[],S=[];
+  X.J.forEach(function(r){if(r.a.indexOf(ql)>=0||(dg&&((dg.length<=6&&r.idd===dz)||(dg.length>=4&&r.m.indexOf(dg)>=0)||(dg.length>=5&&r.im.indexOf(dg)>=0))))J.push(r.j);});
+  X.S.forEach(function(r){if(r.a.indexOf(ql)>=0||(dg.length>=4&&r.m.indexOf(dg)>=0))S.push(r.s);});
+  /* the search below goes through every repair and bill; it is handed only the ones that can match — one time each, so nothing else sees the short list */
+  var oj=jobsArr,os=saleArr,R,tch=role()==='tech',bill=false;try{bill=!tch&&qsCanBill()&&!!DB.sale;}catch(e){}
+  jobsArr=function(){jobsArr=oj;return J;};if(bill)saleArr=function(){saleArr=os;return S;};
+  try{R=prev.apply(this,arguments);}finally{jobsArr=oj;saleArr=os;}
+  try{var tech=tch;if(!tech){var add=[];
+    /* 👤 the customer (by mobile or name) with all their phones */
+    var C={},ord=[];if(dg.length>=6||(!dg&&ql.length>=3))J.forEach(function(j){var c=j.c||{},mk=tdMob(c.mob);if(!mk||mk.length<10)return;if(!((dg.length>=6&&mk.indexOf(dg)>=0)||(!dg&&String(c.name||'').toLowerCase().indexOf(ql)>=0)))return;if(!C[mk]){C[mk]={mob:mk,name:c.name||'',J:[]};ord.push(mk);}C[mk].J.push(j);});
+    ord.sort(function(a,b){return (C[b].J[0].createdAt||0)-(C[a].J[0].createdAt||0);}).slice(0,2).forEach(function(mk){C[mk].J.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});QSCU[mk]=C[mk];add.push({k:'cu',id:mk});});
+    if(add.length){var at=0;R.forEach(function(x,i){if(x.k==='t'||x.k==='cmd')at=i+1;});R.splice.apply(R,[at,0].concat(add));}
+    /* 💰 payment receipts */
+    if(qsCanBill()&&DB.pay){var P=[];((typeof frAt==='function')?frAt(1,payArr):payArr()).forEach(function(y){var id=String(y.id).toLowerCase(),sc=0;if(id===ql)sc=100;else if(id.indexOf(ql)>=0)sc=60;else if(dg.length>=4&&String(y.mob||'').replace(/\D/g,'').indexOf(dg)>=0)sc=50;else if(!dg&&String(y.name||'').toLowerCase().indexOf(ql)>=0)sc=30;if(sc)P.push({s:sc,y:y});});
+      P.sort(function(a,b){return b.s-a.s||(b.y.ts||0)-(a.y.ts||0);}).slice(0,4).forEach(function(x){R.push({k:'p',id:x.y.id});});}}}catch(e){}
+  return R;};})(qsFind);
+
+/* ⚡ the shop "memory" used by search and quick fill was rebuilt with a slow name check (seconds with 20,000 customers) — same result, fast */
+var AIK={fp:'',k:''};
+aiCtx=fr1(function(){var fp=dataFp();if(AIK.fp!==fp){AIK.fp=fp;AIK.k=String(fp).split('|').slice(1).join('|')+'|'+Object.keys(DB.party||{}).length+'|'+Object.keys(DB.prod||{}).length+'|'+(DB.staff||[]).map(function(s){return s.name;}).join(',')+'|'+((DB.settings||{}).aiLearn?JSON.stringify(DB.settings.aiLearn).length:0);}var key=AIK.k;
+  if(AIC.k===key&&now()-AIC.ts<(AIC.slow?60000:8000))return AIC;var t0=Date.now(),C={k:key,ts:now(),first:{},full:[],price:{},brand:{},PL:[]},seen={};
+  try{C.PL=bilParties();}catch(e){}
+  var addName=function(n){n=String(n||'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f ]/g,' ').replace(/\s+/g,' ').trim();if(n.length<2||/^\d+$/.test(n))return;var f=n.split(' ')[0];if(f.length>=3)C.first[f]=1;if(!seen[n]){seen[n]=1;C.full.push(n);}};
+  C.PL.forEach(function(p){addName(p.name);});jobsArr().forEach(function(j){addName((j.c||{}).name);var c=j.c||{},b=String(c.brand||'').toUpperCase().trim(),m=String(c.model||'').toUpperCase().trim();
+    if(b&&m&&JOB_BRANDS.indexOf(b)>=0&&b!==m){C.brand[m]=C.brand[m]||{};C.brand[m][b]=(C.brand[m][b]||0)+1;}});
+  (DB.staff||[]).forEach(function(s){var f=String(s.name||'').toLowerCase().trim().split(/\s+/)[0];if(f&&f.length>=3)C.first[f]=1;});
+  C.full.sort(function(a,b){return b.split(' ').length-a.split(' ').length||b.length-a.length;});
+  saleArr().forEach(function(s){if(s.ret||s.del)return;(s.items||[]).forEach(function(it){var k=aiKey(it.name),r=+it.rate||0;if(!k||r<=0||/^return/i.test(it.name))return;(C.price[k]=C.price[k]||[]).push({r:r,ts:s.ts||0});});});
+  C.slow=Date.now()-t0>120;AIC=C;return C;});
+function bvPayOpenSafe(id){try{curTab='BILLER';render();bilOpenPay(id);}catch(e){toast(esc(id));}}
+qsResHtml=(function(prev){return function(x){var hi=LANG==='hi';try{
+  if(x&&x.k==='cu'){var C=QSCU[x.id];if(!C)return '';var bills=0;try{bills=((typeof frAt==='function')?frAt(1,qsIx):qsIx()).S.filter(function(r){return tdMob(r.s.mob)===x.id;}).length;}catch(e){}
+    return '<button class="qsRes qsCu" onclick="qsClose();custHist(\''+frId(x.id)+'\')"><span class="qsCuP">'+C.J.slice(0,4).map(function(j){return jobThumb(j,'qsCuT');}).join('')+'</span><span class="qsCuB"><b>👤 '+esc(C.name||x.id)+'</b> · '+esc(x.id)
+      +'<small>📱 '+C.J.length+' '+(hi?'फोन':(C.J.length>1?'phones':'phone'))+(bills?' · 🧾 '+bills+' '+(hi?'बिल':'bills'):'')+' · '+(hi?'आख़िरी ':'last ')+fmtD(C.J[0].createdAt)+'</small></span></button>';}
+  if(x&&x.k==='p'){var y=DB.pay&&DB.pay[x.id];if(!y||y.del)return '';var j=qsPhoneOf(y.mob,y.party);
+    return '<button class="qsRes qsBv" onclick="qsClose();bvPayOpenSafe(\''+frId(y.id)+'\')">'+(j?jobThumb(j,'qsBvTh'):'<span class="qsBvTh">💰</span>')+'💰 <b>'+esc(y.id)+'</b> · '+esc(y.name||'')+' · ₹'+esc(Math.round(+y.amt||0))+' <small>'+fmtD(y.ts)+' · '+esc(y.mode||'')+'</small></button>';}}catch(e){return '';}
+  var h=prev.apply(this,arguments);
+  try{if(x&&x.k==='b'&&h&&h.indexOf('qsBvTh')<0){var s=DB.sale[x.id],j2=s&&qsPhoneOf(s.mob,s.party);if(j2)h=h.replace('<button class="qsRes" ','<button class="qsRes qsBv" ').replace('🧾 <b>',jobThumb(j2,'qsBvTh')+'🧾 <b>');}}catch(e){}
+  return h;};})(qsResHtml);
+
+/* SEARCH tab: the same index (fast), and the results stay when the screen refreshes */
+vSearchBig=fr1(function(){var q=gv('sq').toLowerCase(),o=document.getElementById('sres');window._sqLast=gv('sq');if(!o)return;if(!q){o.innerHTML='';return;}var X=qsIx(),hits=[];
+  X.J.forEach(function(r){if(r.f===null){var j=r.j,c=j.c||{};r.f=[j.id,c.name,c.mob,c.wa,c.imei,c.brand,c.model,c.prob,j.billed,j.vyapar,techName(j.tech||''),j.st,stName(j.st)].join(' ').toLowerCase();}if(r.f.indexOf(q)>=0)hits.push(r.j);});
+  hits=hits.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,40);
+  var sm=stockArr().filter(function(x){return [x.id,x.name,x.mob,x.model,x.det,x.loc].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,10);
+  o.innerHTML=(hits.length?'<div class="bigList">'+hits.map(bigRes).join('')+'</div>':'')
+    +(sm.length?'<h2 style="margin-top:10px">📦 '+T('STOCK')+'</h2>'+sm.map(function(x){return '<div class="partItem"><b style="color:var(--amb)">'+x.id+'</b> '+esc(x.model)+' — '+esc(x.name)+' '+esc(x.mob)+(x.loc?' · 📥 '+esc(x.loc):'')+'</div>';}).join(''):'')
+    +((!hits.length&&!sm.length)?'<div style="color:var(--dim)">No match.</div>':'');});
+vSearch=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var q=window._sqLast||'',i=document.getElementById('sq');if(q&&i&&!i.value){i.value=q;vSearchBig();}}catch(e){}return r;};})(vSearch);
+
+/* 👤 customer history: every phone and bill with its picture */
+custHist=(function(prev){return function(mob){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .chCard');if(!c)return r;
+  [].forEach.call(c.querySelectorAll('.chL>div[onclick]'),function(d){var m=(d.getAttribute('onclick')||'').match(/(openJob|bilOpenSaleSafe)\('([^']+)'\)/);if(!m||d.querySelector('.chTh'))return;var j=null;
+    if(m[1]==='openJob')j=DB.jobs[m[2]];else{try{j=bqJobOfSale(m[2]);}catch(e){}if(!j){var s=DB.sale[m[2]];j=s&&qsPhoneOf(s.mob,s.party);}}
+    d.classList.add('chRowP');d.insertAdjacentHTML('afterbegin',j?jobThumb(j,'chTh'):'<span class="chTh">🧾</span>');});}catch(e){}return r;};})(custHist);
+
+/* 🧾 billing cards: payments and bills without a linked phone show the customer's phone */
+bilTxCard=(function(prev){return function(x){var h=prev.apply(this,arguments);try{if(h&&x&&(x.k==='pin'||x.k==='pout'||x.k==='sale')&&h.indexOf('class="bvTh')<0&&h.indexOf('<div class="bTC bvC" ')===0){
+  var o=x.k==='sale'?DB.sale[x.id]:DB.pay&&DB.pay[x.id],j=o&&qsPhoneOf(o.mob,o.party);if(j){var e=h.indexOf('>');h=h.slice(0,e+1)+jobThumb(j,'bvTh bvThC')+h.slice(e+1);}}}catch(e){}return h;};})(bilTxCard);
+
+/* ================================ 📲 owner notifications: every shop event, with the phone's picture ================================ */
+var NTK=[['in','📥','Phone came in','फोन आया'],['pask','🧩','Part asked','पार्ट माँगा'],['pgive','📦','Part given','पार्ट दिया'],['pfit','✅','Part fitted','पार्ट लगा'],['pretq','↩','Return asked','वापसी माँगी'],
+  ['pret','↩','Part returned','पार्ट वापस'],['pcx','✖','Part cancelled / rejected','पार्ट रद्द'],['fix','🔧','Repaired','रिपेयर हुआ'],['ready','🟢','Ready at counter','काउंटर पर तैयार'],['out','🛫','Delivered','दे दिया'],
+  ['bill','🧾','Bill made','बिल बना'],['pay','💰','Payment','पेमेंट'],['del','🗑','Bill / payment deleted','बिल / पेमेंट हटाया']];
+var NT_MONEY={bill:1,pay:1,del:1};
+function ntCan(){var r=role();return r==='owner'||r==='manager';}
+function ntCfg(){var c=null;try{c=JSON.parse(localStorage.getItem('SSM_NT')||'null');}catch(e){}if(!c)c={on:role()==='owner'?1:0,k:{}};c.k=c.k||{};NTK.forEach(function(k){if(!(k[0] in c.k))c.k[k[0]]=1;});if(role()!=='owner')Object.keys(NT_MONEY).forEach(function(k){c.k[k]=0;});return c;}
+function ntOn(){return !!USER&&ntCan()&&!!ntCfg().on;}
+function ntSave(c){try{localStorage.setItem('SSM_NT',JSON.stringify(c));}catch(e){}try{wtNativeSync();}catch(e){}}
+/* the phone's background page gets: notifications on/off, which kinds, walkie loudness */
+function ntCfgFields(){var c=ntCfg(),vol=60;try{var v=localStorage.getItem('SSM_WT_VOL');if(v!=null&&v!=='')vol=+v;}catch(e){}return {nt:ntOn()?1:0,ntk:NTK.filter(function(k){return c.k[k[0]];}).map(function(k){return k[0];}).join(','),vol:vol};}
+wtNativeSync=(function(prev){return function(){try{if(!wtNativeOwns()||!FB||FB.mode==='phone')return;var cfg=null;try{cfg=JSON.parse(fbCfg().config);}catch(e){}if(!cfg||!cfg.projectId)cfg=DEFAULT_FB;var w=wtWho(),lbl='';try{lbl=wtToLbl(WT.to,WT.tl);}catch(e){}
+  var d={on:true,mute:!!WR.muted,cam:1,dev:DEV,cid:CID(),fb:cfg,user:w.id||'',role:w.role||'',name:w.name||'',url:'https://sai-workshop-os.web.app/walkie.html',lang:LANG,to:WT.to||'all',tl:WT.tl||null,tolbl:lbl,sk:w.id?wtSkipOf(w.id):[]},x=ntCfgFields();d.nt=x.nt;d.ntk=x.ntk;d.vol=x.vol;
+  SaiNative.wtCfg(JSON.stringify(d));}catch(e){try{prev();}catch(x){}}};})(wtNativeSync);
+/* the app (still alive in the background) leaves these to the background page, so they don't come twice */
+sysNotify=(function(prev){return function(title,body,o){try{if(document.hidden&&ntOn()&&window.SaiNative&&typeof SaiNative.wtListening==='function'&&SaiNative.wtListening()&&/^(🔔 NEW JOB|🧩 PART REQUIRED|↩ PART RETURN|✔ R-?[^ ]* REPAIR COMPLETE|✔ .* REPAIR COMPLETE)/.test(''+title))return;}catch(e){}return prev.apply(this,arguments);};})(sysNotify);
+
+/* --- who did what: compare each saved repair with how it was before (JSNAP), and post one small event --- */
+function evKey(s){var h=0;s=String(s);for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return (h>>>0).toString(36);}
+function evFirst(n){return String(n||'').trim().split(/\s+/)[0]||'';}
+function evMd(j){var c=(j&&j.c)||{};return ((c.brand||'')+' '+(c.model||'')).trim();}
+function evPic(j,p,cb){var ref='';try{if(p&&p.phs&&p.phs.length)ref=p.phs[p.phs.length-1].d||'';}catch(e){}var d=ref?phLocal(ref):'';if(!d&&j){try{d=jobPic(j)||'';}catch(e){}if(d&&!phIsData(d))d=phLocal(d);}
+  if(!d||!phIsData(d)){cb('');return;}var done=0,to=setTimeout(function(){if(!done){done=1;cb('');}},2500),im=new Image();
+  im.onload=function(){if(done)return;try{var s=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);done=1;clearTimeout(to);cb(c.toDataURL('image/jpeg',.62).split(',')[1]);}catch(e){done=1;clearTimeout(to);cb('');}};
+  im.onerror=function(){if(!done){done=1;clearTimeout(to);cb('');}};im.src=d;}
+var EVQ={n:0};
+function evPost(e,j,p){try{if(!FB||!FB.db||FB.mode==='phone'||!USER)return;var id=String(e.id).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,140),d={id:id,ts:now(),k:e.k,by:me().name||'',dev:DEV};
+  ['jid','sid','md','cn','pt','q','amt','tech','note'].forEach(function(f){if(e[f]!=null&&e[f]!=='')d[f]=e[f];});
+  evPic(j,p,function(b64){try{if(b64)d.im=b64;FB.db.collection('c_'+CID()+'_ev').doc(id).set(d).then(function(){},function(){});try{meterAdd('w',1);}catch(x){}EVQ.n++;}catch(x){}});}catch(x){}}
+function evJob(j,o){var c=j.c||{},base={jid:j.id,md:evMd(j),cn:evFirst(c.name),tech:j.tech?techName(j.tech):''},E=[];
+  if(!o){if((j.createdAt||0)>now()-15*60000)E.push([Object.assign({id:'in-'+j.id,k:'in',note:String(c.prob||'').slice(0,60)},base),null]);return E;}
+  if(o.st!==j.st){var sk={DONE:'fix',READY:'ready',DELIVERED:'out'}[j.st];if(sk)E.push([Object.assign({id:'s-'+j.id+'-'+j.st+'-'+evKey((j.tm&&(j.tm.finished||j.tm.ready||j.tm.delivered))||''),k:sk,amt:sk==='out'?(+((j.pay||{}).amt)||0):null},base),null]);}
+  var ok={};(o.parts||[]).forEach(function(p){if(p&&p.name)ok[MERGE_ARR.parts(p)]=p.status;});
+  (j.parts||[]).forEach(function(p){if(!p||!p.name)return;var key=MERGE_ARR.parts(p),os=ok[key],ns=p.status;if(os===ns)return;
+    var k=os===undefined?(ns==='WAITING'?'pask':ns==='RECEIVED'?'pgive':ns==='INSTALLED'?'pfit':''):({RECEIVED:'pgive',INSTALLED:'pfit',RETURN_REQ:'pretq',RETURNED:'pret',REJECTED:'pcx',CANCELLED:'pcx'})[ns]||'';
+    if(k)E.push([Object.assign({id:'p-'+j.id+'-'+evKey(key)+'-'+ns,k:k,pt:p.name,q:+p.qty||1},base),p]);});
+  return E;}
+save=(function(prev){return function(ids){var E=[];try{if(!applyingRemote&&USER&&ids&&ids.length&&FB&&FB.db&&FB.mode!=='phone')ids.forEach(function(id){var j=DB.jobs&&DB.jobs[id];if(!j||j.del)return;var o=null;try{o=JSNAP[id]?JSON.parse(JSNAP[id]):null;}catch(e){o=null;}
+    evJob(j,o).forEach(function(x){E.push([x[0],j,x[1]]);});});}catch(e){}var r=prev.apply(this,arguments);
+  if(E.length)setTimeout(function(){E.forEach(function(x){evPost(x[0],x[1],x[2]);});},30);return r;};})(save);
+var EVSEEN={};
+saveColl=(function(prev){return function(coll,ids){var r=prev.apply(this,arguments);try{if(applyingRemote||!USER||!ids||!ids.length||!FB||!FB.db||FB.mode==='phone')return r;var t=now();
+  if(coll==='sale')ids.forEach(function(id){var s=DB.sale[id];if(!s)return;var j=null;try{j=bqJobOfSale(id);}catch(e){}if(!j)j=qsPhoneOf(s.mob,s.party);
+    if(s.cxOf&&s.of&&!EVSEEN['d'+s.of]){EVSEEN['d'+s.of]=1;evPost({id:'del-'+s.of,k:'del',sid:s.of,amt:-(+s.total||0),cn:evFirst(s.cust)},j,null);return;}
+    if(!s.ret&&!s.cx&&(s.ts||0)>t-10*60000&&!EVSEEN['b'+id]){EVSEEN['b'+id]=1;evPost({id:'bill-'+id,k:'bill',sid:id,amt:+s.total||0,cn:evFirst(s.cust),jid:j?j.id:'',md:j?evMd(j):'',note:(s.items||[]).map(function(c){return c.name;}).join(', ').slice(0,60)},j,null);}});
+  if(coll==='pay')ids.forEach(function(id){var y=DB.pay&&DB.pay[id];if(!y)return;var j=qsPhoneOf(y.mob,y.party);
+    if(y.del&&!EVSEEN['x'+id]){EVSEEN['x'+id]=1;evPost({id:'del-'+id,k:'del',sid:id,amt:+y.amt||0,cn:evFirst(y.name)},j,null);return;}
+    if(!y.del&&(y.ts||0)>t-10*60000&&!EVSEEN['y'+id]){EVSEEN['y'+id]=1;evPost({id:'pay-'+id,k:'pay',sid:id,amt:+y.amt||0,cn:evFirst(y.name),note:y.mode||''},j,null);}});}catch(e){}return r;};})(saveColl);
+/* old events are cleared (owner's phone, every 6 hours, 3 days kept) */
+setInterval(function(){try{if(!USER||role()!=='owner'||!FB||!FB.db||FB.mode==='phone')return;var k='SSM_EV_PRUNE',l=+(localStorage.getItem(k)||0);if(now()-l<6*3600e3)return;localStorage.setItem(k,''+now());
+  FB.db.collection('c_'+CID()+'_ev').where('ts','<',now()-3*864e5).limit(200).get().then(function(sn){(sn.docs||[]).forEach(function(d){try{d.ref.delete();}catch(e){}});},function(){});}catch(e){}},5*60000);
+
+/* a tapped notification opens that phone / bill */
+wtFromNote=function(){try{if(!window.SaiNative||typeof SaiNative.wtPending!=='function')return;var s=SaiNative.wtPending();if(!s)return;
+  if(s.indexOf('ev:')===0){var id=s.slice(3).split('|')[0];setTimeout(function(){try{if(DB.sale&&DB.sale[id])bilOpenSaleSafe(id);else if(DB.jobs[id])openJob(id);else if(DB.pay&&DB.pay[id])bvPayOpenSafe(id);else ntFeed();}catch(e){}},500);return;}
+  if(s.indexOf('rem:')===0){var rid=s.slice(4);setTimeout(function(){try{if(DB.msg&&DB.msg[rid])remCard(rid);else remList();}catch(e){}},400);return;}
+  if(s.indexOf('cam:')===0){rcamFromNote(s.slice(4));return;}
+  if(USER){try{wtSheet();}catch(e){}}if(s!=='-')setTimeout(function(){try{wtPlaySaved(s);}catch(e){}},300);}catch(e){}};
+
+/* ---------- ⚙ notification settings + 📋 shop activity ---------- */
+function ntSheet(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o||!ntCan())return;var c=ntCfg(),bg=null;try{if(window.SaiNative&&typeof SaiNative.bgOk==='function')bg=!!SaiNative.bgOk();}catch(e){}
+  var app=!!(window.SaiNative&&typeof SaiNative.wtCfg==='function');
+  o.innerHTML='<div class="popCard ntCard" style="max-height:88vh;overflow:auto"><h3>📲 '+(hi?'इस फोन पर दुकान की सूचनाएँ':'Shop notifications on this phone')+'</h3>'
+    +'<div class="pdim">'+(hi?'हर काम की सूचना — फोन की बड़ी फोटो के साथ, ऐप बंद हो तब भी':'Every shop event — with the phone\'s picture big, even with the app closed')+'</div>'
+    +'<button class="bigBtn '+(c.on?'bAccept':'bGhost')+'" onclick="var c=ntCfg();c.on=c.on?0:1;ntSave(c);ntSheet()">'+(c.on?'🔔 '+(hi?'चालू':'ON'):'🔕 '+(hi?'बंद — चालू करें':'OFF — tap to turn on'))+'</button>'
+    +'<div class="ntK">'+NTK.filter(function(k){return role()==='owner'||!NT_MONEY[k[0]];}).map(function(k){return '<label class="'+(c.k[k[0]]?'on':'')+'"><input type="checkbox" '+(c.k[k[0]]?'checked':'')+' onchange="var c=ntCfg();c.k[\''+k[0]+'\']=this.checked?1:0;ntSave(c);this.parentNode.className=this.checked?\'on\':\'\'"> '+k[1]+' '+(hi?k[3]:k[2])+'</label>';}).join('')+'</div>'
+    +(!app?'<div class="ntWarn">ℹ '+(hi?'ऐप बंद होने पर सूचना के लिए SAI WOS फोन ऐप चाहिए':'With the app closed this needs the SAI WOS phone app')+'</div>':bg===false?'<div class="ntWarn r" onclick="try{SaiNative.wtSetup()}catch(e){}">⚠ '+(hi?'फोन बैकग्राउंड रोक रहा है — टैप करें और "अनुमति दें"':'The phone may stop the app in the background — tap and choose "Allow"')+'</div>':'<div class="ntWarn g">✔ '+(hi?'ऐप बंद / स्क्रीन लॉक पर भी आएँगी':'Comes with the app closed and the screen locked')+'</div>')
+    +'<div class="grid2"><button class="bigBtn bGhost" onclick="ntTest()">🧪 '+(hi?'टेस्ट':'Test')+'</button><button class="bigBtn bGhost" onclick="ntFeed()">📋 '+(hi?'दुकान की गतिविधि':'Shop activity')+'</button></div>'
+    +'<button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';}
+function ntTest(){var j=jobsArr().filter(function(x){return x&&jobPic(x);}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);})[0],hi=LANG==='hi';
+  sysNotify('📦 '+(hi?'पार्ट दिया':'Part given')+' · '+(j?j.id:'R-0000'),(j?evMd(j):'VIVO Y20')+' · '+(hi?'टेस्ट':'test'),{img:j?(jobPic(j)||''):''});toast('🧪 '+(hi?'टेस्ट सूचना भेजी':'Test notification sent'));}
+function ntLine(d){var hi=LANG==='hi',K=NTK.filter(function(k){return k[0]===d.k;})[0]||['','•',d.k,d.k],nm=K[1]+' '+(hi?K[3]:K[2]),ref=(NT_MONEY[d.k]?d.sid:d.jid)||d.jid||d.sid||'';
+  var t=nm+(ref?' · '+ref:'')+(d.amt&&role()==='owner'?' · ₹'+Math.round(Math.abs(d.amt)):''),b=[d.pt?d.pt+(d.q>1?' ×'+d.q:''):'',NT_MONEY[d.k]&&d.jid?'📱 '+d.jid:'',d.md,d.cn,d.tech&&d.k.charAt(0)==='p'?'🧑‍🔧 '+d.tech:'',d.note,'by '+(d.by||'')].filter(Boolean).join(' · ');return {t:t,b:b};}
+function ntFeed(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o||!ntCan())return;o.innerHTML='<div class="popCard ntCard" style="max-height:90vh;overflow:auto"><h3>📋 '+(hi?'दुकान की गतिविधि':'Shop activity')+'</h3><div id="ntFeedL" class="pdim">…</div><button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';
+  if(!FB||!FB.db){document.getElementById('ntFeedL').textContent='—';return;}var mo=role()==='owner';
+  FB.db.collection('c_'+CID()+'_ev').where('ts','>',now()-2*864e5).get().then(function(sn){var L=(sn.docs||[]).map(function(x){return x.data();}).filter(function(d){return d&&(mo||!NT_MONEY[d.k]);}).sort(function(a,b){return b.ts-a.ts;}).slice(0,80),e=document.getElementById('ntFeedL');if(!e)return;try{meterAdd('r',Math.max(1,L.length));}catch(x){}
+    e.className='ntFeed';e.innerHTML=L.length?L.map(function(d){var x=ntLine(d),id=frId(d.jid||d.sid||'');return '<div class="ntR" onclick="document.getElementById(\'popArea\').innerHTML=\'\';'+(NT_MONEY[d.k]&&DB.sale&&DB.sale[d.sid]?'bilOpenSaleSafe(\''+frId(d.sid)+'\')':NT_MONEY[d.k]&&DB.pay&&DB.pay[d.sid]?'bvPayOpenSafe(\''+frId(d.sid)+'\')':DB.jobs[d.jid]?'openJob(\''+frId(d.jid)+'\')':DB.sale&&DB.sale[d.sid]?'bilOpenSaleSafe(\''+frId(d.sid)+'\')':'void 0')+'">'
+      +(d.im?'<img class="ntTh" src="data:image/jpeg;base64,'+d.im+'">':(DB.jobs[d.jid]?jobThumb(DB.jobs[d.jid],'ntTh'):'<span class="ntTh">📱</span>'))+'<div><b>'+esc(x.t)+'</b><small>'+esc(x.b)+'</small></div><em>'+fmtT(d.ts)+'</em></div>';}).join(''):'<div class="anDim">—</div>';},function(){var e=document.getElementById('ntFeedL');if(e)e.textContent='⚠ offline';});}
+uxMore=(function(prev){return function(){var r=prev.apply(this,arguments);try{var o=document.getElementById('popArea'),out=o&&o.querySelector('.uxOut'),hi=LANG==='hi';if(!out||!ntCan()||o.querySelector('.uxNt'))return r;
+  out.insertAdjacentHTML('beforebegin','<button class="uxRow uxNt" onclick="uxClose();ntSheet()"><i>📲</i><span>'+(hi?'दुकान की सूचनाएँ (फोटो के साथ)':'Shop notifications (with photos)')+'</span></button><button class="uxRow uxNt2" onclick="uxClose();ntFeed()"><i>📋</i><span>'+(hi?'दुकान की गतिविधि':'Shop activity')+'</span></button>');}catch(e){}return r;};})(uxMore);
+
+/* ================================ 📻 walkie: works with the app closed — check + loudness ================================ */
+function wtVolGet(){try{var v=localStorage.getItem('SSM_WT_VOL');return v==null||v===''?60:+v;}catch(e){return 60;}}
+wtSheet=(function(prev){return function(){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .popCard'),hi=LANG==='hi';if(!c||c.querySelector('.wtBgC')||!(window.SaiNative&&typeof SaiNative.wtCfg==='function'))return r;var bg=null;try{if(typeof SaiNative.bgOk==='function')bg=!!SaiNative.bgOk();}catch(e){}
+  var lis=false;try{lis=!!SaiNative.wtListening();}catch(e){}var v=wtVolGet(),h3=c.querySelector('h3');
+  var h='<div class="wtBgC '+(bg===false||!lis?'bad':'ok')+'">'+(bg===false?'<b>⚠ '+(hi?'फोन ऐप बंद होने पर वॉकी रोक सकता है':'The phone may stop the walkie when the app is closed')+'</b><button class="tab" onclick="try{SaiNative.wtSetup()}catch(e){}">'+(hi?'ठीक करें':'Fix')+'</button>'
+    :lis?'<b>✔ '+(hi?'ऐप बंद / स्क्रीन लॉक पर भी आवाज़ आएगी':'Voices play with the app closed and the screen locked')+'</b>':'<b>⏳ '+(hi?'बैकग्राउंड वॉकी शुरू हो रहा है…':'Background walkie is starting…')+'</b>')
+    +'<div class="wtVol"><span>🔊 '+(hi?'आवाज़ कम से कम':'Loudness at least')+'</span>'+[0,40,60,80,100].map(function(x){return '<button class="'+(v===x?'on':'')+'" onclick="try{localStorage.setItem(\'SSM_WT_VOL\',\''+x+'\')}catch(e){}wtNativeSync();wtSheet()">'+(x?x+'%':(hi?'जैसा है':'as set'))+'</button>';}).join('')+'</div>'
+    +(typeof SaiNative.wtTest==='function'?'<button class="tab" onclick="try{SaiNative.wtTest()}catch(e){}">🧪 '+(hi?'आवाज़ टेस्ट':'Sound test')+'</button>':'')+'</div>';
+  if(h3)h3.insertAdjacentHTML('afterend',h);}catch(e){}return r;};})(wtSheet);
+setTimeout(function(){try{if(USER)wtNativeSync();}catch(e){}},2500);
+
+/* ---------- looks ---------- */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '#qsBody .qsTh,.qsTh{width:46px!important;height:46px!important;border-radius:9px;object-fit:cover}.qsBvTh{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);font-size:20px}'
++'.qsCu{display:flex!important;align-items:center;gap:10px;text-align:left;border:1.5px solid rgba(20,184,166,.55)!important;background:linear-gradient(90deg,rgba(20,184,166,.12),transparent)!important}.qsCuP{display:flex;gap:3px;flex:0 0 auto}.qsCuT{width:40px;height:40px;border-radius:8px;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);font-size:18px}.qsCuB{flex:1;min-width:0}.qsCuB small{display:block}'
++'.chRowP{display:flex!important;align-items:center;gap:8px}.chTh{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);font-size:18px}'
++'#bil .bvThC{opacity:.92}'
++'.ntK{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.ntK label{display:flex;align-items:center;gap:6px;border:1px solid var(--line,#334155);border-radius:10px;padding:8px;font-size:13px;font-weight:700;opacity:.65}.ntK label.on{opacity:1;border-color:#14b8a6;background:rgba(20,184,166,.1)}'
++'.ntWarn{border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;margin:6px 0;background:rgba(127,127,127,.12)}.ntWarn.r{background:rgba(239,68,68,.15);color:#ef4444;cursor:pointer}.ntWarn.g{background:rgba(16,185,129,.12);color:#10b981}'
++'.ntFeed{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ntR{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#334155);border-radius:12px;padding:6px 8px;cursor:pointer;text-align:left}.ntR>div{flex:1;min-width:0}.ntR b{display:block;font-size:13.5px}.ntR small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntR em{font-style:normal;font-size:11px;opacity:.6;white-space:nowrap}'
++'.ntTh{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);font-size:22px}'
++'.wtBgC{border-radius:12px;padding:9px 10px;margin:8px 0;display:flex;flex-direction:column;gap:7px;font-size:13px}.wtBgC.ok{background:rgba(16,185,129,.12)}.wtBgC.ok>b{color:#10b981}.wtBgC.bad{background:rgba(239,68,68,.12)}.wtBgC.bad>b{color:#ef4444}.wtBgC .tab{align-self:flex-start;margin:0}'
++'.wtVol{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.wtVol span{font-weight:800;margin-right:4px}.wtVol button{border:1px solid var(--line,#334155);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}.wtVol button.on{background:#14b8a6;color:#002;border-color:#14b8a6}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>
