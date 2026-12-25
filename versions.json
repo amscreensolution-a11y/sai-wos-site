@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.33",
+  "date": "2026-12-25",
+  "notes": "Technician: the running repair's timer is pinned at the top with Pause / Done / Part / Photo; MY WORK works as tabs in one place; less scrolling. Reminders can be switched off for the whole shop (owner) or muted on one phone (⋮ menu). Quick billing: the 🔎 chip becomes 🧭 R-number when the bill is linked — one tap shows the phone's journey and parts; the scan sheet lists today's phones with part moves. TV: TODAY / WEEK / MONTH selector, pending day book, waiting for parts.",
+  "hi": "टेक्नीशियन: चल रहे रिपेयर का टाइमर सबसे ऊपर — रोकें / पूरा / पार्ट / फोटो वहीं; मेरा काम अब टैब में, एक ही जगह; कम स्क्रॉल। रिमाइंडर बंद करने का बटन — मालिक पूरी दुकान के लिए, बाकी अपने फोन पर चुप (⋮ मेनू)। क्विक बिलिंग: बिल से फोन जुड़ा हो तो 🔎 बटन 🧭 R-नंबर बन जाता है — एक टैप में फोन का पूरा सफ़र और पार्ट; स्कैन शीट में आज के पार्ट वाले फोन। TV: आज / हफ़्ता / महीना, बाकी डे बुक, पार्ट का इंतज़ार।"
+ },
+ {
   "v": "10.32",
   "date": "2026-12-25",
   "notes": "🧭 Repair journey: one clean timeline + WORK DONE box (what to charge for) in the quick history and the hand-over sheet · 🧩 parts desk: no list popping over the screen · 🧑‍🔧 technician tab: bottom buttons work (also from the old screen), clean NOW / ALL WORK / PARTS panes, SHOP NOW strip, faster · 📺 shop TV: new FLIGHT DECK — arrivals today + 7 days, every technician's live work with phone picture, route and parts, waiting area with queue numbers, ready at the gate, engineers working / online / break / left / not in",
