@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.42",
+  "date": "2026-12-27",
+  "notes": "📤 Repair group: scan a phone → its photos (front/back, up to 4) + every detail (R-no, date-time, customer, mobile, model, problem, bill no, who received it) in ONE picture + text → WhatsApp → pick your repair group → send. Also for ✅ ready and 🤝 delivered. Owner sets the group name + link once (⚙ in the sheet). Mobile Manager: SCAN → REPAIR GROUP and \"N NEW — NOT IN GROUP\"; a small \"send to group?\" pill after every new repair job. 🛡 Data safety: the real result of the daily off-site backup (it now runs at 1:50 PM, after the cloud's free daily limit resets — it had been failing at night), the cloud's free daily limit used by each phone, cloud storage left. ☁ Fewer cloud reads (600+ old device requests no longer re-read).",
+  "hi": "📤 रिपेयर ग्रुप: फोन स्कैन करें → उसकी फोटो (आगे/पीछे, 4 तक) + पूरी जानकारी (R-नं, तारीख-समय, ग्राहक, मोबाइल, मॉडल, समस्या, बिल नं, किसने लिया) एक तस्वीर + मैसेज में → व्हाट्सऐप → अपना रिपेयर ग्रुप चुनें → भेजें। ✅ तैयार और 🤝 दिया गया के लिए भी। ग्रुप का नाम + लिंक मालिक एक बार सेट करें (⚙)। मोबाइल मैनेजर: स्कैन → रिपेयर ग्रुप और \"नए — ग्रुप में नहीं\"; हर नए रिपेयर जॉब के बाद छोटा \"ग्रुप में भेजें?\" बटन। 🛡 डेटा सुरक्षा: रोज़ के ऑफ-साइट बैकअप का असली नतीजा (अब दोपहर 1:50 बजे, क्लाउड की फ्री सीमा नई होने के बाद — रात में फेल हो रहा था), हर फोन ने कितनी फ्री सीमा ली, क्लाउड में कितनी जगह बाकी। ☁ क्लाउड रीड कम (600+ पुराने डिवाइस अनुरोध अब बार-बार नहीं पढ़े जाते)।"
+ },
+ {
   "v": "10.41",
   "date": "2026-12-27",
   "notes": "📲 Ready message with the phone's photo: Mobile Manager → SCAN → READY MSG (or 📲 Ready msg + photo on the scan card) → final photo (take a new one or pick one, with a green ✅ READY strip: shop, R-no, collect-by date) → \"Your mobile is ready, please take it within 15 days\" (Hindi too, editable, 7/15/30 days) → WhatsApp. With phone app 1.20 the photo + message open straight in that customer's chat (WhatsApp Business first). 🔔 N READY — NOT TOLD sends them one after another. The scan card shows when the customer was told and the collect-by date (red when over).",
