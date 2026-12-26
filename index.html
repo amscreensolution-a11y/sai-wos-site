@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.37';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.38';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.38</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.39</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.38';
+var APP_VER='10.39';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -23889,6 +23889,200 @@ wosBack=(function(prev){return function(){try{if(document.getElementById('pxOv')
 +'#pxOv .pxBig{position:relative;min-height:0}#pxOv .pxBig img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain;cursor:zoom-in;border-radius:10px}#pxOv .pxBig.pzZ{display:block;overflow:auto;-webkit-overflow-scrolling:touch}#pxOv .pxBig.pzZ img{max-width:none!important;max-height:none!important;width:260%!important;height:auto!important;cursor:zoom-out;margin:0!important}'
 +'#pxOv .pzA{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border:0;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font-size:34px;line-height:1;z-index:2}#pxOv .pzA.l{left:2px}#pxOv .pzA.r{right:2px}#pxOv .pxBig.pzZ .pzA{position:fixed;top:55%}'
 +'#pxOv .pzOwn{display:flex;gap:8px;justify-content:center}#pxOv .pzOwn .tab{margin:0}#pxOv .pxStrip img{width:64px;height:64px}img.jTh,img.pdTh,img.bvTh,img.rcTh,img.hoTh,img.chTh,img.qsCuT,.tkPh img,.sdPh img{cursor:zoom-in}';
+ document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.39 — 🖨 ONE PRINTER PHONE: the phone next to the Xprinter prints for every phone — the other phones
+   send their stickers to it through the shop's cloud, so 3–4 phones never fight over the one Bluetooth
+   link again (that fight was why prints failed). It prints them one by one, tries each 3 times, and the
+   sender is told ✔ printed / ⚠ failed. Printer phone off or not answering in 8 s → the phone prints by
+   itself as before, so nothing is ever lost. With phone app 1.19 the printer phone prints even with the
+   app closed. · 🤝 floating "Scan → hand over" button (like the walkie): tap, scan the sticker, the
+   hand-over opens · 📍 SCAN TO PLACE in Mobile Manager: scan many phones one after another, pick (or
+   create, with a photo) the place, all of them are placed at once
+   ====================================================================================== */
+
+/* ================================ 🖨 the printer phone ================================ */
+var PRL={un:null,L:[],busy:0,seen:{},w:{},send:{},n:0,prune:0};
+function prHostCfg(){var h=DB&&DB.settings&&DB.settings.prHost;return (h&&typeof h==='object')?h:{};}
+function prT(t){return t==='label'?'label':'receipt';}
+function prHostOf(t){var h=prHostCfg()[prT(t)];return h&&h.dev?h:null;}
+function prIHost(t){var h=prHostOf(t);return !!(h&&h.dev===DEV);}
+function prMyTargets(){return ['label','receipt'].filter(prIHost);}
+function prCan(){return !!(USER&&FB&&FB.db&&FB.mode!=='phone');}
+function prColl(){return FB.db.collection('c_'+CID()+'_prq');}
+function prHasPrinter(t){try{var i=BR.info||JSON.parse(SaiNative.status());return !!(i&&i[prT(t)]&&i[prT(t)].type&&i[prT(t)].type!=='none');}catch(e){return false;}}
+function prTName(t){var hi=LANG==='hi';return prT(t)==='label'?(hi?'स्टिकर / लेबल':'stickers / labels'):(hi?'रसीद':'receipts');}
+
+/* ---------- sending: to the printer phone first ---------- */
+brSend=(function(prev){return function(bytes,target,fallback){var self=this,args=arguments,t=prT(target),H=prHostOf(t);
+  if(!H||H.dev===DEV||!prCan()||!bytes||bytes.length>600000)return prev.apply(self,args);
+  prRelay(bytes,t,H,function(){prev.apply(self,args);});};})(brSend);
+function prRelay(bytes,t,H,direct){var hi=LANG==='hi',id='p'+now().toString(36)+Math.random().toString(36).slice(2,6),ref=prColl().doc(id),done=0,un=null,st='new';
+  var fin=function(){done=1;try{if(un)un();}catch(e){}delete PRL.send[id];prBar();};
+  var fall=function(msg){if(done)return;fin();if(msg)toast(msg);direct();};
+  PRL.send[id]={t:t,at:now(),st:'new',hn:H.name||''};prBar();
+  try{ref.set({id:id,t:t,b:btoa(bytes),from:DEV,by:(me().name||''),ts:now(),st:'new'}).then(function(){},function(){fall('🖨 '+(hi?'प्रिंटर फोन तक नहीं पहुँचा — इस फोन से छाप रहे':'Could not reach the printer phone — printing from this phone'));});}catch(e){fall('');return;}
+  try{un=ref.onSnapshot(function(ds){var d=ds&&ds.exists?ds.data():null;if(!d||done)return;st=d.st;var s=PRL.send[id];if(s){s.st=st;if(d.hn)s.hn=d.hn;}prBar();
+    if(st==='done'){fin();toast('🖨 ✔ '+(hi?'छप गया':'Printed')+(d.hn?' — '+esc(d.hn):''));}
+    else if(st==='fail')fall('⚠ '+(hi?'प्रिंटर फोन से नहीं छपा':'The printer phone could not print')+(d.err?': '+esc(d.err):'')+' — '+(hi?'इस फोन से छाप रहे':'printing from this phone'));
+    else if(st==='cx')fin();},function(){});}catch(e){}
+  /* nobody took it in 8 s (printer phone off / no network): this phone prints it itself */
+  setTimeout(function(){if(done||st!=='new')return;ref.get().then(function(ds){var d=ds&&ds.exists?ds.data():null;if(done)return;if(d&&d.st&&d.st!=='new')return;
+      ref.set({st:'cx',cts:now()},{merge:true}).catch(function(){});fall('🖨 '+(hi?'प्रिंटर फोन जवाब नहीं दे रहा — इस फोन से छाप रहे':'Printer phone not answering — printing from this phone'));},function(){fall('');});},8000);
+  setTimeout(function(){if(done)return;fin();toast('⚠ '+(hi?'प्रिंटर फोन से जवाब नहीं आया — देख लें छपा या नहीं':'No answer from the printer phone — check whether it printed'));},180000);}
+function prBar(){var hi=LANG==='hi',e=document.getElementById('prlBar'),k=Object.keys(PRL.send);if(!k.length){if(e)e.remove();return;}
+  if(!e){e=document.createElement('div');e.id='prlBar';e.className='prlBar';document.body.appendChild(e);}var s=PRL.send[k[k.length-1]];
+  e.innerHTML='<i class="pqSpin"></i><span>🖨 '+(s.st==='printing'?(hi?'छप रहा है':'Printing on'):s.st==='q'?(hi?'लाइन में':'In line at'):(hi?'भेज रहे':'Sending to'))+' <b>'+esc(s.hn||(hi?'प्रिंटर फोन':'the printer phone'))+'</b>'+(k.length>1?' · '+k.length:'')+'</span>';}
+
+/* ---------- the printer phone: takes the jobs and prints them in order (app open; app 1.19 does it when closed) ---------- */
+function prHostRun(){try{var T=prMyTargets(),want=T.length&&brNative()&&prCan()&&!document.hidden;
+  if(!want){if(PRL.un){try{PRL.un();}catch(e){}PRL.un=null;}return;}if(PRL.un)return;
+  var c=prColl(),q=typeof c.where==='function'?c.where('ts','>',now()-10*60000):c;
+  PRL.un=q.onSnapshot(function(sn){var ch=sn&&sn.docChanges?sn.docChanges():[];ch.forEach(function(x){if(x.type==='removed')return;var d=x.doc.data();if(!d||!d.id)return;
+      if(d.st==='cx'){PRL.L=PRL.L.filter(function(y){return y.id!==d.id;});return;}
+      if(d.st!=='new'||prMyTargets().indexOf(d.t)<0||PRL.seen[d.id]||document.hidden)return;if(Math.abs(now()-(+d.ts||0))>120000)return;
+      PRL.seen[d.id]=1;prColl().doc(d.id).set({st:'q',host:DEV,hn:(me().name||'')+' 🖨',qts:now()},{merge:true}).catch(function(){});PRL.L.push(d);prHostNext();});},function(){});
+  prPrune();}catch(e){}}
+function prHostNext(){if(PRL.busy||!PRL.L.length)return;var d=PRL.L.shift(),ref=prColl().doc(d.id);PRL.busy=1;var next=function(){PRL.busy=0;setTimeout(prHostNext,50);};
+  ref.get().then(function(ds){var x=ds&&ds.exists?ds.data():null;if(!x||x.st==='cx'||x.st==='done'){next();return;}
+    ref.set({st:'printing',pts:now()},{merge:true}).catch(function(){});var tries=0;
+    var go=function(){tries++;var rid='rl'+now().toString(36)+Math.random().toString(36).slice(2,5);PRL.w[rid]=function(ok,err){delete PRL.w[rid];
+        if(ok){ref.set({st:'done',dts:now()},{merge:true}).catch(function(){});PRL.n++;next();return;}
+        if(tries<3&&err!=='NOPRINTER'){setTimeout(go,tries*2500);return;}
+        ref.set({st:'fail',err:String(err||'printer error').slice(0,200),dts:now()},{merge:true}).catch(function(){});toast('🖨 ⚠ '+esc(d.by||'')+': '+esc(err||''));next();};
+      try{SaiNative.print(d.t,d.b,rid);}catch(e){PRL.w[rid](false,'no printer link');}};go();},
+    function(){PRL.busy=0;setTimeout(function(){PRL.L.unshift(d);prHostNext();},3000);});}
+(function(){var pd=window.__saiPrintDone;window.__saiPrintDone=function(id,ok,err,target){var f=PRL.w[id];if(f){f(!!ok,err);return;}return pd.apply(this,arguments);};})();
+/* the printer phone keeps the list short (finished jobs older than 15 minutes go) */
+function prPrune(){if(now()-PRL.prune<10*60000)return;PRL.prune=now();try{var c=prColl(),q=typeof c.where==='function'?c.where('ts','<',now()-15*60000):c;
+  q.get().then(function(sn){(sn.docs||[]).forEach(function(d){var x=d.data();if(x&&(+x.ts||0)<now()-15*60000)prColl().doc(d.id).delete().catch(function(){});});},function(){});}catch(e){}}
+document.addEventListener('visibilitychange',function(){prHostRun();});
+setInterval(prHostRun,20000);setTimeout(prHostRun,4000);
+/* the background service of the printer phone learns which printers it shares */
+ntCfgFields=(function(prev){return function(){var r=prev.apply(this,arguments);try{r.prh=prMyTargets().join(',');}catch(e){}return r;};})(ntCfgFields);
+
+/* ---------- setup: ⋮ → 🖨 Printer phone ---------- */
+function prSheet(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;var nat=brNative(),ver='';try{ver=SaiNative.version();}catch(e){}
+  var vn=function(x){var a=(''+x).split('.');return (+a[0]||0)*1000+(+a[1]||0);},bgOk=nat&&vn(ver)>=1019;
+  var row=function(t){var H=prHostOf(t),me1=H&&H.dev===DEV,has=nat&&prHasPrinter(t);
+    return '<div class="prRow"><div class="prRh"><b>'+(t==='label'?'🏷':'🧾')+' '+prTName(t)+'</b><span>'+(H?(me1?'✔ '+(hi?'यही फोन छापता है':'THIS phone prints for everyone'):'🖨 '+esc(H.name||H.dev)+(hi?' का फोन छापता है':'\'s phone prints for everyone')):(hi?'हर फोन खुद छापता है':'each phone prints by itself'))+'</span></div>'
+      +'<div class="prRb">'+(me1?'<button class="tab" onclick="prSet(\''+t+'\',0)">✕ '+(hi?'बंद करें':'Stop')+'</button>':has?'<button class="tab prMk" onclick="prSet(\''+t+'\',1)">📌 '+(hi?'इस फोन को प्रिंटर फोन बनाएँ':'Make THIS the printer phone')+'</button>':'<small>'+(nat?(hi?'इस फोन में यह प्रिंटर नहीं चुना':'this phone has no '+(t==='label'?'label':'receipt')+' printer chosen'):(hi?'SAI WOS ऐप वाले फोन पर ही':'only on a phone with the SAI WOS app'))+'</small>')
+      +(H&&!me1&&frOwner()?'<button class="tab" onclick="prSet(\''+t+'\',0)">✕ '+(hi?'हटाएँ':'Remove')+'</button>':'')+'<button class="tab" onclick="prTest(\''+t+'\')">🖨 '+(hi?'टेस्ट':'Test')+'</button></div></div>';};
+  o.innerHTML='<div class="popCard prS"><h3>🖨 '+(hi?'प्रिंटर फोन':'PRINTER PHONE')+'</h3>'
+    +'<div class="pdim">'+(hi?'एक Bluetooth प्रिंटर एक समय में एक ही फोन से जुड़ता है — 3-4 फोन एक साथ भेजें तो प्रिंट फेल होते हैं। प्रिंटर के पास वाले एक फोन को "प्रिंटर फोन" बनाएँ: बाकी सब फोन अपने स्टिकर उसी को भेजेंगे, वह एक-एक करके छापेगा। वह फोन बंद हो तो हर फोन पहले की तरह खुद छापेगा।'
+      :'A Bluetooth printer talks to one phone at a time — when 3-4 phones print together, prints fail. Make the phone next to the printer the "printer phone": every other phone sends its stickers to it and it prints them one by one. If that phone is off, each phone prints by itself as before.')+'</div>'
+    +row('label')+row('receipt')
+    +(prMyTargets().length?'<div class="prNote">'+(bgOk?'✔ '+(hi?'ऐप बंद होने पर भी यह फोन छापेगा (वॉकी चालू रखें)':'This phone prints even with the app closed (keep the walkie on)'):'⚠ '+(hi?'ऐप बंद होने पर छापने के लिए फोन ऐप अपडेट करें (1.19+) — अभी ऐप खुला रखें':'To print with the app closed, update the phone app (1.19+) — until then keep the app open'))+(PRL.n?' · ✔ '+PRL.n+' '+(hi?'प्रिंट दूसरे फोन के':'printed for other phones'):'')+'</div>':'')
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕ '+(hi?'बंद':'Close')+'</button></div>';}
+function prSet(t,on){t=prT(t);var H=Object.assign({},prHostCfg()),hi=LANG==='hi';
+  if(on){if(!brNative()||!prHasPrinter(t)){toast('⚠ '+(hi?'पहले इस फोन में प्रिंटर चुनें':'choose the printer on this phone first'));return;}H[t]={dev:DEV,name:me().name||'',ts:now()};}else delete H[t];
+  DB.settings.prHost=H;DB.audit.push({ts:now(),by:me().name,jid:'—',a:'🖨 PRINTER PHONE ('+t+'): '+(on?me().name+' / '+DEV:'none'),f:'',t:''});metaSave();try{wtNativeSync();}catch(e){}
+  PRL.un&&(function(){try{PRL.un();}catch(e){}PRL.un=null;})();prHostRun();toast(on?'📌 '+(hi?'यह फोन अब '+prTName(t)+' छापेगा':'This phone now prints '+prTName(t)+' for everyone'):'✕');prSheet();}
+function prTest(t){t=prT(t);var nm=(''+(me().name||'')).replace(/[^\x20-\x7e]/g,'').slice(0,24),d=new Date(),tm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  var b=t==='label'?'SIZE 50 mm,25 mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nTEXT 16,16,"3",0,1,1,"PRINT TEST "'+'\r\nTEXT 16,64,"2",0,1,1,"from '+nm+' '+tm+'"\r\nPRINT 1,1\r\n'
+    :'\x1b@\x1ba\x01\x1bE\x01PRINT TEST\n\x1bE\x00from '+nm+' '+tm+'\n\n\n\n\x1dVB\x00';
+  brSend(b,t,function(){toast('⚠ '+(LANG==='hi'?'इस फोन में प्रिंटर नहीं':'no printer on this phone'));});}
+uxMore=(function(prev){return function(){var r=prev.apply(this,arguments);try{var o=document.getElementById('popArea'),out=o&&o.querySelector('.uxOut'),hi=LANG==='hi';if(!out||o.querySelector('.uxPr'))return r;
+  var H=prHostOf('label');out.insertAdjacentHTML('beforebegin','<button class="uxRow uxPr" onclick="uxClose();prSheet()"><i>🖨</i><span>'+(hi?'प्रिंटर फोन':'Printer phone')+' — '+(H?(H.dev===DEV?(hi?'यही फोन':'this phone'):esc(H.name||'')):(hi?'चुना नहीं':'not set'))+'</span></button>'
+    +(role()!=='tech'?'<button class="uxRow uxHf" onclick="uxClose();hfToggle()"><i>🤝</i><span>'+(hi?'"स्कैन → दें" बटन':'"Scan → hand over" button')+': '+(hfOn()?(hi?'चालू':'ON'):(hi?'बंद':'OFF'))+'</span></button>':''));}catch(e){}return r;};})(uxMore);
+
+/* ================================ 🤝 floating "Scan → hand over" ================================ */
+function hfOn(){if(!USER||role()==='tech')return false;try{return localStorage.getItem('SSM_HOFAB')!=='0';}catch(e){return true;}}
+function hfToggle(){var on=!hfOn();try{localStorage.setItem('SSM_HOFAB',on?'1':'0');}catch(e){}hfDraw();toast('🤝 '+(on?'ON':'OFF'));}
+function hfDraw(){try{var e=document.getElementById('hoFab'),hi=LANG==='hi';if(!hfOn()||document.getElementById('lockScr')){if(e)e.remove();return;}if(e)return;
+  e=document.createElement('button');e.id='hoFab';e.className='hoFab';e.title=hi?'स्कैन करके ग्राहक को दें':'Scan a sticker to hand the phone over';
+  e.innerHTML='<i>🤝</i><span>'+(hi?'स्कैन → दें':'SCAN → GIVE')+'</span>';
+  var pos=null;try{pos=JSON.parse(localStorage.getItem('SSM_HOFAB_POS')||'null');}catch(x){}
+  if(pos&&pos.x!=null){e.style.left=Math.max(4,Math.min(window.innerWidth-60,pos.x))+'px';e.style.top=Math.max(60,Math.min(window.innerHeight-70,pos.y))+'px';e.style.bottom='auto';}
+  /* hold and drag to move it, like the walkie */
+  /* the move is followed on the whole window (another screen's swipe can take the finger away from the button) */
+  var sx=0,sy=0,ox=0,oy=0,dn=0,mv=0;
+  var onMove=function(ev){if(!dn)return;var dx=ev.clientX-sx,dy=ev.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<10)return;mv=1;
+    e.style.left=Math.max(4,Math.min(window.innerWidth-e.offsetWidth-4,ox+dx))+'px';e.style.top=Math.max(56,Math.min(window.innerHeight-e.offsetHeight-4,oy+dy))+'px';e.style.bottom='auto';};
+  var onUp=function(){window.removeEventListener('pointermove',onMove,true);window.removeEventListener('pointerup',onUp,true);window.removeEventListener('pointercancel',onUp,true);if(!dn)return;dn=0;
+    if(mv){e._mv=now();try{var r=e.getBoundingClientRect();localStorage.setItem('SSM_HOFAB_POS',JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}));}catch(x){}}};
+  e.addEventListener('dragstart',function(ev){ev.preventDefault();});
+  e.addEventListener('pointerdown',function(ev){dn=1;mv=0;sx=ev.clientX;sy=ev.clientY;var r=e.getBoundingClientRect();ox=r.left;oy=r.top;try{ev.preventDefault();var sl=window.getSelection&&window.getSelection();if(sl&&sl.removeAllRanges)sl.removeAllRanges();}catch(x){}
+    window.addEventListener('pointermove',onMove,true);window.addEventListener('pointerup',onUp,true);window.addEventListener('pointercancel',onUp,true);});
+  e.addEventListener('click',function(ev){if(e._mv&&now()-e._mv<400){ev.preventDefault();return;}hoScan();});
+  document.body.appendChild(e);}catch(x){}}
+function hoScan(){var hi=LANG==='hi';scanCam(function(t){var r=scanFind(t),j=r&&r.j;if(!j&&r&&r.s){try{j=bqJobOfSale(r.s.id)||(r.s.job&&DB.jobs[r.s.job])||null;}catch(e){}}
+    if(!j)return '⚠ '+esc(t)+' — '+(hi?'नहीं मिला':'not found');
+    try{scanStop();}catch(e){}setTimeout(function(){if(j.st==='DELIVERED'){toast('✔ '+esc(j.id)+' '+(hi?'पहले ही ग्राहक को दिया':'is already with the customer'));scanDetails(j.id);}else hoSheet(j.id);},60);return '';},
+  {title:'🤝 '+(hi?'ग्राहक को देने वाले फोन का स्टिकर स्कैन करें':'Scan the sticker of the phone to hand over')});}
+render=(function(prev){return function(){var r=prev.apply(this,arguments);hfDraw();return r;};})(render);
+
+/* ================================ 📍 SCAN TO PLACE (many phones at once) ================================ */
+/* scan the phones one after another (a place label scanned in between picks the place), then choose the place
+   on the shop's storage map — or make a new place with its name and photo — and every phone goes there at once */
+var SPL={L:[],z:'',u:'',nw:0,nm:''};
+function spOpen(keep){var hi=LANG==='hi';if(!keep)SPL={L:[],z:'',u:'',nw:0,nm:''};window._spPh=null;window._spPlPh=null;
+  scanCam(function(c){var u=locCode(c);if(u){SPL.u=u;SPL.z=locGet(u).z.id;SPL.nw=0;setTimeout(spDoneBtn,0);return '📍 '+(hi?'जगह':'Place')+': <b>'+esc(locName(u))+'</b>';}
+    var r=scanFind(c),j=r&&r.j;if(!j&&r&&r.s){try{j=bqJobOfSale(r.s.id)||null;}catch(e){}}
+    if(!j)return '⚠ '+esc(c)+' — '+(hi?'नहीं मिला':'not found');
+    if(j.st==='DELIVERED')return '⚠ '+esc(j.id)+' — '+(hi?'ग्राहक को दिया जा चुका':'already handed over');
+    if(SPL.L.indexOf(j.id)>=0)return '• '+esc(j.id)+' — '+(hi?'पहले से लिस्ट में':'already in the list');
+    SPL.L.push(j.id);var cc=j.c||{},at=locOf(j);try{if(navigator.vibrate)navigator.vibrate(30);}catch(e){}setTimeout(spDoneBtn,0);
+    return '✔ <b>'+SPL.L.length+'</b> · '+esc(j.id)+' '+esc(((cc.brand||'')+' '+(cc.model||'')).trim())+(at||j.tray?' <small>('+(hi?'अभी ':'now ')+esc(at?locName(at):j.tray)+')</small>':'');},
+    {multi:1,title:'📍 '+(hi?'रखने वाले सारे फोन स्कैन करें — एक के बाद एक':'Scan every phone you are placing — one after another')});
+  spDoneBtn();}
+function spDoneBtn(){var o=document.getElementById('scanOvl'),hi=LANG==='hi';if(!o)return;var b=o.querySelector('.bigBtn.bAccept');if(b){b.setAttribute('onclick','scanStop();spSheet()');
+  b.innerHTML='✔ '+(hi?'हो गया — जगह चुनें':'DONE — choose the place')+(SPL.L.length?' ('+SPL.L.length+')':'')+(SPL.u?' · 📍 '+esc(locName(SPL.u)):'');}}
+/* a sensible zone to start with: finished phones → delivery rack, new ones → receiving counter */
+function spZone(){var S=SPL.L.map(function(id){return (DB.jobs[id]||{}).st;}),M=locMap(),has=function(z){return M.z.some(function(x){return x.id===z;});};
+  if(S.length&&S.every(function(s){return s==='DONE'||s==='READY';})&&has('DLV'))return 'DLV';if(S.length&&S.every(function(s){return s==='NEW';})&&has('RCV'))return 'RCV';return M.z[0]?M.z[0].id:'';}
+function spWhere(){if(SPL.nw)return (''+SPL.nm).trim().slice(0,30);return SPL.u?locName(SPL.u):'';}
+function spSheet(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;SPL.L=SPL.L.filter(function(id){var j=DB.jobs[id];return j&&!j.del&&j.st!=='DELIVERED';});
+  if(!SPL.L.length){o.innerHTML='<div class="popCard spS"><h3>📍 '+(hi?'एक साथ रखें':'PLACE PHONES')+'</h3><div class="pdim">'+(hi?'कोई फोन स्कैन नहीं हुआ':'No phone scanned yet')+'</div><button class="bigBtn bAccept" onclick="popClose();spOpen(1)">📷 '+(hi?'स्कैन करें':'SCAN')+'</button><button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';return;}
+  var M=locMap(),A=locAll();if(!SPL.z||!M.z.some(function(z){return z.id===SPL.z;}))SPL.z=SPL.u?locGet(SPL.u).z.id:spZone();var Z=M.z.filter(function(z){return z.id===SPL.z;})[0];
+  var cards=SPL.L.map(function(id,i){var j=DB.jobs[id],c=j.c||{},at=locOf(j);return '<div class="spC">'+jobThumb(j,'spTh')+'<div><b>'+esc(id)+'</b><small>'+esc(((c.brand||'')+' '+(c.model||'')).trim())+' · '+esc((c.name||'').split(' ')[0])+'</small><small>'+(at||j.tray?'📍 '+esc(at?locName(at):j.tray):esc(stName(j.st)))+'</small></div><button onclick="SPL.L.splice('+i+',1);spSheet()">✕</button></div>';}).join('');
+  var zones=M.z.map(function(z){return '<button class="'+(z.id===SPL.z&&!SPL.nw?'on':'')+'" onclick="SPL.z=\''+esc(z.id)+'\';SPL.u=\'\';SPL.nw=0;spSheet()">'+esc(z.i||'📍')+' '+esc(locZN(z))+'</button>';}).join('');
+  var units='';if(Z&&!SPL.nw){var L=(Z.u&&Z.u.length)?Z.u:[{id:Z.id,n:locZN(Z),cap:0}];units='<div class="locPkUs spUs">'+L.map(function(u){var n=(A.by[u.id]||[]).length,over=u.cap&&n+SPL.L.length>u.cap;
+      return '<button class="locU'+(n?' has':'')+(over?' over':'')+(SPL.u===u.id?' on':'')+'" onclick="SPL.u=\''+esc(u.id)+'\';SPL.nw=0;spSheet()">'+(u.ph?'<img src="'+imgSrc(u.ph)+'" alt="">':'')+'<b>'+esc(u.n)+'</b>'+n+(u.cap?'/'+u.cap:'')+' '+(hi?'फोन':'phones')+'</button>';}).join('')+'</div>';}
+  var nw=SPL.nw?'<div class="spNw"><div class="pdim">'+(hi?'नई जगह यहाँ बनेगी':'The new place goes in')+': <b>'+esc(Z?(Z.i||'📍')+' '+locZN(Z):'')+'</b></div><input id="spNm" autocomplete="off" maxlength="30" placeholder="'+(hi?'जगह का नाम — जैसे काउंटर के नीचे, शीशे की अलमारी':'Name of the place — e.g. Under counter, Glass almirah')+'" value="'+esc(SPL.nm)+'" oninput="SPL.nm=this.value;spUpd()">'
+      +'<div class="spQ">📸 '+(hi?'जगह की फोटो (बाद में पहचानने के लिए)':'Photo of the place (to recognise it later)')+'</div>'+phField('_spPlPh',hi?'जगह की फोटो':'PHOTO OF THE PLACE','spUpd')+'</div>':'';
+  o.innerHTML='<div class="popCard spS"><h3>📍 '+(hi?SPL.L.length+' फोन एक साथ रखें':'PLACE '+SPL.L.length+' PHONE'+(SPL.L.length>1?'S':'')+' AT ONCE')+'</h3>'
+    +'<div class="spL">'+cards+'</div><button class="tab spMore" onclick="popClose();spOpen(1)">📷 ＋ '+(hi?'और स्कैन करें':'scan more')+'</button>'
+    +'<div class="hoSt"><b>1</b>'+(hi?'कहाँ रख रहे हैं?':'Where are you keeping them?')+'</div><div class="locPkZ spZs">'+zones+'</div>'+units
+    +'<button class="tab spNewB'+(SPL.nw?' on':'')+'" onclick="SPL.nw=1;SPL.u=\'\';spSheet()">＋ '+(hi?'नई जगह — नाम और फोटो':'New place — name and photo')+'</button>'+nw
+    +'<div class="hoSt"><b>2</b>📸 '+(hi?'फोन रखते समय फोटो (ऐच्छिक — सब फोन पर जुड़ेगी)':'Photo of the phones in place (optional — added to every phone)')+'</div>'+phField('_spPh',hi?'फोटो लें':'TAKE PHOTO','spUpd')
+    +'<button id="spGo" class="bigBtn bAccept" disabled onclick="spGo()">✔</button><button class="bigBtn bGhost" onclick="popClose()">✕ '+(hi?'बंद':'Close')+'</button></div>';
+  spUpd();}
+function spUpd(){var g=document.getElementById('spGo'),hi=LANG==='hi';if(!g)return;var w=spWhere();g.disabled=!w||!SPL.L.length;
+  g.innerHTML=w?'✔ '+(hi?'सभी '+SPL.L.length+' फोन — '+esc(w):'PLACE ALL '+SPL.L.length+' — '+esc(w).toUpperCase()):(SPL.nw?(hi?'जगह का नाम लिखें':'type the name of the place'):(hi?'जगह चुनें':'choose a place'));}
+function spGo(){var w=spWhere(),hi=LANG==='hi';if(!w||!SPL.L.length)return;var t=now(),who=me().name,uid=SPL.u,ref='',ids=[];
+  if(SPL.nw){var Mm=locEdM(),zid=SPL.z||spZone()||(Mm.z[0]&&Mm.z[0].id),z=Mm.z.filter(function(x){return x.id===zid;})[0];if(!z){toast('⚠');return;}
+    var ex=(z.u||[]).filter(function(u){return (''+u.n).toLowerCase()===w.toLowerCase();})[0],plRef=window._spPlPh?phSave(window._spPlPh,who):'';
+    if(ex){uid=ex.id;if(plRef)ex.ph=plRef;}
+    else{var used={};Mm.z.forEach(function(x){used[x.id]=1;(x.u||[]).forEach(function(u){used[u.id]=1;});});var i=1;while(used[zid+'-C'+i])i++;var nu={id:zid+'-C'+i,k:'compartment',n:w,cap:0};if(plRef)nu.ph=plRef;nu.by=who;nu.ts=t;
+      z.u=(z.u||[]).concat([nu]);uid=nu.id;}
+    locSaveMap();DB.audit.push({ts:t,by:who,jid:uid,a:'📍 NEW PLACE '+w+' in '+z.n+(plRef?' (with photo)':''),f:'',t:''});}
+  if(!uid||!locGet(uid)){toast('⚠ '+(hi?'जगह नहीं मिली':'place not found'));return;}
+  if(window._spPh)ref=phSave(window._spPh,who);
+  SPL.L.forEach(function(id){var j=DB.jobs[id];if(!j||j.st==='DELIVERED')return;var r=locMove(id,uid,'scan '+SPL.L.length);if(!r)return;j=DB.jobs[id];
+    if(ref){j.photos=j.photos||[];if(j.photos.length<20){j.photos.push({t:'KEPT IN '+locName(uid,1),ts:t,by:who,d:ref});save([id]);}}ids.push(id);});
+  DB.audit.push({ts:t,by:who,jid:ids.join(','),a:'📍 '+ids.length+' PHONES PLACED IN '+locName(uid,1)+' (scan)',f:'',t:''});persist([]);
+  window._spPh=null;window._spPlPh=null;popClose();toast('📍 ✔ '+ids.length+' '+(hi?'फोन':'phone'+(ids.length>1?'s':''))+' → '+esc(locName(uid)));SPL={L:[],z:'',u:'',nw:0,nm:''};render(1);}
+/* Mobile Manager: the big button */
+vMobiles=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var a=document.querySelector('#mmV .mmActs');if(a&&!a.querySelector('.spBig')){var hi=LANG==='hi';
+  a.insertAdjacentHTML('beforeend','<button class="mmBig spBig" onclick="spOpen()">📍 '+(hi?'स्कैन करके रखें':'SCAN TO PLACE')+'<small>'+(hi?'कई फोन एक साथ':'many phones at once')+'</small></button>');}}catch(e){}return r;};})(vMobiles);
+
+/* ================================ look ================================ */
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.prlBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:396;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;border-radius:22px;padding:8px 14px;font-size:13.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:94vw}'
++'.prS .prRow{border:1px solid var(--line,#cbd5e1);border-radius:12px;padding:10px;margin:10px 0}.prRh{display:flex;flex-direction:column;gap:3px}.prRh b{font-size:15px}.prRh span{font-size:13px;color:var(--dim)}.prRb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.prRb .tab{margin:0}.prRb small{color:var(--dim)}'
++'.prMk{background:#0f766e!important;color:#fff!important;border-color:#0f766e!important}.prNote{font-size:13px;font-weight:700;margin:6px 0 10px;color:#0f766e}'
++'.hoFab{position:fixed;left:8px;bottom:calc(230px + env(safe-area-inset-bottom));z-index:385;width:62px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:2px solid #fff;border-radius:50%;padding:0;background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;font-weight:900;box-shadow:0 6px 18px rgba(22,163,74,.5);touch-action:none;user-select:none;-webkit-user-select:none}'
++'.hoFab i{font-style:normal;font-size:24px;line-height:1}.hoFab span{font-size:9.5px;line-height:1.05;text-align:center;max-width:56px}'
++'.spS{border-color:var(--cyn)!important;max-height:92vh;overflow:auto}.spS h3{color:var(--cyn)}.spL{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}.spC{display:flex;gap:8px;align-items:center;background:var(--panel2,#f8fafc);border-radius:10px;padding:5px}'
++'.spTh{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none}.spC>div{flex:1;min-width:0}.spC b{display:block;font-size:14px}.spC small{display:block;font-size:12px;color:var(--dim)}.spC button{border:0;background:transparent;font-size:18px;color:var(--dim);padding:6px 10px}'
++'.spMore{margin:8px 0 0}.spTs{display:flex;flex-wrap:wrap;gap:6px}.spT{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line,#cbd5e1);background:var(--panel2,#f8fafc);color:var(--tx);border-radius:12px;padding:7px 10px;font-weight:800;font-size:13.5px}'
++'.spT span{font-size:18px}.spT img{width:30px;height:30px;border-radius:6px;object-fit:cover}.spT.on{background:var(--cyn,#0891b2);border-color:var(--cyn,#0891b2);color:#fff}.spNw{margin-top:8px}.spQ{font-weight:800;font-size:13px;margin:8px 0 4px}.spNs{margin-top:8px}'
++'.mmBig.spBig{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff}.mmBig.spBig small{display:block;font-size:11.5px;font-weight:700;opacity:.9}'
++'@media (max-width:620px){#mmV .mmActs{display:grid!important;grid-template-columns:1fr 1fr}#mmV .mmActs .mmBig{width:auto}}'
++'.spUs .locU{position:relative}.spUs .locU img{display:block;width:100%;height:56px;object-fit:cover;border-radius:8px;margin-bottom:4px}.spUs .locU.on{outline:3px solid var(--cyn,#0891b2);background:rgba(34,211,238,.18)}.spNewB{margin:8px 0 0;display:inline-block}.spNewB.on{background:var(--cyn,#0891b2);color:#fff}.spZs{margin-bottom:6px}';
  document.head.appendChild(s);}catch(e){}})();
 
 </script>

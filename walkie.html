@@ -34,11 +34,11 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   start:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){c=null;}c=c||LS.lsCfg();LS.c=c;if(!c.fb||!c.fb.projectId)c.fb=DEFAULT_FB;
     if(c.mode==='phone'){LS.ui('Offline mode — no live walkie');return 'phone';}
     try{var app=firebase.apps.filter(function(a){return a.name==='wt';})[0]||firebase.initializeApp(c.fb,'wt');LS.db=app.firestore();}catch(e){LS.ui('⚠ '+e.message);return 'err';}
-    LS.cam();LS.rem();LS.ev();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
+    LS.cam();LS.rem();LS.ev();LS.prq();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
     LS.listen();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):'')+' — no login needed');return 'ok';},
   update:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){return;}var o=LS.c||{};LS.c=c;
-    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else{LS.cam();LS.rem();LS.ev();}return;}
-    if(!LS.un||o.cid!==c.cid)LS.start(c);else{LS.rem();LS.ev();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));}},
+    if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else{LS.cam();LS.rem();LS.ev();LS.prq();}return;}
+    if(!LS.un||o.cid!==c.cid)LS.start(c);else{LS.rem();LS.ev();LS.prq();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));}},
   stop:function(){try{if(LS.un)LS.un();}catch(e){}LS.un=null;LS.ready=false;},
   listen:function(){LS.stop();var q=LS.db.collection('c_'+LS.c.cid+'_ptt').where('ts','>',Date.now()-60000);
     LS.un=q.onSnapshot(function(snap){var first=!LS.ready;snap.docChanges().forEach(function(ch){if(ch.type!=='added')return;var id=ch.doc.id,d=ch.doc.data();if(!d||LS.seen[id])return;LS.seen[id]=1;if(first)return;LS.recv(d);});if(first)setTimeout(LS.missed,1500);LS.ready=true;},
@@ -104,7 +104,26 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   ui:function(t){var e=document.getElementById('st');if(e)e.textContent=t;var b=document.getElementById('tg'),on=!(LS.c&&LS.voiceOff(LS.c));if(b){b.textContent=on?'🔊 ON — tap to turn off':'🔇 OFF — tap to turn on';b.className=on?'':'off';}},
   log:function(t){var e=document.getElementById('log');if(e){var d=new Date();e.innerHTML=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+t.replace(/</g,'&lt;')+'<br>'+e.innerHTML.split('<br>').slice(0,9).join('<br>');}},
   toggle:function(){LS.ac();var c=LS.c||LS.lsCfg();c.on=(c.on===false);try{localStorage.setItem('SSM_WT_MUTE',c.on?'0':'1');}catch(e){}LS.update(c);if(c.on&&!LS.un)LS.start(c);},
-  alive:function(){return (LS.un||LS.cu||LS.eu)?'ok':'down';},
+  alive:function(){return (LS.un||LS.cu||LS.eu||LS.pqU)?'ok':'down';},
+  /* 🖨 this phone is the shop's printer phone: print the other phones' stickers / receipts while the app is closed
+     (when the app is open it does this itself) — one at a time, in order, tried 3 times, the sender hears back */
+  pq:{},pqU:null,pqBusy:0,pqL:[],pqW:{},pqT:[],
+  prq:function(){var c=LS.c||{},s=LS.svc();try{if(LS.pqU){LS.pqU();}}catch(e){}LS.pqU=null;
+    var T=(''+(c.prh||'')).split(',').filter(Boolean);LS.pqT=T;if(!T.length||!LS.db||!s||typeof s.canPrint!=='function')return;
+    var col=LS.db.collection('c_'+c.cid+'_prq');
+    LS.pqU=col.where('ts','>',Date.now()-10*60000).onSnapshot(function(sn){sn.docChanges().forEach(function(ch){if(ch.type==='removed')return;var d=ch.doc.data();if(!d)return;
+        if(d.st==='cx'){LS.pqL=LS.pqL.filter(function(x){return x.id!==d.id;});return;}
+        if(d.st!=='new'||LS.pqT.indexOf(d.t)<0||LS.pq[d.id]||LS.appVisible())return;if(Math.abs(Date.now()-(+d.ts||0))>120000)return;
+        LS.pq[d.id]=1;col.doc(d.id).set({st:'q',host:LS.dev(),hn:(c.name||'')+' 🖨',qts:Date.now()},{merge:true}).catch(function(){});LS.pqL.push(d);LS.pqRun();});},function(){});},
+  pqRun:function(){if(LS.pqBusy||!LS.pqL.length||!LS.db)return;var d=LS.pqL.shift(),c=LS.c||{},s=LS.svc(),col=LS.db.collection('c_'+c.cid+'_prq');LS.pqBusy=1;
+    var next=function(){LS.pqBusy=0;setTimeout(LS.pqRun,50);};
+    col.doc(d.id).get().then(function(ds){var x=ds&&ds.exists?ds.data():null;if(!x||x.st==='cx'||x.st==='done'){next();return;}
+      col.doc(d.id).set({st:'printing',pts:Date.now()},{merge:true}).catch(function(){});var rid='bg'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),tries=0;
+      var go=function(){tries++;LS.pqW[rid]=function(ok,err){delete LS.pqW[rid];
+          if(ok){col.doc(d.id).set({st:'done',dts:Date.now()},{merge:true}).catch(function(){});LS.log('🖨 ✔ '+(d.by||''));next();return;}
+          if(tries<3&&err!=='NOPRINTER'){setTimeout(go,tries*2500);return;}
+          col.doc(d.id).set({st:'fail',err:String(err||'printer error').slice(0,200),dts:Date.now()},{merge:true}).catch(function(){});LS.log('🖨 ⚠ '+(err||''));next();};
+        try{s.print(d.t,d.b,rid);}catch(e){LS.pqW[rid](false,'no printer link');}};go();}).catch(function(){LS.pqBusy=0;setTimeout(function(){LS.pqL.unshift(d);LS.pqRun();},3000);});},
   /* 🎙 talking with the app closed: the phone records (TalkActivity) and sends the pieces here, in the app's own format */
   mine:{},tx:{},
   pad3:function(n){return ('00'+n).slice(-3);},
@@ -120,6 +139,7 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
     var meta={sid:x.sid,from:x.from,fid:x.fid,to:x.to,tl:x.tl||null,sk:x.sk||null,ts:x.t0,dur:Math.round(n/16000*10)/10},full={};for(var k in meta)full[k]=meta[k];full.r=16000;full.n=n|0;full.p=0;full.i=0;full.d=b64||'';
     try{LS.coll('vmsg').doc(x.sid).set(full).then(function(){return LS.coll('vmeta').doc(x.sid).set(meta);})
       .then(function(){setTimeout(function(){x.ids.forEach(function(id){try{LS.coll('ptt').doc(id).delete();}catch(e){}});},20000);LS.log('✔ sent '+meta.dur+'s');}).catch(function(e){LS.log('⚠ save '+(e&&e.code||''));});}catch(e){return 'err';}return 'ok';}};
+window.__svcPrintDone=function(id,ok,err){var f=LS.pqW[id];if(f)f(!!ok,err);};
 /* opened on its own (not inside the app's background service): start from this phone's saved setup */
 document.addEventListener('pointerdown',function(){LS.ac();},{passive:true});
 setTimeout(function(){if(!LS.c&&!LS.svc())LS.start(null);},300);

@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.39",
+  "date": "2026-12-26",
+  "notes": "🖨 Printer phone: make the phone next to the Xprinter the printer phone (⋮ → Printer phone) — every other phone sends its stickers to it and it prints them one by one, tries each 3 times and tells the sender ✔ / ⚠; if it is off, each phone prints by itself as before (no more failures from 3-4 phones fighting over Bluetooth) · with phone app 1.19 it prints even with the app closed · 🤝 round SCAN → GIVE button (like the walkie): scan a sticker and the hand-over opens · 📍 SCAN TO PLACE in Mobile Manager: scan many phones, pick the place on the storage map (or make a new one with name + photo), all placed at once",
+  "hi": "🖨 प्रिंटर फोन: Xprinter के पास वाले फोन को प्रिंटर फोन बनाएँ (⋮ → प्रिंटर फोन) — बाकी सब फोन अपने स्टिकर उसी को भेजेंगे, वह एक-एक करके छापेगा, हर एक 3 बार कोशिश करेगा और भेजने वाले को ✔ / ⚠ बताएगा; वह बंद हो तो हर फोन पहले की तरह खुद छापेगा · फोन ऐप 1.19 के साथ ऐप बंद होने पर भी छापेगा · 🤝 गोल स्कैन → दें बटन (वॉकी जैसा): स्टिकर स्कैन करें, ग्राहक को देने वाला पेज खुल जाएगा · 📍 मोबाइल मैनेजर में स्कैन करके रखें: कई फोन स्कैन करें, जगह चुनें (या नाम + फोटो से नई बनाएँ), सब एक साथ रख दिए"
+ },
+ {
   "v": "10.38",
   "date": "2026-12-26",
   "notes": "🔍 Tap any photo anywhere — party page, bill cards, search, scan card, sheets — and it opens big, with the date & time it was taken, the customer's name, the phone model and the problem · ‹ › or swipe for the phone's other photos · tap the picture to zoom in, tap again to fit · Back closes the photo first",
