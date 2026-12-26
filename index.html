@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.36';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.37';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.37</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.38</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.37';
+var APP_VER='10.38';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -23813,6 +23813,82 @@ function gdTip(k){try{var seen=1;if(k){try{seen=localStorage.getItem('SSM_GD_'+k
  /* ❓ */
 +'.gdIn .gdH{font-size:18px;font-weight:900;margin-bottom:8px}.gdL{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}.gdL li{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;border-radius:12px;padding:10px;font-size:14.5px;line-height:1.4}.gdL li i{font-style:normal;font-size:22px;flex:none}'
 +'.gdNew{animation:gdP 1.6s ease-in-out infinite;border-color:#7c3aed!important;background:#ede9fe!important}@keyframes gdP{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.55)}50%{box-shadow:0 0 0 8px rgba(124,58,237,0)}}.gdTip{display:none!important;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:395;display:flex;align-items:center;gap:6px;background:#0f172a;color:#fff;border-radius:22px;padding:6px 6px 6px 14px;font-size:13.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:94vw}.gdTip span{cursor:pointer}.gdTip button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:26px;height:26px}';
+ document.head.appendChild(s);}catch(e){}})();
+
+
+/* ======================================================================================
+   v10.38 — 🔍 TAP ANY PHOTO, ANYWHERE → it opens big, with the date & time it was taken, the
+   customer's name, the phone model and the problem · ‹ › or swipe for the phone's other photos ·
+   tap the picture to zoom in (tap again to fit) · works on every card, row, search result, bill,
+   party page, scan card and sheet — no screen needs its own viewer any more
+   ====================================================================================== */
+
+/* the photo as this phone already has it (never starts a download just to compare) */
+function pzLocal(d){try{if(!d)return '';if(phIsData(d)||!phIsRef(d))return d;var x=phLocal(d);if(x)return x;var r=(DB.ph||{})[d.slice(PHPX.length)];if(r&&r.tg&&TGURL[r.tg])return TGURL[r.tg];}catch(e){}return '';}
+function pzSame(d,src){return !!(d&&src&&(d===src||pzLocal(d)===src));}
+function pzIdx(L,src){for(var i=0;i<L.length;i++)if(pzSame(L[i]&&L[i].d,src))return i;return -1;}
+/* which phone is this picture of (when the card around it does not say) */
+function pzFind(src){var A=frAt(2,jobsArr);for(var i=0;i<A.length;i++){var j=A[i];if(!j)continue;var ps=photosOf(j);for(var k=0;k<ps.length;k++)if(pzSame(ps[k]&&ps[k].d,src))return j;}return null;}
+/* pictures that keep their own job: icons, the photo you just took (tap = retake), links, the viewer itself */
+function pzSkip(img){if(!USER)return true;var src=img.currentSrc||img.src||'';if(!src)return true;var r=img.getBoundingClientRect();if(r.width<30||r.height<30)return true;
+  if(img.closest('#pxOv,label,a[href],video,.noZoom,#cnSh,#gdSh,.scnCam,#scanOv'))return true;
+  for(var n=img,d=0;n&&n.nodeType===1&&d<6;n=n.parentNode,d++){var a=n.getAttribute&&n.getAttribute('onclick')||'';if(/phViewItem|phViewStock|phViewProd|phViewReg|pxGal/.test(a))return true;}
+  return false;}
+/* open: the phone's whole gallery at the tapped picture */
+function pzOpen(img){var src=img.currentSrc||img.src||'',r=null,j=null,s=null;try{r=rcFromEl(img);}catch(e){}
+  if(r){if(r.k==='job')j=rcJobOf(r.id);else if(r.k==='sale')s=DB.sale[r.id]||null;else if(r.k==='pay'){var y=DB.pay&&DB.pay[r.id];if(y)try{j=qsPhoneOf(y.mob,y.party);}catch(e){}}}
+  if(s){var sp=[s.photo].concat(s.photos||[]).filter(Boolean),si=-1;sp.forEach(function(d,i){if(si<0&&pzSame(d,src))si=i;});
+    if(!j)try{j=bqJobOfSale(s.id)||(s.job&&DB.jobs[s.job])||null;}catch(e){}
+    if(si>=0&&!j)return pzSale(s,si);
+    if(!j)try{j=qsPhoneOf(s.mob,s.party);}catch(e){}}
+  var L=null,k=-1;
+  if(j){L=pxList(j);k=pzIdx(L,src);if(k<0){var j2=pzFind(src);if(j2&&j2!==j){j=j2;L=pxList(j);k=pzIdx(L,src);}}}
+  else{j=pzFind(src);if(j){L=pxList(j);k=pzIdx(L,src);}}
+  if(!j){if(s)return pzSale(s,0);PX.gal={jid:'',sid:'',L:[{d:src,t:img.alt||'',ts:0}],k:0};pxGalDraw();return;}
+  if(k<0){var main=jobPic(j),mi=pzIdx(L,main);var ts='';try{ts=thumbSrc(main,j);}catch(e){}
+    if(mi>=0&&(src===ts||src===imgSrc(main)))k=mi;else{L.unshift({d:src,t:img.alt||'',ts:0});k=0;}}
+  PX.gal={jid:j.id,sid:'',L:L,k:k};pxGalDraw();}
+/* a bill's own photo (no phone linked) */
+function pzSale(s,i){var L=[s.photo].concat(s.photos||[]).filter(Boolean).map(function(d){return {d:d,t:'🧾 '+s.id,ts:s.ts,by:s.by};});if(!L.length)return;PX.gal={jid:'',sid:s.id,L:L,k:Math.max(0,Math.min(L.length-1,i||0))};pxGalDraw();}
+document.addEventListener('click',function(e){try{if(e.defaultPrevented)return;var t=e.target;if(!t||t.tagName!=='IMG'||pzSkip(t))return;e.preventDefault();e.stopPropagation();pzOpen(t);}catch(x){}},true);
+/* the old small photo card (📸 label + small picture) opens the big viewer instead */
+phView=function(jid,i){var j=DB.jobs[jid];if(!j)return;var p=photosOf(j)[i];if(!p)return;var L=pxList(j),k=pzIdx(L,p.d);PX.gal={jid:jid,sid:'',L:L,k:k<0?0:k};pxGalDraw();};
+
+/* ---------- the big viewer: who · which phone · what problem · when ---------- */
+pxGalDraw=(function(prev){return function(){var r=prev.apply(this,arguments);try{pzDeck();}catch(e){}return r;};})(pxGalDraw);
+function pzDeck(){var G=PX.gal,o=document.getElementById('pxOv');if(!G||!o)return;var hi=LANG==='hi',x=G.L[G.k]||{},j=G.jid&&DB.jobs[G.jid],s=G.sid&&DB.sale[G.sid],tech=role()==='tech',n=G.L.length;
+  var t=o.querySelector('.pxTop b');if(t)t.textContent='📸 '+(j?j.id:s?s.id:'')+(x.t?' · '+x.t:'');
+  var info='';
+  if(j){var c=j.c||{};info='<div class="pzI"><b>👤 '+esc(c.name||'—')+(c.mob&&!tech?' <small>📞 '+esc(c.mob)+'</small>':'')+'</b><span>📱 '+esc(((c.brand||'')+' '+(c.model||'')).trim()||'—')+'</span><span>🔧 '+esc(c.prob||'—')+'</span>'
+    +'<em>'+(hi?'आया':'came in')+' '+fmtDT(j.createdAt)+' · <i class="pill p'+j.st+'">'+stName(j.st)+'</i></em></div>';}
+  else if(s){info='<div class="pzI"><b>👤 '+esc(s.cust||(hi?'नकद बिक्री':'Cash sale'))+(s.mob&&!tech?' <small>📞 '+esc(s.mob)+'</small>':'')+'</b><span>🧾 '+esc(s.id)+'</span><span>🧩 '+esc((s.items||[]).map(function(c){return c.name+' ×'+(c.qty||1);}).join(', ').slice(0,120))+'</span></div>';}
+  var when='<div class="pzW">🕒 '+(x.ts?fmtDT(x.ts):(hi?'समय नहीं लिखा':'time not saved'))+(x.by?' · ✍ '+esc(x.by):'')+(n>1?' · <b>'+(G.k+1)+' / '+n+'</b>':'')+'</div>';
+  var top=o.querySelector('.pxTop');if(top&&!o.querySelector('.pzI'))top.insertAdjacentHTML('afterend',info+when);
+  var m=o.querySelector('.pxMeta');if(m)m.style.display='none';
+  /* owner: 🙈 hide / 🗑 delete this photo (same as before, now on the big viewer) */
+  try{if(j&&frOwner()&&!o.querySelector('.frPhA')){var ps=photosOf(j),pi=-1;for(var q=0;q<ps.length;q++)if(ps[q]&&ps[q].d===x.d){pi=q;break;}
+    if(pi>=0){var fid=esc(rcSid(frId(j.id)));o.insertAdjacentHTML('beforeend','<div class="frPhA pzOwn"><button class="tab" onclick="pxGalClose();frPhMove(\''+fid+'\','+pi+',\'hid\')">🙈 '+(hi?'फोटो छिपाएँ':'Hide photo')+'</button><button class="tab frDel" onclick="pxGalClose();frPhMove(\''+fid+'\','+pi+',\'del\')">🗑 '+(hi?'फोटो हटाएँ':'Delete photo')+'</button></div>');}}}catch(e){}
+  var big=o.querySelector('.pxBig');if(!big)return;big.removeAttribute('onclick');big.onclick=null;
+  if(n>1&&!big.querySelector('.pzA')){big.insertAdjacentHTML('beforeend','<button class="pzA l" aria-label="previous">‹</button><button class="pzA r" aria-label="next">›</button>');
+    big.querySelector('.pzA.l').onclick=function(ev){ev.stopPropagation();pxGalStep(-1);};big.querySelector('.pzA.r').onclick=function(ev){ev.stopPropagation();pxGalStep(1);};}
+  /* tap = zoom in / fit · swipe = next / previous */
+  var sx=0,sy=0,st=0;
+  big.addEventListener('touchstart',function(ev){var p=ev.touches[0];sx=p.clientX;sy=p.clientY;st=now();},{passive:true});
+  big.addEventListener('touchend',function(ev){if(big.classList.contains('pzZ'))return;var p=ev.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(n>1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3&&now()-st<800){big._sw=now();pxGalStep(dx<0?1:-1);}},{passive:true});
+  big.addEventListener('click',function(ev){if(big._sw&&now()-big._sw<400)return;var im=big.querySelector('img');if(!im)return;var R=im.getBoundingClientRect(),fx=(ev.clientX-R.left)/Math.max(1,R.width),fy=(ev.clientY-R.top)/Math.max(1,R.height);
+    var on=!big.classList.contains('pzZ');big.classList.toggle('pzZ',on);
+    if(on)setTimeout(function(){big.scrollLeft=Math.max(0,im.scrollWidth*fx-big.clientWidth/2);big.scrollTop=Math.max(0,im.scrollHeight*fy-big.clientHeight/2);},0);});}
+/* Android back / Esc closes the big photo first */
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('pxOv'))pxGalClose();else if(document.getElementById('pxOv')&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))pxGalStep(e.key==='ArrowRight'?1:-1);});
+wosBack=(function(prev){return function(){try{if(document.getElementById('pxOv')){pxGalClose();return 'h';}var k=document.getElementById('cnSh')||document.getElementById('gdSh');if(k){k.remove();return 'h';}}catch(e){}return prev.apply(this,arguments);};})(wosBack);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '#pxOv .pzI{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 12px;color:#fff;display:flex;flex-direction:column;gap:3px}#pxOv .pzI b{font-size:19px;line-height:1.25}#pxOv .pzI b small{font-size:14px;font-weight:600;color:#cbd5e1;margin-left:6px}'
++'#pxOv .pzI span{font-size:15.5px;line-height:1.3}#pxOv .pzI em{font-style:normal;font-size:12.5px;color:#cbd5e1}#pxOv .pzI em .pill{font-style:normal;font-size:11px}'
++'#pxOv .pzW{color:#fde68a;font-size:14.5px;font-weight:700;text-align:center}#pxOv .pzW b{color:#fff}'
++'#pxOv .pxBig{position:relative;min-height:0}#pxOv .pxBig img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain;cursor:zoom-in;border-radius:10px}#pxOv .pxBig.pzZ{display:block;overflow:auto;-webkit-overflow-scrolling:touch}#pxOv .pxBig.pzZ img{max-width:none!important;max-height:none!important;width:260%!important;height:auto!important;cursor:zoom-out;margin:0!important}'
++'#pxOv .pzA{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border:0;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font-size:34px;line-height:1;z-index:2}#pxOv .pzA.l{left:2px}#pxOv .pzA.r{right:2px}#pxOv .pxBig.pzZ .pzA{position:fixed;top:55%}'
++'#pxOv .pzOwn{display:flex;gap:8px;justify-content:center}#pxOv .pzOwn .tab{margin:0}#pxOv .pxStrip img{width:64px;height:64px}img.jTh,img.pdTh,img.bvTh,img.rcTh,img.hoTh,img.chTh,img.qsCuT,.tkPh img,.sdPh img{cursor:zoom-in}';
  document.head.appendChild(s);}catch(e){}})();
 
 </script>
