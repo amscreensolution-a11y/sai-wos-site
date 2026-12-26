@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.37",
+  "date": "2026-12-26",
+  "notes": "🔧 Every bill is a repair job again (owner can change the default) · 📞 A mobile number typed in the name box jumps to Phone No. by itself — a green 📞 shows as soon as it has 10 digits (tap: call, WhatsApp, history) · 📐 Thin top on the bill screen — more room for the bill · 🤝 HAND OVER from the scan card for any phone: tick ✅ repaired or ❌ not repaired, 📸 photo required, type the money, done — even if the technician skipped his steps · 🧑‍🔧 Technician screen tidied: one menu at the bottom, notes at the bottom, extra tools folded · ❓ How-it-works guide on every main screen",
+  "hi": "🔧 हर बिल फिर से रिपेयर जॉब (मालिक डिफ़ॉल्ट बदल सकते हैं) · 📞 नाम में लिखा मोबाइल नंबर अपने आप फोन नंबर में — 10 अंक होते ही हरा 📞 (दबाएँ: कॉल, WhatsApp, इतिहास) · 📐 बिल स्क्रीन का ऊपरी हिस्सा पतला — बिल के लिए ज़्यादा जगह · 🤝 स्कैन कार्ड से किसी भी फोन को ग्राहक को दें: ✅ रिपेयर हुआ या ❌ नहीं, 📸 फोटो ज़रूरी, पैसे लिखें — टेक्नीशियन के स्टेप छूटे हों तब भी · 🧑‍🔧 टेक्नीशियन स्क्रीन साफ़: नीचे एक मेनू, बाकी औज़ार अंदर · ❓ हर मुख्य स्क्रीन पर कैसे चलाएँ गाइड"
+ },
+ {
   "v": "10.36",
   "date": "2026-12-26",
   "notes": "🗑 Delete works everywhere: a deleted bill leaves every list, search, report and the party page — stock comes back, money paid later stays with the party as unused money, the phone made from that bill goes too (bills deleted before are cleaned up the same way) · 🗑 Recycle bin now has bills and payments too — ↺ restore exactly as it was · ✋ Press and hold any bill, payment or phone on any screen (or tap ⋮) for its menu: open, print, share, edit, delete with the delete PIN · 🛒 New bills start as plain bills — 🔧 repair job only when you pick it (owner can change the default)",
