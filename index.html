@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.39';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.40';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.40</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.41</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.40';
+var APP_VER='10.41';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -24253,6 +24253,162 @@ hoSheet=(function(prev){return function(id){var r=prev.apply(this,arguments);try
 +'.pdNw{background:#16a34a;color:#fff;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:900;vertical-align:middle}.pdSgH{font-size:12.5px;font-weight:800;color:var(--dim,#64748b);margin:6px 2px 2px}'
 +'.pdTjB{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left}.pdTjB small{font-size:11px;opacity:.75;font-weight:600}'
 +'.pdJW{display:flex;gap:6px;align-items:stretch}.pdJW #pdJ{flex:1;min-width:0;width:auto;margin:0}.pdScan{flex:none;width:52px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:20px}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.41 — 📲 READY MESSAGE with the phone's final photo
+   Mobile Manager scans a phone → final photo (take a new one or pick one) → "your mobile is ready, take it
+   within 15 days" → WhatsApp. With phone app 1.20 the photo + message open straight in that customer's chat
+   (WhatsApp Business first); older app / browser: the share list (pick WhatsApp, then the customer).
+   The phone remembers it was told and by when it must be collected; the scan card shows it (red when over).
+   ====================================================================================== */
+var RTM={id:'',ph:'',days:15,ed:0,lbl:1,out:'',outK:'',q:0,src:''};
+function rtCan(){var r=USER?role():'';return !!r&&r!=='tech';}
+function rtDays(){var d=+((DB.settings||{}).collectDays)||15;return Math.max(1,Math.min(90,Math.round(d)));}
+function rtMob(j){var c=(j&&j.c)||{},m=(''+(c.wa||c.mob||'')).replace(/\D/g,'');if(m.length>10&&/^91/.test(m))m=m.slice(-10);return m.length===10?m:'';}
+function rtDate(ts){var d=new Date(ts);return d.getDate()+' '+MONS[d.getMonth()]+' '+d.getFullYear();}
+function rtNat(){try{return !!(window.SaiNative&&typeof SaiNative.waSend==='function');}catch(e){return false;}}
+function rtApps(){try{return rtNat()&&SaiNative.waApps?(''+SaiNative.waApps()).split(',').filter(Boolean):[];}catch(e){return [];}}
+function rtPk(){try{return localStorage.getItem('SSM_WAPK')||'w4b';}catch(e){return 'w4b';}}
+function rtShop(){var s=(DB.settings&&DB.settings.shop)||'';try{if(!s)s=bilFirms()[0]||'';}catch(e){}return s;}
+/* the phone's photos, newest first (part photos last) */
+function rtPhotos(j){var L=[];try{L=photosOf(j).filter(function(p){return p&&p.d;});}catch(e){}
+  return L.map(function(p,i){return {p:p,i:i};}).sort(function(a,b){var pa=/^PART/i.test(a.p.t||'')?1:0,pb=/^PART/i.test(b.p.t||'')?1:0;return pa-pb||(+b.p.ts||0)-(+a.p.ts||0)||b.i-a.i;}).map(function(x){return x.p;});}
+function rtMsg(j,days){var c=j.c||{},nm=(c.name||'').trim().split(' ')[0],sb=j.billed&&DB.sale[j.billed],due=0;
+  try{if(sb&&!(typeof rcGone==='function'&&rcGone(sb))&&(+sb.due)>0)due=+sb.due;}catch(e){}
+  var bd=rtDate(now()+days*864e5),md=((c.brand||'')+' '+(c.model||'')).trim(),shop=rtShop(),ph=(DB.settings&&DB.settings.ph)||'';
+  return 'Namaste '+(nm?nm+' ji ':'')+'🙏\n✅ Your mobile is ready!\n📱 '+(md?md+' · ':'')+j.id+(due?'\n💰 Amount due: '+money(due):'')
+    +'\n📅 Please take your mobile within '+days+' days (by '+bd+').\n\n✅ आपका मोबाइल तैयार है!\n📅 कृपया '+days+' दिन के अंदर ('+bd+' तक) अपना मोबाइल ले जाएँ।'
+    +(shop?'\n\n— '+shop:'')+(ph?'\n📞 '+ph:'');}
+/* ---------- the photo that goes: the phone's photo with a READY strip (shop, R-no, collect by) ---------- */
+function rtData(ref,cb){try{if(!ref){cb('');return;}if(phIsData(ref)){cb(ref);return;}var d=phLocal(ref);if(d){cb(d);return;}
+  if(phIsRef(ref)){phFetch(ref,function(x){if(x)cb(x);else rtUrl(imgSrc(ref),cb);});return;}rtUrl(ref,cb);}catch(e){cb('');}}
+function rtUrl(u,cb){if(!u||/^data:image\/svg/.test(u)){cb('');return;}var im=new Image(),done=0,t=setTimeout(function(){if(!done){done=1;cb('');}},7000);im.crossOrigin='anonymous';
+  im.onload=function(){if(done)return;done=1;clearTimeout(t);try{var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);cb(c.toDataURL('image/jpeg',.9));}catch(e){cb('');}};
+  im.onerror=function(){if(done)return;done=1;clearTimeout(t);cb('');};im.src=u;}
+function rtCompose(d,j,days,lbl,cb){if(!d){cb('');return;}if(!lbl){cb(d);return;}var im=new Image();
+  im.onload=function(){try{var s=Math.min(1,1080/im.naturalWidth,1440/im.naturalHeight),w=Math.max(360,Math.round(im.naturalWidth*s)),h=Math.round(im.naturalHeight*(w/im.naturalWidth));
+      var bh=Math.round(Math.max(200,w*0.27)),c=document.createElement('canvas');c.width=w;c.height=h+bh;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h+bh);g.drawImage(im,0,0,w,h);
+      var gr=g.createLinearGradient(0,h,0,h+bh);gr.addColorStop(0,'#15803d');gr.addColorStop(1,'#0f5132');g.fillStyle=gr;g.fillRect(0,h,w,bh);
+      var c2=j.c||{},md=((c2.brand||'')+' '+(c2.model||'')).trim(),bd=rtDate(now()+days*864e5),x=Math.round(w*0.045),y=h+Math.round(bh*0.27),f=function(px,b){g.font=(b?'bold ':'')+Math.round(px)+'px sans-serif';};
+      g.fillStyle='#fff';g.textBaseline='alphabetic';f(w*0.072,1);g.fillText('✅ READY · तैयार',x,y);
+      f(w*0.044,1);g.fillText((md?md+' · ':'')+j.id,x,y+Math.round(bh*0.22));
+      g.fillStyle='#fde68a';f(w*0.038,1);g.fillText('📅 Take within '+days+' days · by '+bd,x,y+Math.round(bh*0.42));
+      g.fillStyle='rgba(255,255,255,.85)';f(w*0.032,0);var sh=rtShop(),ph=(DB.settings&&DB.settings.ph)||'';g.fillText((sh?sh:'')+(ph?'  ·  📞 '+ph:''),x,y+Math.round(bh*0.6));
+      cb(c.toDataURL('image/jpeg',.88));}catch(e){cb(d);}};
+  im.onerror=function(){cb(d);};im.src=d;}
+function rtMake(cb){var j=DB.jobs[RTM.id];if(!j||!RTM.ph){cb('');return;}var k=RTM.ph+'|'+RTM.days+'|'+RTM.lbl;if(RTM.outK===k&&RTM.out){cb(RTM.out);return;}
+  rtData(RTM.ph,function(d){rtCompose(d,j,RTM.days,RTM.lbl,function(o){if(o){RTM.out=o;RTM.outK=k;}cb(o||'');});});}
+
+/* ---------- the sheet ---------- */
+function rtSheet(id,o){o=o||{};var j=DB.jobs[id],hi=LANG==='hi',p=document.getElementById('popArea');if(!j||!p)return;
+  if(!rtCan()){toast('⚠ '+(hi?'यह आपके लिए नहीं':'not for your login'));return;}
+  if(j.del){toast('🗑 '+(hi?'यह फोन बिन में है':'this phone is in the recycle bin'));return;}
+  if(j.st==='DELIVERED'){toast('✔ '+esc(id)+' '+(hi?'पहले ही ग्राहक को दिया':'is already with the customer'));return;}
+  if(RTM.id!==id){var P=rtPhotos(j);RTM={id:id,ph:P.length?P[0].d:'',days:rtDays(),ed:0,lbl:RTM.lbl==null?1:RTM.lbl,out:'',outK:'',q:o.q?1:0,src:o.src||RTM.src||''};}
+  else{if(o.q)RTM.q=1;if(o.src)RTM.src=o.src;}
+  try{closeOvl();}catch(e){}var bo=document.getElementById('bigOvl');if(bo)bo.remove();
+  var c=j.c||{},mob=rtMob(j),ready=j.st==='DONE'||j.st==='READY',P=rtPhotos(j),apps=rtApps(),own=USER&&(role()==='owner'||role()==='manager');
+  p.innerHTML='<div class="popCard rtS"><h3>📲 '+(hi?'तैयार का मैसेज':'READY MESSAGE')+' — '+esc(id)+'</h3>'
+    +'<div class="hoHd">'+jobThumb(j,'hoTh')+'<div><b>'+esc(((c.brand||'')+' '+(c.model||'')).trim()||'—')+' <span class="pill p'+j.st+'">'+stName(j.st)+'</span></b><small>👤 '+esc(c.name||'—')+(mob?' · 📞 '+esc(mob):' · ⚠ '+(hi?'मोबाइल नंबर नहीं':'no mobile number'))+'</small>'
+    +(j.mm&&j.mm.told?'<small class="rtWas">📲 '+(hi?'पहले बताया: ':'told before: ')+pdWhen(j.mm.told.ts)+' · '+esc(j.mm.told.by||'')+'</small>':'')+'</div></div>'
+    +(!ready?'<div class="rtWarn">⚠ '+(hi?'यह फोन अभी तैयार नहीं दिख रहा':'This phone is not marked ready yet')+' ('+stName(j.st)+') — '+(hi?'फिर भी भेज सकते हैं':'you can still send')+'</div>':'')
+    +'<div class="hoSt"><b>1</b>📸 '+(hi?'फोन की आखिरी फोटो':'Final photo of the phone')+'</div>'
+    +'<div class="rtPh">'+(RTM.ph?'<img id="rtPv" class="rtPv noZoom" src="'+imgSrc(RTM.ph)+'" alt="">':'<div class="rtNoPh">📵 '+(hi?'कोई फोटो नहीं — नई फोटो लें':'no photo yet — take one')+'</div>')
+    +'<button class="rtSnap" onclick="rtSnap()">📸 '+(hi?'नई फोटो लें':'TAKE NEW PHOTO')+'<small>'+(hi?'फोन चालू करके':'phone switched on')+'</small></button></div>'
+    +(P.length>1?'<div class="rtStrip">'+P.slice(0,10).map(function(x,i){return '<img class="noZoom'+(x.d===RTM.ph?' on':'')+'" src="'+thumbSrc(x.d,j)+'" alt="" title="'+esc(x.t||'')+'" onclick="rtPick('+i+')">';}).join('')+'</div>':'')
+    +(RTM.ph?'<label class="rtLbl"><input type="checkbox" '+(RTM.lbl?'checked':'')+' onchange="RTM.lbl=this.checked?1:0;try{localStorage.setItem(\'SSM_RTLBL\',RTM.lbl)}catch(e){}rtPrev()"> '+(hi?'फोटो पर ✅ READY पट्टी (दुकान, R-नं, कब तक ले जाएँ)':'✅ READY strip on the photo (shop, R-no, collect by)')+'</label>':'')
+    +'<div class="hoSt"><b>2</b>💬 '+(hi?'मैसेज':'Message')+'<span class="rtDays">'+[7,15,30].map(function(d){return '<button class="'+(RTM.days===d?'on':'')+'" onclick="rtSetDays('+d+')">'+d+' '+(hi?'दिन':'days')+'</button>';}).join('')+'</span></div>'
+    +'<textarea id="rtTx" class="rtTx" rows="9" oninput="RTM.ed=1">'+esc(RTM.ed&&RTM.txt!=null?RTM.txt:rtMsg(j,RTM.days))+'</textarea>'
+    +'<div class="rtBy">📅 '+(hi?'ले जाने की आखिरी तारीख':'Collect by')+' <b>'+rtDate(now()+RTM.days*864e5)+'</b>'+(own?' · <small>'+(hi?'मालिक के लिए: दिन बदलने से सबके लिए बदलेगा':'owner: the days you pick become the default')+'</small>':'')+'</div>'
+    +'<div class="hoSt"><b>3</b>➤ '+(hi?'व्हाट्सऐप पर भेजें':'Send on WhatsApp')+'</div>'
+    +(apps.length>1?'<div class="rtApp">'+(hi?'किससे भेजें:':'Send from:')+' <button class="'+(rtPk()==='w4b'?'on':'')+'" onclick="rtSetPk(\'w4b\')">WhatsApp Business</button><button class="'+(rtPk()==='wa'?'on':'')+'" onclick="rtSetPk(\'wa\')">WhatsApp</button></div>':'')
+    +'<button class="bigBtn rtGo" onclick="rtSend()">🟢 '+(hi?'फोटो + मैसेज भेजें':'SEND PHOTO + MESSAGE')+'<small>'+(rtNat()&&mob?(hi?'सीधे '+esc((c.name||'').split(' ')[0]||'ग्राहक')+' की चैट खुलेगी — वहाँ ➤ दबाएँ':'opens '+esc((c.name||'').split(' ')[0]||'the customer')+'\'s chat — press ➤ there'):(hi?'व्हाट्सऐप चुनें, फिर ग्राहक':'pick WhatsApp, then the customer'))+'</small></button>'
+    +'<div class="rtSec">'+(mob?'<button class="tab" onclick="rtSend(1)">💬 '+(hi?'सिर्फ मैसेज':'Text only')+'</button><a class="tab" href="tel:'+mob+'">📞 '+(hi?'कॉल':'Call')+'</a>':'')+'<button class="tab" onclick="popClose()">✕ '+(hi?'बंद':'Close')+'</button></div>'
+    +(!rtNat()&&window.SaiNative?'<div class="rtHint">ℹ '+(hi?'फोन ऐप 1.20 से फोटो सीधे ग्राहक की चैट में जाएगी':'With phone app 1.20 the photo goes straight into the customer\'s chat')+'</div>':'')
+    +'</div>';
+  if(RTM.ed&&RTM.txt!=null){var tx=document.getElementById('rtTx');if(tx)tx.value=RTM.txt;}
+  rtPrev();}
+function rtKeep(){var t=document.getElementById('rtTx');if(t&&RTM.ed)RTM.txt=t.value;}
+function rtPrev(){if(!RTM.ph)return;rtMake(function(o){var e=document.getElementById('rtPv');if(e&&o)e.src=o;});}
+function rtPick(i){var j=DB.jobs[RTM.id];if(!j)return;var x=rtPhotos(j)[+i];if(!x)return;rtKeep();RTM.ph=x.d;rtSheet(RTM.id);}
+function rtSetDays(d){var hi=LANG==='hi';rtKeep();if(RTM.ed){var t=document.getElementById('rtTx');var old=RTM.days,v=t?t.value:'';
+    v=v.split(old+' days').join(d+' days').split(old+' दिन').join(d+' दिन').split(rtDate(now()+old*864e5)).join(rtDate(now()+d*864e5));RTM.txt=v;}
+  RTM.days=d;if(USER&&(role()==='owner'||role()==='manager')&&rtDays()!==d){DB.settings.collectDays=d;try{metaSave();}catch(e){}toast('📅 '+(hi?'अब से '+d+' दिन':'From now on: '+d+' days'));}rtSheet(RTM.id);}
+function rtSetPk(k){try{localStorage.setItem('SSM_WAPK',k);}catch(e){}rtKeep();rtSheet(RTM.id);}
+function rtSnap(){var id=RTM.id,hi=LANG==='hi';rtKeep();pxSnap(function(d){if(!d)return;var j=DB.jobs[id];if(!j)return;var n0=(j.photos||[]).length;addPhoto(id,'READY PHOTO',d);j=DB.jobs[id];
+    if((j.photos||[]).length>n0)RTM.ph=j.photos[j.photos.length-1].d;RTM.out='';RTM.outK='';rtSheet(id);},'📸 '+(hi?'आखिरी फोटो — फोन चालू करके':'Final photo — phone switched on'));}
+/* ---------- send ---------- */
+function rtSend(textOnly){var j=DB.jobs[RTM.id],hi=LANG==='hi';if(!j)return;var t=document.getElementById('rtTx'),txt=(t?t.value:'')||rtMsg(j,RTM.days),mob=rtMob(j),id=j.id;
+  if(!textOnly&&!RTM.ph){toast('📸 '+(hi?'पहले फोन की फोटो लें':'take the photo of the phone first'));return;}
+  var b=document.querySelector('#popArea .rtGo');if(b){b.disabled=true;b.classList.add('busy');}
+  var mark=function(how,ph){var jj=DB.jobs[id];if(!jj)return;jj.mm=jj.mm||{};var ts=now();jj.mm.told={ts:ts,by:me().name,wa:1,ph:ph?1:0,days:RTM.days,until:ts+RTM.days*864e5,how:how};
+    logA(jj,'📲 READY MESSAGE'+(ph?' + PHOTO':'')+' on WhatsApp by '+me().name+' — collect within '+RTM.days+' days (by '+rtDate(jj.mm.told.until)+')','','');save([id]);};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(function(){});}catch(e){}
+  if(textOnly){mark('text',0);try{window.open(waTo(mob,txt),'_blank');}catch(e){}rtAfter('text');return;}
+  rtMake(function(o){
+    if(!o){/* the photo could not be read on this phone — the message goes alone */toast('⚠ '+(hi?'फोटो नहीं जुड़ पाई — सिर्फ मैसेज जा रहा है':'Could not attach the photo — sending the message only'));mark('text',0);if(mob){try{window.open(waTo(mob,txt),'_blank');}catch(e){}}rtAfter('text');return;}
+    var b64=o.split(',')[1]||'';
+    if(rtNat()){RTM.wait=1;mark('native',1);window.__saiWaDone=function(ok,how,err){RTM.wait=0;if(!ok){toast('⚠ '+esc(err||''));}rtAfter(how||'native');};
+      try{SaiNative.waSend(mob?'91'+mob:'',txt,b64,'image/jpeg',id+'-ready.jpg',rtPk());}catch(e){RTM.wait=0;rtAfter('err');return;}
+      setTimeout(function(){if(RTM.wait){RTM.wait=0;rtAfter('native');}},4000);return;}
+    var f=null;try{var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);f=new File([u],id+'-ready.jpg',{type:'image/jpeg'});}catch(e){f=null;}
+    if(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){mark('share',1);try{navigator.share({files:[f],text:txt}).catch(function(){});}catch(e){}rtAfter('share');return;}
+    /* a computer: the message to the chat + the photo downloads, to attach */
+    mark('text',1);try{var a=document.createElement('a');a.href=o;a.download=id+'-ready.jpg';document.body.appendChild(a);a.click();a.remove();}catch(e){}
+    if(mob){try{window.open(waTo(mob,txt),'_blank');}catch(e){}}rtAfter('pc');});}
+function rtAfter(how){var hi=LANG==='hi',j=DB.jobs[RTM.id],p=document.getElementById('popArea');if(!p||!j)return;var c=j.c||{},nm=(c.name||'').split(' ')[0]||(hi?'ग्राहक':'the customer'),Q=rtQ(),nx=RTM.q&&Q.length?Q[0]:null;
+  var tip=how==='w4b'||how==='wa'||how==='native'?(hi?'व्हाट्सऐप में '+esc(nm)+' की चैट खुली — वहाँ ➤ भेजें दबाएँ':'WhatsApp opened '+esc(nm)+'\'s chat — press ➤ send there')
+    :how==='chooser'||how==='share'?(hi?'व्हाट्सऐप चुनें → '+esc(nm)+' चुनें → भेजें':'Pick WhatsApp → pick '+esc(nm)+' → send')
+    :how==='pc'?(hi?'मैसेज खुला; फोटो डाउनलोड हुई — चैट में जोड़ें':'Message opened; the photo downloaded — attach it in the chat'):(hi?'मैसेज व्हाट्सऐप में खुला':'Message opened in WhatsApp');
+  p.innerHTML='<div class="popCard rtS rtDone"><div class="rtOk">✔</div><b>'+esc(j.id)+' — '+(hi?'तैयार का मैसेज तैयार':'ready message prepared')+'</b><div class="rtTip">'+tip+'</div>'
+    +'<div class="rtBy">📅 '+(hi?'ले जाने की आखिरी तारीख':'Collect by')+' <b>'+rtDate(j.mm.told.until)+'</b> · '+(hi?'मैसेज कॉपी भी हुआ':'message also copied')+'</div>'
+    +(nx?'<button class="bigBtn rtGo" onclick="rtSheet(\''+frId(nx.id)+'\',{q:1})">➡ '+(hi?'अगला तैयार फोन':'NEXT READY PHONE')+' — '+esc(nx.id)+'<small>'+Q.length+' '+(hi?'बाकी':'left')+'</small></button>':'')
+    +'<button class="bigBtn '+(nx?'bGhost':'rtGo')+'" onclick="rtScan()">📷 '+(hi?'अगला फोन स्कैन करें':'SCAN NEXT PHONE')+'</button>'
+    +'<button class="bigBtn bGhost" onclick="RTM.id=\'\';popClose()">✕ '+(hi?'बंद':'Close')+'</button></div>';
+  RTM.id='';try{render();}catch(e){}}
+/* ---------- scan → ready message ---------- */
+function rtScan(){var hi=LANG==='hi';popClose();scanCam(function(t){var r=scanFind(t),j=r&&r.j;if(!j&&r&&r.s){try{j=bqJobOfSale(r.s.id)||(r.s.job&&DB.jobs[r.s.job])||null;}catch(e){}}
+    if(!j)return '⚠ '+esc(t)+' — '+(hi?'नहीं मिला':'not found');
+    try{scanStop();}catch(e){}setTimeout(function(){if(j.st==='DELIVERED'){toast('✔ '+esc(j.id)+' '+(hi?'पहले ही ग्राहक को दिया':'is already with the customer'));scanDetails(j.id);}else{RTM.id='';rtSheet(j.id,{src:'scan'});}},60);return '';},
+  {title:'📲 '+(hi?'तैयार फोन का स्टिकर स्कैन करें — फोटो के साथ मैसेज':'Scan the ready phone — message with photo')});}
+/* ready phones whose customer was not told yet (oldest ready first) */
+function rtQ(){return jobsArr().filter(function(j){if(!j||j.del||(j.st!=='DONE'&&j.st!=='READY')||!rtMob(j))return false;var t=j.mm&&j.mm.told,r=(j.tm&&(j.tm.ready||j.tm.finished))||0;return !t||(t.ts||0)<r-60000;})
+  .sort(function(a,b){return ((a.tm&&(a.tm.ready||a.tm.finished))||0)-((b.tm&&(b.tm.ready||b.tm.finished))||0);});}
+function rtQGo(){var Q=rtQ(),hi=LANG==='hi';if(!Q.length){toast('✅ '+(hi?'सभी तैयार फोन के ग्राहक को बता दिया':'Every ready phone\'s customer has been told'));return;}RTM.id='';rtSheet(Q[0].id,{q:1});}
+/* every "📲 Tell: ready" in the app now opens the sheet with the photo */
+jobTell=function(id){try{jsPopClose();}catch(e){}if(!rtCan())return;RTM.id='';rtSheet(id);};
+/* scan card: the told line (red when the days are over) + the button says what it does */
+function rtToldLine(j){var t=j&&j.mm&&j.mm.told,hi=LANG==='hi';if(!t||j.st==='DELIVERED')return '';var until=t.until||((t.ts||0)+rtDays()*864e5),over=now()>until,dl=Math.ceil(Math.abs(until-now())/864e5);
+  return '<div class="rtTold'+(over?' over':'')+'">📲 '+(hi?'ग्राहक को बताया ':'Customer told ')+pdWhen(t.ts)+(t.by?' · '+esc(t.by):'')+(t.ph?' · 📸':'')+'<br>📅 '+(hi?'ले जाने की आखिरी तारीख ':'collect by ')+'<b>'+rtDate(until)+'</b> · '
+    +(over?'⚠ '+(hi?dl+' दिन ऊपर हो गए':dl+' day'+(dl>1?'s':'')+' over'):(hi?dl+' दिन बाकी':dl+' day'+(dl>1?'s':'')+' left'))+'</div>';}
+scanDetails=(function(prev){return function(t){var r=prev.apply(this,arguments);try{var R=scanFind(t),c=document.querySelector('#popArea .popCard.scDet');if(!R||!R.j||!c)return r;var j=DB.jobs[R.j.id]||R.j,hi=LANG==='hi';
+    [].forEach.call(c.querySelectorAll('button[onclick^="jobTell("]'),function(b){b.classList.add('rtBtn');b.innerHTML='📲 '+(hi?'तैयार मैसेज + फोटो':'Ready msg + photo');});
+    if(!c.querySelector('.rtTold')){var h=rtToldLine(j);if(h){var a=c.querySelector('.kpW')||c.querySelector('h3');if(a)a.insertAdjacentHTML('afterend',h);}}}catch(e){}return r;};})(scanDetails);
+/* Mobile Manager: the big button + how many ready phones are not told */
+vMobiles=(function(prev){return function(v){var r=prev.apply(this,arguments);try{var a=document.querySelector('#mmV .mmActs');if(a&&!a.querySelector('.rtBig')&&rtCan()){var hi=LANG==='hi',n=rtQ().length;
+  a.insertAdjacentHTML('beforeend','<button class="mmBig rtBig" onclick="rtScan()">📲 '+(hi?'स्कैन → तैयार मैसेज':'SCAN → READY MSG')+'<small>'+(hi?'फोटो के साथ · 15 दिन में ले जाएँ':'with photo · collect in '+rtDays()+' days')+'</small></button>'
+    +(n?'<button class="mmBig rtQB" onclick="rtQGo()">🔔 '+n+' '+(hi?'तैयार — बताया नहीं':'READY — NOT TOLD')+'<small>'+(hi?'एक-एक करके भेजें':'send one after another')+'</small></button>':''));}}catch(e){}return r;};})(vMobiles);
+try{var _l=localStorage.getItem('SSM_RTLBL');if(_l!=null)RTM.lbl=+_l?1:0;}catch(e){}
+['rtSheet','rtScan','rtSend','rtSnap','rtPick','rtSetDays','rtQGo','jobTell'].forEach(sgWrap);
+/* back gesture closes the sheet */
+wosBack=(function(prev){return function(){try{var p=document.getElementById('popArea');if(p&&p.querySelector('.rtS')){RTM.id='';popClose();return 'closed';}}catch(e){}return prev.apply(this,arguments);};})(wosBack);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.rtS .rtWas{color:#15803d!important;font-weight:700}.rtWarn{background:rgba(245,158,11,.15);border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin:6px 0}'
++'.rtPh{position:relative;margin:6px 0;border-radius:14px;overflow:hidden;background:#0f172a;min-height:120px}.rtPv{display:block;width:100%;max-height:340px;object-fit:contain;background:#0f172a}'
++'.rtNoPh{color:#cbd5e1;text-align:center;padding:34px 10px 70px;font-weight:700}.rtSnap{position:absolute;right:8px;top:8px;border:0;border-radius:12px;padding:9px 12px;background:#f59e0b;color:#111;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}.rtSnap small{font-size:10.5px;font-weight:700}'
++'.rtStrip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.rtStrip img{width:54px;height:54px;border-radius:9px;object-fit:cover;flex:none;border:3px solid transparent;cursor:pointer}.rtStrip img.on{border-color:#16a34a}'
++'.rtLbl{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;margin:2px 0 6px}.rtLbl input{width:20px;height:20px}'
++'.rtDays{margin-left:auto;display:inline-flex;gap:4px}.rtDays button,.rtApp button{border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;border-radius:16px;padding:4px 10px;font-size:12.5px;font-weight:800}.rtDays button.on,.rtApp button.on{background:#16a34a;border-color:#16a34a;color:#fff}'
++'.rtS .hoSt{display:flex;align-items:center;gap:6px}.rtTx{width:100%;box-sizing:border-box;font-size:14.5px;line-height:1.45;border-radius:12px;padding:10px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:inherit;font-family:inherit}'
++'.rtBy{font-size:13px;margin:4px 0 6px}.rtBy small{color:var(--dim,#64748b)}.rtApp{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;margin:4px 0}'
++'.bigBtn.rtGo{background:linear-gradient(135deg,#16a34a,#15803d)!important;color:#fff!important;border:0!important;display:flex;flex-direction:column;align-items:center;font-size:17px;font-weight:900}.bigBtn.rtGo small{font-size:12px;font-weight:700;opacity:.92}.bigBtn.rtGo.busy{opacity:.6}'
++'.rtSec{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rtSec .tab{margin:0}.rtHint{font-size:12px;color:var(--dim,#64748b);margin-top:8px}'
++'.rtDone{text-align:center}.rtOk{width:64px;height:64px;border-radius:50%;background:#16a34a;color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;margin:6px auto 8px}.rtTip{font-size:15px;margin:8px 0;font-weight:700}'
++'.rtTold{margin:6px 0 8px;padding:8px 10px;border-radius:12px;background:rgba(22,163,74,.1);border:1px solid #16a34a;font-size:13px}.rtTold.over{background:rgba(220,38,38,.1);border-color:#dc2626;color:#b91c1c;font-weight:700}'
++'.tab.rtBtn{border-color:#16a34a!important;color:#15803d!important;font-weight:800}.mmBig.rtBig{border-color:#16a34a;background:rgba(22,163,74,.12);color:#15803d}.mmBig.rtQB{border-color:#f59e0b;background:rgba(245,158,11,.14);color:#b45309}'
++'.mmBig small{display:block;font-size:11px;font-weight:700;opacity:.85}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

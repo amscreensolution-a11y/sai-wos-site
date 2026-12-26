@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.41",
+  "date": "2026-12-27",
+  "notes": "📲 Ready message with the phone's photo: Mobile Manager → SCAN → READY MSG (or 📲 Ready msg + photo on the scan card) → final photo (take a new one or pick one, with a green ✅ READY strip: shop, R-no, collect-by date) → \"Your mobile is ready, please take it within 15 days\" (Hindi too, editable, 7/15/30 days) → WhatsApp. With phone app 1.20 the photo + message open straight in that customer's chat (WhatsApp Business first). 🔔 N READY — NOT TOLD sends them one after another. The scan card shows when the customer was told and the collect-by date (red when over).",
+  "hi": "📲 फोन की फोटो के साथ तैयार का मैसेज: मोबाइल मैनेजर → स्कैन → तैयार मैसेज (या स्कैन कार्ड पर 📲 तैयार मैसेज + फोटो) → आखिरी फोटो (नई लें या चुनें, हरी ✅ READY पट्टी: दुकान, R-नं, कब तक ले जाएँ) → \"आपका मोबाइल तैयार है, 15 दिन के अंदर ले जाएँ\" (बदल सकते हैं, 7/15/30 दिन) → व्हाट्सऐप। फोन ऐप 1.20 से फोटो + मैसेज सीधे उसी ग्राहक की चैट में खुलते हैं (पहले WhatsApp Business)। 🔔 तैयार — बताया नहीं: एक-एक करके भेजें। स्कैन कार्ड पर दिखेगा कब बताया और आखिरी तारीख (समय निकलने पर लाल)।"
+ },
+ {
   "v": "10.40",
   "date": "2026-12-26",
   "notes": "📍 Scan a phone → see where it is kept: big photo of the rack / tray, its name and code, who kept it and when, where it was before, and the other phones in the same place (tap the photo to enlarge; add a place photo in one tap). 🤝 Hand over and Scan → Give show where to take the phone from. 🧩 Parts desk: search by customer, bill no, mobile, model — newest phone first, with the date it came in; 📷 scan button. ⚡ Main screen about 10× faster with many phones. 🛡 A window that fails shows a message instead of getting stuck.",
