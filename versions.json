@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.40",
+  "date": "2026-12-26",
+  "notes": "📍 Scan a phone → see where it is kept: big photo of the rack / tray, its name and code, who kept it and when, where it was before, and the other phones in the same place (tap the photo to enlarge; add a place photo in one tap). 🤝 Hand over and Scan → Give show where to take the phone from. 🧩 Parts desk: search by customer, bill no, mobile, model — newest phone first, with the date it came in; 📷 scan button. ⚡ Main screen about 10× faster with many phones. 🛡 A window that fails shows a message instead of getting stuck.",
+  "hi": "📍 फोन स्कैन करें → कहाँ रखा है दिखेगा: रैक / ट्रे की बड़ी फोटो, नाम और कोड, किसने और कब रखा, पहले कहाँ था, और उसी जगह के दूसरे फोन (फोटो दबाकर बड़ा करें; एक टैप में जगह की फोटो जोड़ें)। 🤝 हैंड ओवर और स्कैन → दें में दिखेगा फोन कहाँ से निकालना है। 🧩 पार्ट डेस्क: ग्राहक, बिल नं, मोबाइल, मॉडल से खोजें — सबसे नया फोन ऊपर, आने की तारीख के साथ; 📷 स्कैन बटन। ⚡ ज़्यादा फोन होने पर मुख्य स्क्रीन लगभग 10 गुना तेज़। 🛡 कोई खिड़की न खुले तो ऐप अटकता नहीं, संदेश दिखता है।"
+ },
+ {
   "v": "10.39",
   "date": "2026-12-26",
   "notes": "🖨 Printer phone: make the phone next to the Xprinter the printer phone (⋮ → Printer phone) — every other phone sends its stickers to it and it prints them one by one, tries each 3 times and tells the sender ✔ / ⚠; if it is off, each phone prints by itself as before (no more failures from 3-4 phones fighting over Bluetooth) · with phone app 1.19 it prints even with the app closed · 🤝 round SCAN → GIVE button (like the walkie): scan a sticker and the hand-over opens · 📍 SCAN TO PLACE in Mobile Manager: scan many phones, pick the place on the storage map (or make a new one with name + photo), all placed at once",
