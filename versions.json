@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.44",
+  "date": "2026-12-27",
+  "notes": "⏸ Nothing goes to the WhatsApp group by itself any more — scan, then tap 📤 send if you want. 📷 Scanning a phone now shows its COMPLETE history in one card: ⚡ every option on top (hand over, ready message, repair group, place/move, give a part, add photo, sticker, bill, call, WhatsApp, full job) with jump buttons; where it is kept; parts used; every photo; every step in time order (received, bill, photos, group, repair, each part asked/given/fitted, done, ready, ready message, payments, kept in / moved, who collected it); and the same customer's earlier visits (same IMEI marked) + search in old records.",
+  "hi": "⏸ अब कुछ भी अपने आप व्हाट्सऐप ग्रुप में नहीं जाता — स्कैन करें, फिर चाहें तो 📤 भेजें दबाएँ। 📷 फोन स्कैन करने पर एक ही कार्ड में पूरा इतिहास: ⚡ ऊपर हर विकल्प (ग्राहक को दें, तैयार मैसेज, रिपेयर ग्रुप, जगह/हटाएँ, पार्ट दें, फोटो जोड़ें, स्टिकर, बिल, कॉल, व्हाट्सऐप, पूरा जॉब) और सीधे जाने के बटन; कहाँ रखा है; लगे पार्ट; हर फोटो; हर कदम समय से (आया, बिल, फोटो, ग्रुप, रिपेयर, हर पार्ट माँगा/दिया/लगा, पूरा, तैयार, तैयार मैसेज, पैसे, रखा/हटाया, किसने लिया); और उसी ग्राहक के पहले के रिपेयर (वही IMEI अलग दिखे) + पुराने रिकॉर्ड में खोज।"
+ },
+ {
   "v": "10.43",
   "date": "2026-12-27",
   "notes": "⚡ Quick billing scan → straight to the WhatsApp repair group: scan the sticker or bill of a newly received phone (or a barcode gun into the search box) → its details open, the picture + details are made and WhatsApp opens 2 seconds later by itself (✕ STOP to cancel) → pick the group → send → back on the phone's details. No photo yet? The camera opens first. Each phone is sent once. On/off per phone in the group sheet.",
