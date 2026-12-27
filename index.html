@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.41';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.42';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.42</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.43</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.42';
+var APP_VER='10.43';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -24631,6 +24631,63 @@ try{setTimeout(bksWatch,45000);setInterval(bksWatch,6*36e5);}catch(e){}
 +'.dsBad{color:#dc2626}.dsBar{display:inline-block;vertical-align:middle;width:110px;height:8px;border-radius:5px;background:rgba(100,116,139,.25);overflow:hidden;margin:0 4px}.dsBar i{display:block;height:100%}'
 +'.dsHist{display:flex;gap:3px;align-items:center;margin-top:4px}.dsHist i{width:12px;height:12px;border-radius:3px;display:inline-block}.dsHist i.ok{background:#16a34a}.dsHist i.bad{background:#dc2626}'
 +'.dsPh{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.dsPh small{color:var(--dim,#64748b)}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.43 — ⚡ Quick billing scan → straight to the WhatsApp repair group
+   Scanning a newly received phone (its sticker or its bill) in Quick billing now also sends it to the repair group
+   by itself: the picture + details are made and WhatsApp opens 2 seconds later (✕ STOP to cancel) — you only pick
+   the group and press send. No photo yet? The camera opens first. Back in the app you are on the phone's details.
+   On / off per phone in the group sheet. WhatsApp itself never lets an app post into a group without that last tap.
+   ====================================================================================== */
+var GPA={id:'',auto:0,stop:0,n:0,tm:0,started:0};
+function gpAutoOn(){try{return localStorage.getItem('SSM_GPAUTO')!=='0';}catch(e){return true;}}
+function gpAutoSet(v){try{localStorage.setItem('SSM_GPAUTO',v?'1':'0');}catch(e){}toast(v?'⚡ '+(LANG==='hi'?'क्विक बिलिंग स्कैन → सीधे ग्रुप: चालू':'Quick billing scan → straight to the group: ON'):'⏸ '+(LANG==='hi'?'अपने आप ग्रुप में भेजना बंद':'Sending to the group by itself: OFF'));}
+/* can send by itself? the phone app opens WhatsApp without a tap; a browser needs the SEND tap */
+function gpAutoCan(){try{return rtNat()||!!(window.SaiNative&&typeof SaiNative.share==='function');}catch(e){return false;}}
+function gpAutoJob(t){var r=null;try{r=scanFind(t);}catch(e){}var j=r&&r.j;if(!j&&r&&r.s){try{j=bqJobOfSale(r.s.id)||(r.s.job&&DB.jobs[r.s.job])||null;}catch(e){}}return j?(DB.jobs[j.id]||j):null;}
+/* only a phone that just came in (still NEW, or received in the last 24 h) and is not in the group yet */
+function gpAutoFit(j){return !!(j&&!j.del&&USER&&rtCan()&&gpAutoOn()&&gpStage(j)==='in'&&!gpDone(j,'in')&&(j.st==='NEW'||now()-(j.createdAt||0)<864e5));}
+function gpAutoTry(t){var j=gpAutoJob(t);if(!gpAutoFit(j))return false;var id=j.id;setTimeout(function(){gpAutoGo(id);},450);return true;}
+function gpAutoGo(id){if(!DB.jobs[id])return;gpAutoClear();GPA={id:id,auto:1,stop:0,n:2,tm:0,started:0};GP.id='';gpSheet(id);
+  if(!GP.sel.length){try{gpSnap();}catch(e){}}}
+function gpAutoClear(){try{clearInterval(GPA.tm);}catch(e){}GPA.tm=0;}
+function gpAutoStop(why){if(!GPA.auto)return;gpAutoClear();GPA.stop=1;gpAutoBar();}
+function gpAutoBar(){var c=document.querySelector('#popArea .gpS');if(!c||!GPA.auto||GP.id!==GPA.id)return;var hi=LANG==='hi',G=gpGrp(),gn=G.n?'"'+esc(G.n)+'"':(hi?'रिपेयर ग्रुप':'the repair group'),b=c.querySelector('.gpAuto');
+  var h=!GP.sel.length?'📸 '+(hi?'पहले फोन की फोटो — फिर अपने आप '+gn+' में':'Photo of the phone first — then it goes to '+gn+' by itself')
+    :GPA.stop?'⏸ '+(hi?'रोका — तैयार हों तो नीचे भेजें दबाएँ':'Stopped — tap SEND below when ready')
+    :!gpAutoCan()?'👆 '+(hi?'नीचे "फोटो + जानकारी भेजें" दबाएँ':'Tap "SEND PHOTO + DETAILS" below')
+    :'⚡ '+(hi?gn+' में भेज रहे — <b>'+GPA.n+'</b> सेकंड में':'Sending to '+gn+' in <b>'+GPA.n+'</b>…')+' <button onclick="event.stopPropagation();gpAutoStop()">✕ '+(hi?'रोकें':'STOP')+'</button>';
+  if(!b){c.querySelector('h3').insertAdjacentHTML('afterend','<div class="gpAuto"></div>');b=c.querySelector('.gpAuto');}
+  b.innerHTML=h;b.classList.toggle('gpAutoGo',!GPA.stop&&!!GP.sel.length&&gpAutoCan());}
+function gpAutoRun(){if(!GPA.auto||GPA.stop||GPA.started||GPA.tm||!GP.sel.length||GP.id!==GPA.id||!gpAutoCan())return;
+  GPA.tm=setInterval(function(){var c=document.querySelector('#popArea .gpS');if(!c||GP.id!==GPA.id||GPA.stop){gpAutoClear();return;}
+    GPA.n--;if(GPA.n>0){gpAutoBar();return;}gpAutoClear();GPA.started=1;try{gpSend();}catch(e){}},1000);}
+/* the sheet: countdown bar on top, any tap on it stops the countdown; the on/off switch for this phone */
+gpSheet=(function(prev){return function(id,o){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .gpS');if(!c)return r;var hi=LANG==='hi';
+    if(rtCan()&&!c.querySelector('.gpAutoL')){var g=c.querySelector('.gpG');if(g)g.insertAdjacentHTML('afterend','<label class="rtLbl gpAutoL"><input type="checkbox" '+(gpAutoOn()?'checked':'')+' onchange="gpAutoSet(this.checked)"> ⚡ '+(hi?'क्विक बिलिंग में नया फोन स्कैन → सीधे ग्रुप में (इस फोन पर)':'Quick billing: scanning a new phone sends it to the group by itself (this phone)')+'</label>');}
+    if(GPA.auto&&GPA.id===id){gpAutoBar();if(!c._gpA){c._gpA=1;c.addEventListener('pointerdown',function(e){if(e.target.closest('.gpAuto'))return;if(GPA.tm)gpAutoStop();},true);}gpAutoRun();}
+    else if(GPA.auto&&GPA.id!==id){gpAutoClear();GPA.auto=0;}}catch(e){}return r;};})(gpSheet);
+/* after WhatsApp opens: back on the phone's details (not the done card) */
+gpAfter=(function(prev){return function(how){var id=GP.id;if(GPA.auto&&GPA.id===id&&id){var hi=LANG==='hi',G=gpGrp(),gn=G.n?'"'+G.n+'"':(hi?'रिपेयर ग्रुप':'the repair group');GPA.auto=0;GP.id='';gpAutoClear();
+    try{scanDetails(id);}catch(e){}toast('📤 '+esc(id)+' — '+(hi?'व्हाट्सऐप में '+esc(gn)+' चुनें → भेजें':'in WhatsApp pick '+esc(gn)+' → send'));try{render();}catch(e){}return;}
+  return prev.apply(this,arguments);};})(gpAfter);
+/* closing the sheet ends the automatic send */
+popClose=(function(prev){return function(){if(GPA.auto){gpAutoClear();GPA.auto=0;}return prev.apply(this,arguments);};})(popClose);
+/* Quick billing's 🔎 SCAN: sticker or bill → details + (new phone) the group */
+qfCam=function(){var hi=LANG==='hi';scanCam(function(t){try{scanStop();}catch(e){}setTimeout(function(){scanDetails(t);gpAutoTry(t);},60);return '';},{title:'📷 '+(hi?'मोबाइल का स्टिकर या बिल स्कैन करें':'Scan the phone sticker or the bill')+(gpAutoOn()&&rtCan()?' · 📤 '+(hi?'नया फोन ग्रुप में भी':'new phones also go to the group'):'')});};
+/* a barcode gun typing the code into the search box + Enter counts as a scan too (a typed name does not) */
+qfEnter=(function(prev){return function(){var q=(document.getElementById('qfQ')||{}).value||'',hit=null;try{hit=scanFind(q);}catch(e){}var r=prev.apply(this,arguments);try{if(hit)gpAutoTry(q);}catch(e){}return r;};})(qfEnter);
+/* the 🔎 SCAN sheet says it */
+qfOpen=(function(prev){return function(){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .qfS'),b=c&&c.querySelector('button[onclick="qfCam()"]');if(b&&rtCan()&&!c.querySelector('.gpAutoN')){var hi=LANG==='hi';
+  b.insertAdjacentHTML('afterend','<div class="gpAutoN">'+(gpAutoOn()?'📤 '+(hi?'नया आया फोन स्कैन करते ही रिपेयर ग्रुप में भी जाएगा':'A newly received phone also goes to the repair group when scanned'):'⏸ '+(hi?'ग्रुप में अपने आप भेजना बंद':'Sending to the group by itself is off'))+'</div>');}}catch(e){}return r;};})(qfOpen);
+['gpAutoGo','gpAutoStop'].forEach(sgWrap);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.gpAuto{margin:4px 0 8px;padding:9px 10px;border-radius:12px;background:rgba(100,116,139,.12);font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
++'.gpAuto.gpAutoGo{background:#1d4ed8;color:#fff;animation:gpPulse 1s infinite alternate}.gpAuto b{font-size:18px}.gpAuto button{margin-left:auto;border:0;border-radius:14px;padding:7px 12px;background:#fff;color:#b91c1c;font-weight:900}'
++'@keyframes gpPulse{from{box-shadow:0 0 0 0 rgba(29,78,216,.5)}to{box-shadow:0 0 0 6px rgba(29,78,216,0)}}'
++'.gpAutoN{font-size:12.5px;font-weight:700;color:#1d4ed8;margin:-2px 0 8px;text-align:center}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

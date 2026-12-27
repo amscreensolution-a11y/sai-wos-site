@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.43",
+  "date": "2026-12-27",
+  "notes": "⚡ Quick billing scan → straight to the WhatsApp repair group: scan the sticker or bill of a newly received phone (or a barcode gun into the search box) → its details open, the picture + details are made and WhatsApp opens 2 seconds later by itself (✕ STOP to cancel) → pick the group → send → back on the phone's details. No photo yet? The camera opens first. Each phone is sent once. On/off per phone in the group sheet.",
+  "hi": "⚡ क्विक बिलिंग स्कैन → सीधे व्हाट्सऐप रिपेयर ग्रुप: नए आए फोन का स्टिकर या बिल स्कैन करें (या सर्च बॉक्स में बारकोड गन) → जानकारी खुलती है, फोटो + जानकारी बनकर 2 सेकंड में व्हाट्सऐप अपने आप खुलता है (✕ रोकें) → ग्रुप चुनें → भेजें → वापस फोन की जानकारी। फोटो नहीं है? पहले कैमरा खुलेगा। हर फोन एक ही बार जाता है। ग्रुप शीट में इस फोन के लिए चालू/बंद।"
+ },
+ {
   "v": "10.42",
   "date": "2026-12-27",
   "notes": "📤 Repair group: scan a phone → its photos (front/back, up to 4) + every detail (R-no, date-time, customer, mobile, model, problem, bill no, who received it) in ONE picture + text → WhatsApp → pick your repair group → send. Also for ✅ ready and 🤝 delivered. Owner sets the group name + link once (⚙ in the sheet). Mobile Manager: SCAN → REPAIR GROUP and \"N NEW — NOT IN GROUP\"; a small \"send to group?\" pill after every new repair job. 🛡 Data safety: the real result of the daily off-site backup (it now runs at 1:50 PM, after the cloud's free daily limit resets — it had been failing at night), the cloud's free daily limit used by each phone, cloud storage left. ☁ Fewer cloud reads (600+ old device requests no longer re-read).",
