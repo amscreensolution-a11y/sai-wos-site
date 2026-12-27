@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.47",
+  "date": "2026-12-28",
+  "notes": "New look: one tidy action bar at the bottom (Give · Parts · Scan · Tech · Photos · Say) instead of floating chips; sheets dim the screen and close with a swipe down; coloured toasts with ↩ UNDO after giving a phone to a technician, moving it to a place or 'no bill needed'. Right after a bill for a new phone: 'Give it to' a technician in one tap. Customer signature at hand-over, kept with the phone. Owner: App health (errors from every phone, old versions). A screen that breaks shows 'Try again' instead of a blank page.",
+  "hi": "नया रूप: तैरते बटनों की जगह नीचे एक साफ़ पट्टी (दें · पार्ट · स्कैन · टेक्नीशियन · फोटो · बोलो); शीट नीचे खींचकर बंद; रंगीन संदेश और 8 सेकंड तक '↩ वापस' (टेक्नीशियन को देना, जगह बदलना, 'बिल नहीं चाहिए')। नए फोन का बिल बनते ही 'किसे दें' — एक टैप। हैंड-ओवर पर ग्राहक के हस्ताक्षर, फोन के साथ हमेशा। मालिक: ऐप की सेहत (हर फोन की गड़बड़, पुराने वर्ज़न)। कोई स्क्रीन बिगड़े तो खाली पेज नहीं, 'फिर से खोलें'।"
+ },
+ {
   "v": "10.46",
   "date": "2026-12-28",
   "notes": "Bill first: a phone cannot go to repair, get a part or be handed over without a bill (or a reason). Red 'phones have no bill' line with MAKE BILL; technician can tell the counter; owner BILL CHECK with Lock / Warn / Off. SCAN → TECHNICIAN: give many phones in one tap. Changes reach other phones 3× sooner; bill screen opens faster.",
