@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.43';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.44';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.44</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.45</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.44';
+var APP_VER='10.45';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -24778,6 +24778,101 @@ scanDetails=(function(prev){return function(t){var r=prev.apply(this,arguments);
 +'.rjS.k-place i{border-color:#0f766e}.rjS.k-photo i{border-color:#2563eb}.rjS.k-told i{border-color:#16a34a}.rjS.k-grp i{border-color:#1d4ed8}.rjS.k-pay i{border-color:#ca8a04}.rjS.k-dlv i{border-color:#64748b}'
 +'.sdPrev{margin:10px 0}.sdPv{display:flex;gap:9px;align-items:flex-start;padding:8px;border:1px solid var(--line,#cbd5e1);border-radius:12px;margin:6px 0;cursor:pointer}.sdPv small{display:block;font-size:12px;color:var(--dim,#64748b);margin-top:2px}'
 +'.sdPv .jThNo{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px}.sdSame{background:#7c3aed;color:#fff;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:900}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.45 — 🖨 printing that does not get stuck (with phone app 1.21)
+   Found: when a Bluetooth connect to the printer hung (printer busy with another phone / asleep), the phone app
+   waited for it forever — and every later print on that phone queued behind it until the app was closed and
+   opened again. App 1.21 cuts a hung connect after 9 s and a hung write, never blocks the other printer, and can
+   restart a printer link by itself. Here, in the app:
+     · a watchdog: a print with no answer for 75 s → the printer link is restarted and the print goes again
+     · a double tap on Print while the same print is still on its way does not print it twice
+     · you SEE it: "🖨 Printing receipt… · 2 in line" → "✔ Printed"
+     · the shop's printer phone keeps its link a little longer (a run of stickers is quick)
+     · 🖨 PRINTERS sheet (⋮ menu): health of each printer, 🔄 restart link, and the last 12 prints of this phone —
+       reprint any of them in one tap
+   ====================================================================================== */
+var PRF={fly:{},dog:0,ok:0,stuck:0};
+function prNatV(){try{var a=(''+SaiNative.version()).split('.');return (+a[0]||0)*1000+(+a[1]||0);}catch(e){return 0;}}
+function prCanReset(){try{return !!(window.SaiNative&&typeof SaiNative.prReset==='function');}catch(e){return false;}}
+function prKey(t,b){var s=String(b||''),h=2166136261,st=Math.max(1,Math.floor(s.length/6000));for(var i=0;i<s.length;i+=st){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return t+'|'+s.length+'|'+h;}
+function prTN(t){var hi=LANG==='hi';return t==='label'?(hi?'स्टिकर':'sticker'):(hi?'रसीद':'receipt');}
+
+/* ---------- recent prints of this phone (reprint in one tap) ---------- */
+var PRH={L:null};
+function prhLoad(){if(PRH.L)return PRH.L;try{PRH.L=JSON.parse(localStorage.getItem('SSM_PRH')||'[]')||[];}catch(e){PRH.L=[];}return PRH.L;}
+function prhSave(){var L=prhLoad(),tot=0;for(var i=L.length-1;i>=0;i--){var n=(L[i].b||'').length;if(tot+n>1400000)L[i].b='';else tot+=n;}
+  try{localStorage.setItem('SSM_PRH',JSON.stringify(L));}catch(e){try{L.forEach(function(x,i){if(i<L.length-3)x.b='';});localStorage.setItem('SSM_PRH',JSON.stringify(L));}catch(x){}}}
+function prhWhat(at){try{var P=DB.prints||[];for(var i=P.length-1;i>=0&&i>P.length-25;i--){var p=P[i];if(Math.abs((+p.ts||0)-at)<8000)return (p.jid||'')+' · '+(p.type||'');}}catch(e){}return '';}
+function prhAdd(b,t,id){var L=prhLoad();L.push({id:id,t:t,ts:now(),b:String(b||''),st:'…',by:USER?me().name:''});while(L.length>12)L.shift();prhSave();}
+function prhMark(id,ok,err){var L=prhLoad();for(var i=L.length-1;i>=0;i--){var x=L[i];if(x.id===id){x.st=ok?'ok':'err';x.e=ok?'':(''+(err||'')).slice(0,90);if(!x.w)x.w=prhWhat(x.ts);prhSave();return;}}}
+function prAgain(i){var L=prhLoad(),x=L[+i],hi=LANG==='hi';if(!x||!x.b){toast('⚠ '+(hi?'यह प्रिंट अब फोन में नहीं':'this print is no longer kept on the phone'));return;}
+  toast('🖨 '+(hi?'फिर से छाप रहे — ':'Printing again — ')+prTN(x.t));PRD.k='';try{brSend(x.b,x.t);}catch(e){}setTimeout(function(){if(document.querySelector('#popArea .prS'))prSheet();},400);}
+
+/* ---------- every print to the phone app: no double, a pill, a watchdog ---------- */
+prJob=(function(prev){return function(bytes,target,fallback,n){var hi=LANG==='hi',k=prKey(target,bytes),f=PRF.fly[k];
+  var ev=window.event||null;if(!n&&f&&BR.cbs[f.id]&&now()-f.at<100000&&ev&&ev!==f.ev){toast('🖨 '+(hi?'यही प्रिंट अभी छप रहा है — एक पल रुकें':'This print is already on its way — one moment'));prFlyBar(1);return;}
+  var before={};Object.keys(BR.cbs).forEach(function(x){before[x]=1;});var r=prev.apply(this,arguments);
+  try{var id=Object.keys(BR.cbs).filter(function(x){return !before[x];})[0];if(id){BR.cbs[id].k=k;PRF.fly[k]={id:id,at:f&&n?f.at:now(),t:target,reset:f&&n?f.reset:0,ev:ev};if(!n)prhAdd(bytes,target,id);else{var L=prhLoad();if(L.length&&f&&L[L.length-1].id===f.id)L[L.length-1].id=id;}prDogArm();prFlyBar();setTimeout(prFlyBar,1600);}}catch(e){}
+  return r;};})(prJob);
+(function(){var pd=window.__saiPrintDone;window.__saiPrintDone=function(id,ok,err,target){var j=BR.cbs[id];
+  try{Object.keys(PRF.fly).forEach(function(k){if(PRF.fly[k].id===id&&(ok||!j||j.n||err==='NOPRINTER'))delete PRF.fly[k];});prhMark(id,ok,err);if(ok){PRF.ok=now();PRF.stuck=0;}}catch(e){}
+  var r=pd.apply(this,arguments);prFlyBar();return r;};})();
+function prFlyN(t){return Object.keys(PRF.fly).filter(function(k){return !t||PRF.fly[k].t===t;}).length;}
+function prFlyBar(force){var hi=LANG==='hi',e=document.getElementById('prFly'),K=Object.keys(PRF.fly),old=K.filter(function(k){return now()-PRF.fly[k].at>1500;});
+  if(PRF.stuck&&now()-PRF.stuck>600000)PRF.stuck=0;
+  if(PRF.stuck&&!K.length){if(!e){e=document.createElement('div');e.id='prFly';document.body.appendChild(e);}e.className='prFly bad';e.innerHTML='⚠ '+(hi?'प्रिंटर का लिंक अटका है — फोन ऐप 1.21 अपडेट करें, या ऐप बंद करके खोलें':'The printer link is stuck on this phone — update the phone app to 1.21, or close and open the app')+' <button onclick="prSheet()">🖨</button><button onclick="PRF.stuck=0;prFlyBar()">✕</button>';return;}
+  if(!K.length||(!old.length&&!force)){if(e){if(PRF.ok&&now()-PRF.ok<1500&&!e.classList.contains('ok')){e.className='prFly ok';e.innerHTML='✔ '+(hi?'छप गया':'Printed');setTimeout(function(){var x=document.getElementById('prFly');if(x&&x.classList.contains('ok'))x.remove();},1300);}else if(!e.classList.contains('ok'))e.remove();}return;}
+  if(!e){e=document.createElement('div');e.id='prFly';document.body.appendChild(e);}e.className='prFly'+(PRF.stuck?' bad':'');
+  var f=PRF.fly[(old[0]||K[0])],age=Math.round((now()-f.at)/1000),n=K.length;
+  e.innerHTML=PRF.stuck?'⚠ '+(hi?'प्रिंटर का लिंक अटका है — फोन ऐप 1.21 अपडेट करें, या ऐप बंद करके खोलें':'The printer link is stuck on this phone — update the phone app to 1.21, or close and open the app')+' <button onclick="prSheet()">🖨</button>'
+    :'<i class="pqSpin"></i> 🖨 '+(hi?prTN(f.t)+' छप रहा है…':'Printing '+prTN(f.t)+'…')+' <b>'+age+' s</b>'+(n>1?' · '+(n-1)+' '+(hi?'लाइन में':'in line'):'')+(f.reset?' · 🔄 '+(hi?'लिंक फिर से जोड़ा':'link restarted'):'');}
+function prDogArm(){if(PRF.dog)return;PRF.dog=setInterval(prDog,3000);}
+function prDog(){var K=Object.keys(PRF.fly);if(!K.length){clearInterval(PRF.dog);PRF.dog=0;prFlyBar();return;}var hi=LANG==='hi';
+  K.forEach(function(k){var f=PRF.fly[k],age=now()-f.at;if(!BR.cbs[f.id]){delete PRF.fly[k];return;}
+    if(age>75000&&!f.reset&&prCanReset()){f.reset=now();try{SaiNative.prReset(f.t);}catch(e){}toast('🔄 '+(hi?'प्रिंटर का लिंक फिर से जोड़ा — प्रिंट फिर जा रहा है':'Printer link restarted — the print is going again'));}
+    /* no answer at all (old phone app): keep the print, it goes by itself when the printer is free */
+    if(age>(prCanReset()?140000:95000)){var j=BR.cbs[f.id];delete BR.cbs[f.id];delete PRF.fly[k];if(j&&j.b){PQW.q.push({b:j.b,t:j.t,at:now(),e:'no answer'});pqStore();pqBar();pqLater(30000);}prhMark(f.id,false,'no answer');PRF.stuck=prCanReset()?0:now();}});
+  prFlyBar();}
+/* two taps on Print (two different taps, same print, within 6 s) = one print; a loop inside one tap still prints all */
+var PRD={k:'',at:0,ev:null};
+brSend=(function(prev){return function(bytes,target,fallback){try{var t=target==='label'?'label':'receipt',k=prKey(t,bytes),ev=window.event||null;
+  if(k===PRD.k&&now()-PRD.at<6000&&ev!==PRD.ev){toast('🖨 '+(LANG==='hi'?'यह प्रिंट अभी भेजा है — एक पल रुकें':'This print was just sent — one moment'));prFlyBar(1);return;}PRD={k:k,at:now(),ev:ev};}catch(e){}
+  return prev.apply(this,arguments);};})(brSend);
+/* the shop's printer phone keeps its link a little longer (others let go after 3 s so the printer is free for them) */
+function prHoldSync(){try{if(!window.SaiNative||typeof SaiNative.prHold!=='function')return;['label','receipt'].forEach(function(t){SaiNative.prHold(t,prIHost(t)?15000:3000);});}catch(e){}}
+setTimeout(prHoldSync,8000);setInterval(prHoldSync,60000);
+prSet=(function(prev){return function(){var r=prev.apply(this,arguments);setTimeout(prHoldSync,500);return r;};})(prSet);
+
+/* ---------- 🖨 PRINTERS sheet: health + restart + reprint ---------- */
+function prStat(){try{return window.SaiNative&&typeof SaiNative.prStatus==='function'?JSON.parse(SaiNative.prStatus()):null;}catch(e){return null;}}
+function prResetAll(){var hi=LANG==='hi';if(!prCanReset()){toast('⚠ '+(hi?'फोन ऐप 1.21 चाहिए — तब तक ऐप बंद करके खोलें':'Needs phone app 1.21 — until then close and open the app'));return;}try{SaiNative.prReset('');}catch(e){}PRF.stuck=0;
+  toast('🔄 '+(hi?'दोनों प्रिंटर के लिंक फिर से जुड़ेंगे — अगला प्रिंट नया लिंक बनाएगा':'Both printer links restarted — the next print makes a fresh link'));if(PQW.q.length)pqLater(1500);setTimeout(function(){if(document.querySelector('#popArea .prS'))prSheet();},300);}
+prSheet=(function(prev){return function(){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .prS');if(!c)return r;var hi=LANG==='hi',nat=brNative(),S=prStat(),v=prNatV(),L=prhLoad();
+    var h3=c.querySelector('h3');if(h3)h3.innerHTML='🖨 '+(hi?'प्रिंटर':'PRINTERS');
+    var row=function(t){var s=S&&S[t];return '<div class="phRow"><b>'+(t==='label'?'🏷':'🧾')+' '+prTName(t)+'</b><span>'+(!nat?'—':!prHasPrinter(t)?(hi?'प्रिंटर नहीं चुना':'no printer chosen'):s?((s.busy>0?'⏳ '+(hi?'छाप रहा ':'printing ')+Math.round(s.busy/1000)+' s':s.linked?'🔗 '+(hi?'जुड़ा':'linked'):'✔ '+(hi?'तैयार':'ready'))+(s.waiting?' · '+s.waiting+' '+(hi?'लाइन में':'in line'):'')+(s.fails?' · ⚠ '+s.fails+' '+(hi?'फेल':'failed'):'')+(s.resets?' · 🔄 '+s.resets:'')):'✔')+'</span></div>';};
+    var top='<div class="phBox"><div class="phH">🩺 '+(hi?'प्रिंटर की हालत — यह फोन':'Printer health — this phone')+'</div>'+row('label')+row('receipt')
+      +(PQW.q.length?'<div class="phRow"><b>⏸ '+(hi?'रुके प्रिंट':'Kept prints')+'</b><span>'+PQW.q.length+' <button class="kpK" onclick="pqRun(1)">🖨 '+(hi?'अभी':'now')+'</button></span></div>':'')
+      +(nat&&v&&v<1021?'<div class="phWarn">⬆ '+(hi?'फोन ऐप '+SaiNative.version()+' → 1.21 अपडेट करें: उसमें प्रिंटर अटकता नहीं (अभी अटके तो ऐप बंद करके खोलना पड़ता है)':'Update the phone app '+SaiNative.version()+' → 1.21: printing cannot get stuck there (now a stuck printer needs the app closed and opened)')+'</div>':'')
+      +'<div class="phBtns">'+(nat?'<button class="tab" onclick="prResetAll()">🔄 '+(hi?'प्रिंटर लिंक फिर से जोड़ें':'Restart printer links')+'</button>':'')+'<button class="tab" onclick="prTest(\'label\')">🏷 '+(hi?'टेस्ट':'Test')+'</button><button class="tab" onclick="prTest(\'receipt\')">🧾 '+(hi?'टेस्ट':'Test')+'</button></div>'
+      +(nat&&!prHostOf('label')&&!prHostOf('receipt')?'<div class="phTip">💡 '+(hi?'कई फोन एक ही प्रिंटर पर छापते हैं? प्रिंटर के पास वाले फोन को नीचे "प्रिंटर फोन" बनाएँ — फिर कोई फोन ब्लूटूथ के लिए नहीं लड़ेगा।':'Several phones print to the same printers? Make the phone next to the printers the "printer phone" below — then no phone fights for the Bluetooth link.')+'</div>':'')+'</div>';
+    var rec=L.length?'<div class="phBox"><div class="phH">🕘 '+(hi?'इस फोन के आखिरी प्रिंट — एक टैप में फिर छापें':'Last prints of this phone — print again in one tap')+'</div>'
+      +L.map(function(x,i){return {x:x,i:i};}).reverse().map(function(o){var x=o.x;return '<div class="phRec"><span class="phSt '+(x.st==='ok'?'ok':x.st==='err'?'bad':'')+'">'+(x.st==='ok'?'✔':x.st==='err'?'⚠':'⏳')+'</span><div><b>'+(x.t==='label'?'🏷':'🧾')+' '+esc(x.w||prhWhat(x.ts)||prTN(x.t))+'</b><small>'+pdWhen(x.ts)+(x.e?' · '+esc(x.e):'')+'</small></div>'+(x.b?'<button class="kpK" onclick="prAgain('+o.i+')">🖨 '+(hi?'फिर':'again')+'</button>':'')+'</div>';}).join('')+'</div>':'';
+    if(h3)h3.insertAdjacentHTML('afterend',top);var cl=c.querySelector('.bigBtn.bGhost');if(rec&&cl)cl.insertAdjacentHTML('beforebegin',rec);}catch(e){}return r;};})(prSheet);
+uxMore=(function(prev){return function(){var r=prev.apply(this,arguments);try{var b=document.querySelector('#popArea .uxPr span');if(b&&!b._v45){b._v45=1;var hi=LANG==='hi';b.innerHTML=(hi?'प्रिंटर — हालत, फिर से छापें, प्रिंटर फोन':'Printers — health, reprint, printer phone');}}catch(e){}return r;};})(uxMore);
+['prSheet','prAgain','prResetAll'].forEach(sgWrap);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.prFly{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:9300;display:flex;align-items:center;gap:7px;max-width:94vw;background:#0f172a;color:#fff;border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.3)}'
++'.prFly.ok{background:#15803d}.prFly.bad{background:#b91c1c}.prFly button{border:0;border-radius:12px;background:#fff;color:#b91c1c;font-weight:900;padding:4px 8px}.prFly .pqSpin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:pqSp .8s linear infinite}'
++'@keyframes pqSp{to{transform:rotate(360deg)}}'
++'.phBox{border:1px solid var(--line,#cbd5e1);border-radius:14px;padding:8px 10px;margin:8px 0}.phH{font-size:12.5px;font-weight:900;color:var(--dim,#64748b);margin-bottom:4px}'
++'.phRow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line,#e2e8f0);font-size:13.5px}.phRow:last-of-type{border-bottom:0}.phRow span{text-align:right}'
++'.phWarn{background:rgba(245,158,11,.15);border:1px solid #f59e0b;border-radius:10px;padding:7px 9px;font-size:12.5px;font-weight:800;margin:6px 0}.phTip{font-size:12.5px;margin-top:6px;color:#1d4ed8;font-weight:700}'
++'.phBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.phBtns .tab{margin:0}'
++'.phRec{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line,#e2e8f0)}.phRec>div{flex:1;min-width:0}.phRec small{display:block;color:var(--dim,#64748b);font-size:11.5px}'
++'.phSt{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:rgba(100,116,139,.15);flex:none}.phSt.ok{background:#dcfce7;color:#15803d}.phSt.bad{background:#fee2e2;color:#b91c1c}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

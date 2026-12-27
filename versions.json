@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.45",
+  "date": "2026-12-27",
+  "notes": "🖨 Printing fixed: found why prints failed until the app was closed and opened — when the Bluetooth connect to the printer hung (printer busy with another phone or asleep), the phone app waited forever and every later print on that phone queued behind it. Phone app 1.21 (update it on every phone) cuts a hung connect after 9 s and a hung write too, never blocks the other printer, and tries the connect way that worked last time first. In the app: a print with no answer for 75 s restarts the printer link by itself and goes again; tapping Print again while it is printing does not print twice; you see \"🖨 Printing receipt… · in line\" → \"✔ Printed\"; the printer phone keeps its link longer (fast runs of stickers). ⋮ → Printers: health of each printer, 🔄 restart printer links, and the last 12 prints — print any again in one tap.",
+  "hi": "🖨 प्रिंटिंग ठीक: पता चला क्यों ऐप बंद करके खोलने तक प्रिंट फेल होते थे — जब प्रिंटर से ब्लूटूथ जुड़ना अटक जाता (प्रिंटर दूसरे फोन के साथ या सोया हुआ), फोन ऐप हमेशा इंतज़ार करता रहता और उस फोन के बाकी प्रिंट उसके पीछे रुके रहते। फोन ऐप 1.21 (हर फोन पर अपडेट करें) अटका जुड़ना 9 सेकंड में काट देता है, अटका भेजना भी, दूसरे प्रिंटर को नहीं रोकता, और पिछली बार वाला तरीका पहले आज़माता है। ऐप में: 75 सेकंड तक जवाब न आए तो प्रिंटर लिंक अपने आप फिर से जुड़ता है और प्रिंट फिर जाता है; छपते समय फिर से प्रिंट दबाने पर दो बार नहीं छपता; दिखता है \"🖨 रसीद छप रही है… · लाइन में\" → \"✔ छप गया\"; प्रिंटर फोन लिंक ज़्यादा देर रखता है (स्टिकर जल्दी)। ⋮ → प्रिंटर: हर प्रिंटर की हालत, 🔄 लिंक फिर से जोड़ें, और आखिरी 12 प्रिंट — एक टैप में फिर छापें।"
+ },
+ {
   "v": "10.44",
   "date": "2026-12-27",
   "notes": "⏸ Nothing goes to the WhatsApp group by itself any more — scan, then tap 📤 send if you want. 📷 Scanning a phone now shows its COMPLETE history in one card: ⚡ every option on top (hand over, ready message, repair group, place/move, give a part, add photo, sticker, bill, call, WhatsApp, full job) with jump buttons; where it is kept; parts used; every photo; every step in time order (received, bill, photos, group, repair, each part asked/given/fitted, done, ready, ready message, payments, kept in / moved, who collected it); and the same customer's earlier visits (same IMEI marked) + search in old records.",
