@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.46",
+  "date": "2026-12-28",
+  "notes": "Bill first: a phone cannot go to repair, get a part or be handed over without a bill (or a reason). Red 'phones have no bill' line with MAKE BILL; technician can tell the counter; owner BILL CHECK with Lock / Warn / Off. SCAN → TECHNICIAN: give many phones in one tap. Changes reach other phones 3× sooner; bill screen opens faster.",
+  "hi": "पहले बिल: बिना बिल (या कारण) फोन रिपेयर में नहीं जाएगा, पार्ट नहीं मिलेगा, ग्राहक को नहीं दिया जाएगा। 'बिल नहीं बना' लाल पट्टी और बिल बनाएँ बटन; टेक्नीशियन काउंटर को बता सकता है; मालिक के लिए बिल जाँच (चालू / चेतावनी / बंद)। स्कैन → टेक्नीशियन: कई फोन एक बार में दें। दूसरे फोन पर बदलाव 3 गुना जल्दी; बिल स्क्रीन जल्दी खुलती है।"
+ },
+ {
   "v": "10.45",
   "date": "2026-12-27",
   "notes": "🖨 Printing fixed: found why prints failed until the app was closed and opened — when the Bluetooth connect to the printer hung (printer busy with another phone or asleep), the phone app waited forever and every later print on that phone queued behind it. Phone app 1.21 (update it on every phone) cuts a hung connect after 9 s and a hung write too, never blocks the other printer, and tries the connect way that worked last time first. In the app: a print with no answer for 75 s restarts the printer link by itself and goes again; tapping Print again while it is printing does not print twice; you see \"🖨 Printing receipt… · in line\" → \"✔ Printed\"; the printer phone keeps its link longer (fast runs of stickers). ⋮ → Printers: health of each printer, 🔄 restart printer links, and the last 12 prints — print any again in one tap.",
