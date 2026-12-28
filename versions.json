@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.49",
+  "date": "2026-12-28",
+  "notes": "The phone app keeps itself up to date on every phone: it checks every 30 minutes and updates by itself when nobody is using the phone (10-second notice with WAIT), then opens again. Owner: ADMIN → App health → Phone app shows every phone's version and has UPDATE ALL PHONES NOW. Phone app 1.23.",
+  "hi": "फोन ऐप हर फोन पर अपने आप नया रहेगा: हर 30 मिनट देखता है, जब फोन कोई इस्तेमाल नहीं कर रहा तब खुद अपडेट होता है (10 सेकंड पहले बताता है — रुको दबा सकते हैं), फिर अपने आप खुलता है। मालिक: ADMIN → App health → फोन ऐप में हर फोन का वर्ज़न और 'सभी फोन अभी अपडेट करें'। फोन ऐप 1.23।"
+ },
+ {
   "v": "10.48",
   "date": "2026-12-28",
   "notes": "Search finds the phone from anything you type, in every search box: R-no with or without 'R-', bill no with or without 'B-', old-app bill no, name, mobile (last 4+ digits, with spaces), IMEI, model, in any order. Scan screens (hand over, scan to place, scan to technician…) show matching phones with their pictures as you type — tap the right one. Lighter saving on the phone. Freezes and phone-app crashes are recorded for App health. Phone app 1.22: does not close when the page runs out of memory, no freeze while sharing photos.",
