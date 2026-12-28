@@ -89,7 +89,7 @@ input:focus,select:focus{border-color:var(--g)}
    • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
    Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
    ========================================================================================== */
-var VER='1.5';
+var VER='1.6';
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
 var BG_URL='https://sai-workshop-os.web.app/walkie.html';
@@ -175,7 +175,7 @@ function listen(){S.unsub.forEach(function(f){try{f();}catch(e){}});S.unsub=[];
     if(S.me&&S.scr==='who')S.scr='main';if(!S.me&&S.scr==='main')S.scr='who';draw();nativeSync();},function(e){S.ready.meta=1;draw();}));
   S.unsub.push(col('dev').onSnapshot(function(q){q.docChanges().forEach(function(c){var d=c.doc.data();if(c.type==='removed')delete S.devs[c.doc.id];else S.devs[c.doc.id]=Object.assign({id:c.doc.id},d||{});});
     var m=S.devs[S.dev];if(m&&m.st==='BLOCKED'){blocked();return;}if(S.adm)draw();},function(){}));
-  S.unsub.push(col('live').onSnapshot(function(q){q.docChanges().forEach(function(c){if(c.type==='removed')delete S.live[c.doc.id];else S.live[c.doc.id]=c.doc.data()||{};});if(S.scr==='main')drawSoft();},function(){}));
+  S.unsub.push((function(){var q=col('live');try{q=q.where('up','>',now()-12*36e5);}catch(e){}return q;})().onSnapshot(function(q){q.docChanges().forEach(function(c){if(c.type==='removed')delete S.live[c.doc.id];else S.live[c.doc.id]=c.doc.data()||{};});if(S.scr==='main')drawSoft();},function(){}));
   var pq=col('ptt');try{pq=pq.where('ts','>',now()-60000);}catch(e){}
   S.unsub.push(pq.onSnapshot(function(q){var first=!S.ready.ptt;q.docChanges().forEach(function(c){if(c.type&&c.type!=='added')return;var id=c.doc.id,d=c.doc.data();if(!d||S.seen[id])return;S.seen[id]=1;
     if(first&&now()-(+d.ts||0)>8000)return;recv(d);});S.ready.ptt=1;},function(){}));

@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.51",
+  "date": "2026-12-28",
+  "notes": "☁ Less cloud use (the free daily limit ran out after v10.50): 👥 team status is read only while a team list is open, the owner's live list stops when you leave ADMIN, no extra writes for the last tap, taps go up every 3 minutes, the background walkie sends no heartbeat, SAI Walkie reads only phones seen today · ⬆ every phone updates to phone app 1.24 by itself (30 s untouched, never in the middle of a bill)",
+  "hi": "☁ क्लाउड कम इस्तेमाल (v10.50 के बाद आज की मुफ्त सीमा खत्म हो गई थी): 👥 टीम की जानकारी सिर्फ तब पढ़ी जाती है जब टीम लिस्ट खुली हो, एडमिन से हटते ही मालिक की लाइव लिस्ट रुकती है, आखिरी टैप के लिए अलग लिखना नहीं, टैप हर 3 मिनट, बैकग्राउंड वॉकी अलग से नहीं लिखता, SAI Walkie सिर्फ आज के फोन पढ़ता है · ⬆ हर फोन खुद फोन ऐप 1.24 पर अपडेट होगा (30 सेकंड न छुएँ तो, बिल के बीच कभी नहीं)"
+ },
+ {
   "v": "10.50",
   "date": "2026-12-28",
   "notes": "📻 Walkie you can trust: ✅ see who heard you (live in the app, 🔒 with the screen locked, or later) and who not yet; a voice played on the lock screen is not played again after unlocking; first and last words are kept; 🔊 TAP TO HEAR when the sound is still locked; 📋 WALKIE READY check on every phone (microphone, notifications, background, battery, volume, browser or app) with one-tap fixes, missing permissions asked by themselves; browser phones keep listening with the screen locked · 👥 TEAM NOW in ADMIN, Quick Billing (👥 TEAM chip, TECH sheet) and the walkie menu: who is active now / online / app closed but hears the walkie / offline, their screen, job and last tap, HOLD TO TALK to any person or group · 👆 TAPS in ADMIN: every button each phone pressed, by time, person and screen (kept 14 days; PIN keys never logged) · phone app 1.24",

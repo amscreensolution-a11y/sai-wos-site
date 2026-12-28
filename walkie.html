@@ -35,7 +35,7 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
     if(c.mode==='phone'){LS.ui('Offline mode — no live walkie');return 'phone';}
     try{var app=firebase.apps.filter(function(a){return a.name==='wt';})[0]||firebase.initializeApp(c.fb,'wt');LS.db=app.firestore();}catch(e){LS.ui('⚠ '+e.message);return 'err';}
     LS.cam();LS.rem();LS.ev();LS.prq();if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');return 'off';}
-    LS.listen();clearInterval(LS.bt);LS.bt=setInterval(LS.beat,600000);setTimeout(LS.beat,4000);LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):'')+' — no login needed');return 'ok';},
+    LS.listen();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):'')+' — no login needed');return 'ok';},
   update:function(c){try{if(typeof c==='string')c=JSON.parse(c);}catch(e){return;}var o=LS.c||{};LS.c=c;
     if(LS.voiceOff(c)){LS.stop();LS.ui('🔇 Walkie voice is OFF — 📷 laptop photo requests still ring');if(!LS.db||o.cid!==c.cid)LS.start(c);else{LS.cam();LS.rem();LS.ev();LS.prq();}return;}
     if(!LS.un||o.cid!==c.cid)LS.start(c);else{LS.rem();LS.ev();LS.prq();LS.ui('🟢 Listening'+(c.user?' · '+(c.name||c.user):''));}},
@@ -130,7 +130,7 @@ var LS={c:null,db:null,un:null,AC:null,sess:{},seen:{},ready:false,
   acked:{},
   ack:function(sid,how){try{var c=LS.c||{},dev=LS.dev();if(!LS.db||!c.cid||!sid||!dev||LS.acked[sid])return;LS.acked[sid]=1;var h={};h[dev]={u:c.user||'',n:String(c.name||c.mdl||'Phone').slice(0,30),r:c.role||'',how:how||'bg',t:Date.now()};
     LS.coll('vack').doc(sid).set({sid:sid,ts:Date.now(),h:h},{merge:true}).catch(function(){delete LS.acked[sid];});}catch(e){}},
-  /* every 10 minutes: "this phone's background walkie is listening" (the owner and quick billing see 🎧) */
+  /* (v10.51: no longer sent on a timer — it cost too many cloud reads; the app reports the background walkie itself) */
   beat:function(){try{var c=LS.c||{},dev=c.dev;if(!LS.db||!c.cid||!dev||!LS.un||c.mode==='phone')return;LS.coll('live').doc(dev).set({wtb:Date.now(),wtu:c.user||''},{merge:true}).catch(function(){});}catch(e){}},
   pad3:function(n){return ('00'+n).slice(-3);},
   coll:function(k){return LS.db.collection('c_'+LS.c.cid+'_'+k);},
