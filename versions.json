@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.50",
+  "date": "2026-12-28",
+  "notes": "📻 Walkie you can trust: ✅ see who heard you (live in the app, 🔒 with the screen locked, or later) and who not yet; a voice played on the lock screen is not played again after unlocking; first and last words are kept; 🔊 TAP TO HEAR when the sound is still locked; 📋 WALKIE READY check on every phone (microphone, notifications, background, battery, volume, browser or app) with one-tap fixes, missing permissions asked by themselves; browser phones keep listening with the screen locked · 👥 TEAM NOW in ADMIN, Quick Billing (👥 TEAM chip, TECH sheet) and the walkie menu: who is active now / online / app closed but hears the walkie / offline, their screen, job and last tap, HOLD TO TALK to any person or group · 👆 TAPS in ADMIN: every button each phone pressed, by time, person and screen (kept 14 days; PIN keys never logged) · phone app 1.24",
+  "hi": "📻 भरोसे वाला वॉकी: ✅ किसने सुना दिखता है (ऐप में, 🔒 स्क्रीन बंद पर, या बाद में) और किसने अभी नहीं; स्क्रीन बंद पर सुनी आवाज़ फोन खोलने पर दोबारा नहीं बजती; शुरू और आखिरी शब्द नहीं कटते; आवाज़ बंद हो तो 🔊 सुनने के लिए दबाएँ; हर फोन पर 📋 वॉकी तैयार है? जाँच (माइक, नोटिफिकेशन, बैकग्राउंड, बैटरी, आवाज़, ब्राउज़र या ऐप) एक टैप में ठीक करें, ज़रूरी अनुमति खुद माँगता है; ब्राउज़र वाले फोन स्क्रीन बंद पर भी सुनते रहते हैं · 👥 टीम अभी — एडमिन, क्विक बिलिंग और वॉकी मेन्यू में: कौन अभी काम कर रहा / ऑनलाइन / ऐप बंद पर भी सुन रहा / ऑफलाइन, उसकी स्क्रीन, काम और आखिरी टैप, किसी एक या ग्रुप से दबाकर बोलें · 👆 टैप — एडमिन में हर फोन पर कौन सा बटन कब दबाया (14 दिन, PIN कभी नहीं) · फोन ऐप 1.24"
+ },
+ {
   "v": "10.49",
   "date": "2026-12-28",
   "notes": "The phone app keeps itself up to date on every phone: it checks every 30 minutes and updates by itself when nobody is using the phone (10-second notice with WAIT), then opens again. Owner: ADMIN → App health → Phone app shows every phone's version and has UPDATE ALL PHONES NOW. Phone app 1.23.",

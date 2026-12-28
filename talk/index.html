@@ -89,7 +89,7 @@ input:focus,select:focus{border-color:var(--g)}
    • 🔐 Admin (owner PIN): people (name, PIN), phones (allow / block / talk to one), join codes, all voices
    Voices are in the same format as SAI WOS: SAI WOS and SAI Walkie hear each other.
    ========================================================================================== */
-var VER='1.4';
+var VER='1.5';
 var DEFAULT_FB={apiKey:"AIzaSyA_aJKaE6CivRxU7shigB8HGoBteJfFMZ8",authDomain:"sai-workshop-os.firebaseapp.com",projectId:"sai-workshop-os",storageBucket:"sai-workshop-os.firebasestorage.app",messagingSenderId:"928193040623",appId:"1:928193040623:web:78e03432a7c9b7baf84b1a"};
 var WT_RATE=16000,CH1=3200,CH=6400,WT_MAX=45000,WT_DEL=20000,KEEP=24*36e5,ON_MS=5*6e4;
 var BG_URL='https://sai-workshop-os.web.app/walkie.html';
@@ -269,7 +269,7 @@ function playPcm(f,rate,at){var a=acUnlock();if(!a||!f.length)return at;var b=a.
   var t=Math.max(at||0,a.currentTime+0.03);s.start(t);return t+b.duration;}
 function recv(d){if(!forMe(d))return;var hidden=document.hidden;if(native()&&hidden)return;   /* app closed / hidden: the phone app plays it */
   var ks=Object.keys(S.sess);if(ks.length>40)ks.forEach(function(k){if(now()-(S.sess[k].ts||0)>120000)delete S.sess[k];});
-  var s=S.sess[d.sid];if(!s){s=S.sess[d.sid]={ts:now(),from:d.from,to:d.to,tl:d.tl,t:0,next:0,buf:{},end:0,fid:d.fid};chirp(1);}
+  var s=S.sess[d.sid];if(!s){s=S.sess[d.sid]={ts:now(),from:d.from,to:d.to,tl:d.tl,t:0,next:0,buf:{},end:0,fid:d.fid};chirp(1);ackV(d.sid,'wk');}
   s.buf[d.seq]=d;while(s.buf[s.next]){var c=s.buf[s.next];delete s.buf[s.next];s.next++;
     if(c.n){var f=adpcmDec(b64u8(c.d),c.n,{p:c.p,i:c.i});var a=acUnlock();if(!s.t)s.t=(a?a.currentTime:0)+0.25;s.t=playPcm(f,c.r,s.t);}
     if(c.last){s.end=1;S.heard[d.sid]=1;saveHeard();}}
@@ -278,7 +278,7 @@ function recv(d){if(!forMe(d))return;var hidden=document.hidden;if(native()&&hid
 function saveHeard(){var k=Object.keys(S.heard);if(k.length>400){k.slice(0,k.length-400).forEach(function(x){delete S.heard[x];});}ls('HEARD',S.heard);}
 function playSaved(sid){var m=S.meta.filter(function(x){return x.sid===sid;})[0];toast('▶ '+L('loading…','आ रहा है…'),900);acUnlock();
   col('vmsg').doc(sid).get().then(function(d){var x=d&&d.exists?d.data():null;if(!x||!x.n){toast(L('⚠ This voice is gone','⚠ यह आवाज़ अब नहीं है'));return;}
-    var f=adpcmDec(b64u8(x.d),x.n,{p:x.p||0,i:x.i||0});playPcm(f,x.r,0);S.heard[sid]=1;saveHeard();
+    var f=adpcmDec(b64u8(x.d),x.n,{p:x.p||0,i:x.i||0});playPcm(f,x.r,0);S.heard[sid]=1;saveHeard();if(x.fid!==(S.me&&S.me.id))ackV(sid,'late');
     S.liveNow={sid:sid,from:x.from,to:x.to,tl:x.tl,until:now()+f.length/(x.r||WT_RATE)*1000+300,rep:1};drawLive();setTimeout(function(){S.liveNow=null;drawLive();drawSoft();},f.length/(x.r||WT_RATE)*1000+400);drawSoft();})
   .catch(function(){toast(L('⚠ Check the internet','⚠ इंटरनेट चेक करें'));});}
 window.wtFromNote=function(){try{var s=window.SaiNative&&SaiNative.wtPending?SaiNative.wtPending():'';if(!s)return;if(s.indexOf('rem:')===0){var id=s.slice(4);setTimeout(function(){if(S.rems[id])remShow(id);},600);return;}setTimeout(function(){playSaved(s);},400);}catch(e){}};
@@ -313,7 +313,13 @@ function flush(last){var n=last?(T.len-(T.len%2)):(T.seq===0?CH1:CH);if(n<0)n=0;
   T.parts.push(d);T.seq++;try{col('ptt').doc(T.sid+'_'+pad3(d.seq)).set(d).catch(function(){toast(L('⚠ Not sent — check the internet','⚠ नहीं गया — इंटरनेट चेक करें'));});}catch(e){}}
 function talkStop(){if(!T.on)return;T.on=0;clearTimeout(T.tm);clearInterval(T.tick);try{if(T.proc)T.proc.disconnect();}catch(e){}
   if(T.total+T.len<WT_RATE*0.35&&!T.parts.length){T.q=[];T.len=0;pttUi();toast('🎤 '+L('Hold the button while you speak','बटन दबाए रखें और बोलें'));T.relT=setTimeout(release,30000);return;}
-  flush(1);chirp(0);vib(15);pttUi();save();T.relT=setTimeout(release,30000);toast('✔ '+L('Sent','भेज दिया')+' → '+esc(tgLbl(T.to.to,T.to.tl)),1400);}
+  flush(1);chirp(0);vib(15);pttUi();save();T.relT=setTimeout(release,30000);toast('✔ '+L('Sent','भेज दिया')+' → '+esc(tgLbl(T.to.to,T.to.tl)),1400);heardWatch(T.sid,T.to);}
+/* v10.50: ✅ who heard my voice — every phone that plays a voice tells the cloud once */
+var ACKD={};
+function ackV(sid,how){try{if(!S.db||!S.co||!sid||ACKD[sid]||!S.me)return;ACKD[sid]=1;var h={};h[S.dev]={u:S.me.id,n:String(S.me.name||'').slice(0,30),r:S.me.role||'',how:how||'wk',t:now()};col('vack').doc(sid).set({sid:sid,ts:now(),h:h},{merge:true}).catch(function(){delete ACKD[sid];});}catch(e){}}
+function heardWatch(sid,to){try{if(!S.db||!sid)return;var un=null,shown='',show=function(h,fin){var N=Object.keys(h||{}).map(function(k){var x=h[k]||{};var s=S.staff.filter(function(y){return y.id===x.u;})[0];return (x.how==='bg'?'🔒 ':'✅ ')+esc(s?s.name:(x.n||'?'));});
+    var t=N.length?'✅ '+L('Heard by','सुना')+': '+N.join(' · '):(fin?'⚠ '+L('Nobody heard yet','अभी किसी ने नहीं सुना'):'');if(t&&t!==shown){shown=t;toast(t,5000);}};
+  un=col('vack').doc(sid).onSnapshot(function(d){var x=d&&d.exists?d.data():null;show(x&&x.h,0);},function(){});setTimeout(function(){if(!shown)show({},1);},7000);setTimeout(function(){try{if(un)un();}catch(e){}},45000);}catch(e){}}
 function release(){try{if(T.stream)T.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}try{if(T.ctx)T.ctx.close();}catch(e){}T.stream=null;T.ctx=null;T.src=null;T.proc=null;}
 function save(){var parts=T.parts.slice(),sid=T.sid,t0=T.t0;if(!parts.length)return;var n=0,bs=[];parts.forEach(function(p){n+=p.n;bs.push(b64u8(p.d));});if(n<WT_RATE*0.3)return;
   var all=new Uint8Array(bs.reduce(function(s,b){return s+b.length;},0)),o=0;bs.forEach(function(b){all.set(b,o);o+=b.length;});
