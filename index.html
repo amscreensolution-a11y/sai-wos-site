@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.46';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.47';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.47</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.48</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.47';
+var APP_VER='10.48';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -2870,7 +2870,7 @@ function techCard(j,mode){var c=j.c||{},hi=LANG==='hi',id=j.id,btn='';
 
 var TECHQ='';
 function techMatch(j){if(!TECHQ)return true;var q=TECHQ.toLowerCase(),c=j.c||{};
-  return [j.id,c.name,c.brand,c.model,c.prob,c.imei,c.color,j.tray].join(' ').toLowerCase().indexOf(q)>=0;}
+  return (wsHit(j,q)||[j.id,c.name,c.brand,c.model,c.prob,c.imei,c.color,j.tray].join(' ').toLowerCase().indexOf(q)>=0);}
 function vTech(v){vTech0(v);try{var k=v.querySelector('.kpis'),h=qTechPanel();if(h){if(k)k.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h);}}catch(e){}}
 
 /* TAKE: when two technicians tap at the same moment, the cloud decides — only one gets it */
@@ -2919,7 +2919,7 @@ function mmStockDone(){var inS=mmIn(),miss=inS.filter(function(j){return !MM.chk
   toast(miss.length?'⚠ '+miss.length+' '+(LANG==='hi'?'फोन नहीं मिले':'phone(s) not seen'):'✔ '+(LANG==='hi'?'सब फोन मौजूद':'all phones present'));MM.chk=null;render();}
 /* search everything: repair jobs and bills; link a bill (Biller) or a Vyapar invoice number to a phone */
 function mmSearch(q){var hi=LANG==='hi',ql=q.toLowerCase();
-  var J=jobsArr().filter(function(j){var c=j.c||{};return [j.id,c.name,c.mob,c.brand,c.model,c.prob,c.imei,j.billed,j.vyapar,j.tray].join(' ').toLowerCase().indexOf(ql)>=0;}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,30);
+  var J=jobsArr().filter(function(j){var c=j.c||{};return (wsHit(j,ql)||[j.id,c.name,c.mob,c.brand,c.model,c.prob,c.imei,j.billed,j.vyapar,j.tray].join(' ').toLowerCase().indexOf(ql)>=0);}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,30);
   var S=saleArr().filter(function(s){return [s.id,s.cust,s.mob,s.model,(s.items||[]).map(function(i){return i.name;}).join(' ')].join(' ').toLowerCase().indexOf(ql)>=0;}).sort(function(a,b){return b.ts-a.ts;}).slice(0,20);
   return '<div class="panel"><h2>📱 '+(hi?'फोन':'PHONES')+' ('+J.length+')</h2>'+(J.length?J.map(function(j){return mmCard(j,'<button class="tab" onclick="openJob(\''+j.id+'\')">'+(hi?'खोलें':'open')+'</button>'
       +(j.st==='READY'?'<button class="tab" style="color:var(--grn)" onclick="mmHandover(\''+j.id+'\')">🤝</button>':'')+(j.st==='DONE'?'<button class="tab" onclick="mmReceive(\''+j.id+'\')">📥</button>':'')
@@ -3596,7 +3596,7 @@ function scanGo2(){var q=gv('scin').trim();document.getElementById('scin').value
   var pm=prodArr().filter(function(p){return (p.bc||'')&&(''+p.bc).toUpperCase()===Q;})[0];
   if(pm){beep();scanProd(pm);return;}
   var ql=q.toLowerCase();
-  var hits=jobsArr().filter(function(j){return j.id.indexOf(Q)>=0
+  var hits=jobsArr().filter(function(j){return wsHit(j,q)||j.id.indexOf(Q)>=0
     ||(j.c.name||'').toLowerCase().indexOf(ql)>=0||(j.c.mob||'').indexOf(q)>=0
     ||(j.cid||'').indexOf(Q)>=0;}).sort(function(a,b){return b.createdAt-a.createdAt;});
   if(!hits.length){toast('⚠ '+esc(q)+' '+(LANG==='hi'?'नहीं मिला':'not found'));return;}
@@ -3633,7 +3633,7 @@ function traceOpen(){var o=document.getElementById('popArea');if(!o)return;
 function traceRun(){var q=(gv('trq')||'').toLowerCase().trim();var o=document.getElementById('trres');
   window._tr1=null;if(!o)return;if(q.length<2){o.innerHTML='';return;}
   var h='',first=null;
-  var jm=jobsArr().filter(function(j){return [j.id,j.cid,j.c.name,j.c.mob,j.c.brand,j.c.model,j.c.prob,j.tray].join(' ').toLowerCase().indexOf(q)>=0;})
+  var jm=jobsArr().filter(function(j){return (wsHit(j,q)||[j.id,j.cid,j.c.name,j.c.mob,j.c.brand,j.c.model,j.c.prob,j.tray].join(' ').toLowerCase().indexOf(q)>=0);})
     .sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,8);
   if(jm.length){h+='<div class="hint">📱 '+(LANG==='hi'?'मोबाइल':'MOBILES')+'</div>'+jm.map(function(j){
     return '<div class="partItem" style="cursor:pointer" onclick="document.getElementById(\'popArea\').innerHTML=\'\';openJob(\''+j.id+'\')"><b style="font-size:15px">'+esc(j.c.name)+'</b> <b style="color:var(--dim)">'+esc(j.c.mob)+'</b><br><span style="color:var(--amb)">'+j.id+'</span> '+esc(j.c.brand+' '+j.c.model)+' <span class="pill p'+j.st+'">'+stName(j.st)+'</span>'+(j.tray?' 📥 '+esc(j.tray):'')+(j.tech?' · 🛠 '+esc(techName(j.tech)):'')+'</div>';}).join('');
@@ -3643,7 +3643,7 @@ function traceRun(){var q=(gv('trq')||'').toLowerCase().trim();var o=document.ge
   if(pm.length){h+='<div class="hint">🧩 '+(LANG==='hi'?'पार्ट':'PARTS')+'</div>'+pm.slice(0,5).map(function(x){
     return '<div class="partItem" style="cursor:pointer" onclick="document.getElementById(\'popArea\').innerHTML=\'\';openJob(\''+x.j.id+'\')">🧩 <b>'+esc(x.p.name)+'</b> '+partPill(x.p.status)+' → <span style="color:var(--amb)">'+x.j.id+'</span> <b>'+esc(x.j.c.name)+'</b></div>';}).join('');
     if(!first)first=function(){openJob(pm[0].j.id);};}
-  var sm=stockArr().filter(function(x){return [x.id,x.name,x.mob,x.model,x.det,x.loc,x.cat].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,5);
+  var sm=stockArr().filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.det,x.loc,x.cat].join(' '),q);}).slice(0,5);
   if(sm.length){h+='<div class="hint">📦 '+T('STOCK')+'</div>'+sm.map(function(x){
     return '<div class="partItem" style="cursor:pointer" onclick="document.getElementById(\'popArea\').innerHTML=\'\';curTab=\'STOCK\';window._skq=\''+x.id+'\';STOCK_OK=STOCK_OK||!DB.settings.stockPin;render()"><b style="font-size:14px">'+esc(x.name||x.model)+'</b> '+esc(x.mob||'')+' <span style="color:var(--amb)">'+x.id+'</span> '+esc(x.model)+(x.loc?' 📥 '+esc(x.loc):'')+' '+(x.st==='IN'?'<span class="pill pREPAIR">IN</span>':'<span class="pill pDELIVERED">OUT</span>')+'</div>';}).join('');}
   var im=itemsArr().filter(function(it){return (it.name+' '+it.id).toLowerCase().indexOf(q)>=0;}).slice(0,4);
@@ -3652,7 +3652,7 @@ function traceRun(){var q=(gv('trq')||'').toLowerCase().trim();var o=document.ge
   var pm2=prodArr().filter(function(p){return (p.name+' '+p.id+' '+(p.bc||'')+' '+(p.loc||'')).toLowerCase().indexOf(q)>=0;}).slice(0,5);
   if(pm2.length){h+='<div class="hint">🛒 '+(LANG==='hi'?'प्रोडक्ट':'PRODUCTS')+'</div>'+pm2.map(function(p){
     return '<div class="partItem" style="cursor:pointer" onclick="document.getElementById(\'popArea\').innerHTML=\'\';curTab=\'SHOP\';window._pq=\''+p.id+'\';render()"><b>'+esc(p.name)+'</b> — qty <b style="color:'+(p.qty<=p.min?'var(--red)':'var(--grn)')+'">'+p.qty+'</b> · ₹'+p.sell+(p.loc?' · 📥 '+esc(p.loc):'')+'</div>';}).join('');}
-  var gm=regArr().filter(function(x){return [x.id,x.name,x.mob,x.model,x.note].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,4);
+  var gm=regArr().filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.note].join(' '),q);}).slice(0,4);
   if(gm.length){h+='<div class="hint">📒 REGISTER</div>'+gm.map(function(x){
     return '<div class="partItem" style="cursor:pointer" onclick="document.getElementById(\'popArea\').innerHTML=\'\';curTab=\'REGISTER\';window._gq=\''+x.id+'\';render()"><b>'+esc(x.name||x.model)+'</b> '+esc(x.mob||'')+' <span style="color:var(--amb)">'+x.id+'</span> '+(x.st==='IN'?'<span class="pill pREPAIR">IN</span>':'<span class="pill pDELIVERED">OUT</span>')+'</div>';}).join('');}
   var qm=subsArr().filter(function(x){return x.st==='NEW'&&(x.name+' '+x.mob).toLowerCase().indexOf(q)>=0;}).slice(0,3);
@@ -3796,7 +3796,7 @@ function vStock(v){var pin=DB.settings.stockPin||'';
   var q=(window._skq||'').toLowerCase();
   var arr=stockArr().sort(function(a,b){return b.inAt-a.inAt;});
   var inn=arr.filter(function(x){return x.st==='IN';});
-  var show=q?arr.filter(function(x){return [x.id,x.name,x.mob,x.model,x.det,x.loc].join(' ').toLowerCase().indexOf(q)>=0;}):inn;
+  var show=q?arr.filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.det,x.loc].join(' '),q);}):inn;
   if(window._skOld){show=inn.filter(function(x){return now()-x.inAt>30*864e5;});}
   v.innerHTML=(window._skOld?'<div class="panel" style="border-color:var(--red)"><b style="color:var(--red)">📵 '+(LANG==='hi'?'डेड स्टॉक — 30 दिन से पड़े मोबाइल (निकालें/वापस करें)':'DEAD STOCK — lying >30 days (clear/return them)')+'</b> <button class="tab" onclick="window._skOld=0;render()">✕ '+(LANG==='hi'?'सब दिखाएँ':'show all')+'</button></div>':'')
   +'<div class="kpis"><div class="kpi good"><b>'+inn.length+'</b><span>'+T('Mobiles in stock')+'</span></div>'
@@ -3830,12 +3830,12 @@ function trkGo(){window._trq=(document.getElementById('trk_q')||{}).value||'';re
 function vTrack(v){var q=(window._trq||'').toLowerCase().trim();
   var res={jobs:[],bills:[],reg:[],prod:[]};
   if(q.length>=2){
-    res.jobs=jobsArr().filter(function(j){return [j.id,j.cid,j.c.name,j.c.mob,j.c.brand,j.c.model,j.c.imei,j.c.prob,j.c.color].join(' ').toLowerCase().indexOf(q)>=0;})
+    res.jobs=jobsArr().filter(function(j){return (wsHit(j,q)||[j.id,j.cid,j.c.name,j.c.mob,j.c.brand,j.c.model,j.c.imei,j.c.prob,j.c.color].join(' ').toLowerCase().indexOf(q)>=0);})
       .sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,25);
     res.bills=saleArr().filter(function(sl){return [sl.id,sl.cust,sl.mob,sl.model,(sl.items||[]).map(function(c){return c.name;}).join(' ')].join(' ').toLowerCase().indexOf(q)>=0;})
       .sort(function(a,b){return b.ts-a.ts;}).slice(0,25);
-    res.reg=regArr().filter(function(g){return [g.id,g.name,g.mob,g.model,g.note].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,10);
-    res.prod=prodArr().filter(function(p){return [p.id,p.name,p.bc,p.cat,p.loc].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,10);}
+    res.reg=regArr().filter(function(g){return wsTxt([g.id,g.name,g.mob,g.model,g.note].join(' '),q);}).slice(0,10);
+    res.prod=prodArr().filter(function(p){return wsTxt([p.id,p.name,p.bc,p.cat,p.loc].join(' '),q);}).slice(0,10);}
   var n=res.jobs.length+res.bills.length+res.reg.length+res.prod.length;
   // customer summary when the search matches one person
   var mobs={};res.jobs.forEach(function(j){if(j.c.mob)mobs[j.c.mob]=1;});res.bills.forEach(function(sl){if(sl.mob)mobs[sl.mob]=1;});
@@ -4785,7 +4785,7 @@ function phViewReg(id,side){var g=DB.reg[id];if(!g)return;var d=side==='o'?g.pho
 function vRegister(v){var q=(window._gq||'').toLowerCase();
   var arr=regArr().sort(function(a,b){return b.inAt-a.inAt;});
   var inn=arr.filter(function(x){return x.st==='IN';});
-  var show=q?arr.filter(function(x){return [x.id,x.name,x.mob,x.model,x.note].join(' ').toLowerCase().indexOf(q)>=0;}):arr.slice(0,60);
+  var show=q?arr.filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.note].join(' '),q);}):arr.slice(0,60);
   v.innerHTML='<div class="kpis"><div class="kpi good"><b>'+inn.length+'</b><span>'+(LANG==='hi'?'अभी अंदर':'Currently IN')+'</span></div>'
   +'<div class="kpi"><b>'+arr.filter(function(x){return x.inAt>=dayStart();}).length+'</b><span>'+(LANG==='hi'?'आज आए':'In today')+'</span></div></div>'
   +'<div class="panel"><h2>📒 '+(LANG==='hi'?'आवक-जावक रजिस्टर — तेज़ एंट्री (दूसरा बैकअप)':'IN-OUT REGISTER — quick entry (secondary backup)')+'</h2>'
@@ -4817,9 +4817,9 @@ function scanGo(){var q=gv('sq').toUpperCase();if(DB.jobs[q]){openJob(q);documen
 function doSearch(){var q=gv('sq').toLowerCase(),o=document.getElementById('sres');
   if(!q){o.innerHTML='';return;}
   var hits=jobsArr().filter(function(j){
-    return [j.id,j.c.name,j.c.mob,j.c.wa,j.c.imei,j.c.brand,j.c.model,j.c.prob,techName(j.tech||''),j.st,stName(j.st)]
-    .join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,50);
-  var sm=stockArr().filter(function(x){return [x.id,x.name,x.mob,x.model,x.det,x.loc].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,10);
+    return (wsHit(j,q)||[j.id,j.c.name,j.c.mob,j.c.wa,j.c.imei,j.c.brand,j.c.model,j.c.prob,techName(j.tech||''),j.st,stName(j.st)]
+    .join(' ').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,50);
+  var sm=stockArr().filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.det,x.loc].join(' '),q);}).slice(0,10);
   o.innerHTML=(hits.length?hits.map(jc).join(''):'')
   +(sm.length?'<h2 style="margin-top:10px">📦 '+T('STOCK')+'</h2>'+sm.map(function(x){
     return '<div class="partItem"><b style="color:var(--amb)">'+x.id+'</b> '+(x.st==='IN'?'<span class="pill pREPAIR">IN STOCK</span>':'<span class="pill pDELIVERED">OUT</span>')
@@ -4980,7 +4980,7 @@ function vDash(v){var a=jobsArr(),ds=dayStart(),ms=monStart(),t=now(),openSt=['A
     return '<div class="tlItem" style="cursor:pointer" onclick="openJob(\''+esc(e.jid)+'\')"><b style="color:var(--amb)">'+esc(e.jid)+'</b> '+esc(e.a)+'<div class="tt">'+fmtDT(e.ts)+' · '+esc(e.by)+'</div></div>';}).join('')+'</div></div>';
   // all mobiles browser
   var q=(window._dq||'').toLowerCase();
-  var list=a.filter(function(j){return !q||[j.id,j.cid,j.c.name,j.c.mob,j.c.brand,j.c.model,j.c.prob].join(' ').toLowerCase().indexOf(q)>=0;})
+  var list=a.filter(function(j){return !q||(wsHit(j,q)||[j.id,j.cid,j.c.name,j.c.mob,j.c.brand,j.c.model,j.c.prob].join(' ').toLowerCase().indexOf(q)>=0);})
     .sort(function(x,y){return y.createdAt-x.createdAt;});
   var mob='<div class="panel"><h2>📱 '+T('All Mobiles')+' — '+list.length+' <span style="color:var(--dim);font-size:9px">'+(LANG==='hi'?'(किसी पर टैप करें — पूरी हिस्ट्री, फोटो, रसीदें)':'(tap any — full history, photos, receipts)')+'</span></h2>'
   +'<input placeholder="'+(LANG==='hi'?'खोजें: नाम/नंबर/मॉडल/ID':'search: name/number/model/ID')+'" oninput="window._dq=this.value;clearTimeout(window._rqT);window._rqT=setTimeout(function(){render(1)},140)" value="'+esc(window._dq||'')+'">'
@@ -5458,7 +5458,7 @@ function bilKey(e,i){if(e.key!=='Enter')return;var r=BIL.f.rows[i],code=(''+r.na
   if(p){e.preventDefault();bilPick(i,p.id);}}
 function bilCust(v){var f=BIL.f;f.cust=v;var box=document.getElementById('bCustSug');if(f.party){var P0=bilParty(f.party);if(!P0||P0.name!==v){f.party='';bilDraw();var e=document.getElementById('bCust');if(e){e.focus();e.setSelectionRange(v.length,v.length);}return;}}
   if(!box)return;var q=(''+v).trim().toLowerCase();if(f.party||!q){box.innerHTML='';return;}
-  var L=bilParties().filter(function(p){return !q||(p.name+' '+p.mob).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return b.last-a.last;}).slice(0,q?8:30);
+  var L=bilParties().filter(function(p){return !q||wsTxt(p.name+' '+p.mob,q);}).sort(function(a,b){return b.last-a.last;}).slice(0,q?8:30);
   box.innerHTML='<div class="bSug bDD"><div class="bDDh"><span>Showing Saved Parties</span><a onmousedown="event.preventDefault();BIL.npRet=\'sale\';bilNewPartyStart();BIL.np.name=BIL.f.cust;BIL.np.mob=BIL.f.mob||\'\';bilDraw()">Add new party</a></div>'
     +L.map(function(p){var b=p.bal;return '<div onmousedown="event.preventDefault();bilCustPick(\''+p.id+'\')"><div><b>'+esc((p.mob&&p.name.indexOf(p.mob)<0?p.mob+' ':'')+p.name)+'</b>'+(p.mob?'<small>'+esc(p.mob)+'</small>':'')+'</div><span class="'+(b>0.004?'bG':b<-0.004?'bR':'bZ')+'">'+(b>0.004?'↓ ':b<-0.004?'↑ ':'')+Math.abs(b).toFixed(2)+' ›</span></div>';}).join('')
     +(L.length?'':'<div class="bDDe">No saved party — a new party is made when you save</div>')+'</div>';}
@@ -5618,7 +5618,7 @@ function bilPay(){var f=BIL.pf,isIn=f.kind==='in',P=f.party?bilParty(f.party):nu
   +'<div class="bOut bTa" style="margin-top:16px"><label>Description</label><textarea placeholder="Add Note" oninput="BIL.pf.note=this.value">'+esc(f.note)+'</textarea></div></div>'
   +'<div style="height:90px"></div><div class="bSave"><button class="bS" style="flex:1" onclick="bilPaySave()">Save</button></div>';}
 function bilPCust(v){var f=BIL.pf;f.cust=v;f.party='';var box=document.getElementById('bPSug');if(!box)return;var q=(''+v).trim().toLowerCase();if(!q){box.innerHTML='';return;}
-  var L=bilParties().filter(function(p){return (p.name+' '+p.mob).toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return f.kind==='in'?b.bal-a.bal:a.bal-b.bal;}).slice(0,6);
+  var L=bilParties().filter(function(p){return wsTxt(p.name+' '+p.mob,q);}).sort(function(a,b){return f.kind==='in'?b.bal-a.bal:a.bal-b.bal;}).slice(0,6);
   box.innerHTML=L.length?'<div class="bSug">'+L.map(function(p){return '<div onmousedown="event.preventDefault();BIL.pf.party=\''+p.id+'\';BIL.pf.cust=\''+esc(p.name).replace(/'/g,'\\\'')+'\';bilDraw();var e=document.getElementById(\'bPAmt\');if(e)e.focus()"><b>'+esc(p.name)+'</b><span>'+esc(p.mob||'')+' &nbsp; '+bilBalTxt(p.bal)+'</span></div>';}).join('')+'</div>':'';}
 /* money in is put against the party's oldest unpaid bills first; anything more lowers the opening balance */
 function bilPaySave(){var f=BIL.pf,amt=+f.amt||0;if(!f.party){toast('⚠ Choose a party from the list');return;}if(!amt){toast('⚠ Enter the amount');return;}
@@ -9290,8 +9290,8 @@ function bigView(id,pi){var j=DB.jobs[id];if(!j)return;var c=j.c||{},tech=role()
     +(!tech&&c.mob?'<button class="bigBtn bGhost" onclick="window.open(waTo(\''+esc(c.mob)+'\',\'Namaste '+esc((c.name||'').replace(/\x27/g,''))+' ji\'),\'_blank\')">💬 WhatsApp</button>':'')+'</div></div>';
   if(tech)try{techMaskNode(o);}catch(e){}}
 function vSearchBig(){var q=gv('sq').toLowerCase(),o=document.getElementById('sres');if(!o)return;if(!q){o.innerHTML='';return;}
-  var hits=jobsArr().filter(function(j){return [j.id,j.c.name,j.c.mob,j.c.wa,j.c.imei,j.c.brand,j.c.model,j.c.prob,j.billed,j.vyapar,techName(j.tech||''),j.st,stName(j.st)].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,40);
-  var sm=stockArr().filter(function(x){return [x.id,x.name,x.mob,x.model,x.det,x.loc].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,10);
+  var hits=jobsArr().filter(function(j){return (wsHit(j,q)||[j.id,j.c.name,j.c.mob,j.c.wa,j.c.imei,j.c.brand,j.c.model,j.c.prob,j.billed,j.vyapar,techName(j.tech||''),j.st,stName(j.st)].join(' ').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,40);
+  var sm=stockArr().filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.det,x.loc].join(' '),q);}).slice(0,10);
   o.innerHTML=(hits.length?'<div class="bigList">'+hits.map(bigRes).join('')+'</div>':'')
     +(sm.length?'<h2 style="margin-top:10px">📦 '+T('STOCK')+'</h2>'+sm.map(function(x){return '<div class="partItem"><b style="color:var(--amb)">'+x.id+'</b> '+esc(x.model)+' — '+esc(x.name)+' '+esc(x.mob)+(x.loc?' · 📥 '+esc(x.loc):'')+'</div>';}).join(''):'')
     +((!hits.length&&!sm.length)?'<div style="color:var(--dim)">No match.</div>':'');}
@@ -9306,7 +9306,7 @@ function dbTile(j){var c=j.c||{},ps=photosOf(j);
     +'<div class="twTp">🔧 '+esc(c.prob||'—')+'</div><div>👤 '+esc(c.name||'—')+'</div><div class="bigRa">'+jobMoney(j)+'</div>'+twWho(j)+jobStepsHtml(j,'mini')+'</div></div>';}
 function dbPhotoPanel(){var hi=LANG==='hi',D=dbookDay(),R=dayRange(D),a0=R[0],a1=R[1],inR=function(t){return t>=a0&&t<a1;};
   var A=jobsArr().filter(function(j){return inR(j.createdAt||0)||inR((j.tm||{}).finished||0)||inR((j.tm||{}).delivered||0);});
-  var q=DBK.q.trim().toLowerCase();if(q)A=A.filter(function(j){var c=j.c||{};return [j.id,c.name,c.mob,c.brand,c.model,c.prob,j.billed,j.vyapar,j.tray,techName(j.tech||'')].join(' ').toLowerCase().indexOf(q)>=0;});
+  var q=DBK.q.trim().toLowerCase();if(q)A=A.filter(function(j){var c=j.c||{};return (wsHit(j,q)||[j.id,c.name,c.mob,c.brand,c.model,c.prob,j.billed,j.vyapar,j.tray,techName(j.tech||'')].join(' ').toLowerCase().indexOf(q)>=0);});
   var F={all:function(){return true;},in:function(j){return inR(j.createdAt||0);},done:function(j){return inR(j.tm.finished||0);},out:function(j){return inR(j.tm.delivered||0);},
     pend:function(j){return inR(j.createdAt||0)&&['DONE','READY','DELIVERED'].indexOf(j.st)<0;}};
   var n={};Object.keys(F).forEach(function(k){n[k]=A.filter(F[k]).length;});
@@ -9326,7 +9326,7 @@ function techAskPart(){var hi=LANG==='hi',o=document.getElementById('popArea');i
     +'<div id="apList"></div><button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';
   techAskList('');setTimeout(function(){var e=document.getElementById('apQ');if(e&&!TOUCHUI)e.focus();},80);}
 function techAskList(q){var e=document.getElementById('apList');if(!e)return;var mine=me().id,ql=(''+q).trim().toLowerCase(),hi=LANG==='hi';
-  var L=jobsArr().filter(function(j){return ['NEW','ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0;}).filter(function(j){if(!ql)return j.tech===mine||!j.tech;var c=j.c||{};return [j.id,j.billed,j.vyapar,c.name,c.brand,c.model,c.prob].join(' ').toLowerCase().indexOf(ql)>=0;})
+  var L=jobsArr().filter(function(j){return ['NEW','ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0;}).filter(function(j){if(!ql)return j.tech===mine||!j.tech;var c=j.c||{};return (wsHit(j,ql)||[j.id,j.billed,j.vyapar,c.name,c.brand,c.model,c.prob].join(' ').toLowerCase().indexOf(ql)>=0);})
     .sort(function(x,y){return (y.tech===mine?1:0)-(x.tech===mine?1:0)||((y.tm.run?1:0)-(x.tm.run?1:0))||(y.createdAt||0)-(x.createdAt||0);}).slice(0,25);
   e.innerHTML=L.length?L.map(function(j){var ps=photosOf(j),c=j.c||{};return '<div class="twR'+(j.tech===mine?' mine':'')+'" onclick="askPartSheet(\''+j.id+'\')">'+(ps.length?'<img src="'+imgSrc(ps[0].d)+'" alt="">':'<span class="twNoP">📵</span>')
       +'<div class="twRt"><div><b class="jid">'+esc(j.id)+'</b>'+(j.billed?' · 🧾 '+esc(j.billed):'')+'</div><div class="twMm">'+esc(((c.brand||'')+' '+(c.model||'')).trim())+'</div><div class="twMp">'+esc(c.prob||'')+'</div>'+twWho(j)+'</div></div>';}).join('')
@@ -9347,7 +9347,7 @@ function techAlertSheet(){var hi=LANG==='hi',o=document.getElementById('popArea'
 function twNextGo(){var nx=twNext(),hi=LANG==='hi';if(!nx){toast('👍 '+(hi?'अभी कोई काम बाकी नहीं':'no job waiting right now'));return;}
   if(nx.st==='NEW'){if(!accFeat('techTake',true)){openJob(nx.id);return;}twTakeStart(nx.id);}else twPick(nx.id);}
 function twSearchHtml(){var hi=LANG==='hi',q=TECHQ.trim().toLowerCase();if(!q)return '';
-  var L=jobsArr().filter(function(j){var c=j.c||{};return [j.id,j.billed,j.vyapar,c.name,c.brand,c.model,c.prob,c.imei,techName(j.tech||''),j.tray].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,8);
+  var L=jobsArr().filter(function(j){var c=j.c||{};return (wsHit(j,q)||[j.id,j.billed,j.vyapar,c.name,c.brand,c.model,c.prob,c.imei,techName(j.tech||''),j.tray].join(' ').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,8);
   return '<div class="panel twFind"><h2>🔎 '+(hi?'खोज':'SEARCH')+' ('+L.length+')</h2>'+(L.length?'<div class="bigList">'+L.map(bigRes).join('')+'</div>':'<div class="twEmpty">'+(hi?'कुछ नहीं मिला':'Nothing found')+'</div>')+'</div>';}
 function twAlertRow(){var hi=LANG==='hi';return '<div class="twAlerts"><span>📣 '+(hi?'एक टैप अलर्ट':'One-tap alert')+':</span>'+TALERTS.slice(0,5).map(function(a,i){return '<button onclick="techAlert('+i+')">'+a[0]+' '+esc(hi?a[2]:a[1])+'</button>';}).join('')+'</div>';}
 function twDock(){var hi=LANG==='hi';
@@ -9486,7 +9486,7 @@ function jobLastAct(j){var t=j.createdAt||0;try{photosOf(j).forEach(function(p){
 function twDoneList(){var mine=me().id,all=techSeeAll()||!!(TW.dq||'').trim(),q=(TW.dq||'').trim().toLowerCase(),ct=clearTs(),lim=now()-14*864e5;
   return jobsArr().filter(function(j){var f=(j.tm||{}).finished||0,c=j.c||{};if(!f||['DONE','READY','DELIVERED'].indexOf(j.st)<0)return false;
     if(!all&&j.tech!==mine)return false;if(!techMatch(j))return false;
-    if(q)return [j.id,c.brand,c.model,c.prob,(c.name||'').split(' ')[0],j.billed,j.vyapar,j.tray,techName(j.tech||''),fmtD(f)].join(' ').toLowerCase().indexOf(q)>=0;
+    if(q)return (wsHit(j,q)||[j.id,c.brand,c.model,c.prob,(c.name||'').split(' ')[0],j.billed,j.vyapar,j.tray,techName(j.tech||''),fmtD(f)].join(' ').toLowerCase().indexOf(q)>=0);
     return f>=Math.max(ct,lim);}).sort(function(x,y){return y.tm.finished-x.tm.finished;}).slice(0,q?60:120);}
 function twDayLbl(d){var hi=LANG==='hi',ds=dayStart();if(d===ds)return hi?'आज':'Today';if(d===dayStart(ds-1))return hi?'कल':'Yesterday';
   return fmtD(d)+' · '+(hi?['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[new Date(d).getDay()];}
@@ -9919,7 +9919,7 @@ function rtnPick(){var hi=LANG==='hi',o=document.getElementById('popArea');if(!o
     +'<div class="mmSrch"><input id="rtQ" autocomplete="off" placeholder="'+(hi?'R-नं, बिल नं, नाम, मोबाइल, मॉडल…':'R-no, bill no, name, mobile, model…')+'" oninput="rtnList(this.value)" style="font-size:17px"><button class="mmScanB" onclick="scanCam(function(t){var r=scanFind(t);if(r&&r.j){rtnSheet(r.j.id);return \'\';}return \'⚠ \'+t;})">📷</button></div><div id="rtList"></div>'
     +'<button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';rtnList('');}
 function rtnList(q){var e=document.getElementById('rtList');if(!e)return;var ql=(''+q).trim().toLowerCase();
-  var L=jobsArr().filter(function(j){return j.st!=='DELIVERED';}).filter(function(j){if(!ql)return true;var c=j.c||{};return [j.id,j.billed,j.vyapar,c.name,c.mob,c.brand,c.model,c.prob].join(' ').toLowerCase().indexOf(ql)>=0;}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,20);
+  var L=jobsArr().filter(function(j){return j.st!=='DELIVERED';}).filter(function(j){if(!ql)return true;var c=j.c||{};return (wsHit(j,ql)||[j.id,j.billed,j.vyapar,c.name,c.mob,c.brand,c.model,c.prob].join(' ').toLowerCase().indexOf(ql)>=0);}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,20);
   e.innerHTML=L.length?L.map(function(j){return mmCard(j,'<button class="bigBtn" style="background:var(--red);border-color:var(--red);color:#fff" onclick="rtnSheet(\''+j.id+'\')">↩ '+(LANG==='hi'?'यह फोन वापस':'THIS ONE GOES BACK')+'</button>');}).join(''):'<div class="twEmpty">—</div>';}
 function rtnSheet(id){var j=DB.jobs[id];if(!j)return;var hi=LANG==='hi',o=document.getElementById('popArea');if(!o)return;closeOvl();var bo=document.getElementById('bigOvl');if(bo)bo.remove();
   RT={id:id,why:(j.rtn&&j.rtn.reason)||((j.appr&&j.appr.st==='NO')?(hi?'ग्राहक ने मंज़ूरी नहीं दी':'Customer did not approve'):'')};window._rtPh=null;
@@ -10042,7 +10042,7 @@ var _vMobiles928=vMobiles;vMobiles=function(v){_vMobiles928(v);try{var m=v.query
 
 /* ---------- admin: what the technicians see first (TEAM tab) ---------- */
 function twAdminPanel(){var hi=LANG==='hi',c=twCfg(),P=prioList(),open=jobsArr().filter(function(j){return ['NEW','ASSIGNED','REPAIR','PARTS'].indexOf(j.st)>=0&&!prioOn(j)&&!j.noRep;}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}),q=(window._twAq||'').trim().toLowerCase();
-  if(q)open=open.filter(function(j){var x=j.c||{};return [j.id,j.billed,x.name,x.brand,x.model,x.prob].join(' ').toLowerCase().indexOf(q)>=0;});
+  if(q)open=open.filter(function(j){var x=j.c||{};return (wsHit(j,q)||[j.id,j.billed,x.name,x.brand,x.model,x.prob].join(' ').toLowerCase().indexOf(q)>=0);});
   var sorts=[['new','🆕',hi?'नया पहले':'Newest first'],['old','⏳',hi?'पुराना पहले':'Oldest first'],['urg','🚨',hi?'सबसे ज़रूरी पहले':'Most urgent first']];
   return '<details class="panel twAdm"'+(window._twAdmOpen?' open':'')+' ontoggle="window._twAdmOpen=this.open"><summary><h2>🛠 '+(hi?'टेक्नीशियन स्क्रीन — वे सबसे पहले क्या देखें':'TECHNICIAN SCREEN — what they see first')+'</h2></summary>'
     +'<div class="twAdmS"><b>📌 '+(hi?'संदेश (सबसे ऊपर दिखेगा)':'Notice (shows at the very top)')+'</b><textarea id="twNt" rows="2" placeholder="'+(hi?'जैसे: आज पहले सारे डिस्प्ले वाले काम':'e.g. Today finish all display jobs first')+'">'+esc(c.notice)+'</textarea>'
@@ -10410,7 +10410,7 @@ function warrPick(){var hi=LANG==='hi',o=document.getElementById('popArea');if(!
     +(role()==='owner'?'<div class="mmSrch" style="margin-top:10px"><input id="wDef" inputmode="numeric" placeholder="'+(hi?'जब वारंटी न लिखी हो तो दुकान की वारंटी (दिन)':'Shop warranty when none recorded (days)')+'" value="'+(warrDef()||'')+'"><button class="mmScanB" onclick="DB.settings.warrDef=+gv(\'wDef\')||0;metaSave();toast(\'🛡 ✔\');warrList(gv(\'wq\'))">✔</button></div>':'')
     +'<button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';warrList('');}
 function warrList(q){var e=document.getElementById('wList');if(!e)return;var ql=(''+(q||'')).trim().toLowerCase(),hi=LANG==='hi';
-  var L=jobsArr().filter(function(j){return j.st==='DELIVERED'&&!j.noRep;}).filter(function(j){if(!ql)return (j.tm.delivered||0)>now()-30*864e5;var c=j.c||{};return [j.id,j.billed,c.name,c.mob,c.imei,c.brand,c.model].join(' ').toLowerCase().indexOf(ql)>=0;})
+  var L=jobsArr().filter(function(j){return j.st==='DELIVERED'&&!j.noRep;}).filter(function(j){if(!ql)return (j.tm.delivered||0)>now()-30*864e5;var c=j.c||{};return (wsHit(j,ql)||[j.id,j.billed,c.name,c.mob,c.imei,c.brand,c.model].join(' ').toLowerCase().indexOf(ql)>=0);})
     .sort(function(a,b){return (b.tm.delivered||0)-(a.tm.delivered||0);}).slice(0,15);
   e.innerHTML=L.length?L.map(function(j){var w=warrInfo(j),c=j.c||{};return '<div class="wR '+(w.ok?'ok':'no')+'"><div><b class="jid">'+esc(j.id)+'</b> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' · '+esc(c.prob||'')+'<div class="tdS">👤 '+esc(c.name||'')+' · 🤝 '+fmtD(j.tm.delivered)+(j.tech?' · 🧑‍🔧 '+esc(techName(j.tech)):'')+'</div><div class="wS">'+w.txt+'</div></div>'
     +'<button class="tkB'+(w.ok?' go':'')+'" onclick="warrStart(\''+j.id+'\')">🛡 '+(w.ok?(hi?'वारंटी काम':'WARRANTY JOB'):(hi?'फिर भी जाँचें':'RE-CHECK ANYWAY'))+'</button></div>';}).join(''):'<div class="twEmpty">—</div>';}
@@ -10830,7 +10830,7 @@ var MW={r:'today',q:'',sheet:''};
 function mwRange(r){var ds=dayStart();return r==='yday'?[dayStart(ds-1),ds]:r==='7'?[ds-6*864e5,9e15]:r==='30'?[ds-29*864e5,9e15]:[ds,9e15];}
 function mwList(id,r,q){var R=mwRange(r),ql=(q||'').trim().toLowerCase(),lim=now()-120*864e5;
   return jobsArr().filter(function(j){var f=(j.tm||{}).finished||0,c=j.c||{};if(j.tech!==id||!f||FIN_ST.indexOf(j.st)<0)return false;
-    if(ql)return f>=lim&&[j.id,c.brand,c.model,c.prob,c.color,j.tray,(j.diag||[]).join(' '),fmtD(f)].join(' ').toLowerCase().indexOf(ql)>=0;
+    if(ql)return f>=lim&&(wsHit(j,ql)||[j.id,c.brand,c.model,c.prob,c.color,j.tray,(j.diag||[]).join(' '),fmtD(f)].join(' ').toLowerCase().indexOf(ql)>=0);
     return f>=R[0]&&f<R[1];}).sort(function(a,b){return b.tm.finished-a.tm.finished;});}
 function mwBackMap(){var m={};jobsArr().forEach(function(y){var p=null;try{p=cbPrev(y);}catch(e){}if(p&&p.id!==y.id)m[p.id]=y.id;});return m;}
 function mwStats(L,B){var S={n:L.length,work:0,wn:0,pr:0,ot:0,hp:0,sd:0,cb:0};L.forEach(function(j){var t=j.tm||{};if(t.work>0){S.work+=t.work;S.wn++;}
@@ -11195,7 +11195,7 @@ function vAudit(v){var hi=LANG==='hi',a=auLoad(),L=auInShop();
    ====================================================================================== */
 var OIL={q:'',all:0};
 function oiAll(){var q=(OIL.q||'').trim().toLowerCase();return jobsArr().filter(function(j){if(!j.past)return false;if(!OIL.all&&j.st==='DELIVERED')return false;if(!q)return true;var c=j.c||{};
-  return [j.id,c.name,c.mob,c.brand,c.model,c.prob,j.billed||''].join(' ').toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
+  return (wsHit(j,q)||[j.id,c.name,c.mob,c.brand,c.model,c.prob,j.billed||''].join(' ').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});}
 function oiBillOf(j){if(j.billed&&DB.sale[j.billed])return DB.sale[j.billed];return saleArr().filter(function(s){return s.job===j.id;}).sort(function(a,b){return b.n-a.n;})[0]||null;}
 function oiReprint(id){var j=DB.jobs[id];if(!j)return;var s=oiBillOf(j);if(s)blSheet(s.id);else oiPrint(id);}
 function oiMakeBill(id){var j=DB.jobs[id];if(!j)return;if(BIL.f&&bilHasData(BIL.f)&&!BIL.f.edit)bilHoldCur();bilSaleStart('','',1);var f=BIL.f,c=j.c||{};
@@ -12264,7 +12264,7 @@ setTimeout(function(){try{var q0=tgQueue(),ch=0;q0.forEach(function(x){if(!x._i)
    ====================================================================================== */
 var DK={q:'',lane:(function(){try{return localStorage.getItem('SSM_WOS_DKLANE')||'rep';}catch(e){return 'rep';}})(),map:0};
 function dkHit(j){var q=(DK.q||'').toLowerCase().trim();if(!q)return true;var c=j.c||{};
-  return (j.id+' '+(c.name||'')+' '+(c.mob||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')+' '+(j.tray||'')+' '+(j.cid||'')+' '+(j.tech?techName(j.tech):'')).toLowerCase().indexOf(q)>=0;}
+  return (wsHit(j,q)||(j.id+' '+(c.name||'')+' '+(c.mob||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')+' '+(j.tray||'')+' '+(j.cid||'')+' '+(j.tech?techName(j.tech):'')).toLowerCase().indexOf(q)>=0);}
 function dkAgo(t){return t?insH(now()-t):'';}
 function dkSec(k,ic,title,hint,n,body,col,extra){if(!n)return '';
   return '<div class="panel dkSec" id="dk_'+k+'" style="border-left-color:'+col+'"><div class="dkSH"><span class="dkIc" style="background:'+col+'">'+ic+'</span><div><h2>'+title+' <b class="tdN">'+n+'</b></h2><small>'+hint+'</small></div></div>'+(extra||'')+body+'</div>';}
@@ -12292,7 +12292,7 @@ function vDesk(v){var hi=LANG==='hi',L=dkLists(),t=now(),f=function(a){return a.
   var todo=P.length+BK.length+KP.length+TL.length+AS.length+RT.length;
   var h='<div id="dkV">'
    +'<div class="dkTop"><div><h2>🏠 '+(hi?'काउंटर':'COUNTER')+'</h2><small>'+fmtDT(t)+'</small></div><span class="dkAll'+(todo?'':' ok')+'">'+(todo?todo+' '+(hi?'काम अभी':'to do now'):'🎉 '+(hi?'सब हो गया':'all clear'))+'</span></div>'
-   +'<div class="dkSearch"><input id="dkQ" autocomplete="off" placeholder="🔎 '+(hi?'R-नंबर, नाम, मोबाइल, मॉडल, रैक…':'R-no, name, mobile, model, rack…')+'" value="'+esc(DK.q)+'" oninput="DK.q=this.value;clearTimeout(window._dkq);window._dkq=setTimeout(function(){render(1);var e=document.getElementById(\'dkQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},180)" onkeydown="if(event.key===\'Enter\'){var r=scanFind(this.value);if(r&&r.j)openJob(r.j.id);}">'
+   +'<div class="dkSearch"><input id="dkQ" autocomplete="off" placeholder="🔎 '+(hi?'R-नंबर, नाम, मोबाइल, मॉडल, रैक…':'R-no, name, mobile, model, rack…')+'" value="'+esc(DK.q)+'" oninput="DK.q=this.value;clearTimeout(window._dkq);window._dkq=setTimeout(function(){render(1);var e=document.getElementById(\'dkQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},180)" onkeydown="if(event.key===\'Enter\'){var r=scanFindLoose(this.value);if(r&&r.j)openJob(r.j.id);}">'
    +'<button onclick="techScan()" title="scan">📷</button>'+(DK.q?'<button onclick="DK.q=\'\';render(1)">✕</button>':'')+'</div>'
    +'<div class="dkQuick">'
    +'<button onclick="curTab=\'NEWJOB\';render()"><b>＋</b>'+(hi?'नया जॉब':'NEW JOB')+'</button>'
@@ -13242,7 +13242,7 @@ function ovLate(j){var a=now()-(ovSince(j)||now());if(['NEW','ASSIGNED','REPAIR'
   if(j.st==='DONE')return a>6*36e5;if(j.st==='READY')return a>3*864e5;return false;}
 function ovAge(ms){var h=ms/36e5,c=h<24?'g':h<72?'a':'r',t=insH(ms).replace(' min','m').replace(' h','h').replace(' d','d');return '<span class="ovAge '+c+'">'+t+'</span>';}
 function ovHit(j){if(OV.tech&&j.tech!==OV.tech)return false;if(OV.late&&!ovLate(j))return false;var q=(OV.q||'').toLowerCase().trim();if(!q)return true;var c=j.c||{};
-  return (j.id+' '+(c.name||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')+' '+(j.tray||'')+' '+(j.tech?techName(j.tech):'')).toLowerCase().indexOf(q)>=0;}
+  return (wsHit(j,q)||(j.id+' '+(c.name||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(c.prob||'')+' '+(j.tray||'')+' '+(j.tech?techName(j.tech):'')).toLowerCase().indexOf(q)>=0);}
 function ovBtn(on,txt,cls){return '<button class="ovGo'+(cls?' '+cls:'')+'" onclick="event.stopPropagation();'+on+'">'+txt+'</button>';}
 function ovCard(j,col){var hi=LANG==='hi',c=j.c||{},wp=ovWP(j),r=role(),btn='',n=null;
   if(col==='wait'&&r!=='tech'){var bt=null;try{bt=bestTechs(j)[0];}catch(e){}if(bt)btn=ovBtn('jobAssign(\''+j.id+'\',\''+bt.id+'\');render(1)','🧑‍🔧 '+esc(bt.n));}
@@ -14892,7 +14892,7 @@ function camQuick(){var hi=LANG==='hi';snapPhoto(function(d){if(!d)return;CAMQ.d
 function camJobs(q){var r=role(),tech=r==='tech',ds=dayStart(),ql=(q||'').toLowerCase().trim(),dg=ql.replace(/\D/g,'');
   return jobsArr().filter(function(j){if(!j||!j.id)return false;if(tech&&!(j.tech===USER||j.st==='NEW'))return false;if(j.st==='DELIVERED'&&(+((j.tm||{}).delivered)||0)<ds&&!ql)return false;
     if(!ql)return true;var c=j.c||{},hay=(j.id+' '+(c.name||'')+' '+(c.brand||'')+' '+(c.model||'')+' '+(j.tray||'')+' '+(j.billed||'')).toLowerCase();
-    return hay.indexOf(ql)>=0||(!tech&&dg.length>=4&&String(c.mob||'').indexOf(dg)>=0);})
+    return wsHit(j,ql)||hay.indexOf(ql)>=0||(!tech&&dg.length>=4&&String(c.mob||'').indexOf(dg)>=0);})
    .sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,ql?30:24);}
 function camWhere(){var hi=LANG==='hi',d=CAMQ.d;if(!d)return;var o=document.getElementById('camWh');if(!o){o=document.createElement('div');o.id='camWh';document.body.appendChild(o);}
   var cur=ovlJob&&DB.jobs[ovlJob]?DB.jobs[ovlJob]:null,billing=!!(BIL.f&&(curTab==='BILLER'||curTab==='QBILL'||curTab==='OLDIN')&&BIL.scr==='sale'),canBill=role()!=='tech'&&tabList().indexOf('BILLER')>=0;
@@ -15091,7 +15091,7 @@ mmHandoverPick=function(){var hi=LANG==='hi',L=mmIn().filter(function(j){return 
       +'<span class="hoTx"><b>'+esc(j.id)+'</b> · '+esc(((c.brand||'')+' '+(c.model||'')).trim())+'<br><small>👤 '+esc(c.name||'')+(j.tray?' · 📍 '+esc(j.tray):'')+(j.billed?' · 🧾 '+esc(j.billed):'')+(j.st==='DONE'?' · '+(hi?'पहले काउंटर पर लें':'receive at counter first'):'')+'</small></span><i>🤝</i></button>';}).join('')
     +(L.length?'':'<div class="pdim" style="padding:10px">'+(hi?'देने के लिए कोई फोन तैयार नहीं':'No phone is ready to hand over')+'</div>')+'</div>'
     +'<button class="bigBtn bGhost" style="opacity:.6" onclick="document.getElementById(\'popArea\').innerHTML=\'\'">✕</button></div>';};
-function hoFilter(q){q=(q||'').toLowerCase().trim();[].slice.call(document.querySelectorAll('#hoL .hoRow')).forEach(function(b){b.style.display=!q||(b.getAttribute('data-q')||'').indexOf(q)>=0?'':'none';});}
+function hoFilter(q){q=(q||'').toLowerCase().trim();[].slice.call(document.querySelectorAll('#hoL .hoRow')).forEach(function(b){b.style.display=!q||wsTxt(b.getAttribute('data-q')||'',q)?'':'none';});}
 function hoQuick(id){var j=id&&DB.jobs[id];if(!j||!j.billed||j.st!=='READY')return false;var s=DB.sale&&DB.sale[j.billed];return !(s&&(+s.due||0)>0);}
 mmHandover=(function(prev){return function(id){var gesture=userEv(),r=prev.apply(this,arguments);try{var j=DB.jobs[id],l=document.getElementById('_dlvPhL');if(!j||!l||j.st!=='READY')return r;var hi=LANG==='hi',inp=l.querySelector('input');
     if(hoQuick(id)&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.textContent='📷 '+(hi?'फोटो लें = दे दिया':'TAKE PHOTO = HANDED OVER')+' ';
@@ -18906,10 +18906,10 @@ function vStore(v,inMM){locEnsure();var hi=LANG==='hi',A=locAll(),M=locMap(),q=(
     +'<div class="pdim">'+(hi?'हर शेल्फ, बॉक्स, दराज़, ट्रे और खाने का अपना QR लेबल। लेबल लगाएँ — फिर हर फोन स्कैन से अंदर-बाहर।':'Every shelf, box, drawer, tray and compartment has its own QR label. Stick the labels — then every phone goes in and out by scan.')+'</div></div>';
   v.innerHTML=h+'</div>';}
 function locFindHtml(q){var hi=LANG==='hi',d=q.replace(/\D/g,'');var L=jobsArr().filter(function(j){if(j.del)return false;var c=j.c||{};
-    return [j.id,c.name,c.brand,c.model,j.billed,j.vyapar,j.tray].join(' ').toLowerCase().indexOf(q)>=0||(d.length>=4&&(''+(c.mob||'')).indexOf(d)>=0);})
+    return (wsHit(j,q)||[j.id,c.name,c.brand,c.model,j.billed,j.vyapar,j.tray].join(' ').toLowerCase().indexOf(q)>=0)||(d.length>=4&&(''+(c.mob||'')).indexOf(d)>=0);})
     .sort(function(a,b){return (a.st==='DELIVERED'?1:0)-(b.st==='DELIVERED'?1:0)||(b.createdAt||0)-(a.createdAt||0);}).slice(0,12);
   if(!L.length)return '<div class="pdim" style="padding:8px 0">'+(hi?'कुछ नहीं मिला':'Nothing found')+'</div>';
-  return '<div class="locRes">'+L.map(function(j){var c=j.c||{};return '<div class="locR"><div class="locRt" onclick="openJob(\''+esc(j.id)+'\')"><b class="jid">'+esc(j.id)+'</b> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' · '+esc((c.name||'').split(' ')[0])+' <span class="pill p'+j.st+'">'+stName(j.st)+'</span></div>'
+  return '<div class="locRes">'+L.map(function(j){var c=j.c||{};return '<div class="locR"><div class="locRt" onclick="openJob(\''+esc(j.id)+'\')">'+jobThumb(j,'wsTh')+'<b class="jid">'+esc(j.id)+'</b> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' · '+esc((c.name||'').split(' ')[0])+' <span class="pill p'+j.st+'">'+stName(j.st)+'</span></div>'
     +'<div class="locRw">'+(j.st==='DELIVERED'?'<span class="locWhere n">🤝 '+(hi?'ग्राहक को दिया':'Handed to customer')+' '+fmtDT(j.tm.delivered)+'</span>':locStateHtml(j))+'</div>'
     +(j.st!=='DELIVERED'?'<div class="locRb"><button class="tab" onclick="locPick(\''+esc(j.id)+'\')">📍 '+(hi?'जगह बदलें':'Move')+'</button><button class="tab" onclick="locHist(\''+esc(j.id)+'\')">🕘 '+(j.mv||[]).length+'</button></div>':'')+'</div>';}).join('')+'</div>';}
 function locIssHtml(L,k){var hi=LANG==='hi';if(!L.length)return '<div class="locAllOk">✔ '+(k==='iss'?(hi?'कोई गड़बड़ नहीं':'No conflicts'):(hi?'हर फोन का रिकॉर्ड है':'Every phone has a custody record'))+'</div>';
@@ -19303,7 +19303,7 @@ function frEraser(){if(!frOwner())return '';var hi=LANG==='hi',S=frS(),on=frOn()
     +'<div class="frBins"><button class="tab" onclick="frList(\'hid\')">🙈 '+(hi?'छिपे काम':'Hidden jobs')+' · '+frN(R.hid)+'</button><button class="tab" onclick="frList(\'del\')">🗑 '+(hi?'हटाए काम':'Deleted jobs')+' · '+frN(R.del)+'</button></div></details></div>';}
 frCard=frEraser;
 function frHtList(){var hi=LANG==='hi',q=(FRHT.q||'').trim().toLowerCase(),d=q.replace(/\D/g,'');
-  var L=frAt(1,jobsArr).filter(function(j){if(q){var c=j.c||{};return [j.id,c.name,c.brand,c.model,j.billed].join(' ').toLowerCase().indexOf(q)>=0||(d.length>=4&&(''+(c.mob||'')).indexOf(d)>=0);}return !!j.hidT;})
+  var L=frAt(1,jobsArr).filter(function(j){if(q){var c=j.c||{};return (wsHit(j,q)||[j.id,c.name,c.brand,c.model,j.billed].join(' ').toLowerCase().indexOf(q)>=0)||(d.length>=4&&(''+(c.mob||'')).indexOf(d)>=0);}return !!j.hidT;})
     .sort(function(a,b){return (b.hidT?1:0)-(a.hidT?1:0)||(b.createdAt||0)-(a.createdAt||0);}).slice(0,10);
   if(!L.length)return '<div class="pdim" style="padding:6px 0">'+(q?(hi?'कुछ नहीं मिला':'Nothing found'):(hi?'कोई काम टेक्नीशियन से छिपा नहीं':'No job is hidden from technicians'))+'</div>';
   return L.map(function(j){var c=j.c||{},id=frId(j.id);return '<div class="frHtR'+(j.hidT?' on':'')+'"><div><b class="jid" onclick="openJob(\''+id+'\')">'+id+'</b> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' <span class="pill p'+j.st+'">'+stName(j.st)+'</span>'+(j.tech?'<small>🧑‍🔧 '+esc(techName(j.tech))+'</small>':'')+'</div>'
@@ -19407,7 +19407,7 @@ function debGo(){curTab='DAYEND';_renderedTab='';try{renderTabs();}catch(e){}ren
 function vDayEnd(v){var hi=LANG==='hi';if(!debCan()){v.innerHTML='<div class="panel">'+(hi?'सिर्फ़ मालिक / रिसेप्शन':'Owner / reception only')+'</div>';return;}
   var S=debSets(),R=S.R,mn=debMoney(),q=(DEB.q||'').trim().toLowerCase(),isT=debDay()===isoDay(now()),last=(DB.settings.debDone||{})[debDay()];
   var L=DEB.f==='came'?S.came:DEB.f==='dl'?S.dl:S.shop;if(DEB.f==='todo')L=S.shop.filter(function(j){return !debChecked(j);});if(DEB.f==='act')L=S.shop.filter(function(j){var n=debNext(j);return n[0]==='r'||n[0]==='a';});
-  if(q)L=L.filter(function(j){var c=j.c||{};return [j.id,c.name,c.brand,c.model,c.mob,j.billed,debPlace(j)].join(' ').toLowerCase().indexOf(q)>=0;});
+  if(q)L=L.filter(function(j){var c=j.c||{};return (wsHit(j,q)||[j.id,c.name,c.brand,c.model,c.mob,j.billed,debPlace(j)].join(' ').toLowerCase().indexOf(q)>=0);});
   var ck=S.shop.filter(debChecked).length;
   var h='<div id="debV"><div class="panel debHd"><h2>📒 '+(hi?'दिन-अंत रजिस्टर':'DAY END BOOK')+' — '+debDayTxt()+(isT?' <span class="pill pREPAIR">'+(hi?'आज':'TODAY')+'</span>':'')+'</h2>'
     +'<div class="debNav"><button class="tab" onclick="debShift(-1)">◀</button><button class="tab" onclick="DEB.d=\'\';render(1)">'+(hi?'आज':'Today')+'</button><button class="tab" onclick="debShift(1)">▶</button>'
@@ -21488,7 +21488,7 @@ var IO={v:'ph',d:0,q:''};
 ALL_TABS.push('INOUT');tabLbl.INOUT='📒 IN / OUT';try{HI['📒 IN / OUT']='📒 आया / गया';}catch(e){}
 tabListFor=(function(prev){return function(r){var L=prev.apply(this,arguments).slice();try{if(['owner','reception','manager'].indexOf(r)>=0&&L.indexOf('INOUT')<0){var at=L.indexOf('RPL');if(at<0)at=L.indexOf('TCTL');L.splice(at>=0?at+1:Math.min(2,L.length),0,'INOUT');}}catch(e){}return L;};})(tabListFor);
 function ioDay(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()+IO.d*864e5;}
-function ioHit(j){var q=(IO.q||'').trim().toLowerCase();if(!q)return true;var c=j.c||{};return [j.id,c.name,c.mob,c.brand,c.model,c.prob,(j.dlv||{}).to].join(' ').toLowerCase().indexOf(q)>=0;}
+function ioHit(j){var q=(IO.q||'').trim().toLowerCase();if(!q)return true;var c=j.c||{};return (wsHit(j,q)||[j.id,c.name,c.mob,c.brand,c.model,c.prob,(j.dlv||{}).to].join(' ').toLowerCase().indexOf(q)>=0);}
 function ioRow(j,kind){var hi=LANG==='hi',c=j.c||{},tm=j.tm||{},t=kind==='out'?tm.delivered:j.createdAt,at='';try{at=kind==='in'||kind==='inside'?locOf(j):'';}catch(e){}
   var sub=kind==='out'?('🤝 '+esc((j.dlv&&j.dlv.to)||(c.name||'').split(' ')[0])+(j.dlv&&!j.dlv.self?' ('+(hi?'ग्राहक के लिए':'for the customer')+')':'')+(j.dlv&&j.dlv.by?' · '+(hi?'दिया: ':'by ')+esc(j.dlv.by):'')+(j.rtn&&j.rtn.back?' · ❌ '+(hi?'बिना रिपेयर':'not repaired'):''))
     :('🔧 '+esc(c.prob||'')+(j.tech?' · 🧑‍🔧 '+esc(techName(j.tech)):'')+(at?' · '+locIc(at)+' '+esc(locName(at)):''));
@@ -23185,9 +23185,9 @@ qsResHtml=(function(prev){return function(x){var hi=LANG==='hi';try{
 
 /* SEARCH tab: the same index (fast), and the results stay when the screen refreshes */
 vSearchBig=fr1(function(){var q=gv('sq').toLowerCase(),o=document.getElementById('sres');window._sqLast=gv('sq');if(!o)return;if(!q){o.innerHTML='';return;}var X=qsIx(),hits=[];
-  X.J.forEach(function(r){if(r.f===null){var j=r.j,c=j.c||{};r.f=[j.id,c.name,c.mob,c.wa,c.imei,c.brand,c.model,c.prob,j.billed,j.vyapar,techName(j.tech||''),j.st,stName(j.st)].join(' ').toLowerCase();}if(r.f.indexOf(q)>=0)hits.push(r.j);});
+  X.J.forEach(function(r){if(r.f===null){var j=r.j,c=j.c||{};r.f=[j.id,c.name,c.mob,c.wa,c.imei,c.brand,c.model,c.prob,j.billed,j.vyapar,techName(j.tech||''),j.st,stName(j.st)].join(' ').toLowerCase();}if(r.f.indexOf(q)>=0||wsHit(r.j,q))hits.push(r.j);});
   hits=hits.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).slice(0,40);
-  var sm=stockArr().filter(function(x){return [x.id,x.name,x.mob,x.model,x.det,x.loc].join(' ').toLowerCase().indexOf(q)>=0;}).slice(0,10);
+  var sm=stockArr().filter(function(x){return wsTxt([x.id,x.name,x.mob,x.model,x.det,x.loc].join(' '),q);}).slice(0,10);
   o.innerHTML=(hits.length?'<div class="bigList">'+hits.map(bigRes).join('')+'</div>':'')
     +(sm.length?'<h2 style="margin-top:10px">📦 '+T('STOCK')+'</h2>'+sm.map(function(x){return '<div class="partItem"><b style="color:var(--amb)">'+x.id+'</b> '+esc(x.model)+' — '+esc(x.name)+' '+esc(x.mob)+(x.loc?' · 📥 '+esc(x.loc):'')+'</div>';}).join(''):'')
     +((!hits.length&&!sm.length)?'<div style="color:var(--dim)">No match.</div>':'');});
@@ -25269,6 +25269,137 @@ wosBack=(function(prev){return function(){try{var w=document.querySelector('.sgB
 +'body.ux .bigBtn,body.ux .tab,body.ux .mmBig,body.ux .kpK,body.ux .uxRow{transition:filter .12s ease,box-shadow .12s ease}body.ux .bigBtn:active:not(:disabled),body.ux .tab:active,body.ux .mmBig:active,body.ux .kpK:active,body.ux .uxRow:active{filter:brightness(.9)}'
 +'#view.vIn{animation:vxIn .22s ease}@keyframes vxIn{from{opacity:.25}}'
 +'@media (prefers-reduced-motion:reduce){#view.vIn,#saiDock,#nxCard,body.ux .toast{animation:none!important}}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.48 — search that always finds the phone, with its picture · fewer freezes
+   · ONE search for every box: any order of words ("anjali g54"), R-no with or without "R-", bill no with or without
+     "B-", old-app bill no, mobile (full, last 4+, with spaces / +91), IMEI (any 5+ digits), model, brand, problem, place,
+     technician. Technicians never match on customer mobile.
+   · scan screens (hand over, scan to place, scan → technician …): typing shows matching phones live, with photo
+     and details — tap one. Enter picks it when there is only one.
+   · results in quick search and the rack map show the phone's picture
+   · lighter saving on the phone (the big settings/history copy is written once per action, not on every save)
+   · freezes (a long hang) and phone-app crashes are recorded with what was being done, for APP HEALTH
+   ====================================================================================== */
+
+/* ------------------------------- 🔎 one search ------------------------------- */
+var WS={c:(typeof WeakMap!=='undefined')?new WeakMap():null};
+function wsNorm(s){return (''+(s==null?'':s)).toLowerCase();}
+function wsHay(j){var c=j.c||{},tech=false;try{tech=USER&&role()==='tech';}catch(e){}
+  var B=[];try{B=bfBills(j).map(function(s){return s&&s.id?s.id:s;});}catch(e){}if(j.billed&&B.indexOf(j.billed)<0)B.push(j.billed);
+  var sig=[j.up||0,j.st,j.billed||'',j.tray||'',j.tech||'',B.join(','),tech?1:0].join('|');
+  if(WS.c){var o=WS.c.get(j);if(o&&o.sig===sig)return o;}
+  var sn=B.map(function(id){var s=DB.sale&&DB.sale[id];return s?[s.cust||'',s.n||''].join(' '):'';}).join(' ');
+  var t=wsNorm([j.id,j.cid,c.name,c.brand,c.model,c.prob,c.color,c.imei,j.tray,j.vyapar,B.join(' '),sn,(j.tech?techName(j.tech):''),stName(j.st)].join(' '));
+  var dg=[j.id,j.cid,j.vyapar].concat(B).concat(B.map(function(id){var s=DB.sale&&DB.sale[id];return s&&s.n?s.n:'';})).map(function(x){return (''+(x||'')).replace(/\D/g,'').replace(/^0+/,'');}).filter(Boolean);
+  var m=tech?'':((''+(c.mob||''))+' '+(''+(c.wa||''))+' '+(''+(c.mob2||''))).replace(/[^\d ]/g,'').split(' ').map(function(x){return x.length>10?x.slice(-10):x;}).join(' ');
+  var o2={sig:sig,t:t,d:' '+dg.join(' ')+' ',m:m,i:(''+(c.imei||'')).replace(/\D/g,'')};if(WS.c)WS.c.set(j,o2);return o2;}
+function wsToks(q){return wsNorm(q).trim().split(/[\s,]+/).filter(Boolean);}
+/* does this phone match every word typed? */
+function wsHit(j,q){if(!j)return false;var T=wsToks(q);if(!T.length)return true;var h=wsHay(j);
+  for(var i=0;i<T.length;i++){var t=T[i];if(h.t.indexOf(t)>=0)continue;var dd=t.replace(/\D/g,'');
+    if(dd&&dd.length>=t.replace(/[^a-z\d]/g,'').length-2){var nz=dd.replace(/^0+/,'');
+      if(nz&&h.d.indexOf(' '+nz+' ')>=0)continue;
+      if(dd.length>=3&&h.d.indexOf(nz)>=0)continue;
+      if(dd.length>=4&&h.m&&h.m.indexOf(dd.length>10?dd.slice(-10):dd)>=0)continue;
+      if(dd.length>=5&&h.i.indexOf(dd)>=0)continue;}
+    if(t.length>=3&&!/\d/.test(t)&&h.t.replace(/[^a-z\u0900-\u097f]/g,'').indexOf(t.replace(/[^a-z\u0900-\u097f]/g,''))>=0)continue;
+    return false;}
+  return true;}
+/* any list of words (stock, parties …): every word somewhere, digits also with the spaces taken out */
+function wsTxt(hay,q){var T=wsToks(q);if(!T.length)return true;var h=wsNorm(hay),hd=h.replace(/[\s\-+().]/g,'');
+  for(var i=0;i<T.length;i++){var t=T[i];if(h.indexOf(t)>=0)continue;var dd=t.replace(/\D/g,'');if(dd.length>=3&&hd.indexOf(dd)>=0)continue;return false;}return true;}
+/* best first: the exact number, then the mobile, then the name */
+function wsScore(j,q){var T=wsToks(q),h=wsHay(j),s=0,c=j.c||{},ql=wsNorm(q).trim(),id=wsNorm(j.id),dd=ql.replace(/\D/g,'').replace(/^0+/,'');
+  if(id===ql||wsNorm(j.billed)===ql||wsNorm(j.vyapar)===ql)s+=1000;else if(dd&&/^[a-z]{0,2}-?\d+$/.test(ql)&&h.d.indexOf(' '+dd+' ')>=0)s+=800;
+  else if(dd.length>=4&&h.m.indexOf(dd)>=0)s+=500+(h.m.slice(-dd.length)===dd?100:0);else if(dd.length>=5&&h.i.indexOf(dd)>=0)s+=450;
+  var nm=wsNorm(c.name);T.forEach(function(t){if(nm.indexOf(t)===0)s+=60;else if(nm.indexOf(' '+t)>=0)s+=45;else if(nm.indexOf(t)>=0)s+=25;});
+  if(j.st!=='DELIVERED')s+=30;if(j.del)s-=500;return s+Math.min(20,((j.createdAt||0)-(now()-60*864e5))/(3*864e5));}
+function wsFind(q,o){o=o||{};var L=[];if(!wsToks(q).length)return L;
+  jobsArr().forEach(function(j){if(!j||j.del)return;if(o.filter&&!o.filter(j))return;if(wsHit(j,q))L.push(j);});
+  var D=L.map(function(j){return [wsScore(j,q),j.createdAt||0,j];});D.sort(function(a,b){return b[0]-a[0]||b[1]-a[1];});
+  return D.slice(0,o.limit||12).map(function(x){return x[2];});}
+/* one result row: photo + R-no + model + status + customer + bill + place + date */
+function wsRow(j,on){var c=j.c||{},hi=LANG==='hi',tech=role()==='tech',B='';try{B=bfBills(j).map(function(s){return s&&s.id?s.id:s;}).join(', ')||j.billed||'';}catch(e){B=j.billed||'';}
+  return '<div class="wsR" onclick="'+on+'">'+jobThumb(j,'wsTh')+'<div class="wsT"><div><b class="jid">'+esc(j.id)+'</b> <b>'+esc(((c.brand||'')+' '+(c.model||'')).trim()||'—')+'</b> <span class="pill p'+j.st+'">'+stName(j.st)+'</span></div>'
+    +'<small>👤 '+esc(c.name||'—')+(!tech&&c.mob?' · 📞 '+esc(c.mob):'')+(B&&!tech?' · 🧾 '+esc(B):'')+(j.vyapar&&!tech?' · #'+esc(j.vyapar):'')+'</small>'
+    +'<small>🔧 '+esc((c.prob||'—').slice(0,40))+' · 📥 '+fmtD(j.createdAt)+(j.tray?' · 📍 '+esc(j.tray):'')+(j.tech?' · 🧑‍🔧 '+esc(techName(j.tech)):'')+'</small></div></div>';}
+
+/* every phone list that searched with "the whole text in one piece" also accepts the new search (the build changes them) */
+dkHit=(function(prev){return function(j){var q=(DK.q||'').trim();if(!q)return true;return wsHit(j,q)||prev.apply(this,arguments);};})(dkHit);
+techMatch=(function(prev){return function(j){if(!TECHQ||!TECHQ.trim())return true;return wsHit(j,TECHQ)||prev.apply(this,arguments);};})(techMatch);
+qfHits=(function(prev){return function(q){var a=prev.apply(this,arguments)||[];if((''+(q||'')).trim().length<2||a.length)return a;var seen={};a.forEach(function(j){seen[j.id]=1;});
+  wsFind(q,{limit:12}).forEach(function(j){if(!seen[j.id]){seen[j.id]=1;a.push(j);}});return a.sort(function(x,y){return wsScore(y,q)-wsScore(x,q);}).slice(0,12);};})(qfHits);
+qsFind=(function(prev){return function(q){var R=prev.apply(this,arguments)||[];try{var have={},nj=0;var nb=0;R.forEach(function(x){if(x.k==='j'){have[x.id]=1;nj++;}if(x.k==='b')nb++;});if((''+q).trim().length>=2&&!nj&&!nb){
+    var add=wsFind(q,{limit:8}).filter(function(j){return !have[j.id];}).slice(0,Math.max(0,8-nj)).map(function(j){return {k:'j',id:j.id};});
+    if(add.length){var at=0;for(var i=0;i<R.length;i++)if(R[i].k==='t'||R[i].k==='j')at=i+1;R.splice.apply(R,[at,0].concat(add));}}}catch(e){}return R;};})(qsFind);
+qsResHtml=(function(prev){return function(x){var h=prev.apply(this,arguments);try{if(x&&x.k==='j'&&h&&DB.jobs[x.id]&&h.indexOf('<img')<0&&h.indexOf('jThNo')<0)h=h.replace(/(<button[^>]*>)/,'$1'+jobThumb(DB.jobs[x.id],'wsThI'));}catch(e){}return h;};})(qsResHtml);
+
+/* a TYPED code (not a scan): the exact code first (as before), then the one phone it can only mean */
+function scanFindLoose(t){var r=scanFind(t);if(r)return r;try{var q=(''+(t||'')).trim();if(q.length<2)return null;
+    var d=q.replace(/\D/g,'');if(d&&/^\d+$/.test(q)&&DB.sale){var s=DB.sale['B-'+d]||DB.sale['B-'+d.replace(/^0+/,'')];if(s)return {s:s,j:(s.job&&DB.jobs[s.job])||null};}
+    var L=wsFind(q,{limit:3});if(L.length===1)return {j:L[0]};if(L.length>1&&wsScore(L[0],q)>=800&&wsScore(L[1],q)<800)return {j:L[0]};}catch(e){}return null;}
+
+/* ------------------------------- 📷 scan screens: type → live results with photos ------------------------------- */
+scanCam=(function(prev){return function(cb,o){var r=prev.apply(this,arguments);try{var d=document.getElementById('scanOvl'),inp=d&&d.querySelector('#scTxt'),bt=d&&d.querySelector('.scIn button');if(!inp)return r;var hi=LANG==='hi';
+    inp.setAttribute('placeholder',hi?'या लिखें: R-नं, बिल नं, नाम, मोबाइल, मॉडल…':'or type: R-no, bill no, name, mobile, model…');
+    inp.removeAttribute('onkeydown');inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();scSubmit();}});
+    inp.addEventListener('input',function(){clearTimeout(WS.st);WS.st=setTimeout(scSug,110);});
+    if(bt){bt.removeAttribute('onclick');bt.addEventListener('click',function(){scSubmit();});}
+    d.querySelector('.scIn').insertAdjacentHTML('afterend','<div class="scSug" id="scSug"></div>');}catch(e){}return r;};})(scanCam);
+function scSug(){var inp=document.getElementById('scTxt'),box=document.getElementById('scSug'),hi=LANG==='hi';if(!inp||!box)return;var q=inp.value.trim();
+  var ov=document.getElementById('scanOvl');if(ov)ov.classList.toggle('scTyping',q.length>=2);
+  if(q.length<2){box.innerHTML='';box.classList.remove('on');return;}var L=wsFind(q,{limit:8});
+  box.classList.add('on');box.innerHTML=L.length?'<div class="scSugH">'+L.length+' '+(hi?'फोन मिले — सही वाले पर टैप करें':'found — tap the right phone')+'</div>'+L.map(function(j){return wsRow(j,'scPick(\''+frId(j.id)+'\')');}).join('')
+    :'<div class="scSugH none">— '+(hi?'कोई फोन नहीं मिला':'no phone found')+' —</div>';}
+function scPick(id){var inp=document.getElementById('scTxt');if(inp)inp.value='';var b=document.getElementById('scSug');if(b){b.innerHTML='';b.classList.remove('on');}try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}scanHit(id,1);}
+function scSubmit(){var inp=document.getElementById('scTxt'),hi=LANG==='hi';if(!inp)return;var q=inp.value.trim();if(!q)return;
+  var r=null;try{r=scanFindLoose(q);}catch(e){}if(r){inp.value='';var b=document.getElementById('scSug');if(b){b.innerHTML='';b.classList.remove('on');}scanHit(r.j?r.j.id:(r.s?r.s.id:q),1);return;}
+  var L=wsFind(q,{limit:8});if(L.length===1){scPick(L[0].id);return;}if(L.length){scSug();scanMsg('👇 '+(hi?'नीचे से सही फोन चुनें':'pick the right phone below'));return;}
+  scanMsg('⚠ '+(hi?'नहीं मिला':'not found')+': '+esc(q));try{beep();}catch(e){}}
+
+/* the hand-over "which phone?" box: live results too */
+mmHandoverPick=(function(prev){return function(){var r=prev.apply(this,arguments);try{var inp=document.getElementById('mmHq');if(inp&&!document.getElementById('mmHqR')){inp.insertAdjacentHTML('afterend','<div class="scSug light" id="mmHqR"></div>');
+    inp.removeAttribute('onkeydown');inp.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var r=scanFindLoose(inp.value);if(r&&r.j)mmHandover(r.j.id);else{var L=wsFind(inp.value,{limit:8,filter:function(j){return j.st!=='DELIVERED';}});if(L.length===1)mmHandover(L[0].id);else toast(L.length?'👇 '+(LANG==='hi'?'नीचे से चुनें':'pick one below'):'⚠ not found');}});
+    inp.addEventListener('input',function(){clearTimeout(WS.ht);WS.ht=setTimeout(function(){var q=inp.value.trim(),box=document.getElementById('mmHqR');if(!box)return;if(q.length<2){box.innerHTML='';box.classList.remove('on');return;}
+      var L=wsFind(q,{limit:8,filter:function(j){return j.st!=='DELIVERED';}});box.classList.add('on');box.innerHTML=L.length?L.map(function(j){return wsRow(j,'mmHandover(\''+frId(j.id)+'\')');}).join(''):'<div class="scSugH none">— '+(LANG==='hi'?'नहीं मिला':'not found')+' —</div>';},110);});}}catch(e){}return r;};})(mmHandoverPick);
+
+/* ------------------------------- 🪶 lighter saving ------------------------------- */
+/* each save also copied staff, settings, the 5000-line history, prints and all phones' records into the phone's storage;
+   several saves in one tap did it several times. Now: once, a moment after the last save of that tap. */
+var IDBM={t:0,f:null};
+idbMeta=(function(prev){IDBM.f=prev;return function(){if(IDBM.t)clearTimeout(IDBM.t);IDBM.t=setTimeout(function(){IDBM.t=0;try{IDBM.f();}catch(e){}},window.__idbmMs!=null?window.__idbmMs:250);};})(idbMeta);
+function idbMetaNow(){if(IDBM.t){clearTimeout(IDBM.t);IDBM.t=0;try{IDBM.f();}catch(e){}}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')idbMetaNow();});window.addEventListener('pagehide',idbMetaNow);
+
+/* ------------------------------- ⏳ freezes and phone-app crashes → APP HEALTH ------------------------------- */
+var FZ={c:[]};try{FZ.c=JSON.parse(localStorage.getItem('SSM_FZC')||'[]')||[];}catch(e){FZ.c=[];}FZ.prev=FZ.c.slice();FZ.c=[];
+document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest&&e.target.closest('button,[onclick],a,.tab,input[type=button]');if(!t)return;
+  var d=(t.getAttribute('onclick')||'').replace(/\s+/g,' ').trim().slice(0,50)||(t.textContent||'').replace(/\s+/g,' ').trim().slice(0,30)||t.id||t.className;
+  FZ.c.push([now(),curTab,d]);if(FZ.c.length>6)FZ.c.shift();localStorage.setItem('SSM_FZC',JSON.stringify(FZ.c));}catch(x){}},true);
+function fzRec(ms){try{var l=FZ.c[FZ.c.length-1]||[],s=Math.round(ms/1000);hlQ('⏳ FROZE '+(s<2?'1-2':s<5?'2-5':s<10?'5-10':'10+')+' s on '+curTab+(l[2]?' after: '+l[2]:''),FZ.c.map(function(x){return x[1]+':'+x[2];}).join(' › ').slice(0,300));}catch(e){}}
+try{if('PerformanceObserver' in window&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>=1500)fzRec(e.duration);});}).observe({entryTypes:['longtask']});}catch(e){}
+/* the phone app (1.22+) remembers crashes, "not responding" and page restarts — report them once */
+function fzNative(){try{if(!window.SaiNative||!SaiNative.exitInfo)return;var a=JSON.parse(SaiNative.exitInfo()||'[]')||[];
+  var K={ANR:'💥 NOT RESPONDING',FROZEN:'⏳ PAGE FROZE 15 s — app restarted the page',FROZEN_SHORT:'⏳ PAGE DID NOT ANSWER for a while',JAVA_CRASH:'💥 PHONE APP CRASH',CRASH:'💥 APP CRASHED',CRASH_NATIVE:'💥 APP CRASHED (native)',LOW_MEMORY:'💥 PHONE CLOSED THE APP — low memory',TOO_MUCH_BATTERY:'💥 PHONE CLOSED THE APP — battery use',START_FAILED:'💥 APP COULD NOT START',RENDER_GONE_WALKIE:'💥 WALKIE PAGE STOPPED — restarted'};
+  a.forEach(function(x,i){var kind=(x.kind||x.reason||'exit').toUpperCase(),msg=K[kind]||(kind==='RENDER_GONE'?'💥 PAGE STOPPED ('+(x.crashed?'crashed':'killed for memory')+') — app reloaded it':'💥 APP CLOSED: '+kind);
+    hlQ(msg+(x.desc?' — '+(''+x.desc).slice(0,110):''),((x.trace||'')+(i===0&&FZ.prev.length?' | last taps: '+FZ.prev.map(function(c){return c[1]+':'+c[2];}).join(' › '):'')).slice(0,600),x.ts);});}catch(e){}}
+setTimeout(fzNative,12000);
+/* longer details for these (the stack of the crash) */
+hlQ=(function(prev){return function(msg,src,ts){var r=prev.apply(this,arguments);try{var e=HLT.q[hlKey(msg)];if(e&&src&&/^(💥|⏳)/.test(''+msg)){e.s=(''+src).slice(0,600);if(ts)e.at=ts;}}catch(x){}return r;};})(hlQ);
+
+['scSug','scPick','scSubmit'].forEach(sgWrap);
+
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.scSug{display:none;max-height:42vh;overflow:auto;margin:8px 12px 0;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 10px 30px rgba(0,0,0,.35)}.scSug.on{display:block}.scSug.light{margin:8px 0;box-shadow:0 0 0 1px var(--line,#cbd5e1);max-height:50vh}'
++'.scSugH{font-size:12px;font-weight:800;color:#475569;padding:8px 12px 2px}.scSugH.none{padding:12px;text-align:center}'
++'.wsR{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #e2e8f0;cursor:pointer;text-align:left}.wsR:last-child{border-bottom:0}.wsR:active{background:#eff6ff}'
++'.wsTh,.wsR .jThNo{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:24px}'
++'.wsT{flex:1;min-width:0}.wsT div{font-size:14px;line-height:1.3}.wsT small{display:block;font-size:12px;color:#475569;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wsT .jid{color:#1d4ed8}'
++'.wsThI{width:40px;height:40px;border-radius:9px;object-fit:cover;vertical-align:middle;margin-right:8px;display:inline-block}span.wsThI{display:inline-flex;align-items:center;justify-content:center;background:#f1f5f9}'
++'#scanOvl.scTyping .scBox{height:16vh!important;min-height:90px;max-height:150px;transition:height .2s}#scanOvl.scTyping .scSug{max-height:58vh}#scanOvl.scTyping .scAim{transform:scale(.6)}'
++'.locRt .wsTh,.locRt .jThNo{width:44px;height:44px;border-radius:10px;object-fit:cover;vertical-align:middle;margin-right:8px;display:inline-flex}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.48",
+  "date": "2026-12-28",
+  "notes": "Search finds the phone from anything you type, in every search box: R-no with or without 'R-', bill no with or without 'B-', old-app bill no, name, mobile (last 4+ digits, with spaces), IMEI, model, in any order. Scan screens (hand over, scan to place, scan to technician…) show matching phones with their pictures as you type — tap the right one. Lighter saving on the phone. Freezes and phone-app crashes are recorded for App health. Phone app 1.22: does not close when the page runs out of memory, no freeze while sharing photos.",
+  "hi": "हर खोज में कुछ भी लिखें, फोन मिलेगा: R-नं (R- के साथ या बिना), बिल नं (B- के साथ या बिना), पुराने ऐप का बिल नं, नाम, मोबाइल (आख़िरी 4+ अंक, स्पेस के साथ भी), IMEI, मॉडल — किसी भी क्रम में। स्कैन स्क्रीन पर लिखते ही फोटो के साथ फोन दिखते हैं — सही वाले पर टैप करें। फोन पर हल्की सेविंग। अटकना और ऐप बंद होना App health में दिखेगा। फोन ऐप 1.22: मेमोरी कम होने पर बंद नहीं होगा, फोटो शेयर करते समय अटकेगा नहीं।"
+ },
+ {
   "v": "10.47",
   "date": "2026-12-28",
   "notes": "New look: one tidy action bar at the bottom (Give · Parts · Scan · Tech · Photos · Say) instead of floating chips; sheets dim the screen and close with a swipe down; coloured toasts with ↩ UNDO after giving a phone to a technician, moving it to a place or 'no bill needed'. Right after a bill for a new phone: 'Give it to' a technician in one tap. Customer signature at hand-over, kept with the phone. Owner: App health (errors from every phone, old versions). A screen that breaks shows 'Try again' instead of a blank page.",
