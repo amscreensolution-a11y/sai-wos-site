@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.54",
+  "date": "2026-12-29",
+  "notes": "⚡ RAPID COUNTER: scan a phone → its next step → the camera opens by itself for the next phone, with a running count · 📞 CUSTOMER CALLING: type the last digits of the mobile or the receipt number → status, place, what is due, send the status on WhatsApp in one tap · 🧮 SHOP COUNT: scan every phone at closing → what is missing and what is recorded wrong · 📥 CAME BACK REPAIRED: finish a repair at the counter when the technician did not tap anything",
+  "hi": "⚡ रैपिड काउंटर: फोन स्कैन → अगला कदम → अगले फोन के लिए कैमरा अपने आप, साथ में गिनती · 📞 ग्राहक का फोन: मोबाइल के आखिरी अंक या रसीद नंबर → स्टेटस, जगह, बाकी पैसे, WhatsApp पर स्टेटस एक टैप में · 🧮 दुकान की गिनती: बंद करते समय हर फोन स्कैन → कौन सा नहीं मिला, कौन सा रिकॉर्ड गलत · 📥 रिपेयर होकर वापस: टेक्नीशियन ने कुछ नहीं दबाया तो भी काउंटर पर पूरा करें"
+ },
+ {
   "v": "10.53",
   "date": "2026-12-29",
   "notes": "⚡ NEXT STEP on every phone (scan card + lists): bill → tray → technician → part → take & keep → ready message → hand over · 🔄 FROM RECEIVING TO HANDING OVER in Mobile Manager: every stage with its count, tap to see the phones · 🗺 PLACES: every rack with its phones, last rack check, missing phones, where-is-a-phone search · faster taps and search",
