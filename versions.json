@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.55",
+  "date": "2026-12-30",
+  "notes": "📶 WHO'S ONLINE like WhatsApp: every phone with its device ID, model and who is logged in — 🟢 online (and which screen), 🟡 app in the background, ⚫ last seen today at… — live; filters (online, technicians, counter, not logged in), search by name / model / device ID, tap a phone for details and HOLD TO TALK. Uses the Realtime Database once the owner switches it on; no extra Firestore reads.",
+  "hi": "📶 कौन ऑनलाइन है — WhatsApp जैसा: हर फोन, डिवाइस ID, मॉडल और कौन लॉगिन है — 🟢 ऑनलाइन (कौन सी स्क्रीन), 🟡 ऐप पीछे खुला, ⚫ आखिरी बार देखा आज… — लाइव; फ़िल्टर, नाम / मॉडल / डिवाइस ID से खोजें, फोन पर टैप करके पूरी जानकारी और दबाकर बोलें। मालिक के रियलटाइम डेटाबेस चालू करने पर; Firestore पर कोई अतिरिक्त रीड नहीं।"
+ },
+ {
   "v": "10.54",
   "date": "2026-12-29",
   "notes": "⚡ RAPID COUNTER: scan a phone → its next step → the camera opens by itself for the next phone, with a running count · 📞 CUSTOMER CALLING: type the last digits of the mobile or the receipt number → status, place, what is due, send the status on WhatsApp in one tap · 🧮 SHOP COUNT: scan every phone at closing → what is missing and what is recorded wrong · 📥 CAME BACK REPAIRED: finish a repair at the counter when the technician did not tap anything",

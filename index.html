@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.53';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.54';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.54</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.55</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.54';
+var APP_VER='10.55';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -26486,6 +26486,123 @@ qfOpen=(function(prev){return function(){var r=prev.apply(this,arguments);try{va
 +'#ccQ{width:100%;margin-bottom:6px}.ccRw{display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed rgba(100,116,139,.25)}.ccTh{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(148,163,184,.15);font-size:26px}'
 +'.ccSt{font-weight:900;font-size:14px;margin:2px 0}.ccSt.s_READY,.ccSt.s_DONE{color:#059669}.ccSt.s_PARTS{color:#7c3aed}.ccSt.s_NEW{color:#d97706}.ccSt.s_REPAIR,.ccSt.s_ASSIGNED{color:#0B72E7}'
 +'.ccB{display:flex;gap:6px;margin-top:5px}.ccB button,.ccB a{border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:10px;padding:7px 11px;font-weight:900;text-decoration:none}.ccB .g{background:#059669;border-color:#059669;color:#fff}';
+ document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.55 — 📶 WHO'S ONLINE, like WhatsApp: every phone (device ID, model, who is logged in) —
+   🟢 online · 🟡 in the background · ⚫ last seen today at 10:52 PM — live.
+   The live status goes through Firebase's Realtime Database (made for "online / last seen": it notices a
+   phone going away within seconds, even when the app is killed, and it does not count reads).
+   Firestore (the daily read limit) gets 0 extra reads and 0 extra writes.
+   Until the owner switches the Realtime Database on, the screen uses the status the phones already send.
+   ====================================================================================== */
+var OLN={db:null,url:'',live:0,con:0,L:{},sig:'',lastPush:0,off:0,state:'',ts:null,probeAt:0,err:'',f:'all',q:'',open:{},tick:0,skew:0,listening:0};
+function olNow(){return now()+(OLN.skew||0);}
+function olCan(){try{return !!(USER&&['owner','billing','manager','reception'].indexOf(role())>=0);}catch(e){return false;}}
+function olProj(){try{return (window.firebase&&firebase.apps&&firebase.apps.length&&firebase.app().options.projectId)||DEFAULT_FB.projectId||'';}catch(e){return (DEFAULT_FB&&DEFAULT_FB.projectId)||'';}}
+function olUrls(){var p=olProj(),s=String((DB.settings&&DB.settings.rtdbUrl)||'').trim().replace(/\/+$/,''),L=[];if(s)L.push(s);
+  try{var c=JSON.parse(localStorage.getItem('SSM_OL_URL')||'null');if(c&&c.u&&L.indexOf(c.u)<0)L.push(c.u);}catch(e){}
+  ['https://'+p+'-default-rtdb.firebaseio.com','https://'+p+'-default-rtdb.asia-southeast1.firebasedatabase.app','https://'+p+'-default-rtdb.europe-west1.firebasedatabase.app'].forEach(function(u){if(L.indexOf(u)<0)L.push(u);});return L;}
+/* find the database: a tiny check of each possible address (no Firestore involved) */
+function olProbe(){if(OLN.db||!FB||FB.mode==='phone'||!window.fetch||!CID())return;var t=now();if(t-OLN.probeAt<30*60000)return;OLN.probeAt=t;var L=olUrls(),i=0;OLN.err='';
+  var next=function(){if(i>=L.length){if(!OLN.err)OLN.err='none';return;}var u=L[i++];
+    fetch(u+'/presence/'+CID()+'.json?shallow=true',{cache:'no-store'}).then(function(r){if(r.ok){try{localStorage.setItem('SSM_OL_URL',JSON.stringify({u:u,t:now()}));}catch(e){}olOpen(u);return;}
+      if(r.status===401||r.status===403){OLN.err='rules';OLN.errUrl=u;}next();},function(){next();});};next();}
+function olOpen(u){if(OLN.db)return;OLN.url=u;var go=function(){try{if(!(window.firebase&&firebase.database))return;var app=firebase.apps.length?firebase.app():null;if(!app)return;OLN.db=app.database(u);OLN.ts=firebase.database.ServerValue.TIMESTAMP;olStart();}catch(e){OLN.err='load';}};
+  if(window.firebase&&firebase.database)go();else loadJS('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',go);}
+function olStart(){var c=CID();if(!OLN.db||!c)return;OLN.live=1;OLN.err='';var me=OLN.db.ref('presence/'+c+'/'+DEV);OLN.me=me;
+  try{OLN.db.ref('.info/serverTimeOffset').on('value',function(s){OLN.skew=+s.val()||0;});}catch(e){}
+  OLN.db.ref('.info/connected').on('value',function(s){var c=s.val()===true?1:0,was=OLN.con;OLN.con=c;if(c&&!was){try{me.onDisconnect().update({st:'off',ls:OLN.ts,t:OLN.ts});}catch(e){}OLN.sig='';olPush(1);}olRedraw();});
+  olListen();}
+function olListen(){if(!OLN.db||OLN.listening||!olCan())return;OLN.listening=1;OLN.db.ref('presence/'+CID()).on('value',function(s){OLN.L=s.val()||{};olRedraw();try{TNW.ct=0;}catch(e){}},function(){OLN.listening=0;});}
+function olMine(){var w=null,hi=LANG==='hi',dv=(DB&&DB.devices&&DB.devices[DEV])||{};try{w=USER?me():null;}catch(e){}var nv='';try{if(window.SaiNative&&typeof SaiNative.version==='function')nv=''+SaiNative.version();}catch(e){}
+  return {dev:DEV,mdl:devModel(),lab:dv.label||'',sid:USER||'',nm:w?(w.name||''):'',role:w?(w.role||''):'',v:APP_VER,nv:nv,app:window.SaiNative?1:0,st:document.hidden?'bg':'on',scr:USER?tpScr():(FB&&FB.gate?'JOIN':'LOGIN')};}
+/* this phone's status: only when something changes (online / background, who is logged in, screen) */
+function olPush(force){if(!OLN.db||!OLN.me||!OLN.con)return;try{var d=olMine(),sig=[d.sid,d.st,d.scr,d.v,d.nv,d.lab].join('|'),t=now();if(!force&&sig===OLN.sig)return;
+    if(!force&&t-OLN.lastPush<2500){clearTimeout(OLN.pt);OLN.pt=setTimeout(function(){olPush();},2600-(t-OLN.lastPush));return;}
+    var was=OLN.state;OLN.sig=sig;OLN.lastPush=t;OLN.state=d.st;d.t=OLN.ts;if(d.st==='on'&&was!=='on')d.on=OLN.ts;if(d.st!=='on'&&was==='on')d.ls=OLN.ts;if(!was&&d.st!=='on')d.ls=OLN.ts;
+    OLN.me.update(d);}catch(e){}}
+document.addEventListener('visibilitychange',function(){try{olPush(1);if(!document.hidden){olProbe();olListen();}}catch(e){}});
+window.addEventListener('pagehide',function(){try{if(OLN.me&&OLN.con)OLN.me.update({st:'off',ls:OLN.ts,t:OLN.ts});}catch(e){}});
+setInterval(function(){try{if(!OLN.db){if(window.__olFake&&!OLN.db){OLN.db=window.__olFake;OLN.ts={'.sv':'timestamp'};OLN.url='test';olStart();}else olProbe();}else{olPush();olListen();}}catch(e){}},4000);
+
+/* ---------------- one list of every phone: live status first, then what the phones already send ---------------- */
+function olName(sid){var s=(DB.staff||[]).filter(function(x){return x&&x.id===sid;})[0];return s?s.name:'';}
+function olRole(sid){var s=(DB.staff||[]).filter(function(x){return x&&x.id===sid;})[0];return s?s.role:'';}
+function olList(){var t=olNow(),o={},lv={},hi=LANG==='hi';try{tnAll().forEach(function(d){if(d&&d.dev)lv[d.dev]=d;});}catch(e){}
+  Object.keys(OLN.L||{}).forEach(function(k){var p=OLN.L[k];if(!p||typeof p!=='object')return;var st=p.st||'off';if(st==='on'&&k!==DEV&&!OLN.con)st='?';
+    o[k]={dev:k,mdl:p.mdl||'',lab:p.lab||'',sid:p.sid||'',nm:p.nm||olName(p.sid),role:p.role||olRole(p.sid),v:p.v||'',nv:p.nv||'',app:p.app?1:0,st:st,scr:p.scr||'',on:+p.on||0,ls:+p.ls||+p.t||0,t:+p.t||0,src:'live',lv:lv[k]||null};});
+  Object.keys(lv).forEach(function(k){if(o[k]){return;}var d=lv[k],a=t-(+d.up||0),st=d.vis&&a<6*60000?'on':(!d.vis&&a<30*60000?'bg':'off');
+    o[k]={dev:k,mdl:d.mdl||'',lab:d.lab||'',sid:d.sid||d.wtu||'',nm:d.nm||olName(d.sid||d.wtu),role:d.role||olRole(d.sid||d.wtu),v:d.v||'',nv:d.nv||'',app:d.app?1:0,st:st,scr:d.tab||'',on:0,ls:+d.up||0,t:+d.up||0,src:'status',lv:d};});
+  var dv=(DB&&DB.devices)||{};Object.keys(dv).forEach(function(k){var d=dv[k];if(!d||d.st!=='ALLOWED')return;var seen=+d.t||+d.seen||0;if(o[k]){if(seen>o[k].ls&&o[k].st==='off')o[k].ls=seen;if(!o[k].mdl)o[k].mdl=d.mdl||'';if(!o[k].lab)o[k].lab=d.label||'';return;}
+    if(seen<t-30*864e5)return;o[k]={dev:k,mdl:d.mdl||'',lab:d.label||'',sid:'',nm:d.nm||'',role:'',v:d.v||'',nv:d.nv||'',app:d.nv?1:0,st:'off',scr:'',on:0,ls:seen,t:seen,src:'seen',lv:null};});
+  try{var m=olMine();o[DEV]=Object.assign({},o[DEV]||{},{dev:DEV,mdl:m.mdl,lab:m.lab,sid:m.sid,nm:m.nm,role:m.role,v:m.v,nv:m.nv,app:m.app,st:'on',scr:m.scr,me:1,src:(o[DEV]&&o[DEV].src)||'me'});}catch(e){}
+  var rk={on:0,'?':1,bg:2,off:3};return Object.keys(o).map(function(k){return o[k];}).sort(function(a,b){return (rk[a.st]-rk[b.st])||((b.ls||0)-(a.ls||0))||String(a.nm).localeCompare(String(b.nm));});}
+/* WhatsApp words: "today at 10:52 PM", "yesterday at 7:02 PM", "27/12/2026 at 6:40 PM" */
+function olClock(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+pad(m,2)+' '+(h<12?'AM':'PM');}
+function olWhen(t){if(!t)return '';var hi=LANG==='hi',d=new Date(t),n=new Date(olNow()),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  if(t>=d0)return (hi?'आज ':'today at ')+olClock(t);if(t>=d0-864e5)return (hi?'कल ':'yesterday at ')+olClock(t);return pad(d.getDate(),2)+'/'+pad(d.getMonth()+1,2)+'/'+d.getFullYear()+(hi?' ':' at ')+olClock(t);}
+function olShort(t){if(!t)return '';var n=new Date(olNow()),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),d=new Date(t);if(t>=d0)return olClock(t);if(t>=d0-864e5)return LANG==='hi'?'कल':'Yesterday';return pad(d.getDate(),2)+'/'+pad(d.getMonth()+1,2)+'/'+String(d.getFullYear()).slice(2);}
+function olAgo(t){var s=Math.max(0,Math.round((olNow()-t)/1000)),hi=LANG==='hi';if(s<60)return hi?'अभी':'just now';if(s<3600)return Math.round(s/60)+(hi?' मिनट पहले':' min ago');if(s<86400)return Math.round(s/3600)+(hi?' घंटे पहले':' h ago');return Math.round(s/86400)+(hi?' दिन पहले':' days ago');}
+function olScr(x){var s=String(x.scr||'').split('/')[0],hi=LANG==='hi';if(!s)return '';if(s==='LOGIN')return '🔐 '+(hi?'लॉगिन स्क्रीन':'login screen');if(s==='JOIN'||s==='WAITING')return '⏳ '+(hi?'जॉइन स्क्रीन':'join screen');try{return tabLbl[s]?T(tabLbl[s]):esc(s);}catch(e){return esc(s);}}
+function olStLine(x){var hi=LANG==='hi';if(x.st==='on')return '<span class="olOn">🟢 '+(hi?'ऑनलाइन':'online')+'</span>'+(x.scr?' · '+(hi?'अभी ':'on ')+olScr(x):'')+(x.on&&!x.me?' · '+(hi?'से ':'since ')+olClock(x.on):'');
+  if(x.st==='?')return '🟢 '+(hi?'ऑनलाइन था — जाँच रहे':'was online — checking');
+  if(x.st==='bg')return '🟡 '+(hi?'ऐप पीछे खुला':'app in the background')+(x.ls?' · '+(hi?'आखिरी बार ':'last seen ')+olWhen(x.ls):'');
+  return '⚫ '+(x.ls?(hi?'आखिरी बार देखा ':'last seen ')+olWhen(x.ls)+' <em>'+olAgo(x.ls)+'</em>':(hi?'कभी नहीं देखा':'not seen yet'));}
+function olAv(x){var n=String(x.nm||x.mdl||'?').replace(/[()\[\]{}.,_\-·|]/g,' ').trim(),p=n.split(/\s+/).filter(Boolean),a=((p[0]||'?').charAt(0)+((p[1]||'').charAt(0)||'')).toUpperCase(),c={tech:'#7c3aed',billing:'#0B72E7',reception:'#0891b2',manager:'#059669',owner:'#d97706'}[x.role]||'#64748b';
+  return '<div class="olAv" style="background:'+c+'">'+esc(a)+'<i class="d_'+(x.st==='?'?'on':x.st)+'"></i></div>';}
+function olRow(x){var hi=LANG==='hi',rn=ROLE_NM&&ROLE_NM[x.role],op=OLN.open[x.dev],d=x.lv;
+  var right=x.st==='on'?'<span class="olRt on">'+(hi?'ऑनलाइन':'online')+'</span>':x.st==='bg'?'<span class="olRt bg">'+(hi?'पीछे':'away')+'</span>':'<span class="olRt">'+esc(olShort(x.ls))+'</span>';
+  return '<div class="olR k_'+(x.st==='?'?'on':x.st)+'" onclick="olTog(\''+frId(x.dev)+'\')">'+olAv(x)+'<div class="olI"><div class="olT"><b>'+(x.nm?esc(x.nm):'<i>'+(hi?'कोई लॉगिन नहीं':'nobody logged in')+'</i>')+(x.me?' <span class="olMe">'+(hi?'आप':'you')+'</span>':'')+'</b>'+right+'</div>'
+    +'<small>'+(rn?(ROLE_IC[x.role]||'')+' '+rn[hi?1:0]+' · ':'')+'📱 '+esc(x.lab||x.mdl||'—')+' · <code>'+esc(x.dev)+'</code></small><div class="olSt">'+olStLine(x)+'</div>'
+    +(op?'<div class="olX" onclick="event.stopPropagation()"><div>🆔 '+(hi?'डिवाइस':'Device')+' <code>'+esc(x.dev)+'</code> · '+esc(x.mdl||'—')+(x.lab?' ('+esc(x.lab)+')':'')+'</div>'
+      +'<div>📦 '+(hi?'वर्ज़न':'Version')+' v'+esc(x.v||'?')+(x.app?' · '+(hi?'फोन ऐप':'phone app')+' '+esc(x.nv||'?'):' · 🌐 '+(hi?'ब्राउज़र':'browser'))+'</div>'
+      +(x.on&&x.st==='on'?'<div>🟢 '+(hi?'ऑनलाइन हुए ':'online since ')+olWhen(x.on)+'</div>':'')+(x.ls&&x.st!=='on'?'<div>👁 '+(hi?'आखिरी बार ':'last seen ')+olWhen(x.ls)+'</div>':'')
+      +(d&&d.lt&&(+d.at||0)>olNow()-6*36e5?'<div>👆 '+(hi?'आखिरी टैप':'last tap')+': '+esc(d.lt)+' · '+olWhen(+d.at)+'</div>':'')
+      +(d?'<div class="olWr">'+tmWr(d)+'</div>':'')
+      +'<div class="olSrc">'+(x.src==='live'?'● '+(hi?'लाइव स्टेटस':'live status'):x.src==='status'?'◐ '+(hi?'फोन का भेजा स्टेटस (अंदाज़न)':'status the phone sent (approximate)'):x.src==='seen'?'○ '+(hi?'आखिरी बार क्लाउड से जुड़ा':'last time it reached the cloud'):'')+'</div>'
+      +(x.sid&&x.sid!==USER?'<button class="wtHold olHold" onpointerdown="wtTalkDown(event,\'u:'+frId(x.sid)+'\')" onpointerup="wtTalkUp(event)" onpointercancel="wtTalkUp(event)" oncontextmenu="return false">🎙 '+(hi?'दबाकर बोलें':'HOLD TO TALK')+'</button>':'')+'</div>':'')
+    +'</div></div>';}
+function olTog(dev){OLN.open[dev]=!OLN.open[dev];olDraw();}
+function olFilt(L){var f=OLN.f,q=String(OLN.q||'').trim().toLowerCase();return L.filter(function(x){if(f==='on'&&x.st!=='on'&&x.st!=='?')return false;if(f==='tech'&&x.role!=='tech')return false;if(f==='ctr'&&(x.role==='tech'||!x.sid))return false;if(f==='none'&&x.sid)return false;
+    if(q&&[x.nm,x.mdl,x.lab,x.dev].join(' ').toLowerCase().indexOf(q)<0)return false;return true;});}
+function olSheet(){if(!olCan())return;var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;OLN.open={};olProbe();olListen();
+  o.innerHTML='<div class="popCard olS" id="olV" style="max-height:92vh;overflow:auto"><h3>📶 '+(hi?'कौन ऑनलाइन है':'WHO\'S ONLINE')+' <span id="olLive"></span></h3><div id="olSum"></div>'
+    +'<div class="olF">'+[['all',hi?'सब':'All'],['on','🟢 '+(hi?'ऑनलाइन':'Online')],['tech','🛠 '+(hi?'टेक्नीशियन':'Technicians')],['ctr','🧾 '+(hi?'काउंटर':'Counter')],['none','📱 '+(hi?'लॉगिन नहीं':'Not logged in')]].map(function(f){return '<button data-f="'+f[0]+'" onclick="OLN.f=\''+f[0]+'\';olDraw()">'+f[1]+'</button>';}).join('')+'</div>'
+    +'<input id="olQ" autocomplete="off" placeholder="🔎 '+(hi?'नाम, मॉडल या डिवाइस ID':'name, model or device ID')+'" oninput="OLN.q=this.value;olDraw()"><div id="olL"></div><div id="olHelp"></div>'
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';olDraw();}
+function olDraw(){var e=document.getElementById('olL'),hi=LANG==='hi';if(!e)return;var L=olList(),F=olFilt(L),c={on:0,bg:0,off:0};L.forEach(function(x){c[x.st==='?'?'on':x.st]++;});
+  var s=document.getElementById('olSum');if(s)s.innerHTML='<span class="g">🟢 '+c.on+' '+(hi?'ऑनलाइन':'online')+'</span><span class="a">🟡 '+c.bg+' '+(hi?'पीछे':'in background')+'</span><span class="o">⚫ '+c.off+' '+(hi?'ऑफलाइन':'offline')+'</span>';
+  var lv=document.getElementById('olLive');if(lv)lv.innerHTML=OLN.live&&OLN.con?'<span class="olLv on">● '+(hi?'लाइव':'LIVE')+'</span>':'<span class="olLv">◐ '+(hi?'अंदाज़न':'approximate')+'</span>';
+  [].forEach.call(document.querySelectorAll('#olV .olF button'),function(b){b.classList.toggle('on',b.getAttribute('data-f')===OLN.f);});
+  e.innerHTML=F.length?F.map(olRow).join(''):'<div class="anDim">'+(hi?'कोई नहीं':'Nobody here')+'</div>';
+  var h=document.getElementById('olHelp');if(h)h.innerHTML=OLN.live?'':olHelpHtml();}
+function olHelpHtml(){var hi=LANG==='hi',own=role()==='owner';var why=OLN.err==='rules'?(hi?'रियलटाइम डेटाबेस मिला, पर उसके नियम (Rules) अभी बंद हैं':'The Realtime Database was found, but its rules are still closed'):(hi?'रियलटाइम डेटाबेस अभी चालू नहीं है':'The Realtime Database is not switched on yet');
+  return '<div class="olHelp">◐ '+why+' — '+(hi?'इसलिए यह फोन के भेजे स्टेटस से अंदाज़न दिख रहा है (कुछ मिनट पुराना हो सकता है)।':'so this is shown from the status the phones already send (it can be a few minutes old).')
+    +(own?'<div class="olHow">'+(hi?'मालिक: Firebase console → Build → Realtime Database → Create database → Rules में दिए गए नियम डालें → Publish. फिर ':'Owner: Firebase console → Build → Realtime Database → Create database → put the given rules in Rules → Publish. Then ')+'<button class="tab" onclick="OLN.probeAt=0;olProbe();setTimeout(olDraw,2500)">↻ '+(hi?'फिर जाँचें':'CHECK AGAIN')+'</button></div>'
+      +'<div class="olHow"><input id="olUrl" placeholder="https://…firebasedatabase.app ('+(hi?'अगर अलग जगह चुनी':'only if you picked another location')+')" value="'+esc((DB.settings&&DB.settings.rtdbUrl)||'')+'"><button class="tab" onclick="olSetUrl()">💾</button></div>':'')+'</div>';}
+function olSetUrl(){if(role()!=='owner')return;var v=String((document.getElementById('olUrl')||{}).value||'').trim().replace(/\/+$/,'');if(v&&!/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(v)){toast('⚠ '+(LANG==='hi'?'पता सही नहीं':'that address does not look right'));return;}
+  DB.settings.rtdbUrl=v;metaSave();OLN.probeAt=0;olProbe();toast('💾');setTimeout(olDraw,2500);}
+function olRedraw(){if(OLN.rd)return;OLN.rd=setTimeout(function(){OLN.rd=0;try{olDraw();}catch(e){}},250);}
+setInterval(function(){try{if(document.getElementById('olV'))olDraw();}catch(e){}},15000);
+/* the team lists (TEAM chip, TECH sheet, ADMIN) use the live status too, when it is there */
+tmSt=(function(prev){return function(s){var r=prev.apply(this,arguments);try{if(!OLN.live||!OLN.con||!s)return r;var best=null;Object.keys(OLN.L||{}).forEach(function(k){var p=OLN.L[k];if(p&&p.sid===s.id&&(!best||(+p.t||0)>(+best.t||0)))best=p;});if(!best)return r;
+    if(best.st==='on')r.k=r.k==='act'?'act':'on';else if(best.st==='bg')r.k=r.k==='listen'?'listen':'bg';else r.k=r.k==='listen'?'listen':'off';r.pz=best;}catch(e){}return r;};})(tmSt);
+tmRedraw=(function(prev){return function(){var r=prev.apply(this,arguments);try{if(document.getElementById('olV'))olRedraw();}catch(e){}return r;};})(tmRedraw);
+/* where to open it */
+tmSheet=(function(prev){return function(){var r=prev.apply(this,arguments);try{var c=document.querySelector('#popArea .tnSheet'),hi=LANG==='hi';if(c&&!c.querySelector('.olGo')&&olCan()){var h=c.querySelector('h3');if(h)h.insertAdjacentHTML('afterend','<button class="bigBtn olGo" onclick="olSheet()">📶 '+(hi?'कौन ऑनलाइन है — हर फोन, आखिरी बार देखा':'WHO\'S ONLINE — every phone, last seen')+'</button>');}}catch(e){}return r;};})(tmSheet);
+['olSheet','olTog','olSetUrl'].forEach(sgWrap);
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.olS h3{display:flex;align-items:center;gap:8px}.olLv{font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;background:rgba(148,163,184,.2)}.olLv.on{background:#059669;color:#fff}'
++'#olSum{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}#olSum span{font-weight:900;font-size:12.5px;border-radius:999px;padding:3px 10px;background:rgba(148,163,184,.12)}#olSum .g{color:#059669}#olSum .a{color:#d97706}'
++'.olF{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px}.olF button{flex:0 0 auto;border:1px solid rgba(100,116,139,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font-weight:800;font-size:12.5px}.olF button.on{background:#059669;border-color:#059669;color:#fff}'
++'#olQ{width:100%;margin-bottom:4px}.olR{display:flex;gap:11px;padding:10px 2px;border-bottom:1px solid rgba(100,116,139,.18);cursor:pointer}.olAv{position:relative;flex:0 0 auto;width:48px;height:48px;border-radius:50%;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}'
++'.olAv i{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--panel,#fff);background:#94a3b8}.olAv i.d_on{background:#22c55e}.olAv i.d_bg{background:#f59e0b}'
++'.olI{flex:1;min-width:0}.olT{display:flex;align-items:center;gap:8px}.olT b{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.olT i{opacity:.6;font-weight:700}.olMe{font-size:10.5px;background:rgba(148,163,184,.25);border-radius:6px;padding:1px 5px;font-weight:900}'
++'.olRt{font-size:12px;font-weight:800;opacity:.7;white-space:nowrap}.olRt.on{color:#059669;opacity:1}.olRt.bg{color:#d97706;opacity:1}.olI small{display:block;opacity:.75;font-size:12px}.olI code{font-size:11.5px;background:rgba(148,163,184,.18);border-radius:5px;padding:0 4px}'
++'.olSt{font-size:13px;margin-top:2px}.olSt em{font-style:normal;opacity:.6;font-size:11.5px}.olOn{color:#059669;font-weight:900}.olX{margin-top:7px;padding:8px 10px;border-radius:12px;background:rgba(148,163,184,.1);font-size:12.5px;display:flex;flex-direction:column;gap:3px;cursor:default}'
++'.olSrc{opacity:.65;font-size:11.5px}.olHold{margin-top:6px;align-self:flex-start}.olHelp{margin:10px 0;padding:10px;border-radius:12px;border:1px dashed #d97706;font-size:12.5px}.olHow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.olHow input{flex:1;min-width:180px}'
++'.olGo{background:#059669!important;color:#fff!important;margin:4px 0 8px}';
  document.head.appendChild(s);}catch(e){}})();
 
 </script>
