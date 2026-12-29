@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.51';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.52';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.52</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.53</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.52';
+var APP_VER='10.53';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -26229,6 +26229,132 @@ function bnMsgGo(){var M=BN.msg,hi=bnHi();if(!M)return;var j=DB.jobs[M.id],t=(gv
 +'.bnJr{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed rgba(100,116,139,.25)}.bnJr i{font-style:normal;font-size:20px;width:26px;text-align:center}.bnJr b{display:block;font-size:14px}.bnJr small{opacity:.75}'
 +'.bnSeg button,.bnTabs button,.bnTags button,.bnPk button,.bnS,.bnIc{color:#0f172a}.bnSeg button.on,.bnTabs button.on,.bnTags button.on{color:#fff}.bnPk b,.bnPk small{color:#0f172a}'
 +'@media (max-width:520px){.bnNG{grid-template-columns:repeat(5,1fr);gap:4px}.bnNB{font-size:10.5px;min-height:58px}html:has(#wtDock.right) .bnNG{grid-template-columns:repeat(4,1fr);margin-right:62px}html:has(#wtDock.right) .bnA{padding-right:58px}}';
+ document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.53 — faster everywhere · ⚡ NEXT STEP on every phone · 🗺 places that stay right · counter flow
+   ====================================================================================== */
+/* ---------------- ⚡ speed: the tap log never measures the screen any more (that redid the whole page layout on
+   every tap and every screen change: 25–60 ms each, 4× on a slow phone) ---------------- */
+tpScr=function(){var s=USER?(curTab||''):(FB&&FB.gate?'JOIN':'LOGIN');try{var pa=document.getElementById('popArea'),h=null;
+  if(pa&&pa.firstElementChild)h=pa.querySelector('h3,.bSheetT');if(h)s+='/'+tpClean(h.textContent).slice(0,22);else if(ovlJob)s+='/'+ovlJob;}catch(e){}return tpClean(s).slice(0,40);};
+/* the first search after opening the app is as fast as the next ones: search text for every phone is prepared in idle moments */
+function spWarm(){try{if(!USER)return;var L=jobsArr(),i=0,ric=window.requestIdleCallback||function(f){return setTimeout(function(){f({timeRemaining:function(){return 8;}});},30);};
+  var step=function(dl){var t=performance.now();while(i<L.length&&((dl&&dl.timeRemaining)?dl.timeRemaining()>3:performance.now()-t<8)){try{wsHay(L[i]);}catch(e){}i++;}if(i<L.length)ric(step);};ric(step);}catch(e){}}
+setTimeout(spWarm,7000);setTimeout(spWarm,45000);
+/* the moment the 🔍 search box opens, its list is made ready (before the first letter arrives) */
+function spIx(){try{if(!USER||typeof qsIx!=='function')return;(typeof frAt==='function')?frAt(1,qsIx):qsIx();}catch(e){}}
+document.addEventListener('focusin',function(e){try{var t=e.target;if(t&&t.id==='qsIn')setTimeout(spIx,0);}catch(x){}},true);
+
+/* ---------------- ⚡ NEXT STEP: every phone knows its one next step (counter, quick billing, owner) ---------------- */
+function nsBack(j){return !!(j&&((j.rtn&&j.rtn.back)||j.noRep||j.unsuc));}
+function nsTold(j){var t=j.mm&&j.mm.told,r=(j.tm&&(j.tm.ready||j.tm.finished))||0;return !!(t&&(t.ts||0)>=r-60000);}
+function nsDays(j){var t=j.mm&&j.mm.told,r=(j.tm&&(j.tm.ready||j.tm.finished))||0;return Math.floor((now()-((t&&t.ts)||r||now()))/864e5);}
+function nsZone(j){var at=locOf(j),g=at?locGet(at):null;return g?g.z.id:'';}
+function nsWait(j){return (j.parts||[]).filter(function(p){return p&&p.status==='WAITING';});}
+/* the one next step: {k, ic, t (words), fn (what the button does), c (colour)} */
+/* is the phone back at the counter? (kept in a counter rack, or received / kept after it left the technician) */
+function nsAtCounter(j,since){var z=nsZone(j),m=j.mm||{},s0=(since||0)-60000;if(['RDN','DLV','BIL','WRT','UNC'].indexOf(z)>=0)return true;if(Math.max((m.counter&&m.counter.ts)||0,(j.mr&&j.mr.ts)||0)>=s0&&(m.counter||j.mr))return true;if(['TEC','DIA','QCT'].indexOf(z)>=0)return false;return !!(m.kept&&m.kept.ts&&m.kept.ts>=s0);}
+/* the one next step: {k, ic, t (words), fn (what the button does), c (colour)} */
+function nsNext(j){if(!j)return null;var hi=LANG==='hi',id=frId(j.id),st=j.st,L=function(en,h){return hi?h:en;},back=nsBack(j),tm=j.tm||{};
+  if(j.del)return {k:'bin',ic:'🗑',t:L('In the recycle bin','बिन में'),fn:'',c:'g'};
+  if(st==='DELIVERED')return {k:'gone',ic:'✔',t:L('Handed over','दे दिया')+' · '+fmtDT(tm.delivered||j.up),fn:'',c:'g'};
+  try{if(bfNeed(j))return {k:'bill',ic:'🧾',t:L('MAKE THE BILL FIRST','पहले बिल बनाएँ'),fn:"bfBill('"+id+"')",c:'r'};}catch(e){}
+  var withT=['ASSIGNED','REPAIR','PARTS'].indexOf(st)>=0;
+  if(withT&&j.rtn&&j.rtn.ask&&!back)return {k:'ask',ic:'↩',t:L('TAKE IT BACK FROM ','वापस लें — ')+esc(techName(j.tech)||L('the technician','टेक्नीशियन'))+L(' — customer wants it back',' — ग्राहक वापस चाहते हैं'),fn:"mrSheet('"+id+"')",c:'a'};
+  if(withT&&!back){var w=nsWait(j);
+    if(w.length)return {k:'part',ic:'🧩',t:L('GIVE THE PART','पार्ट दें')+': '+esc(w[0].name||'')+(w.length>1?' +'+(w.length-1):''),fn:"sdGivePart('"+id+"')",c:'v'};
+    return {k:'tech',ic:'⏳',t:L('With','पास है')+' '+esc(techName(j.tech)||'')+' — '+L('ask how long','कितना समय पूछें'),fn:"nsAsk('"+id+"')",c:'b'};}
+  if(st==='NEW'&&!back){if(!locOf(j))return {k:'rcv',ic:'📍',t:L('PUT IN THE RECEIVING TRAY','रिसीविंग ट्रे में रखें'),fn:"locPick('"+id+"','RCV')",c:'b'};
+    return {k:'asg',ic:'🧑‍🔧',t:L('GIVE TO A TECHNICIAN','टेक्नीशियन को दें'),fn:"nsTech('"+id+"')",c:'b'};}
+  if(back){var bt=(j.rtn&&j.rtn.back&&j.rtn.back.ts)||(j.unsuc&&j.unsuc.ts)||0;
+    if(!nsAtCounter(j,bt))return {k:'take',ic:'📥',t:L('TAKE BACK FROM THE TECHNICIAN (not repaired)','टेक्नीशियन से वापस लें (रिपेयर नहीं)'),fn:"mrSheet('"+id+"')",c:'b'};
+    return {k:'back',ic:'↩',t:L('GIVE BACK TO THE CUSTOMER (not repaired)','ग्राहक को लौटाएँ (रिपेयर नहीं)'),fn:"hoSheet('"+id+"')",c:'a'};}
+  if(st==='DONE'){var z=nsZone(j),onT=['TEC','DIA','QCT'].indexOf(z)>=0,mk=(j.mm||{}).kept,kept=!onT&&(!!locOf(j)||!!(mk&&mk.ts&&mk.ts>=(tm.finished||0)-60000));
+    if(!kept){if(nsAtCounter(j,tm.finished))return {k:'keep',ic:'📍',t:L('KEEP THE PHONE — place + photo','फोन रखें — जगह + फोटो'),fn:"mmKeep('"+id+"')",c:'b'};
+      return {k:'take',ic:'📥',t:L('TAKE FROM THE TECHNICIAN → KEEP (photo)','टेक्नीशियन से लें → रखें (फोटो)'),fn:"mmKeep('"+id+"')",c:'b'};}}
+  try{if(rtCan()&&rtMob(j)&&!nsTold(j))return {k:'tell',ic:'📲',t:L('SEND THE READY MESSAGE (with photo)','तैयार का मैसेज भेजें (फोटो के साथ)'),fn:"jobTell('"+id+"')",c:'g'};}catch(e){}
+  var d=nsDays(j);if(d>=rtDays())return {k:'late',ic:'⏰',t:L('NOT COLLECTED','नहीं ले गए')+' · '+d+' '+L('days','दिन')+' — '+L('hand over or remind','दें या याद दिलाएँ'),fn:"hoSheet('"+id+"')",c:'a',alt:"jobTell('"+id+"')"};
+  return {k:'ho',ic:'🤝',t:L('HAND OVER TO THE CUSTOMER','ग्राहक को दें'),fn:"hoSheet('"+id+"')",c:'g'};}
+function nsBtn(j,big){var n=nsNext(j),hi=LANG==='hi';if(!n||!USER||role()==='tech')return '';
+  if(!n.fn)return '<div class="nsB nsDone c_'+n.c+'">'+n.ic+' '+n.t+'</div>';
+  return '<button class="nsB c_'+n.c+(big?' big':'')+'" onclick="event.stopPropagation();'+n.fn+'"><i>⚡</i><span>'+n.ic+' '+n.t+'</span></button>'
+    +(big&&n.alt?'<button class="nsB c_g alt" onclick="event.stopPropagation();'+n.alt+'">📲 '+(hi?'याद दिलाएँ':'REMIND')+'</button>':'');}
+function nsAsk(id){var j=DB.jobs[id],hi=LANG==='hi';if(!j||!j.tech)return;try{msgSend({to:'tech:'+j.tech,kind:'msg',jid:id,text:hi?'⏳ यह फोन कब तक होगा?':'⏳ When will this phone be ready?'});}catch(e){}toast('📨 '+esc(techName(j.tech))+' — '+(hi?'पूछा':'asked'));}
+/* give to a technician: who is free / busy, one tap */
+function nsTech(id){var j=DB.jobs[id],o=document.getElementById('popArea'),hi=LANG==='hi';if(!j||!o)return;var T=dkTechs(),load={};mmIn().forEach(function(x){if(x.tech&&['ASSIGNED','REPAIR','PARTS'].indexOf(x.st)>=0)load[x.tech]=(load[x.tech]||0)+1;});
+  var st=function(s){try{var k=tmSt(s).k;return k==='act'||k==='on'?'🟢':k==='listen'?'🎧':k==='bg'?'🟡':'⚫';}catch(e){return '';}};
+  o.innerHTML='<div class="popCard nsTS"><h3>🧑‍🔧 '+(hi?'किसे दें?':'GIVE TO WHOM?')+' — '+esc(id)+'</h3><div class="nsJ">'+jobThumb(j,'nsTh')+'<div><b>'+esc(((j.c||{}).brand||'')+' '+((j.c||{}).model||''))+'</b><small>🔧 '+esc((j.c||{}).prob||'')+'</small></div></div>'
+    +'<div class="nsTL">'+T.map(function(s){return '<button onclick="popClose();jobAssign(\''+frId(id)+'\',\''+frId(s.id)+'\')"><b>'+st(s)+' '+esc(s.name)+'</b><small>'+(load[s.id]||0)+' '+(hi?'फोन पास में':((load[s.id]||0)===1?'phone now':'phones now'))+'</small></button>';}).join('')+'</div>'
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+/* the scan card gets the next step on top, and the phone's journey */
+scanDetails=(function(prev){return function(t){var r=prev.apply(this,arguments);try{var R=scanFind(t),c=document.querySelector('#popArea .popCard');if(!R||!R.j||!c||c.querySelector('.nsTop'))return r;var j=DB.jobs[R.j.id]||R.j,b=nsBtn(j,1);if(!b)return r;
+    var html='<div class="nsTop">'+b+'<button class="nsJr" onclick="bnJourney(\''+frId(j.id)+'\')">🛣 '+(LANG==='hi'?'सफ़र':'JOURNEY')+'</button></div>',ah=c.querySelector('.sdActs .sdAH'),ac=c.querySelector('.sdActs');
+    /* inside "⚡ What do you want to do?" — the repair-group button and the title stay where they were */
+    if(ah)ah.insertAdjacentHTML('afterend',html);else if(ac)ac.insertAdjacentHTML('afterbegin',html);else c.insertAdjacentHTML('beforeend',html);}catch(e){}return r;};})(scanDetails);
+
+/* ---------------- 🔄 COUNTER FLOW: from receiving to handing over, every stage with its phones ---------------- */
+var FL_ST=[['rcv','📥','Received','आए'],['bill','🧾','No bill','बिल नहीं'],['tech','🧑‍🔧','With technician','टेक्नीशियन के पास'],['part','🧩','Parts','पार्ट'],['done','✅','Take & keep','लें और रखें'],
+  ['tell','🔔','Not told','बताया नहीं'],['ready','📦','Ready','तैयार'],['late','⏰','Not collected','नहीं ले गए'],['back','↩','Give back','लौटाना'],['gone','🤝','Handed today','आज दिए']];
+var FLC={k:'',m:null,d:null};
+function flData(){var A=jobsArr(),mj=(typeof MEMO!=='undefined'&&MEMO.j)||null,key=Math.floor(now()/60000)+'|'+A.length+'|'+LANG;if(mj&&FLC.m===mj&&FLC.k===key&&FLC.d)return FLC.d;
+  var D={},ds=dayStart();FL_ST.forEach(function(s){D[s[0]]=[];});D.noloc=[];
+  A.forEach(function(j){if(!j||j.del)return;var st=j.st;if(st==='DELIVERED'){if(((j.tm||{}).delivered||0)>=ds)D.gone.push(j);return;}
+    if(!locOf(j))D.noloc.push(j);var n=nsNext(j),k=n?n.k:'';
+    var s=k==='bill'?'bill':k==='rcv'||k==='asg'?'rcv':k==='part'?'part':k==='tech'?'tech':k==='take'||k==='keep'?'done':k==='back'||k==='ask'?'back':k==='tell'?'tell':k==='late'?'late':k==='ho'?'ready':'';if(s)D[s].push(j);});
+  Object.keys(D).forEach(function(k){D[k].sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});});FLC.k=key;FLC.m=mj;FLC.d=D;return D;}
+function flStripHtml(){var hi=LANG==='hi',D=flData(),bf=false;try{bf=bfMode()!=='off';}catch(e){}
+  return '<div class="flW"><div class="flH"><b>🔄 '+(hi?'आने से देने तक':'FROM RECEIVING TO HANDING OVER')+'</b><button class="flScan" onclick="flScan()">📷 '+(hi?'स्कैन → अगला कदम':'SCAN → NEXT STEP')+'</button></div><div class="flS">'
+    +FL_ST.filter(function(s){return s[0]!=='bill'||bf||D.bill.length;}).map(function(s,i){var n=D[s[0]].length;return '<button class="flC k_'+s[0]+(n?' has':'')+'" onclick="flSheet(\''+s[0]+'\')"><b>'+n+'</b><span>'+s[1]+' '+(hi?s[3]:s[2])+'</span></button>';}).join('<i>›</i>')
+    +'</div><div class="flS2"><button class="flC2'+(D.noloc.length?' warn':'')+'" onclick="flSheet(\'noloc\')">❓ '+D.noloc.length+' '+(hi?'जगह दर्ज नहीं':'with no place')+'</button><button class="flC2" onclick="plSheet()">🗺 '+(hi?'जगहें / रैक जाँच':'Places & rack checks')+' '+plDue().length+'</button><button class="flC2" onclick="spOpen()">📍 '+(hi?'कई फोन रखें':'Put many in a place')+'</button></div></div>';}
+function flScan(){var hi=LANG==='hi';try{scanCam(function(t){setTimeout(function(){scanDetails(t);},150);},{title:'⚡ '+(hi?'फोन का स्टिकर / रसीद स्कैन करें — अगला कदम दिखेगा':'Scan the phone sticker / receipt — its next step shows')});}catch(e){}}
+function flRow(j){var c=j.c||{},at=locOf(j),hi=LANG==='hi',age=bnAgo((j.tm&&(j.tm.finished||j.tm.accepted))||j.createdAt);
+  return '<div class="flR" onclick="openJob(\''+frId(j.id)+'\')">'+jobThumb(j,'flTh')+'<div class="flI"><div><b class="jid">'+esc(j.id)+'</b> '+esc(((c.brand||'')+' '+(c.model||'')).trim())+' <em>'+age+'</em></div>'
+    +'<small>👤 '+esc((c.name||'').split(' ')[0])+' · 🔧 '+esc(String(c.prob||'').slice(0,60))+'</small>'
+    +'<small class="flLoc'+(at?'':' no')+'" onclick="event.stopPropagation();locPick(\''+frId(j.id)+'\')">📍 '+(at?esc(locName(at)):(hi?'कोई जगह नहीं — रखें':'no place — set it'))+'</small>'+nsBtn(j)+'</div></div>';}
+function flSheet(k){var o=document.getElementById('popArea'),hi=LANG==='hi',D=flData();if(!o)return;var s=FL_ST.filter(function(x){return x[0]===k;})[0]||['noloc','❓','With no place','जगह नहीं'],L=D[k]||[];
+  o.innerHTML='<div class="popCard flSh" style="max-height:90vh;overflow:auto"><h3>'+s[1]+' '+(hi?s[3]:s[2])+' <small>'+L.length+'</small></h3>'
+    +(k==='noloc'&&L.length?'<button class="bigBtn bAccept" onclick="spOpen()">📍 '+(hi?'स्कैन करके कई फोन एक जगह रखें':'SCAN TO PUT MANY PHONES IN A PLACE')+'</button>':'')
+    +(k==='tell'&&L.length?'<button class="bigBtn bAccept" onclick="rtQGo()">🔔 '+(hi?'एक-एक करके सबको बताएँ':'TELL THEM ONE AFTER ANOTHER')+'</button>':'')
+    +(L.length?capL('fl_'+k,L,60).map(flRow).join('')+capMore('fl_'+k):'<div class="anDim">👍 '+(hi?'कोई नहीं':'None')+'</div>')
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+vMobiles=(function(prev){return function(v){var r=prev.apply(this,arguments);try{if(!USER||role()==='tech')return r;var root=v.querySelector('#mmV');if(!root||root.querySelector('.flW')||(typeof MM!=='undefined'&&MM.q&&MM.q.trim()))return r;
+    var k=root.querySelector('.mmKpis');if(k)k.insertAdjacentHTML('afterend',flStripHtml());else root.insertAdjacentHTML('afterbegin',flStripHtml());}catch(e){}return r;};})(vMobiles);
+
+/* ---------------- 🗺 PLACES: every rack / tray / box with its phones and when it was last checked ---------------- */
+function plUnits(){var ix=locIx().ix,by={};mmIn().forEach(function(j){if(j.del)return;var at=locOf(j);if(at)(by[at]=by[at]||[]).push(j);});
+  var aud={};((DB.settings||{}).locAud||[]).forEach(function(a){if(a&&a.u&&(!aud[a.u]||a.ts>aud[a.u].ts))aud[a.u]=a;});
+  return Object.keys(by).map(function(u){var g=ix[u]||null;return {u:u,g:g,L:by[u],a:aud[u]||null};}).sort(function(a,b){return (plOld(a)?0:1)-(plOld(b)?0:1)||b.L.length-a.L.length;});}
+function plOld(x){return !x.a||(x.a.ts||0)<dayStart();}
+function plDue(){try{return plUnits().filter(plOld);}catch(e){return [];}}
+function plSheet(){var o=document.getElementById('popArea'),hi=LANG==='hi';if(!o)return;var U=plUnits(),due=U.filter(plOld).length;
+  o.innerHTML='<div class="popCard plSh" style="max-height:90vh;overflow:auto"><h3>🗺 '+(hi?'जगहें — कहाँ क्या रखा है':'PLACES — what is kept where')+'</h3>'
+    +'<div class="plTop"><span class="'+(due?'r':'g')+'">'+(due?'⚠ '+due+' '+(hi?'जगह आज जाँची नहीं':'not checked today'):'✅ '+(hi?'आज सब जाँचा':'all checked today'))+'</span><button class="tab" onclick="spOpen()">📍 '+(hi?'कई फोन रखें':'Put many')+'</button><button class="tab" onclick="locCheck()">✅ '+(hi?'रैक जाँच':'Rack check')+'</button></div>'
+    +'<input id="plQ" class="tkSearch" placeholder="🔎 '+(hi?'कौन सा फोन कहाँ है? नाम, R-नं, मॉडल…':'Where is a phone? name, R-no, model…')+'" oninput="plFind(this.value)" autocomplete="off"><div id="plF"></div>'
+    +(U.length?U.map(function(x){var g=x.g,cap=g&&g.u&&g.u.cap?g.u.cap:0,full=cap&&x.L.length>cap;
+      return '<div class="plU'+(plOld(x)?' old':'')+(full?' full':'')+'"><div class="plUH"><b>'+esc((g&&g.z.i)||'📍')+' '+esc(locName(x.u))+'</b><span>'+x.L.length+(cap?'/'+cap:'')+'</span></div>'
+        +'<div class="plTh">'+x.L.slice(0,8).map(function(j){return '<span onclick="openJob(\''+frId(j.id)+'\')">'+jobThumb(j,'plI')+'<small>'+esc(j.id.replace(/^R-/,''))+'</small></span>';}).join('')+(x.L.length>8?'<em>+'+(x.L.length-8)+'</em>':'')+'</div>'
+        +'<div class="plUF"><small>'+(x.a?'✅ '+fmtDT(x.a.ts)+' · '+esc(x.a.by||'')+(x.a.m?' · ❓ '+x.a.m+' '+(hi?'नहीं मिले':'missing'):''):'⚠ '+(hi?'कभी नहीं जाँचा':'never checked'))+(full?' · 🟥 '+(hi?'ज़्यादा भरा':'over full'):'')+'</small>'
+        +'<button class="tab" onclick="locCheck(\''+esc(x.u)+'\')">✅ '+(hi?'जाँचें':'CHECK')+'</button><button class="tab" onclick="locUnitPop(\''+esc(x.u)+'\')">👁</button></div></div>';}).join(''):'<div class="anDim">'+(hi?'अभी कोई फोन किसी जगह दर्ज नहीं':'No phone is recorded in a place yet')+'</div>')
+    +'<button class="bigBtn bGhost" onclick="popClose()">✕</button></div>';}
+function plFind(q){var e=document.getElementById('plF');if(!e)return;q=String(q||'').trim().toLowerCase();clearTimeout(FLC.ft);FLC.ft=setTimeout(function(){e.innerHTML=q.length<2?'':locFindHtml(q);},180);}
+['nsTech','nsAsk','flSheet','flScan','plSheet','plFind'].forEach(sgWrap);
+(function(){try{var s=document.createElement('style');s.textContent=
+ '.nsB{display:flex;align-items:center;gap:6px;width:100%;border:0;border-radius:12px;padding:8px 10px;font-weight:900;font-size:13px;text-align:left;margin-top:5px;color:#fff;background:#0B72E7}.nsB i{font-style:normal;font-size:15px}.nsB.big{font-size:15.5px;padding:12px;border-radius:14px;box-shadow:0 6px 16px rgba(11,114,231,.25)}'
++'.nsB.c_g{background:#059669}.nsB.c_r{background:#dc2626}.nsB.c_v{background:#7c3aed}.nsB.c_a{background:#d97706}.nsB.c_b{background:#0B72E7}.nsB.alt{margin-top:6px;justify-content:center}.nsDone{background:#e2e8f0!important;color:#334155!important}'
++'.nsTop{display:flex;flex-direction:column;gap:0;margin:4px 0 10px}.nsJr{align-self:flex-start;margin-top:6px;border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font-weight:800}'
++'.nsTS .nsJ{display:flex;gap:10px;align-items:center;margin:6px 0 10px}.nsTh{width:64px;height:64px;border-radius:12px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:rgba(148,163,184,.15)}.nsJ small{display:block;color:#dc2626;font-weight:800}'
++'.nsTL{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nsTL button{border:2px solid rgba(100,116,139,.4);background:rgba(148,163,184,.08);color:inherit;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.nsTL b{font-size:15px}.nsTL small{opacity:.7;font-weight:700}'
++'.flW{border:2px solid #0B72E7;border-radius:16px;padding:9px;margin:8px 0;background:var(--panel,#fff)}.flH{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.flH b{flex:1;font-size:14px}.flScan{border:1px solid rgba(148,163,184,.4);border-radius:12px;background:#0f172a;color:#fff;font-weight:900;padding:9px 12px}'
++'.flS{display:flex;align-items:center;gap:3px;overflow-x:auto;padding:8px 0 4px}.flS i{font-style:normal;opacity:.35;font-weight:900}.flC{flex:0 0 auto;border:1px solid rgba(100,116,139,.3);background:rgba(148,163,184,.1);color:inherit;border-radius:12px;padding:6px 9px;min-width:72px;display:flex;flex-direction:column;align-items:flex-start}'
++'.flC b{font-size:20px;line-height:1.1}.flC span{font-size:11px;font-weight:800;opacity:.8;white-space:nowrap}.flC.has{border-color:#0B72E7;background:rgba(11,114,231,.12)}.flC.k_late.has,.flC.k_bill.has{border-color:#dc2626;background:rgba(220,38,38,.12)}.flC.k_tell.has{border-color:#d97706;background:rgba(217,119,6,.13)}.flC.k_gone.has{border-color:#059669;background:rgba(5,150,105,.12)}'
++'.flS2{display:flex;gap:6px;flex-wrap:wrap}.flC2{border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font-weight:800;font-size:12.5px}.flC2.warn{border-color:#d97706;color:#d97706;background:rgba(217,119,6,.1)}'
++'.flR{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(100,116,139,.25);cursor:pointer}.flTh{width:62px;height:62px;border-radius:12px;object-fit:cover;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(148,163,184,.15);font-size:26px}'
++'.flI{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.flI em{font-style:normal;font-size:11.5px;opacity:.65;font-weight:800}.flI small{font-size:12px;opacity:.85}.flLoc{font-weight:800;color:#0891b2}.flLoc.no{color:#d97706}'
++'.plTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.plTop span{flex:1;font-weight:900}.plTop .r{color:#d97706}.plTop .g{color:#059669}#plF{margin:4px 0}'
++'.plU{border:1px solid rgba(100,116,139,.3);border-left:5px solid #10b981;border-radius:12px;padding:7px 9px;margin:6px 0}.plU.old{border-left-color:#f59e0b}.plU.full{border-left-color:#dc2626}.plUH{display:flex;align-items:center;gap:6px}.plUH b{flex:1}.plUH span{font-weight:900;background:#0f172a;color:#fff;border-radius:999px;padding:0 8px}'
++'.plTh{display:flex;gap:5px;overflow-x:auto;margin:6px 0}.plTh span{flex:0 0 auto;position:relative;cursor:pointer}.plI{width:56px;height:56px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:rgba(148,163,184,.15)}.plTh small{position:absolute;left:2px;bottom:2px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;border-radius:6px;padding:0 4px}.plTh em{align-self:center;font-style:normal;font-weight:900;opacity:.7}'
++'.plUF{display:flex;align-items:center;gap:6px}.plUF small{flex:1;opacity:.8}';
  document.head.appendChild(s);}catch(e){}})();
 
 </script>

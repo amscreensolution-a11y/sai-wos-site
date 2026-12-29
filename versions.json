@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.53",
+  "date": "2026-12-29",
+  "notes": "⚡ NEXT STEP on every phone (scan card + lists): bill → tray → technician → part → take & keep → ready message → hand over · 🔄 FROM RECEIVING TO HANDING OVER in Mobile Manager: every stage with its count, tap to see the phones · 🗺 PLACES: every rack with its phones, last rack check, missing phones, where-is-a-phone search · faster taps and search",
+  "hi": "⚡ हर फोन पर अगला कदम (स्कैन कार्ड + लिस्ट): बिल → ट्रे → टेक्नीशियन → पार्ट → लें और रखें → तैयार मैसेज → ग्राहक को दें · 🔄 मोबाइल मैनेजर में आने से देने तक: हर स्टेज की गिनती, टैप करके फोन देखें · 🗺 जगहें: हर रैक के फोन, आखिरी रैक जाँच, गायब फोन, फोन कहाँ है खोजें · टैप और खोज तेज़"
+ },
+ {
   "v": "10.52",
   "date": "2026-12-29",
   "notes": "🛡 No mix-ups: a bill joined to a phone of another customer (other name / mobile) stops at SAVE — Not this phone / Same customer; scanning a receipt opens that bill's own phone, a wrong link shows a red warning with FIX; owner ADMIN → 🛡 CHECK lists every wrong link and every number two phones made, with one-tap fixes; numbers can never be shared by two phones (each new job / bill is checked with the cloud before it is saved there; a clash gets the next free number and a 'print the new sticker / receipt' notice), quick bill and shop sale use the safe numbers too, two different jobs are never mixed · 🧑‍🔧 Technician BENCH: the phone being worked on on top with big photos and one-tap actions (done, pause, ask part with photo + tags, issue note, photo, voice, tell / tag, ask customer, send back, can't repair); every phone as a photo card with its problem; sizes S · M · L · XL; today · this week · this month · all, day by day; to take, my work, parts, customer OK, rework, done; search; the repair journey of every phone",
