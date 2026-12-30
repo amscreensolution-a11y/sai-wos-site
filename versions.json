@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.56",
+  "date": "2026-12-30",
+  "notes": "Light sync: a phone that comes back after 20+ minutes away (screen off, app in the background, network drop) or after the cloud's daily limit now reads only what changed, instead of all its live lists again · device list = only phones used in the last 7 days (owner can still show every device once) · same screens and features, live sync as before",
+  "hi": "हल्का सिंक: 20+ मिनट बाद लौटा फोन (स्क्रीन बंद, ऐप पीछे, नेटवर्क गया) या क्लाउड की रोज़ की सीमा के बाद अब सिर्फ बदला हुआ ही पढ़ता है, सारी लाइव लिस्ट दोबारा नहीं · डिवाइस लिस्ट = सिर्फ पिछले 7 दिन में चले फोन (मालिक एक बार सारे डिवाइस देख सकते हैं) · वही स्क्रीन और फीचर, सिंक पहले जैसा लाइव"
+ },
+ {
   "v": "10.55",
   "date": "2026-12-30",
   "notes": "📶 WHO'S ONLINE like WhatsApp: every phone with its device ID, model and who is logged in — 🟢 online (and which screen), 🟡 app in the background, ⚫ last seen today at… — live; filters (online, technicians, counter, not logged in), search by name / model / device ID, tap a phone for details and HOLD TO TALK. Uses the Realtime Database once the owner switches it on; no extra Firestore reads.",
