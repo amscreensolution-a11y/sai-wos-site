@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.57",
+  "date": "2026-12-30",
+  "notes": "📱 Find any device: every phone that ever joined is searchable in WHO'S ONLINE (name, model, device ID, version, blocked, old…) with all its details — who uses it, access, joined, last seen, uploads still waiting, today's cloud use, errors. ☁ Not synced and 📋 Every device lists. Owner 🔍 finds devices too.",
+  "hi": "📱 कोई भी डिवाइस खोजें: जो भी फोन कभी जुड़ा, WHO'S ONLINE में खोज सकते हैं (नाम, मॉडल, डिवाइस ID, वर्ज़न, ब्लॉक, पुराना…) पूरी जानकारी के साथ — कौन चला रहा है, एक्सेस, कब जुड़ा, आखिरी बार, अपलोड बाकी, आज का क्लाउड उपयोग, एरर। ☁ सिंक बाकी और 📋 हर डिवाइस लिस्ट। मालिक की 🔍 खोज में भी डिवाइस।"
+ },
+ {
   "v": "10.56",
   "date": "2026-12-30",
   "notes": "Light sync: a phone that comes back after 20+ minutes away (screen off, app in the background, network drop) or after the cloud's daily limit now reads only what changed, instead of all its live lists again · device list = only phones used in the last 7 days (owner can still show every device once) · same screens and features, live sync as before",
