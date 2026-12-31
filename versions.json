@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.61",
+  "date": "2027-01-01",
+  "notes": "📊 Google Sheet: every photo of every repair step (intake, part given / fitted / returned, ready, bill) goes into a photo book for each month, and the Repairs tab gets Parts used and Photos. Owner: tap ⚡ → SEND ALL OLD RECORDS & PHOTOS to put everything from before into the Sheet (records: 0 Google reads; photos come from this phone, the backup line or Telegram first; at most 3,000 Google reads a day). Carries on by itself if the app closes.",
+  "hi": "📊 Google शीट: हर रिपेयर के हर स्टेप की फोटो (जमा, पार्ट दिया / लगाया / वापस, रेडी, बिल) हर महीने की फोटो बुक में, और Repairs में Parts used और Photos. मालिक: ⚡ दबाएँ → पुराना सब शीट में भेजें — पहले का सारा डेटा और फोटो शीट में (रिकॉर्ड: 0 Google रीड; फोटो पहले इस फोन, बैकअप लाइन या Telegram से; दिन में ज़्यादा से ज़्यादा 3,000 Google रीड)। ऐप बंद हो जाए तो खुलने पर अपने आप आगे।"
+ },
+ {
   "v": "10.60",
   "date": "2026-12-31",
   "notes": "⚡ Backup line is ON: it runs on the shop's own Cloudflare account and every phone joins by itself — even while Google's cloud is at its daily limit. Bills, repairs, photos, settings and new numbers keep flowing between phones; Google gets everything when it opens again.",
