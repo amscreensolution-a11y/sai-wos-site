@@ -57,6 +57,7 @@ export class Relay extends DurableObject {
   bcast(o, except) { const s = typeof o === 'string' ? o : JSON.stringify(o); for (const w of this.live()) if (w !== except) this.send(w, s); }
 
   /* the shop's key: the first phone that connects with the key from the shop's settings sets it (or KEYS from the deploy) */
+  envKey(cid) { try { const K = this.env.KEYS ? JSON.parse(this.env.KEYS) : null; return !!(K && cid && K[cid]); } catch (e) { return false; } }
   async auth(k, cid) {
     if (typeof k !== 'string' || k.length < 16 || k.length > 200) return false;
     const h = await sha('sai-rl:' + k);
@@ -87,7 +88,11 @@ export class Relay extends DurableObject {
     if (!m || typeof m !== 'object') return;
     const a = this.att(ws);
     if (m.t === 'hi') {
-      if (!(await this.auth(m.k, m.cid))) { this.send(ws, { t: 'bad' }); try { ws.close(4003, 'key'); } catch (e) {} return; }
+      if (!(await this.auth(m.k, m.cid))) {
+        /* the shop's key changed (new Telegram bot): a phone that shows the old key moves the line to the new one */
+        if (typeof m.old === 'string' && m.old !== m.k && typeof m.k === 'string' && m.k.length >= 16 && (await this.auth(m.old, m.cid)) && !this.envKey(m.cid)) { this.keyH = await sha('sai-rl:' + m.k); this.kv('key', this.keyH); }
+        else { this.send(ws, { t: 'bad' }); try { ws.close(4003, 'key'); } catch (e) {} return; }
+      }
       const p = this.presIn(m.p, 'on'); p.on = Date.now();
       a.a = 1; a.dev = p.dev; a.p = p; a.cols = Array.isArray(m.cols) ? m.cols.filter(c => COLS.has(c)).slice(0, 20) : null; ws.serializeAttachment(a);
       this.presSave(p);

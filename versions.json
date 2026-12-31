@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.60",
+  "date": "2026-12-31",
+  "notes": "⚡ Backup line is ON: it runs on the shop's own Cloudflare account and every phone joins by itself — even while Google's cloud is at its daily limit. Bills, repairs, photos, settings and new numbers keep flowing between phones; Google gets everything when it opens again.",
+  "hi": "⚡ बैकअप लाइन चालू: यह दुकान के अपने Cloudflare खाते पर चलती है और हर फोन अपने आप जुड़ जाता है — Google का क्लाउड रोज़ की लिमिट पर हो तब भी। बिल, रिपेयर, फोटो, सेटिंग और नए नंबर फोन के बीच चलते रहते हैं; Google खुलते ही सब उसमें भी चला जाता है।"
+ },
+ {
   "v": "10.59",
   "date": "2026-12-31",
   "notes": "🚿 Uploads can't get stuck any more: each change goes to the cloud on its own and waits safely in the app if the cloud says no — no piles of copies. A phone whose old pile is stuck clears it once and sends everything again. 🔗 A bill always points to its own customer's repair (fixes bills linked to the wrong repair after two phones made the same number).",
