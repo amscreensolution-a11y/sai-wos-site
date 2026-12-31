@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.56';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.57';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.57</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.58</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.57';
+var APP_VER='10.58';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -26801,6 +26801,202 @@ qsResHtml=(function(prev){return function(x){if(x&&x.k==='dv'){var e=DF.qs[x.id]
 +'.dfMini{padding:1px 8px!important;font-size:11px!important;margin-left:6px}.dfWarn{color:#b45309}.dfA{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.dfA .dfRd{color:#dc2626}.dfA .dfGr{color:#059669}'
 +'#dfInfo{font-size:12px;color:var(--dim);margin:10px 0 4px;line-height:1.6}#dfInfo b{color:inherit}.dfCut{font-weight:800;color:#b45309}'
 +'.qsDv{display:flex!important;align-items:center;gap:9px;text-align:left}.qsDv .olAv{width:34px;height:34px;font-size:13px}.qsDv .olAv i{width:10px;height:10px;border-width:2px}.qsDvB{flex:1;min-width:0}.qsDvB small{display:block}';
+document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.58 — ⚡ BACKUP LINE: live sync that does not stop when Google's cloud stops.
+   Every phone sends each change to Google's cloud AND to the backup line (Cloudflare, free plan) at the same
+   moment, and gets everyone else's changes from both. If Google refuses (daily limit) or is down, bills,
+   repairs, photos, settings, customers and stock keep flowing through the backup line; new bill / repair
+   numbers come from it too, so two phones never make the same number. Google stays the permanent record:
+   every phone still uploads everything to Google when it answers again.
+   Google cloud cost: 0 extra reads, 0 extra writes. Money: ₹0 (Cloudflare free plan).
+   How a change from the backup line is used: it goes through the same code as a change from Google
+   (the same merge, number check, notifications), so both paths behave the same.
+   ====================================================================================== */
+var RL={ws:null,st:'off',au:0,seq:0,q:null,fly:{},flyT:{},nums:{},rid:0,res:{},resQ:{},P:{},skew:0,lastIn:0,retry:0,err:'',sent:0,got:0,out:0,
+  mh:{},mhP:{},hiSent:{},fsBad:0,phMiss:{},phP:{},cid:'',H:{},n:0,caught:0,gotMeta:0,connAt:0,since:0,qt:0,kt:0,rt:0,psig:''};
+var RL_C={jobs:1,sale:1,prod:1,party:1,pay:1,msg:1,items:1,subs:1,reg:1,stock:1,rpl:1,ph:1};
+function rlKey(){return String((DB&&DB.settings&&DB.settings.rlKey)||'');}
+function rlSk(){return 'SSM_RL_'+CID();}
+function rlLoad(){if(RL.q&&RL.cid===CID())return;RL.cid=CID();var o={};try{o=JSON.parse(localStorage.getItem(rlSk())||'{}')||{};}catch(e){}
+  RL.seq=+o.seq||0;RL.nums=o.nums||{};RL.mh=o.mh||{};RL.hiSent=o.hs||{};try{RL.q=JSON.parse(localStorage.getItem(rlSk()+'_Q')||'{}')||{};}catch(e){RL.q={};}}
+function rlSave(){try{localStorage.setItem(rlSk(),JSON.stringify({seq:RL.seq,nums:RL.nums,mh:RL.mh,hs:RL.hiSent}));}catch(e){}}
+function rlSaveSoon(){clearTimeout(RL.svt);RL.svt=setTimeout(rlSave,800);}
+function rlSaveQ(){clearTimeout(RL.qt);RL.qt=setTimeout(function(){try{localStorage.setItem(rlSk()+'_Q',JSON.stringify(RL.q||{}));}catch(e){}},400);}
+/* where the backup line lives: the shop's setting, else relay.json next to the app (written when it was set up) */
+function rlOkUrl(s){return /^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(s)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(s);}
+function rlUrl(){var s=String((DB&&DB.settings&&DB.settings.rlUrl)||'').trim();if(rlOkUrl(s))return s.replace(/\/+$/,'');
+  try{var c=localStorage.getItem('SSM_RL_URL');if(c)return c;}catch(e){}return '';}
+function rlFindUrl(){if(rlUrl()||RL.finding||RL.found>now()-6*36e5||location.protocol==='file:')return;RL.finding=1;RL.found=now();
+  try{fetch('relay.json?'+now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){RL.finding=0;
+      if(j&&typeof j.url==='string'&&/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(j.url)){try{localStorage.setItem('SSM_RL_URL',j.url.replace(/\/+$/,''));}catch(e){}rlConnect();}},function(){RL.finding=0;});}catch(e){RL.finding=0;}}
+/* the shop's key: made once by the owner's phone (after it has the shop's settings from Google), shared through settings */
+function rlEnsureKey(){try{if(rlKey()||!rlUrl()||!USER||role()!=='owner'||!window.WOS_READY||!FB.metaReady)return;var a=new Uint8Array(18);crypto.getRandomValues(a);
+    var k='';for(var i=0;i<a.length;i++)k+=('0'+a[i].toString(16)).slice(-2);DB.settings.rlKey=k;metaSave();}catch(e){}}
+function rlCan(){try{return !!(USER&&CID()&&rlUrl()&&rlKey().length>=16&&FB&&!FB.gate&&FB.mode!=='phone'&&typeof WebSocket!=='undefined'&&!window.__rlOff);}catch(e){return false;}}
+function rlLive(){return !!(RL.ws&&RL.au&&RL.ws.readyState===1);}
+function rlCols(){try{return fbLite()?['jobs','_meta','rpl']:null;}catch(e){return null;}}
+function rlPres(){try{return olMine();}catch(e){return {dev:DEV,st:document.hidden?'bg':'on'};}}
+function rlSend(o){if(!rlLive())return false;try{RL.ws.send(typeof o==='string'?o:JSON.stringify(o));return true;}catch(e){return false;}}
+function rlConnect(){rlLoad();if(RL.ws)return;if(!rlUrl()){rlFindUrl();return;}if(!rlCan())return;
+  var u=rlUrl().replace(/^http/,'ws')+'/ws?cid='+encodeURIComponent(CID()),ws;try{ws=new WebSocket(u);}catch(e){rlRetry();return;}
+  RL.ws=ws;RL.st='connecting';RL.au=0;RL.fly={};RL.mhP={};RL.connAt=now();
+  ws.onopen=function(){if(RL.ws!==ws)return;RL.st='open';try{ws.send(JSON.stringify({t:'hi',k:rlKey(),cid:CID(),p:rlPres(),cur:RL.seq,since:RL.seq?0:now()-36*36e5,cols:rlCols(),v:APP_VER}));}catch(e){}};
+  ws.onmessage=function(e){if(RL.ws!==ws)return;RL.lastIn=now();rlOn(e.data);};
+  ws.onclose=function(e){if(RL.ws!==ws)return;RL.ws=null;RL.au=0;RL.st='off';RL.fly={};RL.mhP={};if(e&&e.code===4003)RL.err='key';rlPresOff();rlRetry();rlChip();};
+  ws.onerror=function(){};}
+function rlRetry(){clearTimeout(RL.rt);var n=Math.min(6,RL.retry++);RL.rt=setTimeout(rlConnect,(RL.err==='key'?180000:Math.min(60000,1500*Math.pow(2,n)))+Math.random()*1000);}
+function rlClose(){try{if(RL.ws){var w=RL.ws;RL.ws=null;RL.au=0;RL.st='off';w.close();}}catch(e){}}
+/* ---------------- what comes from the backup line ---------------- */
+function rlOn(raw){var m;try{m=JSON.parse(raw);}catch(e){return;}if(!m||!m.t)return;
+  if(m.t==='hello'){RL.au=1;RL.st='live';RL.retry=0;RL.err='';RL.skew=(+m.now||now())-now();if(+m.seq<RL.seq)RL.seq=+m.seq||0;if(m.fresh){RL.mh={};}
+    rlNums(m.nums);rlSave();rlChip();if(!OLN.db){OLN.live=1;OLN.con=1;OLN.skew=RL.skew;}
+    setTimeout(function(){rlKick();rlMetaTee();rlBlkAll();},300);return;}
+  if(m.t==='docs'){rlApplyMany(m.L||[]);if(+m.seq>RL.seq)RL.seq=+m.seq;rlSave();if(m.more)rlSend({t:'more',cur:RL.seq});else RL.caught=now();return;}
+  if(m.t==='doc'){rlApplyMany([m]);if(+m.seq>RL.seq)RL.seq=+m.seq;rlSaveSoon();return;}
+  if(m.t==='ack'){var k=m.c+'/'+m.id;if(RL.fly[k]===m.tag){delete RL.fly[k];delete RL.flyT[k];}if(RL.q&&RL.q[k]===m.tag){delete RL.q[k];rlSaveQ();}
+    var p=RL.mhP[k];if(p&&p.tag===m.tag){RL.mh[p.key]=p.h;delete RL.mhP[k];rlSaveSoon();}RL.sent++;return;}
+  if(m.t==='clash'){var k2=m.c+'/'+m.id;delete RL.fly[k2];if(RL.q&&RL.q[k2]===m.tag){delete RL.q[k2];rlSaveQ();}rlClash(m.c,m.id,m.d);return;}
+  if(m.t==='res'){var f=RL.res[m.rid];if(f){delete RL.res[m.rid];f(m);}var o={};o[m.kind]=m.to;rlNums(o);return;}
+  if(m.t==='nums'){rlNums(m.N);return;}
+  if(m.t==='who'){(m.L||[]).forEach(function(p){rlPresIn(p,1);});olRedraw();return;}
+  if(m.t==='pr'){rlPresIn(m.p);return;}
+  if(m.t==='drop'){rlDrop(m);return;}
+  if(m.t==='bad'){RL.err='key';return;}
+  if(m.t==='err'){var k3=(m.c||'')+'/'+(m.id||'');if(RL.fly[k3]===m.tag){delete RL.fly[k3];}return;}}
+function rlNums(N){if(!N)return;var ch=0;Object.keys(N).forEach(function(k){var n=+N[k]||0;if(n>(+RL.nums[k]||0)){RL.nums[k]=n;ch=1;}});if(ch)rlSaveSoon();}
+/* the existing live-list handlers (the ones Google's changes go through) get the same change */
+function rlHandlers(c){var o=[];try{(RA.L||[]).forEach(function(e){if(e.dead||e.c!==c)return;for(var i=0;i<e.args.length;i++){if(typeof e.args[i]==='function'){if(o.indexOf(e.args[i])<0)o.push(e.args[i]);break;}}});}catch(e){}return o;}
+function rlDocSnap(id,d){return {id:id,exists:true,data:function(){return JSON.parse(JSON.stringify(d));},get:function(f){return d?d[f]:undefined;},metadata:{fromCache:true,hasPendingWrites:false},__rl:1};}
+function rlSnap(L){var ch=L.map(function(x){return {type:'modified',oldIndex:-1,newIndex:-1,doc:rlDocSnap(x.id,x.d)};});
+  return {docChanges:function(){return ch;},docs:ch.map(function(c){return c.doc;}),size:ch.length,empty:!ch.length,forEach:function(f){ch.forEach(function(c){f(c.doc);});},metadata:{fromCache:true,hasPendingWrites:false},__rl:1};}
+function rlRun(fn){var k={ok:FB.ok,err:FB.err,last:FB.last,lastIn:FB.lastIn,errMsg:FB.errMsg},dot=document.getElementById('syncDot'),dc=dot?dot.className:'',st=document.getElementById('fbStat'),stt=st?st.textContent:'',ar=applyingRemote;
+  FB.ok=true;try{fn();}catch(e){try{console.warn('backup line',e);}catch(x){}}
+  FB.ok=k.ok;FB.err=k.err;FB.last=k.last;FB.lastIn=k.lastIn;FB.errMsg=k.errMsg;if(dot)dot.className=dc;if(st)st.textContent=stt;applyingRemote=ar;try{renderChip();}catch(e){}}
+function rlApplyMany(L){var by={},meta=[],rp=[];(L||[]).forEach(function(x){if(!x||!x.c||!x.id||!x.d||typeof x.d!=='object')return;
+    if(x.c==='_meta')meta.push(x);else if(x.c==='rpl')rp.push(x);else if(x.c!=='ph')(by[x.c]=by[x.c]||[]).push({id:x.id,d:x.d});});
+  rlRun(function(){
+    meta.forEach(function(x){var h=RL.H[x.id];if(x.id==='main'){RL.gotMeta=1;if(h)h(rlDocSnap('main',x.d));else{try{metaMergeIn(x.d);persist([]);render();}catch(e){}}}else if(h)h(rlDocSnap(x.id,x.d));});
+    Object.keys(by).forEach(function(c){var hs=rlHandlers(c),s=rlSnap(by[c]);hs.forEach(function(h){try{h(s);}catch(e){try{console.warn('backup line '+c,e);}catch(x){}}});});
+    if(rp.length){var ids=[];DB.rpl=DB.rpl||{};rp.forEach(function(x){var l=DB.rpl[x.id];if(!l||(+x.d.up||0)>(+l.up||0)){DB.rpl[x.id]=x.d;ids.push(x.id);}});
+      if(ids.length){try{RPL.n=Object.keys(DB.rpl).length;rplPut(ids);}catch(e){}try{render();}catch(e){}}}});
+  RL.got+=(L||[]).length;rlChipSoon();}
+/* another phone already has this number on the backup line: this phone's job / bill moves to the next free number
+   (straight away, also when the other one is older — a bill from Google is only taken when it is newer) */
+function rlClash(c,id,d){if(!d)return;var l=(DB[c]||{})[id];
+  if(l&&ncMine(l)&&!l.ncl&&d.uid&&d.uid!==l.uid){try{ncRenum(c,id,JSON.parse(JSON.stringify(l)));}catch(e){}
+    [2500,8000].forEach(function(ms){setTimeout(function(){try{var x=(DB[c]||{})[id];if(!x||(x.uid!==d.uid&&!ncMine(x)))rlApplyMany([{c:c,id:id,d:d}]);}catch(e){}},ms);});return;}
+  rlApplyMany([{c:c,id:id,d:d}]);}
+/* a phone gave up a number (Google decided the other phone keeps it): its old copy goes away everywhere */
+function rlDrop(m){try{var c=m.c,d=(DB[c]||{})[m.id];if(!d||!d.uid||d.uid!==m.uid||ncMine(d))return;delete DB[c][m.id];try{if(c==='jobs')idbDel('jobs',[m.id]);else idbDel(c,[m.id]);}catch(e){}render();}catch(e){}}
+/* ---------------- what goes to the backup line ---------------- */
+cw=(function(prev){return function(coll,ids){var r=prev.apply(this,arguments);try{if(RL_C[coll]&&ids&&ids.length&&!window.__rlOff&&rlUrl()&&rlKey()){rlLoad();if(Object.keys(RL.q).length>4000)RL.q={};var t=now().toString(36)+'.'+(++RL.n);
+      ids.forEach(function(id){if(id)RL.q[coll+'/'+id]=t;});rlSaveQ();rlKick();}}catch(e){}return r;};})(cw);
+function rlKick(){if(RL.kt)return;RL.kt=setTimeout(function(){RL.kt=0;rlFlush();},250);}
+function rlFlush(){if(!rlLive()||!RL.q)return;var ws=RL.ws,n=0,keys=Object.keys(RL.q),t=now();
+  for(var i=0;i<keys.length;i++){var k=keys[i],tag=RL.q[k];if(RL.fly[k]===tag&&t-(RL.flyT[k]||0)<45000)continue;
+    if(ws.bufferedAmount>1500000||n>=60){setTimeout(rlKick,1200);break;}
+    var j=k.indexOf('/'),c=k.slice(0,j),id=k.slice(j+1),d=null;try{d=cwDoc(c,id);}catch(e){}
+    if(!d){delete RL.q[k];continue;}delete d.sup;var s;try{s=JSON.stringify({t:'put',c:c,id:id,tag:tag,d:d});}catch(e){delete RL.q[k];continue;}
+    if(s.length>1800000){delete RL.q[k];continue;}
+    try{ws.send(s);RL.fly[k]=tag;RL.flyT[k]=t;n++;RL.out++;}catch(e){break;}}
+  rlSaveQ();}
+function rlWaiting(){try{rlLoad();return Object.keys(RL.q||{}).length;}catch(e){return 0;}}
+/* settings, office lists and customers: sent when they changed (same pieces as Google gets) */
+function rlTee(key,c,id,h,d){if(RL.mh[key]===h)return;var k=c+'/'+id,p=RL.mhP[k];if(p&&p.h===h)return;var tag=key+'.'+h;if(rlSend({t:'put',c:c,id:id,tag:tag,d:d}))RL.mhP[k]={key:key,h:h,tag:tag};}
+function rlMetaTee(){if(!rlLive())return;try{if(!(FB.metaReady||RL.gotMeta))return;
+    var hm=mhash({a:DB.staff,b:DB.settings,c:devCore(),d:DB.joinKey||'',e:DB.staffDel||{}});
+    if(RL.mh.main!==hm)rlTee('main','_meta','main',hm,JSON.parse(JSON.stringify({staff:DB.staff,settings:DB.settings,staffDel:DB.staffDel||{},devices:DB.devices||{},joinKey:DB.joinKey||'',up:DB.metaUp||now()})));
+    if(fbLite())return;
+    META_LISTS.forEach(function(k){var v=listCloud(k),h=mhash(v);if(RL.mh['l_'+k]!==h)rlTee('l_'+k,'_meta','list_'+k,h,{k:k,v:JSON.parse(JSON.stringify(v)),n:v.length,up:DB.metaUp||now()});});
+    var sh={};Object.keys(DB.custs||{}).forEach(function(mob){var k=custShard(mob);(sh[k]=sh[k]||{})[mob]=DB.custs[mob];});
+    Object.keys(sh).forEach(function(k){var h=mhash(sh[k]);if(RL.mh['c_'+k]!==h)rlTee('c_'+k,'cust',k,h,{k:k,v:sh[k],n:Object.keys(sh[k]).length,up:now()});});}catch(e){}}
+fbPushMetaNow=(function(prev){return function(){var r=prev.apply(this,arguments);try{setTimeout(rlMetaTee,200);}catch(e){}return r;};})(fbPushMetaNow);
+/* the settings / office-list handlers, kept so a change from the backup line goes through them too */
+function rlCap(r,id){try{if(r&&typeof r.onSnapshot==='function'&&!r.__rlc){var os=r.onSnapshot;r.__rlc=1;
+      r.onSnapshot=function(){var a=arguments;for(var i=0;i<a.length;i++){if(typeof a[i]==='function'){RL.H[id]=a[i];break;}}return os.apply(r,a);};}}catch(e){}return r;}
+fbMetaDoc=(function(prev){return function(){return rlCap(prev.apply(this,arguments),'main');};})(fbMetaDoc);
+fbMetaList=(function(prev){return function(k){return rlCap(prev.apply(this,arguments),'list_'+k);};})(fbMetaList);
+/* ---------------- numbers while Google cannot give them ---------------- */
+function rlFsDown(){try{return !!(RA&&RA.paused)||now()-(RL.fsBad||0)<5*60000;}catch(e){return false;}}
+meterErr=(function(prev){return function(e){try{if(raIsQuota(e))RL.fsBad=now();}catch(x){}return prev.apply(this,arguments);};})(meterErr);
+fbErr=(function(prev){return function(m){try{if(/resource-exhausted|quota/i.test(String(m||'')))RL.fsBad=now();}catch(x){}var r=prev.apply(this,arguments);try{rlChip();}catch(x){}return r;};})(fbErr);
+function rlRes(kind,lm,hi,n){return new Promise(function(res,rej){if(!rlLive())return rej(new Error('backup line off'));var rid=++RL.rid,to=setTimeout(function(){delete RL.res[rid];rej(new Error('backup line timeout'));},8000);
+    RL.res[rid]=function(m){clearTimeout(to);if(+m.f>0)res(m);else rej(new Error('backup line'));};if(!rlSend({t:'res',rid:rid,kind:kind,lm:+lm||0,hi:+hi||0,n:n||1})){clearTimeout(to);delete RL.res[rid];rej(new Error('backup line off'));}});}
+function rlReserve(kind,p){if(RL.resQ[kind])return;RL.resQ[kind]=1;var lm=0;try{lm=kind==='R'?nbMaxJob():nbMaxSale(p);}catch(e){}var hi=+(nbLoad()['hi'+kind]||0);
+  rlRes(kind,lm,hi,NB_SIZE).then(function(m){var o=nbLoad();(o[kind]=o[kind]||[]).push({f:+m.f,t:+m.to,at:now(),rl:1});o['hi'+kind]=Math.max(+o['hi'+kind]||0,+m.to);nbSave(o);
+    RL.hiSent[kind]=Math.max(+RL.hiSent[kind]||0,+m.to);RL.resQ[kind]=0;rlSaveSoon();},function(){RL.resQ[kind]=0;});}
+function rlBlk(kind,n){if(!(n>(+RL.hiSent[kind]||0)))return;if(rlSend({t:'blk',kind:kind,n:n})){RL.hiSent[kind]=n;rlSaveSoon();}}
+function rlBlkAll(){try{var o=nbLoad();Object.keys(o).forEach(function(k){if(k.indexOf('hi')===0&&+o[k]>0)rlBlk(k.slice(2),+o[k]);});}catch(e){}}
+nbReserve=(function(prev){return function(kind,p){
+  if(rlLive()&&rlFsDown())return rlReserve(kind,p);
+  var h0=+(nbLoad()['hi'+kind]||0),r=prev.apply(this,arguments);
+  setTimeout(function(){try{var h1=+(nbLoad()['hi'+kind]||0);if(h1>h0)rlBlk(kind,h1);else if(rlLive()&&!NBQ[kind])rlReserve(kind,p);}catch(e){}},9000);return r;};})(nbReserve);
+nbMaxJob=(function(prev){return function(){return Math.max(prev.apply(this,arguments),+(RL.nums.R||0));};})(nbMaxJob);
+nbMaxSale=(function(prev){return function(p){return Math.max(prev.apply(this,arguments),+(RL.nums[nbKind(p)]||0));};})(nbMaxSale);
+ncNewNo=(function(prev){return function(kind,lm){
+  if(rlLive()&&rlFsDown())return rlRes(kind,lm,0,1).then(function(m){return +m.f;});
+  var pr;try{pr=prev.apply(this,arguments);}catch(e){pr=Promise.reject(e);}
+  return pr.then(function(n){rlBlk(kind,n);return n;},function(e){if(rlLive())return rlRes(kind,lm,0,1).then(function(m){return +m.f;});throw e;});};})(ncNewNo);
+/* this phone's job / bill moved to a new number: its old copy is taken off the backup line */
+ncRenum=(function(prev){return function(c,id,copy){var d=copy||(DB[c]||{})[id],uid=d&&d.uid;var r=prev.apply(this,arguments);
+  if(uid)[4000,12000].forEach(function(ms){setTimeout(function(){try{var x=(DB[c]||{})[id];if(!(x&&x.uid===uid))rlSend({t:'drop',c:c,id:id,uid:uid});}catch(e){}},ms);});return r;};})(ncRenum);
+/* ---------------- photos ---------------- */
+function rlPhoto(id){if(!rlUrl()||!rlKey()||!id)return Promise.resolve(null);if(RL.phP[id])return RL.phP[id];if(RL.phMiss[id]&&now()-RL.phMiss[id]<600000)return Promise.resolve(null);
+  var p=fetch(rlUrl()+'/ph',{method:'POST',body:JSON.stringify({cid:CID(),k:rlKey(),id:id})}).then(function(r){return r.ok?r.json():null;}).then(function(d){delete RL.phP[id];if(!d||!phIsData(d.d)){RL.phMiss[id]=now();return null;}return d;},function(){delete RL.phP[id];return null;});
+  RL.phP[id]=p;return p;}
+function rlPhotoUse(id,d){d.id=d.id||id;DB.ph=DB.ph||{};var l=DB.ph[id];DB.ph[id]=Object.assign({},l||{},d);try{idbPutColl('ph',[id]);}catch(e){}delete PHMISS[id];}
+phFetch=(function(prev){return function(ref,cb){var id=String(ref||'').slice(PHPX.length),self=this,args=arguments;
+  var viaRl=function(then){rlPhoto(id).then(function(d){if(d){rlPhotoUse(id,d);if(cb)try{cb(d.d);}catch(e){}try{render();}catch(e){}}else then();});};
+  if(rlUrl()&&rlKey()&&(rlFsDown()||!FB.db)){viaRl(function(){prev.call(self,ref,cb);});return;}
+  return prev.call(self,ref,function(v){if(v||!rlUrl()||!rlKey()){if(cb)cb(v);return;}viaRl(function(){if(cb)cb('');});});};})(phFetch);
+/* ---------------- who is online, from the open connections ---------------- */
+function rlPresIn(p,quiet){if(!p||!p.dev)return;RL.P[p.dev]=p;rlPresMerge();if(!quiet)olRedraw();}
+function rlPresMerge(){try{if(!OLN.L||typeof OLN.L!=='object')OLN.L={};Object.keys(RL.P).forEach(function(k){var p=RL.P[k],x=OLN.L[k];if(!x||(+x.t||0)<=(+p.t||0))OLN.L[k]=p;});}catch(e){}}
+function rlPresOff(){try{if(!OLN.db){OLN.con=0;}}catch(e){}}
+olRedraw=(function(prev){return function(){rlPresMerge();return prev.apply(this,arguments);};})(olRedraw);
+function rlPresPush(){if(!rlLive())return;var p=rlPres(),sig=[p.sid,p.st,p.scr,p.lab].join('|');if(sig===RL.psig)return;RL.psig=sig;rlSend({t:'st',p:p});}
+/* ---------------- status: ⚡ beside the sync dot ---------------- */
+function rlChipSoon(){if(RL.cht)return;RL.cht=setTimeout(function(){RL.cht=0;rlChip();},600);}
+function rlChip(){try{var d=document.getElementById('syncDot');if(!d)return;var e=document.getElementById('rlDot');
+    if(!e){e=document.createElement('span');e.id='rlDot';e.onclick=function(){rlInfo();};d.parentNode.insertBefore(e,d.nextSibling);}
+    var hi=LANG==='hi',on=rlLive(),set=!!(rlUrl()&&rlKey()),own=false;try{own=!!USER&&role()==='owner';}catch(x){}if(!set&&!RL.ws&&!own){e.style.display='none';return;}e.style.display='';
+    var w=rlWaiting(),down=rlFsDown();e.className=on?(down?'rlOn rlSolo':'rlOn'):(RL.ws?'rlWait':'rlOff');
+    e.textContent='⚡'+(on&&down?(hi?' बैकअप':' BACKUP'):'')+(w>0&&on?' '+w:'');
+    e.title=on?(hi?'बैकअप लाइन चालू':'Backup line live'):(hi?'बैकअप लाइन जुड़ रही है':'Backup line connecting');}catch(e){}}
+function rlInfo(){var hi=LANG==='hi',on=rlLive(),down=rlFsDown(),w=rlWaiting(),gw=0;try{gw=outCount();}catch(e){}
+  var L=[['⚡',hi?'बैकअप लाइन':'Backup line',on?'<b class="rlG">● '+(hi?'चालू':'LIVE')+'</b>':(RL.ws?(hi?'जुड़ रही है…':'connecting…'):'<b class="rlR">'+(hi?'बंद':'OFF')+'</b>'+(RL.err==='key'?' · '+(hi?'चाबी नहीं मिली':'key refused'):''))],
+    ['☁','Google',down?'<b class="rlR">'+(hi?'लिमिट/बंद — बैकअप लाइन से काम चल रहा है':'limit reached / down — working through the backup line')+'</b>':(FB.ok?'<b class="rlG">● '+(hi?'चालू':'LIVE')+'</b>':'—')],
+    ['📤',hi?'बैकअप लाइन को भेजना बाकी':'Waiting for the backup line',''+w],['📤',hi?'Google को भेजना बाकी':'Waiting for Google',''+gw+(gw&&down?' · '+(hi?'Google खुलते ही अपने आप':'goes by itself when Google opens'):'')],
+    ['📥',hi?'बैकअप लाइन से मिले':'Received from the backup line',''+RL.got],['🕒',hi?'आखिरी संदेश':'Last message',RL.lastIn?fmtT(RL.lastIn):'—']];
+  var h='<div class="rlIn">'+L.map(function(x){return '<div class="rlL"><i>'+x[0]+'</i><span>'+x[1]+'</span><b>'+x[2]+'</b></div>';}).join('')
+    +'<p class="rlNote">'+(hi?'हर बदलाव Google और बैकअप लाइन (Cloudflare, मुफ्त) दोनों को एक साथ जाता है। Google रुके तो भी बिल, रिपेयर, फोटो, सेटिंग और नए नंबर बैकअप लाइन से चलते रहते हैं; Google खुलते ही सब Google में भी चला जाता है। Google पर इसका खर्च: 0 रीड।'
+      :'Every change goes to Google and to the backup line (Cloudflare, free) at the same moment. If Google stops, bills, repairs, photos, settings and new numbers keep flowing through the backup line; when Google answers again everything goes into Google too. Google cost of this: 0 reads.')+'</p>'
+    +(rlUrl()?'<button class="tab" onclick="rlClose();RL.retry=0;RL.err=\'\';rlConnect();setTimeout(rlInfo,1500)">🔄 '+(hi?'फिर से जोड़ें':'Reconnect')+'</button>':'')
+    +(role()==='owner'?'<div class="rlSet"><b>'+(hi?'बैकअप लाइन का पता':'Backup line address')+'</b><div class="rlRow"><input id="rlU" placeholder="https://sai-backup-line….workers.dev" value="'+esc(String((DB.settings&&DB.settings.rlUrl)||rlUrl()||''))+'"><button class="tab" onclick="rlSetUrl()">✔ '+(hi?'सेव':'SAVE')+'</button></div>'
+      +'<small>'+(hi?'Cloudflare पर बैकअप लाइन बनने के बाद उसका पता यहाँ डालें — सब फोन अपने आप जुड़ जाएँगे।':'After the backup line is made on Cloudflare, put its address here — every phone joins by itself.')+'</small></div>':'')+'</div>';
+  var o=document.getElementById('popArea');if(!o){toast((on?'⚡ LIVE':'⚡ OFF')+' · '+w);return;}
+  o.innerHTML='<div class="popCard" id="rlV" style="max-height:90vh;overflow:auto"><h3>⚡ '+(hi?'बैकअप लाइन':'BACKUP LINE')+'</h3>'+h+'<div style="margin-top:8px"><button class="tab" onclick="popClose()">✖ '+(hi?'बंद':'CLOSE')+'</button></div></div>';}
+function rlSetUrl(){if(role()!=='owner')return;var hi=LANG==='hi',e=document.getElementById('rlU'),u=String(e?e.value:'').trim().replace(/\/+$/,'');
+  if(u&&!rlOkUrl(u)){toast('⚠ https://…');return;}DB.settings.rlUrl=u;metaSave();try{localStorage.removeItem('SSM_RL_URL');}catch(x){}rlClose();RL.retry=0;RL.err='';
+  setTimeout(function(){rlEnsureKey();rlConnect();setTimeout(rlInfo,1800);},300);toast(u?'⚡ ✔':'⚡ —');}
+/* ---------------- keep it running ---------------- */
+setInterval(function(){try{rlLoad();if(!RL.ws){rlEnsureKey();if(rlCan()||!rlUrl())rlConnect();rlChip();return;}
+    if(RL.ws.readyState===1){try{RL.ws.send('{"t":"ping"}');}catch(e){}if(RL.lastIn&&now()-RL.lastIn>75000){try{RL.ws.close();}catch(e){}}}
+    else if(RL.ws.readyState!==0||now()-RL.connAt>20000){var w=RL.ws;RL.ws=null;RL.au=0;try{w.close();}catch(e){}}
+    rlPresPush();rlKick();}catch(e){}},25000);
+setInterval(function(){try{if(rlLive())rlMetaTee();}catch(e){}},60000);
+document.addEventListener('visibilitychange',function(){try{if(document.hidden){rlPresPush();return;}if(!RL.ws)rlConnect();else rlPresPush();}catch(e){}});
+window.addEventListener('online',function(){try{if(!RL.ws)rlConnect();}catch(e){}});
+doLogin=(function(prev){return function(){var r=prev.apply(this,arguments);try{setTimeout(function(){rlEnsureKey();if(!RL.ws)rlConnect();else rlPresPush();rlChip();},1500);}catch(e){}return r;};})(doLogin);
+setTimeout(function(){try{rlConnect();rlChip();}catch(e){}},4000);
+['rlConnect','rlFlush','rlMetaTee','rlInfo','rlChip','rlSetUrl'].forEach(sgWrap);
+(function(){try{var s=document.createElement('style');s.textContent=''
++'#rlDot{display:inline-block;margin-left:4px;font-size:11px;font-weight:900;border-radius:9px;padding:0 5px;cursor:pointer;line-height:16px;vertical-align:middle}'
++'#rlDot.rlOn{color:#059669;background:rgba(16,185,129,.15)}#rlDot.rlSolo{color:#fff;background:#d97706}#rlDot.rlWait{color:#b45309;background:rgba(245,158,11,.15)}#rlDot.rlOff{color:#94a3b8;background:rgba(148,163,184,.15)}'
++'.rlIn{display:flex;flex-direction:column;gap:6px}.rlL{display:grid;grid-template-columns:22px minmax(110px,44%) 1fr;gap:6px;font-size:13px;align-items:baseline}.rlL i{font-style:normal}.rlL span{color:var(--dim)}'
++'.rlG{color:#059669}.rlR{color:#dc2626}.rlNote{font-size:12px;color:var(--dim);line-height:1.5;margin:6px 0}.rlSet{margin-top:10px;padding:9px;border:1px dashed rgba(100,116,139,.45);border-radius:10px;display:flex;flex-direction:column;gap:5px}.rlRow{display:flex;gap:6px}.rlRow input{flex:1;min-width:0}.rlSet small{color:var(--dim)}';
 document.head.appendChild(s);}catch(e){}})();
 
 </script>

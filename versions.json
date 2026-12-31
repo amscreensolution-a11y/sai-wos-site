@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.58",
+  "date": "2026-12-31",
+  "notes": "⚡ Backup line: every change also goes to a second live line (Cloudflare, free). If Google's cloud stops (daily limit) bills, repairs, photos, settings and new numbers keep syncing on every phone; Google gets everything when it opens again. WHO'S ONLINE live through it too. Owner: tap ⚡ beside the sync dot to set it up.",
+  "hi": "⚡ बैकअप लाइन: हर बदलाव एक दूसरी लाइव लाइन (Cloudflare, मुफ्त) पर भी जाता है। Google का क्लाउड रुके (रोज़ की लिमिट) तो भी बिल, रिपेयर, फोटो, सेटिंग और नए नंबर हर फोन पर सिंक होते रहते हैं; Google खुलते ही सब उसमें भी चला जाता है। WHO'S ONLINE भी इससे लाइव। मालिक: सेट करने के लिए सिंक बिंदु के पास ⚡ दबाएँ।"
+ },
+ {
   "v": "10.57",
   "date": "2026-12-30",
   "notes": "📱 Find any device: every phone that ever joined is searchable in WHO'S ONLINE (name, model, device ID, version, blocked, old…) with all its details — who uses it, access, joined, last seen, uploads still waiting, today's cloud use, errors. ☁ Not synced and 📋 Every device lists. Owner 🔍 finds devices too.",

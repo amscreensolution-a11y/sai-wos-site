@@ -1,0 +1,8 @@
+{
+  "name": "sai-backup-line",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SAI Workshop OS backup line: live sync that keeps working when Google's cloud stops (Cloudflare Worker + Durable Object, free plan)",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4" }
+}
