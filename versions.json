@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.59",
+  "date": "2026-12-31",
+  "notes": "🚿 Uploads can't get stuck any more: each change goes to the cloud on its own and waits safely in the app if the cloud says no — no piles of copies. A phone whose old pile is stuck clears it once and sends everything again. 🔗 A bill always points to its own customer's repair (fixes bills linked to the wrong repair after two phones made the same number).",
+  "hi": "🚿 अपलोड अब अटकेंगे नहीं: हर बदलाव अलग से क्लाउड में जाता है और क्लाउड मना करे तो ऐप में सुरक्षित रुकता है — कोई ढेर नहीं। जिस फोन में पुराना ढेर अटका है, वह उसे एक बार साफ़ करके सब फिर भेजता है। 🔗 हर बिल अपने ग्राहक के रिपेयर से ही जुड़ा रहेगा (दो फोन के एक ही नंबर बनाने से गलत जुड़े बिल ठीक)।"
+ },
+ {
   "v": "10.58",
   "date": "2026-12-31",
   "notes": "⚡ Backup line: every change also goes to a second live line (Cloudflare, free). If Google's cloud stops (daily limit) bills, repairs, photos, settings and new numbers keep syncing on every phone; Google gets everything when it opens again. WHO'S ONLINE live through it too. Owner: tap ⚡ beside the sync dot to set it up.",
