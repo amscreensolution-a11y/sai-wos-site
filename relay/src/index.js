@@ -371,8 +371,18 @@ export class Relay extends DurableObject {
   res(ws, m) {
     if (!okKind(m.kind)) return;
     const n = Math.max(1, Math.min(100, +m.n || 1)), N = this.nums(), cur = Math.max(N[m.kind] || 0, +m.lm || 0, +m.hi || 0);
+    /* the same phone asks again and has used nothing of its last block (it lost it): the same block, so numbers do not run away */
+    const dev = (this.att(ws) || {}).dev, pf = m.kind === 'R' ? ['jobs', 'R-'] : m.kind === 'B_B_' ? ['sale', 'B-'] : null, bk = dev && pf && n >= 10 ? 'nb ' + dev + ' ' + m.kind : '';
+    if (bk) {
+      const o = String(this.kv(bk) || '').split(' ').map(Number);
+      if (o[0] > 0 && o[1] - o[0] + 1 >= n && Date.now() - o[2] < 108e5) {
+        let used = false; for (let i = o[0]; i <= o[1] && !used; i++) used = !!this.one('SELECT 1 AS x FROM docs WHERE c=? AND id=?', pf[0], pf[1] + String(i).padStart(4, '0'));
+        if (!used) { this.send(ws, { t: 'res', rid: m.rid, kind: m.kind, f: o[0], to: o[1] }); return; }
+      }
+    }
     N[m.kind] = cur + n; this.w('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', m.kind, cur + n);
     this.send(ws, { t: 'res', rid: m.rid, kind: m.kind, f: cur + 1, to: cur + n });
+    if (bk) this.kv(bk, (cur + 1) + ' ' + (cur + n) + ' ' + Date.now());
     this.bcast({ t: 'nums', N: { [m.kind]: cur + n } }, ws);
   }
   presIn(p, st) {

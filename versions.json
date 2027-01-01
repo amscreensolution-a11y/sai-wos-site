@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.69",
+  "date": "2027-01-01",
+  "notes": "Bills made on any device now come to the top of the Quick Billing list by themselves, also while the cursor is in the search box. A bill or repair shows even if its other half is still on the way. Bill and repair numbers no longer jump.",
+  "hi": "किसी भी फोन या PC पर बना बिल अब क्विक बिलिंग की लिस्ट में अपने आप सबसे ऊपर आएगा, खोज बॉक्स खुला हो तब भी। बिल या रिपेयर का दूसरा हिस्सा बाद में आए तो भी दिखेगा। बिल और रिपेयर नंबर अब नहीं कूदेंगे।"
+ },
+ {
   "v": "10.68",
   "date": "2027-01-01",
   "notes": "Live sync rebuilt: Cloudflare now works completely without Google. Fixed: a bill could reach Cloudflare but be dropped by the other device while Google was at its daily limit, and bills could be skipped during a catch-up. Every device now checks itself against Cloudflare (every 45 seconds, and fully every 10 minutes) and repairs any gap both ways; a dead connection is replaced within seconds; an old copy can never replace a newer one. The top bar shows a green ⚡ LIVE while sync is live.",
