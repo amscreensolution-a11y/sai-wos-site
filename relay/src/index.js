@@ -11,7 +11,8 @@
    SEED_CAP a day) and 5 GB stored (photos trimmed first). */
 import { DurableObject } from 'cloudflare:workers';
 
-const COLS = new Set(['jobs', 'sale', 'prod', 'party', 'pay', 'msg', 'items', 'subs', 'reg', 'stock', 'rpl', 'cust', '_meta', 'ph']);
+const COLS = new Set(['jobs', 'sale', 'prod', 'party', 'pay', 'msg', 'items', 'subs', 'reg', 'stock', 'rpl', 'cust', '_meta', 'ph', 'th']);
+const TH_MAX = 30000;   /* a photo's small preview (about 4 KB; never more than 30 KB) */
 const PRES_DAYS = 60, DAY = 864e5, SHEET_EVERY = 30000, SHEET_V = '2', PH_BATCH = 40;
 const PH_CAP = 3.8e9, SEED_CAP = 30000, DAY_SOFT = 70000;          /* bytes kept before old photos go; seed rows a day; stop seeding above this many rows today */
 const PST = { WAITING: 'REQUESTED', RECEIVED: 'GIVEN', INSTALLED: 'FITTED', FITTED: 'FITTED', RETURN_REQ: 'RETURN ASKED', RETURNED: 'RETURNED', REJECTED: 'REJECTED', CANCELLED: 'CANCELLED' };
@@ -64,7 +65,8 @@ export class Relay extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS phref(ph TEXT NOT NULL, c TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(ph,c,id))'); /* records waiting for their main picture */
     this.sql.exec('CREATE TABLE IF NOT EXISTS pq(k TEXT PRIMARY KEY, c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER)');           /* photos waiting for their picture */
     this.sql.exec('CREATE TABLE IF NOT EXISTS psent(k TEXT PRIMARY KEY)');
-    this.sql.exec('CREATE TABLE IF NOT EXISTS devq(dev TEXT PRIMARY KEY, j TEXT, st TEXT, h TEXT, rk TEXT, t INTEGER)');                                                     /* photos the sheet already has */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS devq(dev TEXT PRIMARY KEY, j TEXT, st TEXT, h TEXT, rk TEXT, t INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS th(id TEXT PRIMARY KEY, d TEXT NOT NULL, t INTEGER)');                                                     /* photos the sheet already has */
     const m = this.one('SELECT MAX(seq) AS m FROM docs'), s = this.kv('seq'), n = this.one('SELECT MIN(seq) AS n FROM docs');
     this.seq = Math.max((m && m.m) || 0, +s || 0); this.low = Math.min((n && n.n) || 0, 0);
     const wd = this.kv('wd') || ''; this.wDay = wd.slice(0, 10); this.wn = this.wDay === utcDay() ? (+wd.slice(11) || 0) : 0; this.wSaved = this.wn;
@@ -130,11 +132,11 @@ export class Relay extends DurableObject {
     if (!(await this.auth(b.k, b.cid))) return J({ err: 'key' }, 403);
     if (u.pathname === '/ph') { const r = this.one('SELECT d FROM ph WHERE id=?', str(b.id, 120)); return r ? new Response(r.d, { headers: { ...H, 'content-type': 'application/json' } }) : J({ err: 'none' }, 404); }
     if (u.pathname === '/st') {
-      const d = this.one('SELECT COUNT(*) AS n FROM docs'), o = this.one('SELECT COUNT(*) AS n FROM docs WHERE seq<0'), p = this.one('SELECT COUNT(*) AS n FROM ph');
+      const d = this.one('SELECT COUNT(*) AS n FROM docs'), o = this.one('SELECT COUNT(*) AS n FROM docs WHERE seq<0'), p = this.one('SELECT COUNT(*) AS n FROM ph'), tn = this.one('SELECT COUNT(*) AS n FROM th');
       const q = this.one('SELECT COUNT(*) AS n FROM sq'), pw = this.one('SELECT COUNT(*) AS n FROM pq'), f = +this.kv('shSeq') || 0;
       const lag = this.one('SELECT COUNT(*) AS n FROM docs WHERE seq>? AND ' + SHC, f);
       let size = 0; try { size = this.sql.databaseSize; } catch (e) {}
-      return J({ ok: 1, seq: this.seq, docs: d ? d.n : 0, old: o ? o.n : 0, ph: p ? p.n : 0, bytes: size, rowsToday: this.today(), online: this.live().length, now: Date.now(), low: this.low, seedDone: +this.kv('seedDone') || 0, seedToday: this.kv('seedDay') === utcDay() ? +this.kv('seedN') || 0 : 0,
+      return J({ ok: 1, seq: this.seq, docs: d ? d.n : 0, old: o ? o.n : 0, ph: p ? p.n : 0, th: tn ? tn.n : 0, bytes: size, rowsToday: this.today(), online: this.live().length, now: Date.now(), low: this.low, seedDone: +this.kv('seedDone') || 0, seedToday: this.kv('seedDay') === utcDay() ? +this.kv('seedN') || 0 : 0,
         sheet: { on: !!this.sheetUrl(), waiting: (q ? q.n : 0) + (lag ? lag.n : 0), photos: pw ? pw.n : 0, last: +(this._shOk || this.kv('sheetOk')) || 0, err: this.kv('sheetErr') || '' } });
     }
     return J({ err: 'not found' }, 404);
@@ -152,7 +154,8 @@ export class Relay extends DurableObject {
       const p = this.presIn(m.p, 'on'); p.on = Date.now();
       a.a = 1; a.dev = p.dev; a.p = p; a.cols = Array.isArray(m.cols) ? m.cols.filter(c => COLS.has(c)).slice(0, 20) : null; ws.serializeAttachment(a);
       this.presSave(p, 1);
-      this.send(ws, { t: 'hello', seq: this.seq, low: this.low, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
+      const tt = this.one('SELECT MAX(rowid) AS m FROM th');
+      this.send(ws, { t: 'hello', seq: this.seq, low: this.low, thTop: (tt && tt.m) || 0, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
       this.send(ws, { t: 'who', L: this.who(), now: Date.now() });
       this.send(ws, { t: 'devq', L: this.devList() });
       this.backlog(ws, a, +m.cur || 0, +m.since || 0, !!m.full);
@@ -167,6 +170,7 @@ export class Relay extends DurableObject {
       if (m.t === 'more') return this.backlog(ws, a, +m.cur || 0, 0, !!m.full, +m.to || 0);
       if (m.t === 'res') return this.res(ws, m);
       if (m.t === 'devok') return this.devOk(ws, m);
+      if (m.t === 'thm') return this.thPage(ws, +m.rid || 0);
       if (m.t === 'jc' || m.t === 'jo') { if (typeof m.h === 'string' && m.h.length <= 64 && typeof m.enc === 'string' && m.enc.length <= 600 && typeof m.iv === 'string' && m.iv.length <= 40) this.kv(m.t, JSON.stringify({ h: m.h, enc: m.enc, iv: m.iv, t: Date.now() })); return; }
       if (m.t === 'blk') { if (okKind(m.kind)) this.numUp(m.kind, +m.n || 0, ws); return; }
       if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p, 0); this.bcast({ t: 'pr', p }, ws); return; }
@@ -178,6 +182,13 @@ export class Relay extends DurableObject {
     if (!COLS.has(c) || !id || !d || typeof d !== 'object') return;
     const js = JSON.stringify(d), t = Date.now();
     if (js.length > 1900000) { this.send(ws, { t: 'ack', c, id, tag: m.tag, big: 1 }); return; }
+    if (c === 'th') {
+      const v = typeof d.d === 'string' ? d.d : '';
+      if (v.indexOf('data:image') !== 0 || v.length > TH_MAX) { this.send(ws, { t: 'ack', c, id, tag: m.tag, big: 1 }); return; }
+      this.w('INSERT INTO th(id,d,t) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET d=excluded.d, t=excluded.t', id, v, t);
+      this.send(ws, { t: 'ack', c, id, tag: m.tag, st: t });
+      this.bcast('{"t":"th","L":[{"id":' + JSON.stringify(id) + ',"d":' + JSON.stringify(v) + '}]}', ws); return;
+    }
     if (c === 'ph') {
       this.w('INSERT INTO ph(id,d,t) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET d=excluded.d, t=excluded.t', id, js, t);
       this.send(ws, { t: 'ack', c, id, tag: m.tag, st: t }); this.sheetPic(id); return;
@@ -274,6 +285,16 @@ export class Relay extends DurableObject {
     const rk = st === 'ALLOWED' && typeof m.rk === 'string' && m.rk.length >= 16 && m.rk.length <= 200 ? m.rk : null;
     p.by = str(m.by, 40); p.via = p.via || 'line';
     this.devSave(dev, p, st, row ? row.h : null, rk);
+  }
+  /* every photo's small preview, in arrival order (a phone keeps them all: pictures show at once, also offline) */
+  thPage(ws, rid) {
+    const L = []; let size = 0, last = rid, more = false;
+    for (const r of this.sql.exec('SELECT rowid AS r, id, d FROM th WHERE rowid>? ORDER BY rowid LIMIT 400', rid)) {
+      if (size > 800000) { more = true; break; }
+      L.push('{"id":' + JSON.stringify(r.id) + ',"d":' + JSON.stringify(r.d) + '}'); size += r.d.length + 60; last = r.r;
+    }
+    if (!more && L.length === 400) more = true;
+    this.send(ws, '{"t":"ths","rid":' + last + ',"more":' + more + ',"L":[' + L.join(',') + ']}');
   }
   nums() { if (!this.N) { this.N = {}; for (const r of this.sql.exec('SELECT k,n FROM nums').toArray()) this.N[r.k] = r.n; } return this.N; }
   numUp(k, n, except) { const N = this.nums(); if (!(n > (N[k] || 0))) return; N[k] = n; this.w('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', k, n); this.bcast({ t: 'nums', N: { [k]: n } }, except); }
@@ -524,7 +545,7 @@ export class Relay extends DurableObject {
       else {
         let n = 0; const low0 = this.low;
         for (const r of recs) {
-          if (!r || !r.d || typeof r.d !== 'object' || !COLS.has(r.c) || r.c === 'ph' || !r.id) continue;
+          if (!r || !r.d || typeof r.d !== 'object' || !COLS.has(r.c) || r.c === 'ph' || r.c === 'th' || !r.id) continue;
           const id = str(r.id, 120), js = JSON.stringify(r.d); if (js.length > 1900000) continue;
           const o = this.one('SELECT seq,d FROM docs WHERE c=? AND id=?', r.c, id);
           if (o && o.seq > 0) continue;                                  /* the live copy is newer */
@@ -538,6 +559,13 @@ export class Relay extends DurableObject {
           if (this.one('SELECT 1 AS x FROM ph WHERE id=?', k)) continue;
           n += this.w('INSERT OR IGNORE INTO ph(id,d,t) VALUES(?,?,?)', k, JSON.stringify({ id: k, d: s }), 1); stored++;      /* t=1: old photos are the first to go if the store fills */
         }
+        const ths = (b.ths && typeof b.ths === 'object') ? b.ths : {}, TL = [];
+        for (const k of Object.keys(ths)) {
+          const v = ths[k]; if (typeof v !== 'string' || v.indexOf('data:image') !== 0 || v.length > TH_MAX || !/^[A-Za-z0-9_.:-]{1,120}$/.test(k)) continue;
+          if (this.one('SELECT 1 AS x FROM th WHERE id=?', k)) continue;
+          n += this.w('INSERT OR IGNORE INTO th(id,d,t) VALUES(?,?,?)', k, v, Date.now()); TL.push('{"id":' + JSON.stringify(k) + ',"d":' + JSON.stringify(v) + '}');
+        }
+        if (TL.length) this.bcast('{"t":"th","L":[' + TL.join(',') + ']}');
         this.kv('seedDay', day); this.kv('seedN', used + n);
         if (this.low < low0) this.bcast({ t: 'low', low: this.low });
       }
