@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.66",
+  "date": "2027-01-01",
+  "notes": "Changes reach the other phones sooner (the quarter-second wait before sending is gone); Today, Day Book and Board open faster with long lists. 🧰 SHOP TOOLS: 📞 Collect calls (ready phones, longest first — call, WhatsApp, no answer, coming on…), 🔄 Move work (a technician's open phones to another in one go), 🔁 Came back within 30 days (owner), 🛒 Parts to buy. 🛡 SAFETY (owner): every copy of the data on one screen. 🕰 TIME MACHINE (owner): see older copies of a repair, bill or party and bring a repair or party back. The nightly backup is opened again and every record and photo read back.",
+  "hi": "बदलाव दूसरे फोन पर और जल्दी पहुँचते हैं; आज, डे बुक और बोर्ड लंबी लिस्ट में तेज़ खुलते हैं। 🧰 दुकान के टूल: 📞 लेने की कॉल, 🔄 काम बदलें, 🔁 30 दिन में वापस आए (मालिक), 🛒 पार्ट खरीदें। 🛡 सुरक्षा (मालिक): डेटा की हर कॉपी एक स्क्रीन पर। 🕰 पुरानी कॉपी (मालिक): रिपेयर, बिल या पार्टी पहले कैसी थी देखें, रिपेयर या पार्टी वापस लाएँ। रात का बैकअप खोलकर हर रिकॉर्ड और फोटो पढ़कर जाँचा जाता है।"
+ },
+ {
   "v": "10.65",
   "date": "2027-01-01",
   "notes": "Records keep themselves complete: office phones fill the Cloudflare copy by themselves, one at a time, quietly (pause while you use the phone), asking Cloudflare first so nothing is sent twice; the nightly backup fills it too (records + photos + previews); top-ups every 30 min. New technician BOARD: live counters, compact working-on card (DONE / PAUSE / ASK PART / MORE), fast rows with waiting-time colours and one main button, SHOP LIVE panel (waiting, in repair, parts, ready, who is on what).",
