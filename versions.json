@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.65",
+  "date": "2027-01-01",
+  "notes": "Records keep themselves complete: office phones fill the Cloudflare copy by themselves, one at a time, quietly (pause while you use the phone), asking Cloudflare first so nothing is sent twice; the nightly backup fills it too (records + photos + previews); top-ups every 30 min. New technician BOARD: live counters, compact working-on card (DONE / PAUSE / ASK PART / MORE), fast rows with waiting-time colours and one main button, SHOP LIVE panel (waiting, in repair, parts, ready, who is on what).",
+  "hi": "रिकॉर्ड अपने आप पूरे रहते हैं: ऑफिस फोन एक-एक करके, चुपचाप (फोन चलाते समय रुककर) Cloudflare कॉपी भरते हैं, पहले पूछकर ताकि कुछ दोबारा न जाए; रात का बैकअप भी भरता है (रिकॉर्ड + फोटो + छोटी फोटो); हर 30 मिनट टॉप-अप। नया टेक्नीशियन बोर्ड: लाइव गिनती, छोटा 'अभी यह फोन' कार्ड (पूरा / रोकें / पार्ट माँगें / और), तेज़ लाइनें — इंतज़ार के रंग और एक मुख्य बटन, दुकान लाइव (इंतज़ार, रिपेयर में, पार्ट, तैयार, कौन किस पर)।"
+ },
+ {
   "v": "10.64",
   "date": "2027-01-01",
   "notes": "⚡ Speed of light: every photo now has a small preview (about 4 KB) kept on every phone — search results, lists, bills and repairs show their pictures at once, also offline, and also for old repairs (before: an empty box after 3 days). A photo opened big shows its preview at once and the sharp photo comes from Cloudflare in a moment; Google or Telegram only if Cloudflare does not have it yet, and then it is saved on Cloudflare for every phone. Previews are made on the phone when a photo is taken, from photos already on phones, and by the owner's SEND ALL OLD RECORDS & PHOTOS. A brand-new phone loads the whole company from Cloudflare first; when the Cloudflare copy is complete Google's slow first load is skipped (Google sends only what changed). The owner's phone keeps the Cloudflare copy topped up every 30 minutes. Google cost: 0 extra (saves reads).",

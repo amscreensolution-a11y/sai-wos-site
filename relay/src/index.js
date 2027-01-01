@@ -122,8 +122,9 @@ export class Relay extends DurableObject {
     if (u.pathname === '/shp') {
       let s = {}; try { s = await req.json(); } catch (e) { return J({ err: 'bad json' }, 400); }
       const cid = u.searchParams.get('cid');
-      if (!(await this.auth(s.k, cid))) return J({ err: 'key' }, 403);
+      if (!(await this.auth(s.k, cid)) && !(await this.ghOk(req.headers.get('x-gh'), cid))) return J({ err: 'key' }, 403);   /* a phone, or the nightly backup job */
       if (okCid(cid) && !this.kv('cid')) this.kv('cid', cid);
+      if (s.probe) return J(this.probe(s));
       return J(await this.sheetPush(s));
     }
     let b = {}; try { b = await req.json(); } catch (e) {}
@@ -171,6 +172,7 @@ export class Relay extends DurableObject {
       if (m.t === 'res') return this.res(ws, m);
       if (m.t === 'devok') return this.devOk(ws, m);
       if (m.t === 'thm') return this.thPage(ws, +m.rid || 0);
+      if (m.t === 'lease') return this.lease(ws, a, m);
       if (m.t === 'jc' || m.t === 'jo') { if (typeof m.h === 'string' && m.h.length <= 64 && typeof m.enc === 'string' && m.enc.length <= 600 && typeof m.iv === 'string' && m.iv.length <= 40) this.kv(m.t, JSON.stringify({ h: m.h, enc: m.enc, iv: m.iv, t: Date.now() })); return; }
       if (m.t === 'blk') { if (okKind(m.kind)) this.numUp(m.kind, +m.n || 0, ws); return; }
       if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p, 0); this.bcast({ t: 'pr', p }, ws); return; }
@@ -285,6 +287,26 @@ export class Relay extends DurableObject {
     const rk = st === 'ALLOWED' && typeof m.rk === 'string' && m.rk.length >= 16 && m.rk.length <= 200 ? m.rk : null;
     p.by = str(m.by, 40); p.via = p.via || 'line';
     this.devSave(dev, p, st, row ? row.h : null, rk);
+  }
+  /* which of these records / photos the line does not hold yet (or holds an older copy of) — reads only, writes nothing,
+     so a phone never uploads what is already here */
+  probe(s) {
+    const need = [], ph = [];
+    for (const r of (Array.isArray(s.recs) ? s.recs.slice(0, 2000) : [])) {
+      if (!r || !COLS.has(r.c) || r.c === 'ph' || r.c === 'th' || !r.id) continue;
+      const o = this.one('SELECT seq,t FROM docs WHERE c=? AND id=?', r.c, str(r.id, 120));
+      if (!o || (o.seq < 0 && (+r.up || 0) > (+o.t || 0))) need.push(r.c + '/' + r.id);
+    }
+    for (const k of (Array.isArray(s.phs) ? s.phs.slice(0, 3000) : [])) if (typeof k === 'string' && /^[A-Za-z0-9_.:-]{1,120}$/.test(k) && !this.one('SELECT 1 AS x FROM ph WHERE id=?', k)) ph.push(k);
+    return { ok: 1, need, ph };
+  }
+  /* one phone at a time does a long background job (filling the copy): it asks for the turn and keeps it by asking again */
+  lease(ws, a, m) {
+    const k = str(m.k, 20), t = Date.now(); this.leases = this.leases || {}; const L = this.leases[k];
+    if (m.drop) { if (L && L.dev === a.dev) delete this.leases[k]; return; }
+    const ok = !L || L.dev === a.dev || L.exp < t;
+    if (ok) this.leases[k] = { dev: a.dev || '', exp: t + 5 * 60000 };
+    this.send(ws, { t: 'lease', k, ok: ok ? 1 : 0, by: ok ? a.dev : L.dev, sd: +this.kv('seedDone') || 0 });   /* sd: the copy is complete up to this time */
   }
   /* every photo's small preview, in arrival order (a phone keeps them all: pictures show at once, also offline) */
   thPage(ws, rid) {
@@ -538,6 +560,7 @@ export class Relay extends DurableObject {
     const recs = Array.isArray(b.recs) ? b.recs.slice(0, 300) : [], phs = (b.phs && typeof b.phs === 'object') ? b.phs : {};
     const B = {}, X = {}; recs.forEach(r => { if (r && r.d && typeof r.d === 'object') { B[r.c + '/' + r.id] = r.d; const s = r.d._job; if (s && typeof s === 'object' && s.id) X[s.id] = s; delete r.d._job; } });
     const S = Object.assign({}, this.staffMap(), (b.staff && typeof b.staff === 'object') ? b.staff : {}), J = id => B['jobs/' + id] || X[id] || this.doc('jobs', id), rows = [], miss = [];
+    let waitP = [], waitR = [];
     let stored = 0, capped = 0;
     if (store) {
       const day = utcDay(); let used = this.kv('seedDay') === day ? +this.kv('seedN') || 0 : 0;
@@ -558,6 +581,7 @@ export class Relay extends DurableObject {
           const s = phs[k]; if (typeof s !== 'string' || s.indexOf('data:image') !== 0 || s.length > 1500000 || !/^[A-Za-z0-9_.:-]{1,120}$/.test(k)) continue;
           if (this.one('SELECT 1 AS x FROM ph WHERE id=?', k)) continue;
           n += this.w('INSERT OR IGNORE INTO ph(id,d,t) VALUES(?,?,?)', k, JSON.stringify({ id: k, d: s }), 1); stored++;      /* t=1: old photos are the first to go if the store fills */
+          this.sheetPic(k);
         }
         const ths = (b.ths && typeof b.ths === 'object') ? b.ths : {}, TL = [];
         for (const k of Object.keys(ths)) {
@@ -566,20 +590,21 @@ export class Relay extends DurableObject {
           n += this.w('INSERT OR IGNORE INTO th(id,d,t) VALUES(?,?,?)', k, v, Date.now()); TL.push('{"id":' + JSON.stringify(k) + ',"d":' + JSON.stringify(v) + '}');
         }
         if (TL.length) this.bcast('{"t":"th","L":[' + TL.join(',') + ']}');
-        this.kv('seedDay', day); this.kv('seedN', used + n);
+        if (n) { this.kv('seedDay', day); this.kv('seedN', used + n); }   /* nothing new: nothing written */
         if (this.low < low0) this.bcast({ t: 'low', low: this.low });
       }
-      if (b.done && !capped) this.kv('seedDone', Date.now());
+      if (b.done && !capped) { const f = Math.min(+b.from || Date.now(), Date.now()), o = +this.kv('seedDone') || 0; if (f > o) this.kv('seedDone', f); }   /* the copy holds everything up to this time */
     }
     if (!toSheet) return { ok: 1, n: 0, stored, capped, miss };
     for (const r of recs) {
       if (!r || !r.d || typeof r.d !== 'object' || ['jobs', 'sale', 'items', 'rpl'].indexOf(r.c) < 0) continue;
       const d = r.d; if (!d.id) d.id = String(r.id || '');
-      if (r.c === 'jobs' || r.c === 'sale') { const row = r.c === 'jobs' ? this.rowJob(d, S) : this.rowBill(d, J); this.attach(row, phs); rows.push(row); }
-      for (const e of this.photosIn(r.c, d)) { const img = this.imgOf(e, phs); if (!img) { miss.push(e.k); continue; } const row = this.photoRow(r.c, d, e, J); row.img = img; rows.push(row); }
+      if (r.c === 'jobs' || r.c === 'sale') { const row = r.c === 'jobs' ? this.rowJob(d, S) : this.rowBill(d, J), a = this.attach(row, phs); if (a.wait) waitR.push([a.wait, r.c, String(r.id || d.id)]); rows.push(row); }
+      for (const e of this.photosIn(r.c, d)) { const img = this.imgOf(e, phs); if (!img) { miss.push(e.k); if (e.src === 'ph') waitP.push([e.k, r.c, String(r.id || d.id)]); continue; } const row = this.photoRow(r.c, d, e, J); row.img = img; rows.push(row); }
     }
-    if (!rows.length) return { ok: 1, n: 0, stored, capped, miss };
-    try { const j = await this.sheetPost(url, this.sheetKey(), rows); return j.ok ? { ok: 1, n: rows.length, img: +j.img || 0, stored, capped, miss } : { ok: 0, err: j.err, stored, capped, miss }; }
+    const later = () => { try { const onLine = x => !!this.one('SELECT 1 AS x FROM docs WHERE c=? AND id=?', x[1], x[2]); waitP = waitP.filter(onLine); waitR = waitR.filter(onLine); for (const x of waitP) this.w('INSERT OR IGNORE INTO pq(k,c,id,t) VALUES(?,?,?,?)', x[0], x[1], x[2], Date.now()); for (const x of waitR) this.w('INSERT OR IGNORE INTO phref(ph,c,id) VALUES(?,?,?)', x[0], x[1], x[2]); } catch (e) {} };   /* they go to the sheet by themselves when the photo reaches the line */
+    if (!rows.length) { later(); return { ok: 1, n: 0, stored, capped, miss }; }
+    try { const j = await this.sheetPost(url, this.sheetKey(), rows); if (j.ok) later(); return j.ok ? { ok: 1, n: rows.length, img: +j.img || 0, stored, capped, miss } : { ok: 0, err: j.err, stored, capped, miss }; }
     catch (e) { return { ok: 0, err: String((e && e.message) || e).slice(0, 200), stored, capped, miss }; }
   }
 }

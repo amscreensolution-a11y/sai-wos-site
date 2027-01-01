@@ -68,5 +68,15 @@ const img = ch => 'data:image/jpeg;base64,' + ch.repeat(300);
   ok('/shp keeps nothing on the line', st2.docs === st.docs && st2.sheet.waiting === 0 && st2.sheet.photos === 0, { before: st.docs, after: st2.docs, s: st2.sheet });
   const bad = await fetch(BASE + '/shp?cid=' + CID, { method: 'POST', body: JSON.stringify({ k: 'x'.repeat(24), recs: [] }) });
   ok('/shp with a wrong key is refused', bad.status === 403);
+  // old record copied AND sent to the sheet while one of its photos is nowhere yet: it goes to the sheet by itself when it arrives
+  const n1 = got.length;
+  const r3 = await fetch(BASE + '/shp?cid=' + CID, { method: 'POST', body: JSON.stringify({ k: KEY, store: 1, recs: [{ c: 'jobs', id: 'R-0200', d: { id: 'R-0200', n: 200, createdAt: Date.UTC(2026, 10, 5), st: 'DELIVERED', photos: [{ t: 'READY PHOTO', ts: 2, by: 'Raj', d: 'ph:OLD-G2' }], up: 5 } }] }) }).then(r => r.json());
+  const st3 = await fetch(BASE + '/st', { method: 'POST', body: JSON.stringify({ cid: CID, k: KEY }) }).then(r => r.json());
+  ok('a photo nobody has yet waits on the line for the sheet', r3.ok === 1 && JSON.stringify(r3.miss) === '["OLD-G2"]' && st3.sheet.photos === 1, { r3, s: st3.sheet });
+  await fetch(BASE + '/shp?cid=' + CID, { method: 'POST', body: JSON.stringify({ k: KEY, store: 1, sheet: 0, recs: [], phs: { 'OLD-G2': img('G') } }) });
+  for (let i = 0; i < 50 && !rows().some(x => x.id === 'OLD-G2' && x.img); i++) await W(1000);
+  const g2 = rows().find(x => x.id === 'OLD-G2' && x.img), r2 = rows().filter(x => x.id === 'R-0200').pop();
+  const st4 = await fetch(BASE + '/st', { method: 'POST', body: JSON.stringify({ cid: CID, k: KEY }) }).then(r => r.json());
+  ok('…when the nightly job brings it, the sheet gets the photo row by itself (and the repair row its photo)', !!g2 && g2.img === img('G') && r2 && r2.img === img('G'), g2 ? { id: g2.id, v: g2.v } : { sends: got.length - n1, ids: got.slice(n1).map(x => (x.rows || []).map(r => r.id)), s: st4.sheet });
   A.ws.close(); console.log('\nPASS ' + P + '  FAIL ' + F); process.exit(F ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
