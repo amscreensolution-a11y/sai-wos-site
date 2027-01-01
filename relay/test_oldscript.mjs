@@ -18,7 +18,7 @@ const rows = got.flatMap(g => g.rows), r = rows.find(x => x.id === 'R-0001');
 ok('older sheet script: the repair goes as before (12 values, no new columns) with its main photo', r && r.v.length === 12 && r.v[11] === t0 && !('mo' in r) && r.img, r && r.v);
 ok('…and no photo rows are sent to it', !rows.some(x => x.t === 'P'), rows.map(x => x.t + ':' + x.id));
 const st = await fetch(BASE + '/st', { method: 'POST', body: JSON.stringify({ cid: CID, k: KEY }) }).then(r => r.json());
-ok('the photos wait on the line for the new script', st.sheet.photos === 2 && st.sheet.waiting === 0, st.sheet);
+ok('nothing waits; the photos go when the new script is live (the line then sends everything again)', st.sheet.photos === 0 && st.sheet.waiting === 0, st.sheet);
 const s = await fetch(BASE + '/shp?cid=' + CID, { method: 'POST', body: JSON.stringify({ k: KEY, recs: [{ c: 'jobs', id: 'R-9', d: { id: 'R-9', createdAt: t0 } }] }) }).then(r => r.json());
 ok('old-data push is refused with a clear reason until the script is updated', s.ok === 0 && s.err === 'sheet script needs its update', s);
 ws.close(); console.log('\nPASS ' + P + '  FAIL ' + F); process.exit(F ? 1 : 0);

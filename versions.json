@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.62",
+  "date": "2027-01-01",
+  "notes": "⚡ Full Cloudflare copy: the backup line now keeps every record for good (was 10 days) and photos up to its free 5 GB. Owner's SEND ALL OLD RECORDS & PHOTOS also fills the Cloudflare copy (repairs, bills, parts, replacements, parties, payments, products, stock, messages + photos; about 30,000 rows a day, the rest next day by itself). A phone that joins or was reset gets every record from Cloudflare in seconds; running phones get old records once, and new old records at once. Photos open from Cloudflare first (saves Google reads); open jobs' and the last 3 days' photos fetched ahead. ⚡ sheet: sync speed of this phone and every phone online; every change waiting for Google is checked safe on Cloudflare (anything missing is copied there every 5 minutes). Nightly backup (11:40 PM + 1:50 PM) takes the shop's records and photos from Cloudflare — works while Google is at its limit. Google cost: 0 extra reads (saves reads).",
+  "hi": "⚡ पूरी Cloudflare कॉपी: बैकअप लाइन अब हर रिकॉर्ड हमेशा रखती है (पहले 10 दिन) और फोटो 5 GB तक। मालिक का 'पुराना सब भेजें' बटन अब Cloudflare कॉपी भी भरता है (रिपेयर, बिल, पार्ट, रिप्लेसमेंट, पार्टी, पेमेंट, प्रोडक्ट, स्टॉक, मैसेज + फोटो; रोज़ लगभग 30,000 पंक्तियाँ, बाकी अगले दिन अपने आप)। नया या रीसेट फोन जुड़ते ही सारे रिकॉर्ड Cloudflare से सेकंडों में; चलते फोन पुराने रिकॉर्ड एक बार, और नए जोड़े गए पुराने रिकॉर्ड तुरंत। फोटो पहले Cloudflare से (Google रीड बचती है); खुले जॉब और पिछले 3 दिन की फोटो पहले से। ⚡ शीट: इस फोन और हर ऑनलाइन फोन की सिंक स्पीड; Google के लिए रुका हर बदलाव Cloudflare पर सुरक्षित है या नहीं — जो नहीं है वह हर 5 मिनट अपने आप चला जाता है। रात का बैकअप (11:40 PM + 1:50 PM) दुकान का डेटा और फोटो Cloudflare से लेता है — Google की लिमिट पर भी चलता है। Google खर्च: 0 अतिरिक्त रीड (रीड बचती है)।"
+ },
+ {
   "v": "10.61",
   "date": "2027-01-01",
   "notes": "📊 Google Sheet: every photo of every repair step (intake, part given / fitted / returned, ready, bill) goes into a photo book for each month, and the Repairs tab gets Parts used and Photos. Owner: tap ⚡ → SEND ALL OLD RECORDS & PHOTOS to put everything from before into the Sheet (records: 0 Google reads; photos come from this phone, the backup line or Telegram first; at most 3,000 Google reads a day). Carries on by itself if the app closes.",

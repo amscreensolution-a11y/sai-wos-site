@@ -1,19 +1,24 @@
 /* SAI Workshop OS — ⚡ BACKUP LINE (Cloudflare Worker + one Durable Object per shop)
-   A second live-sync path next to Google's cloud. Every phone sends each change here too and gets
-   everyone else's changes from here at once (WebSocket). When Google's cloud refuses (daily limit) or is
-   down, the shop keeps working through this line; Google stays the permanent record.
-   - docs: the newest copy of each record changed in the last KEEP_DAYS days (seq = order of arrival)
-   - ph:   photos (not pushed to phones; a phone asks for one when it needs it), kept PH_DAYS days
+   A second live-sync path next to Google's cloud, and a full copy of the shop's records.
+   Every phone sends each change here too and gets everyone else's changes from here at once (WebSocket).
+   When Google's cloud refuses (daily limit) or is down, the shop keeps working through this line.
+   - docs: the newest copy of every record, kept for good (seq = order of arrival; old records copied in from the
+           owner's phone get seq below 0, so phones already running never receive them again)
+   - ph:   photos (a phone asks for one when it needs it); the oldest are dropped only when the store nears PH_CAP
    - nums: the shop's bill / repair number counter while Google cannot give numbers
-   - pres: who is online / last seen (from the open connections)
-   Free plan: if a daily limit is ever reached the call fails (no bill) and the phones keep using Google. */
+   - pres: who is online / last seen
+   Free plan limits watched here: 100,000 rows written a day (writes are kept few; old-data copying stops at
+   SEED_CAP a day) and 5 GB stored (photos trimmed first). */
 import { DurableObject } from 'cloudflare:workers';
 
 const COLS = new Set(['jobs', 'sale', 'prod', 'party', 'pay', 'msg', 'items', 'subs', 'reg', 'stock', 'rpl', 'cust', '_meta', 'ph']);
-const KEEP_DAYS = 10, PH_DAYS = 4, PRES_DAYS = 60, DAY = 864e5, SHEET_EVERY = 30000, SHEET_V = '2', PH_BATCH = 40;
+const PRES_DAYS = 60, DAY = 864e5, SHEET_EVERY = 30000, SHEET_V = '2', PH_BATCH = 40;
+const PH_CAP = 3.8e9, SEED_CAP = 30000, DAY_SOFT = 70000;          /* bytes kept before old photos go; seed rows a day; stop seeding above this many rows today */
 const PST = { WAITING: 'REQUESTED', RECEIVED: 'GIVEN', INSTALLED: 'FITTED', FITTED: 'FITTED', RETURN_REQ: 'RETURN ASKED', RETURNED: 'RETURNED', REJECTED: 'REJECTED', CANCELLED: 'CANCELLED' };
+const SHC = "c IN ('jobs','sale','items','rpl')";
 const READY = "SELECT k,c,id,t FROM pq WHERE k LIKE 'in-%' OR k LIKE 'u-%' OR EXISTS (SELECT 1 FROM ph WHERE ph.id=pq.k) ORDER BY t";
 const mo = ts => new Date((+ts || Date.now()) + 19800000).toISOString().slice(0, 7);     /* month in India time, e.g. 2026-12 */
+const utcDay = () => new Date().toISOString().slice(0, 10);
 const ST = { NEW: 'WAITING', ASSIGNED: 'ACCEPTED', REPAIR: 'IN REPAIR', PARTS: 'WAITING PARTS', DONE: 'AT COUNTER', READY: 'READY', DELIVERED: 'DELIVERED' };
 const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Cache-Control': 'no-store' };
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { ...H, 'content-type': 'application/json' } });
@@ -26,8 +31,8 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
-    if (u.pathname === '/' || u.pathname === '/health') return J({ ok: 1, app: 'sai-backup-line', v: 1 });
-    if (u.pathname === '/shp' && req.method === 'POST') {      /* old records and photos on their way to the sheet: passed straight through, nothing kept */
+    if (u.pathname === '/' || u.pathname === '/health') return J({ ok: 1, app: 'sai-backup-line', v: 2 });
+    if ((u.pathname === '/shp' && req.method === 'POST') || u.pathname === '/export') {   /* body / answer can be large: passed through unread */
       const c = u.searchParams.get('cid'); if (!okCid(c)) return J({ err: 'bad cid' }, 400);
       return env.RELAY.get(env.RELAY.idFromName(c)).fetch(req);
     }
@@ -47,29 +52,36 @@ export default {
 
 export class Relay extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.env = env; this.sql = ctx.storage.sql; this.N = null; this.keyH = undefined; this.alarmOk = 0;
+    super(ctx, env); this.env = env; this.sql = ctx.storage.sql; this.N = null; this.keyH = undefined; this.alarmOk = 0; this.pw = {};
     this.sql.exec('CREATE TABLE IF NOT EXISTS docs(c TEXT NOT NULL, id TEXT NOT NULL, d TEXT NOT NULL, uid TEXT, dev TEXT, t INTEGER, seq INTEGER, PRIMARY KEY(c,id))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS docs_seq ON docs(seq)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS ph(id TEXT PRIMARY KEY, d TEXT NOT NULL, t INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS nums(k TEXT PRIMARY KEY, n INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS pres(dev TEXT PRIMARY KEY, j TEXT, t INTEGER)');
-    this.sql.exec('CREATE TABLE IF NOT EXISTS sq(c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER, PRIMARY KEY(c,id))');
-    this.sql.exec('CREATE TABLE IF NOT EXISTS phref(ph TEXT NOT NULL, c TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(ph,c,id))');
-    this.sql.exec('CREATE TABLE IF NOT EXISTS pq(k TEXT PRIMARY KEY, c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER)');      /* photos waiting to go to the sheet */
-    this.sql.exec('CREATE TABLE IF NOT EXISTS psent(k TEXT PRIMARY KEY)');                                                /* photos the sheet already has */
-    const m = this.one('SELECT MAX(seq) AS m FROM docs'), s = this.kv('seq');
-    this.seq = Math.max((m && m.m) || 0, +s || 0);
+    this.sql.exec('CREATE TABLE IF NOT EXISTS sq(c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER, PRIMARY KEY(c,id))');            /* records to send to the sheet again (their main picture came late) */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS phref(ph TEXT NOT NULL, c TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(ph,c,id))'); /* records waiting for their main picture */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS pq(k TEXT PRIMARY KEY, c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER)');           /* photos waiting for their picture */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS psent(k TEXT PRIMARY KEY)');                                                     /* photos the sheet already has */
+    const m = this.one('SELECT MAX(seq) AS m FROM docs'), s = this.kv('seq'), n = this.one('SELECT MIN(seq) AS n FROM docs');
+    this.seq = Math.max((m && m.m) || 0, +s || 0); this.low = Math.min((n && n.n) || 0, 0);
+    const wd = this.kv('wd') || ''; this.wDay = wd.slice(0, 10); this.wn = this.wDay === utcDay() ? (+wd.slice(11) || 0) : 0; this.wSaved = this.wn;
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); } catch (e) {}
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r.length ? r[0] : null; }
-  kv(k, v) { if (v === undefined) { const r = this.one('SELECT v FROM kv WHERE k=?', k); return r ? r.v : null; } this.sql.exec('INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)', k, String(v)); }
+  /* every write goes through here, so the line knows how many rows it wrote today (free plan: 100,000) */
+  w(q, ...a) {
+    const c = this.sql.exec(q, ...a); let n = 0; try { n = c.rowsWritten || 0; } catch (e) {}
+    const d = utcDay(); if (d !== this.wDay) { this.wDay = d; this.wn = 0; this.wSaved = 0; }
+    this.wn += n; if (this.wn - this.wSaved >= 400) { this.wSaved = this.wn; this.sql.exec('INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)', 'wd', d + ' ' + this.wn); }
+    return n;
+  }
+  today() { if (utcDay() !== this.wDay) { this.wDay = utcDay(); this.wn = 0; this.wSaved = 0; } return this.wn; }
+  kv(k, v) { if (v === undefined) { const r = this.one('SELECT v FROM kv WHERE k=?', k); return r ? r.v : null; } this.w('INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)', k, String(v)); }
   att(ws) { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } }
   live() { return this.ctx.getWebSockets().filter(w => this.att(w).a); }
   send(ws, o) { try { ws.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) {} }
   bcast(o, except) { const s = typeof o === 'string' ? o : JSON.stringify(o); for (const w of this.live()) if (w !== except) this.send(w, s); }
-
-  /* the shop's key: the first phone that connects with the key from the shop's settings sets it (or KEYS from the deploy) */
   envKey(cid) { try { const K = this.env.KEYS ? JSON.parse(this.env.KEYS) : null; return !!(K && cid && K[cid]); } catch (e) { return false; } }
   async auth(k, cid) {
     if (typeof k !== 'string' || k.length < 16 || k.length > 200) return false;
@@ -79,13 +91,30 @@ export class Relay extends DurableObject {
     if (!this.keyH) { this.kv('key', h); if (cid) this.kv('cid', cid); this.keyH = h; return true; }
     return this.keyH === h;
   }
-
+  /* the nightly backup's own key: BKEYS holds it, or only its fingerprint ("sha256:<hex>") so the key itself is kept nowhere but GitHub */
+  /* …or the backup job's own GitHub token (made fresh for every run): it must open the shop's private repository (GHREPO) */
+  async ghOk(tok, cid) {
+    let R = null; try { R = this.env.GHREPO ? JSON.parse(this.env.GHREPO) : null; } catch (e) {}
+    const repo = R && cid ? String(R[cid] || '') : ''; if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || typeof tok !== 'string' || tok.length < 20 || tok.length > 400) return false;
+    const h = await sha('gh:' + tok); this._gh = this._gh || {}; if (this._gh[h] > Date.now()) return true;
+    try {
+      const r = await fetch((this.env.GH_API || 'https://api.github.com') + '/repos/' + repo, { headers: { Authorization: 'Bearer ' + tok, 'User-Agent': 'sai-backup-line', Accept: 'application/vnd.github+json' } });
+      if (!r.ok) return false; const j = await r.json();
+      if (String(j.full_name || '').toLowerCase() !== repo.toLowerCase()) return false;
+      this._gh[h] = Date.now() + 36e5; return true;
+    } catch (e) { return false; }
+  }
+  async bkeyOk(k, cid) {
+    try { const B = this.env.BKEYS ? JSON.parse(this.env.BKEYS) : null, v = B && cid ? B[cid] : null;
+      if (typeof v !== 'string' || typeof k !== 'string' || k.length < 24 || k.length > 200) return false;
+      return v.indexOf('sha256:') === 0 ? (await sha(k)) === v.slice(7) : v === k; } catch (e) { return false; } }
   async fetch(req) {
     const u = new URL(req.url);
     if (u.pathname === '/ws') {
       const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1]); pair[1].serializeAttachment({ a: 0 });
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
+    if (u.pathname === '/export') return this.exportDocs(u, req);
     if (u.pathname === '/shp') {
       let s = {}; try { s = await req.json(); } catch (e) { return J({ err: 'bad json' }, 400); }
       const cid = u.searchParams.get('cid');
@@ -98,30 +127,31 @@ export class Relay extends DurableObject {
     if (!(await this.auth(b.k, b.cid))) return J({ err: 'key' }, 403);
     if (u.pathname === '/ph') { const r = this.one('SELECT d FROM ph WHERE id=?', str(b.id, 120)); return r ? new Response(r.d, { headers: { ...H, 'content-type': 'application/json' } }) : J({ err: 'none' }, 404); }
     if (u.pathname === '/st') {
-      const d = this.one('SELECT COUNT(*) AS n FROM docs'), p = this.one('SELECT COUNT(*) AS n FROM ph');
-      const q = this.one('SELECT COUNT(*) AS n FROM sq'), pw = this.one('SELECT COUNT(*) AS n FROM pq');
-      return J({ ok: 1, seq: this.seq, docs: d ? d.n : 0, ph: p ? p.n : 0, online: this.live().length, now: Date.now(), sheet: { on: !!this.sheetUrl(), waiting: q ? q.n : 0, photos: pw ? pw.n : 0, last: +this.kv('sheetOk') || 0, err: this.kv('sheetErr') || '' } });
+      const d = this.one('SELECT COUNT(*) AS n FROM docs'), o = this.one('SELECT COUNT(*) AS n FROM docs WHERE seq<0'), p = this.one('SELECT COUNT(*) AS n FROM ph');
+      const q = this.one('SELECT COUNT(*) AS n FROM sq'), pw = this.one('SELECT COUNT(*) AS n FROM pq'), f = +this.kv('shSeq') || 0;
+      const lag = this.one('SELECT COUNT(*) AS n FROM docs WHERE seq>? AND ' + SHC, f);
+      let size = 0; try { size = this.sql.databaseSize; } catch (e) {}
+      return J({ ok: 1, seq: this.seq, docs: d ? d.n : 0, old: o ? o.n : 0, ph: p ? p.n : 0, bytes: size, rowsToday: this.today(), online: this.live().length, now: Date.now(), low: this.low, seedDone: +this.kv('seedDone') || 0, seedToday: this.kv('seedDay') === utcDay() ? +this.kv('seedN') || 0 : 0,
+        sheet: { on: !!this.sheetUrl(), waiting: (q ? q.n : 0) + (lag ? lag.n : 0), photos: pw ? pw.n : 0, last: +(this._shOk || this.kv('sheetOk')) || 0, err: this.kv('sheetErr') || '' } });
     }
     return J({ err: 'not found' }, 404);
   }
-
   async webSocketMessage(ws, raw) {
     let m; try { m = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw)); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     const a = this.att(ws);
     if (m.t === 'hi') {
       if (!(await this.auth(m.k, m.cid))) {
-        /* the shop's key changed (new Telegram bot): a phone that shows the old key moves the line to the new one */
         if (typeof m.old === 'string' && m.old !== m.k && typeof m.k === 'string' && m.k.length >= 16 && (await this.auth(m.old, m.cid)) && !this.envKey(m.cid)) { this.keyH = await sha('sai-rl:' + m.k); this.kv('key', this.keyH); }
         else { this.send(ws, { t: 'bad' }); try { ws.close(4003, 'key'); } catch (e) {} return; }
       }
       if (okCid(m.cid) && !this.kv('cid')) this.kv('cid', m.cid);
       const p = this.presIn(m.p, 'on'); p.on = Date.now();
       a.a = 1; a.dev = p.dev; a.p = p; a.cols = Array.isArray(m.cols) ? m.cols.filter(c => COLS.has(c)).slice(0, 20) : null; ws.serializeAttachment(a);
-      this.presSave(p);
-      this.send(ws, { t: 'hello', seq: this.seq, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
+      this.presSave(p, 1);
+      this.send(ws, { t: 'hello', seq: this.seq, low: this.low, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
       this.send(ws, { t: 'who', L: this.who(), now: Date.now() });
-      this.backlog(ws, a, +m.cur || 0, +m.since || 0);
+      this.backlog(ws, a, +m.cur || 0, +m.since || 0, !!m.full);
       this.bcast({ t: 'pr', p }, ws);
       this.alarm0();
       if (this.sheetUrl() && (this.kv('sheetFor') !== this.sheetUrl() || this.kv('sheetV') !== SHEET_V || this.sheetMore())) this.sheetKick();
@@ -130,37 +160,40 @@ export class Relay extends DurableObject {
     if (!a.a) return;
     try {
       if (m.t === 'put') return this.put(ws, a, m);
-      if (m.t === 'more') return this.backlog(ws, a, +m.cur || 0, 0);
+      if (m.t === 'more') return this.backlog(ws, a, +m.cur || 0, 0, !!m.full, +m.to || 0);
       if (m.t === 'res') return this.res(ws, m);
       if (m.t === 'blk') { if (okKind(m.kind)) this.numUp(m.kind, +m.n || 0, ws); return; }
-      if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p); this.bcast({ t: 'pr', p }, ws); return; }
-      if (m.t === 'drop') { const c = str(m.c, 20), id = str(m.id, 120), r = this.one('SELECT uid FROM docs WHERE c=? AND id=?', c, id); if (r && r.uid && r.uid === m.uid) { this.sql.exec('DELETE FROM docs WHERE c=? AND id=?', c, id); this.bcast({ t: 'drop', c, id, uid: m.uid }, ws); } return; }
+      if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p, 0); this.bcast({ t: 'pr', p }, ws); return; }
+      if (m.t === 'drop') { const c = str(m.c, 20), id = str(m.id, 120), r = this.one('SELECT uid FROM docs WHERE c=? AND id=?', c, id); if (r && r.uid && r.uid === m.uid) { this.w('DELETE FROM docs WHERE c=? AND id=?', c, id); this.bcast({ t: 'drop', c, id, uid: m.uid }, ws); } return; }
     } catch (e) { this.send(ws, { t: 'err', m: str(e && e.message, 200), tag: m.tag, c: m.c, id: m.id }); }
   }
-
   put(ws, a, m) {
     const c = str(m.c, 20), id = str(m.id, 120), d = m.d;
     if (!COLS.has(c) || !id || !d || typeof d !== 'object') return;
     const js = JSON.stringify(d), t = Date.now();
     if (js.length > 1900000) { this.send(ws, { t: 'ack', c, id, tag: m.tag, big: 1 }); return; }
-    if (c === 'ph') { this.sql.exec('INSERT OR REPLACE INTO ph(id,d,t) VALUES(?,?,?)', id, js, t); this.send(ws, { t: 'ack', c, id, tag: m.tag }); this.sheetQ(c, id, d); return; }
-    /* two phones made the same bill / repair number: the first one here keeps it (Google's own check wins: ncl) */
+    if (c === 'ph') {
+      this.w('INSERT INTO ph(id,d,t) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET d=excluded.d, t=excluded.t', id, js, t);
+      this.send(ws, { t: 'ack', c, id, tag: m.tag, st: t }); this.sheetPic(id); return;
+    }
     if ((c === 'jobs' || c === 'sale') && d.uid) {
       const r = this.one('SELECT uid,d FROM docs WHERE c=? AND id=?', c, id);
       if (r && r.uid && r.uid !== d.uid && !d.ncl) { this.send(ws, '{"t":"clash","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"tag":' + JSON.stringify(m.tag || '') + ',"d":' + r.d + '}'); return; }
     }
     const seq = ++this.seq;
-    this.sql.exec('INSERT OR REPLACE INTO docs(c,id,d,uid,dev,t,seq) VALUES(?,?,?,?,?,?,?)', c, id, js, d.uid ? String(d.uid) : null, a.dev || '', t, seq);
-    this.send(ws, { t: 'ack', c, id, tag: m.tag, seq });
-    const s = '{"t":"doc","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"seq":' + seq + ',"d":' + js + '}';
+    this.w('INSERT INTO docs(c,id,d,uid,dev,t,seq) VALUES(?,?,?,?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET d=excluded.d, uid=excluded.uid, dev=excluded.dev, t=excluded.t, seq=excluded.seq', c, id, js, d.uid ? String(d.uid) : null, a.dev || '', t, seq);
+    this.send(ws, { t: 'ack', c, id, tag: m.tag, seq, st: t });
+    const s = '{"t":"doc","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"seq":' + seq + ',"ts":' + t + ',"d":' + js + '}';
     for (const w of this.live()) { if (w === ws) continue; const x = this.att(w); if (x.cols && x.cols.indexOf(c) < 0) continue; this.send(w, s); }
     this.numSeen(c, id, d, ws);
-    if (c === 'jobs' || c === 'sale' || c === 'items' || c === 'rpl') this.sheetQ(c, id, d);
+    if (c === 'jobs' || c === 'sale' || c === 'items' || c === 'rpl') this.sheetKick();
   }
-
-  /* records changed since this phone's last one (or in the last 36 hours for a phone that is new here) */
-  backlog(ws, a, cur, since) {
-    const rows = cur > 0 ? this.sql.exec('SELECT c,id,d,seq FROM docs WHERE seq>? ORDER BY seq LIMIT 400', cur).toArray()
+  /* records a phone has not got yet: by arrival (cur = last seq it has); a new phone asks for everything (full);
+     to = stop below this seq (a phone fetching only the old records it is missing) */
+  backlog(ws, a, cur, since, full, to) {
+    const bySeq = full || cur !== 0, from = full && !cur ? -1e15 : cur, top = bySeq && to > from ? to : 0;
+    const rows = bySeq ? (top ? this.sql.exec('SELECT c,id,d,seq FROM docs WHERE seq>? AND seq<? ORDER BY seq LIMIT 400', from, top).toArray()
+        : this.sql.exec('SELECT c,id,d,seq FROM docs WHERE seq>? ORDER BY seq LIMIT 400', from).toArray())
       : this.sql.exec('SELECT c,id,d,seq FROM docs WHERE t>? ORDER BY seq LIMIT 400', since || (Date.now() - 36 * 36e5)).toArray();
     const parts = []; let size = 0, last = cur, cut = false;
     for (const r of rows) {
@@ -171,35 +204,39 @@ export class Relay extends DurableObject {
       parts.push(p); size += p.length;
     }
     const more = cut || rows.length === 400;
-    if (!rows.length) last = Math.max(cur, since ? this.seq : cur);
-    this.send(ws, '{"t":"docs","more":' + more + ',"seq":' + (last || 0) + ',"L":[' + parts.join(',') + ']}');
+    if (!rows.length) last = bySeq ? (top ? top - 1 : Math.max(from, this.seq)) : Math.max(cur, since ? this.seq : cur);
+    this.send(ws, '{"t":"docs","more":' + more + ',"full":' + (full ? 1 : 0) + ',"to":' + (top || 0) + ',"seq":' + (last || 0) + ',"top":' + this.seq + ',"low":' + this.low + ',"L":[' + parts.join(',') + ']}');
   }
-
   nums() { if (!this.N) { this.N = {}; for (const r of this.sql.exec('SELECT k,n FROM nums').toArray()) this.N[r.k] = r.n; } return this.N; }
-  numUp(k, n, except) { const N = this.nums(); if (!(n > (N[k] || 0))) return; N[k] = n; this.sql.exec('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', k, n); this.bcast({ t: 'nums', N: { [k]: n } }, except); }
+  numUp(k, n, except) { const N = this.nums(); if (!(n > (N[k] || 0))) return; N[k] = n; this.w('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', k, n); this.bcast({ t: 'nums', N: { [k]: n } }, except); }
   numSeen(c, id, d, ws) {
     let k = '', n = 0;
     if (c === 'jobs') { k = 'R'; n = +d.n || +((String(id).match(/(\d+)$/) || [])[1] || 0); }
     else if (c === 'sale') { const p = (String(id).match(/^\D*/) || [''])[0], r = String(id).slice(p.length); if (p && /^\d+$/.test(r)) { k = 'B_' + p.replace(/[^A-Za-z0-9]/g, '_'); n = +r; } }
     if (k && n > 0 && n < 1e9) this.numUp(k, n, null);
   }
-  /* new numbers while Google cannot give them: from the highest number anyone has seen or been given */
   res(ws, m) {
     if (!okKind(m.kind)) return;
     const n = Math.max(1, Math.min(100, +m.n || 1)), N = this.nums(), cur = Math.max(N[m.kind] || 0, +m.lm || 0, +m.hi || 0);
-    N[m.kind] = cur + n; this.sql.exec('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', m.kind, cur + n);
+    N[m.kind] = cur + n; this.w('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', m.kind, cur + n);
     this.send(ws, { t: 'res', rid: m.rid, kind: m.kind, f: cur + 1, to: cur + n });
     this.bcast({ t: 'nums', N: { [m.kind]: cur + n } }, ws);
   }
-
   presIn(p, st) {
     p = p || {}; const o = {};
     ['dev', 'mdl', 'lab', 'sid', 'nm', 'role', 'v', 'nv', 'scr'].forEach(k => { o[k] = str(p[k], 60); });
     o.app = p.app ? 1 : 0; o.st = ['on', 'bg', 'off'].indexOf(st) >= 0 ? st : 'on'; o.t = Date.now();
     if (o.st !== 'on') o.ls = o.t;
+    const lat = +p.lat; if (lat >= 0 && lat < 6e5) o.lat = Math.round(lat);       /* the phone's own sync delay, ms */
     return o;
   }
-  presSave(p) { if (p && p.dev) this.sql.exec('INSERT OR REPLACE INTO pres(dev,j,t) VALUES(?,?,?)', p.dev, JSON.stringify(p), p.t || Date.now()); }
+  /* the open connections already carry who is online: the table (for "last seen") is written on a change of state, at most every 10 minutes otherwise */
+  presSave(p, force) {
+    if (!p || !p.dev) return; const o = this.pw[p.dev], t = Date.now();
+    if (!force && o && o.st === p.st && o.v === p.v && t - o.t < 6e5) return;
+    this.pw[p.dev] = { st: p.st, v: p.v, t };
+    this.w('INSERT OR REPLACE INTO pres(dev,j,t) VALUES(?,?,?)', p.dev, JSON.stringify(p), p.t || t);
+  }
   who() {
     const L = {}, t0 = Date.now() - 30 * DAY;
     for (const r of this.sql.exec('SELECT j FROM pres WHERE t>?', t0).toArray()) { try { const p = JSON.parse(r.j); if (p.dev) { if (p.st !== 'off') { p.st = 'off'; p.ls = p.ls || p.t; } L[p.dev] = p; } } catch (e) {} }
@@ -211,22 +248,21 @@ export class Relay extends DurableObject {
   gone(ws) {
     const a = this.att(ws); if (!a.a || !a.dev) return;
     a.a = 0; try { ws.serializeAttachment(a); } catch (e) {}
-    if (this.live().some(w => w !== ws && this.att(w).dev === a.dev)) return;   /* the same phone is still connected */
+    if (this.live().some(w => w !== ws && this.att(w).dev === a.dev)) return;
     const p = Object.assign({}, a.p || { dev: a.dev }, { st: 'off', ls: Date.now(), t: Date.now() });
-    this.presSave(p); this.bcast({ t: 'pr', p }, ws);
+    this.presSave(p, 1); this.bcast({ t: 'pr', p }, ws);
   }
   alarm0() { if (this.alarmOk) return; this.alarmOk = 1; this.ctx.storage.getAlarm().then(t => { if (!t) this.ctx.storage.setAlarm(Date.now() + 6 * 36e5); }).catch(() => {}); }
   async alarm() {
     const t = Date.now(); let ret = +this.kv('retAt') || 0;
-    if (!ret || ret <= t) {
+    if (!ret || ret <= t) {                                  /* once a day: records stay for good; old presence goes; photos only if the store is nearly full */
       this.kv('seq', this.seq);
-      this.sql.exec('DELETE FROM docs WHERE t<?', t - KEEP_DAYS * DAY);
-      this.sql.exec('DELETE FROM ph WHERE t<?', t - PH_DAYS * DAY);
-      this.sql.exec('DELETE FROM pres WHERE t<?', t - PRES_DAYS * DAY);
-      this.sql.exec('DELETE FROM phref WHERE NOT EXISTS (SELECT 1 FROM docs WHERE docs.c=phref.c AND docs.id=phref.id)');
-      this.sql.exec('DELETE FROM pq WHERE t<?', t - KEEP_DAYS * DAY);         /* photos whose picture never reached the line */
+      this.w('DELETE FROM pres WHERE t<?', t - PRES_DAYS * DAY);
+      this.w('DELETE FROM phref WHERE NOT EXISTS (SELECT 1 FROM docs WHERE docs.c=phref.c AND docs.id=phref.id)');
+      this.w('DELETE FROM pq WHERE t<?', t - 10 * DAY);
       ret = t + DAY; this.kv('retAt', ret);
     }
+    this.phTrim();
     let next = ret;
     if (this.sheetUrl()) {
       const ok = await this.sheetFlush();
@@ -234,12 +270,49 @@ export class Relay extends DurableObject {
     }
     await this.ctx.storage.setAlarm(next);
   }
+  /* near the free 5 GB: the oldest photos leave this copy (they stay in Telegram, the Sheet photo books and the GitHub backup) */
+  phTrim() {
+    let size = 0; try { size = this.sql.databaseSize; } catch (e) { return; }
+    if (size < PH_CAP || this.today() > DAY_SOFT) return;
+    this.w('DELETE FROM ph WHERE id IN (SELECT id FROM ph ORDER BY t LIMIT 500)');
+  }
+  /* ---------- a full copy for the nightly backup (GitHub), with its own key ---------- */
+  async exportDocs(u, req) {
+    const cid = u.searchParams.get('cid');
+    if (!(await this.bkeyOk(u.searchParams.get('k'), cid)) && !(await this.ghOk(req.headers.get('x-gh'), cid))) return J({ err: 'key' }, 403);
+    const c = str(u.searchParams.get('c'), 20), after = str(u.searchParams.get('after'), 200), n = Math.max(1, Math.min(c === 'ph' ? 100 : 1000, +u.searchParams.get('n') || 500));
+    if (c === 'ph' && u.searchParams.has('rid')) {               /* the nightly backup: only photos added since its last run (by arrival) */
+      const rid = +u.searchParams.get('rid') || 0, out = []; let size = 0, last = rid, more = false;
+      for (const r of this.sql.exec('SELECT rowid AS r, id, d, t FROM ph WHERE rowid>? ORDER BY rowid LIMIT ?', rid, n)) {
+        if (size > 8e6) { more = true; break; }
+        out.push('{"id":' + JSON.stringify(r.id) + ',"t":' + (r.t || 0) + ',"d":' + r.d + '}'); size += r.d.length; last = r.r;
+      }
+      if (!more && out.length === n) more = true;
+      return new Response('{"c":"ph","rid":' + last + ',"more":' + more + ',"L":[' + out.join(',') + ']}', { headers: { ...H, 'content-type': 'application/json' } });
+    }
+    if (c === 'ph') {                                        /* photos: at most about 8 MB per answer */
+      const out = []; let size = 0, next = '';
+      for (const r of this.sql.exec('SELECT id,d,t FROM ph WHERE id>? ORDER BY id LIMIT ?', after, n)) {
+        if (size > 8e6) { next = out.length ? out[out.length - 1].id : ''; break; }
+        out.push({ id: r.id, s: '{"id":' + JSON.stringify(r.id) + ',"t":' + (r.t || 0) + ',"d":' + r.d + '}' }); size += r.d.length;
+      }
+      if (!next && out.length === n) next = out[out.length - 1].id;
+      return new Response('{"c":"ph","next":' + JSON.stringify(next) + ',"L":[' + out.map(x => x.s).join(',') + ']}', { headers: { ...H, 'content-type': 'application/json' } });
+    }
+    if (c === '') { const L = this.sql.exec('SELECT c, COUNT(*) AS n FROM docs GROUP BY c').toArray(); const p = this.one('SELECT COUNT(*) AS n FROM ph'); return J({ ok: 1, colls: L, ph: p ? p.n : 0, seq: this.seq }); }
+    const L = this.sql.exec('SELECT id,d,t,seq FROM docs WHERE c=? AND id>? ORDER BY id LIMIT ?', c, after, n).toArray();
+    return new Response('{"c":' + JSON.stringify(c) + ',"next":' + JSON.stringify(L.length === n ? L[L.length - 1].id : '') + ',"L":[' + L.map(r => '{"id":' + JSON.stringify(r.id) + ',"t":' + (r.t || 0) + ',"seq":' + r.seq + ',"d":' + r.d + '}').join(',') + ']}', { headers: { ...H, 'content-type': 'application/json' } });
+  }
   /* ---------- live Google Sheet: bills, repairs, and every photo of every step ---------- */
   cidK() { if (this._cid === undefined || !this._cid) this._cid = this.kv('cid') || ''; return this._cid; }
   sheetUrl() { try { const S = this.env.SHEETS ? JSON.parse(this.env.SHEETS) : null, c = this.cidK(); const u = (S && c && S[c]) || ''; return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) || /^http:\/\/127\.0\.0\.1:\d+\//.test(u) ? u : ''; } catch (e) { return ''; } }
   sheetKey() { let k = this.kv('sheetk'); if (!k) { k = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join(''); this.kv('sheetk', k); } return k; }
-  sheetMore() { return !!(this.one('SELECT 1 AS x FROM sq LIMIT 1') || (this._sv >= 2 && this.one(READY + ' LIMIT 1'))); }
-  /* which sheet script is deployed: 2 knows photo books and the Parts used / Photos columns; 1 only bills and repairs */
+  shFrom() {
+    let f = this.kv('shSeq');
+    if (f === null) { f = this.kv('sheetV') === SHEET_V ? this.seq : 0; this.kv('shSeq', f); }      /* the older line sent everything up to now */
+    return +f || 0;
+  }
+  sheetMore() { if (!this.sheetUrl()) return false; return !!(this.one('SELECT 1 AS x FROM docs WHERE seq>? AND ' + SHC + ' LIMIT 1', this.shFrom()) || this.one('SELECT 1 AS x FROM sq LIMIT 1') || (this._sv >= 2 && this.one(READY + ' LIMIT 1'))); }
   async sheetVer(url) {
     const at = +this.kv('svAt') || 0; let v = +this.kv('sv') || 0;
     if (v && Date.now() - at < (v >= 2 ? 6 * 36e5 : 10 * 6e4)) return (this._sv = v);
@@ -247,7 +320,6 @@ export class Relay extends DurableObject {
     this.kv('sv', v); this.kv('svAt', Date.now()); return (this._sv = v);
   }
   doc(c, id) { const r = this.one('SELECT d FROM docs WHERE c=? AND id=?', c, String(id)); if (!r) return null; try { return JSON.parse(r.d); } catch (e) { return null; } }
-  /* every photo a record carries, with the step it shows: a photo kept on its own (ph:…), one inside the record, or a web address */
   photosIn(c, d) {
     const L = [], id = String((d && d.id) || ''), add = (v, key, lab, ts, by) => {
       const s = typeof v === 'string' ? v : ''; let e = null;
@@ -263,7 +335,6 @@ export class Relay extends DurableObject {
     else if (c === 'rpl') { (d.ph || []).forEach((p, i) => add(p, i, 'REPLACEMENT ' + id + ': ' + (d.name || '') + ' ×' + (+d.qty || 1), d.ts, d.by)); }
     return L;
   }
-  mainKey(c, d) { let P = this.photosIn(c, d); if (!P.length && c === 'sale' && d.job) { const j = this.doc('jobs', d.job); if (j) P = this.photosIn('jobs', j); } return P[0] && P[0].src === 'ph' ? P[0].k : ''; }
   imgOf(e, phs) {
     let s = '';
     if (e.src === 'ph') {
@@ -274,25 +345,18 @@ export class Relay extends DurableObject {
     s = s.replace(/^data:application\/octet-stream/, 'data:image/jpeg');
     return s.indexOf('data:image') === 0 || (e.src === 'url' && /^https:\/\//.test(s)) ? s : '';
   }
-  attach(row, phs) { const e = row.pe; delete row.pe; if (!e) return 0; const img = this.imgOf(e, phs); if (!img) return 0; row.img = img; return img.length; }
-  sheetQ(c, id, d) {
+  attach(row, phs) { const e = row.pe; delete row.pe; if (!e) return { n: 0 }; const img = this.imgOf(e, phs); if (!img) return { n: 0, wait: e.src === 'ph' ? e.k : '' }; row.img = img; return { n: img.length }; }
+  /* a picture came: records waiting for it as their main photo go again, photo rows waiting for it can go */
+  sheetPic(id) {
     try {
       if (!this.sheetUrl()) return;
-      const t = Date.now();
-      if (c === 'ph') {
-        for (const r of this.sql.exec('SELECT c,id FROM phref WHERE ph=?', id).toArray()) this.sql.exec('INSERT OR REPLACE INTO sq(c,id,t) VALUES(?,?,?)', r.c, r.id, t);
-        if (!this.one('SELECT 1 AS x FROM pq WHERE k=?', id) && !this.one('SELECT 1 AS x FROM phref WHERE ph=?', id)) return;
-      } else {
-        if (c === 'jobs' || c === 'sale') {
-          this.sql.exec('INSERT OR REPLACE INTO sq(c,id,t) VALUES(?,?,?)', c, id, t);
-          const m = this.mainKey(c, d); if (m) this.sql.exec('INSERT OR IGNORE INTO phref(ph,c,id) VALUES(?,?,?)', m, c, id);
-        }
-        for (const e of this.photosIn(c, d)) this.sql.exec('INSERT OR IGNORE INTO pq(k,c,id,t) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM psent WHERE k=?)', e.k, c, id, t, e.k);
-      }
-      this.sheetKick();
+      const R = this.sql.exec('SELECT c,id FROM phref WHERE ph=?', id).toArray();
+      for (const r of R) this.w('INSERT OR REPLACE INTO sq(c,id,t) VALUES(?,?,?)', r.c, r.id, Date.now());
+      if (R.length) this.w('DELETE FROM phref WHERE ph=?', id);
+      if (R.length || this.one('SELECT 1 AS x FROM pq WHERE k=?', id)) this.sheetKick();
     } catch (e) {}
   }
-  sheetKick() { if (this._kick) return this._kick; const want = Date.now() + SHEET_EVERY;
+  sheetKick() { if (!this.sheetUrl()) return; if (this._kick) return this._kick; const want = Date.now() + SHEET_EVERY;
     return (this._kick = this.ctx.storage.getAlarm().then(a => { if (!a || a > want) return this.ctx.storage.setAlarm(want); }).catch(() => {}).then(() => { this._kick = 0; })); }
   staffMap() {
     const r = this.one('SELECT d,seq FROM docs WHERE c=? AND id=?', '_meta', 'main'); if (!r) return {};
@@ -324,61 +388,100 @@ export class Relay extends DurableObject {
     const txt = await res.text(); let j = null; try { j = JSON.parse(txt); } catch (e) {}
     return j && j.ok ? j : { ok: 0, err: String((j && j.err) || ('http ' + res.status)).slice(0, 200) };
   }
+  /* what to send is found by arrival order (seq), so a change costs no extra writes here: only photos sent are noted */
   async sheetFlush() {
     const url = this.sheetUrl(); if (!url) return true;
     const sv = await this.sheetVer(url);
-    if (this.kv('sheetFor') !== url || (sv >= 2 && this.kv('sheetV') !== SHEET_V)) {     /* a new sheet or a new layout: everything the line holds goes in once */
-      for (const r of this.sql.exec("SELECT c,id,d,t FROM docs WHERE c IN ('jobs','sale','items','rpl')").toArray()) {
-        try {
-          const d = JSON.parse(r.d);
-          if (r.c === 'jobs' || r.c === 'sale') { this.sql.exec('INSERT OR IGNORE INTO sq(c,id,t) VALUES(?,?,?)', r.c, r.id, r.t); const m = this.mainKey(r.c, d); if (m) this.sql.exec('INSERT OR IGNORE INTO phref(ph,c,id) VALUES(?,?,?)', m, r.c, r.id); }
-          for (const e of this.photosIn(r.c, d)) this.sql.exec('INSERT OR IGNORE INTO pq(k,c,id,t) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM psent WHERE k=?)', e.k, r.c, r.id, r.t, e.k);
-        } catch (e) {}
+    if (this.kv('sheetFor') !== url || (sv >= 2 && this.kv('sheetV') !== SHEET_V)) { this.kv('shSeq', 0); this.kv('sheetFor', url); if (sv >= 2) this.kv('sheetV', SHEET_V); }   /* a new sheet or layout: everything again */
+    const from = this.shFrom();
+    const D = this.sql.exec('SELECT c,id,d,seq FROM docs WHERE seq>? AND ' + SHC + ' ORDER BY seq LIMIT 80', from).toArray();
+    const Q = this.sql.exec('SELECT c,id,t FROM sq ORDER BY t LIMIT 40').toArray();
+    const PQ = sv >= 2 ? this.sql.exec(READY + ' LIMIT ' + PH_BATCH).toArray() : [];
+    this._big = D.length >= 80 || Q.length >= 40 || PQ.length >= PH_BATCH;
+    if (!D.length && !Q.length && !PQ.length) return true;
+    const S = this.staffMap(), J = id => this.doc('jobs', id), rows = [], sent = [], pdone = [], waitP = [], waitR = [], seen = new Set(); let size = 0, last = from, nph = 0;
+    const rec = (c, id, d) => {
+      if (c === 'jobs' || c === 'sale') {
+        const row = c === 'jobs' ? this.rowJob(d, S) : this.rowBill(d, J);
+        if (sv < 2 && row.t === 'R') { row.v.splice(11, 2); delete row.mo; }
+        const a = this.attach(row, null); size += a.n; if (a.wait) waitR.push([a.wait, c, id]); rows.push(row);
       }
-      this.kv('sheetFor', url); if (sv >= 2) this.kv('sheetV', SHEET_V);
-    }
-    const Q = this.sql.exec('SELECT c,id,t FROM sq ORDER BY t LIMIT 60').toArray(), PQ = sv >= 2 ? this.sql.exec(READY + ' LIMIT ' + PH_BATCH).toArray() : [];
-    this._big = Q.length >= 60 || PQ.length >= PH_BATCH;
-    if (!Q.length && !PQ.length) return true;
-    const S = this.staffMap(), J = id => this.doc('jobs', id), rows = [], done = [], sent = [], gone = []; let size = 0;
-    for (const q of Q) {
-      if (size > 5000000) break;
-      done.push(q);
-      const d = this.doc(q.c, q.id); if (!d) continue;
-      const row = q.c === 'jobs' ? this.rowJob(d, S) : this.rowBill(d, J);
-      if (sv < 2 && row.t === 'R') { row.v.splice(11, 2); delete row.mo; }      /* the older sheet script has no Parts used / Photos columns */
-      size += this.attach(row, null); rows.push(row);
-    }
+      if (sv < 2) return;
+      for (const e of this.photosIn(c, d)) {
+        if (seen.has(e.k) || this.one('SELECT 1 AS x FROM psent WHERE k=?', e.k)) continue; seen.add(e.k);
+        if (nph >= PH_BATCH * 2) { waitP.push([e.k, c, id]); continue; }             /* too many for one send: they wait in the photo queue */
+        const img = this.imgOf(e, null);
+        if (!img) { if (e.src === 'ph') waitP.push([e.k, c, id]); continue; }
+        const row = this.photoRow(c, d, e, J); row.img = img; size += img.length; rows.push(row); sent.push(e.k); nph++;
+      }
+    };
+    for (const r of D) { if (size > 5000000) break; last = r.seq; let d; try { d = JSON.parse(r.d); } catch (e) { continue; } rec(r.c, r.id, d); }
+    const qdone = [];
+    for (const q of Q) { if (size > 5000000) break; qdone.push(q); const d = this.doc(q.c, q.id); if (d) rec(q.c, q.id, d); }
     for (const q of PQ) {
       if (size > 5000000) break;
-      const d = this.doc(q.c, q.id); if (!d) { gone.push(q); continue; }
-      const e = this.photosIn(q.c, d).find(x => x.k === q.k); if (!e) { gone.push(q); continue; }
+      const d = this.doc(q.c, q.id); if (!d) { pdone.push(q); continue; }
+      const e = this.photosIn(q.c, d).find(x => x.k === q.k); if (!e || seen.has(e.k)) { pdone.push(q); continue; }
       const img = this.imgOf(e, null); if (!img) continue;
-      const row = this.photoRow(q.c, d, e, J); row.img = img; size += img.length; rows.push(row); sent.push(q);
+      seen.add(e.k); const row = this.photoRow(q.c, d, e, J); row.img = img; size += img.length; rows.push(row); sent.push(e.k); pdone.push(q);
     }
     try {
-      if (rows.length) { const j = await this.sheetPost(url, this.sheetKey(), rows); if (!j.ok) { this.kv('sheetErr', j.err); return false; } }
-      for (const q of done) this.sql.exec('DELETE FROM sq WHERE c=? AND id=? AND t=?', q.c, q.id, q.t);
-      for (const q of gone) this.sql.exec('DELETE FROM pq WHERE k=? AND t=?', q.k, q.t);
-      for (const q of sent) { this.sql.exec('DELETE FROM pq WHERE k=? AND t=?', q.k, q.t); this.sql.exec('INSERT OR IGNORE INTO psent(k) VALUES(?)', q.k); }
-      this.kv('sheetOk', Date.now()); this.kv('sheetErr', ''); return true;
+      if (rows.length) { const j = await this.sheetPost(url, this.sheetKey(), rows); if (!j.ok) { if (this.kv('sheetErr') !== j.err) this.kv('sheetErr', j.err); return false; } }
+      if (last !== from) this.kv('shSeq', last);
+      for (const q of qdone) this.w('DELETE FROM sq WHERE c=? AND id=? AND t=?', q.c, q.id, q.t);
+      for (const q of pdone) this.w('DELETE FROM pq WHERE k=? AND t=?', q.k, q.t);
+      for (const k of sent) this.w('INSERT OR IGNORE INTO psent(k) VALUES(?)', k);
+      for (const x of waitP) this.w('INSERT OR IGNORE INTO pq(k,c,id,t) VALUES(?,?,?,?)', x[0], x[1], x[2], Date.now());
+      for (const x of waitR) this.w('INSERT OR IGNORE INTO phref(ph,c,id) VALUES(?,?,?)', x[0], x[1], x[2]);
+      this._shOk = Date.now(); if (Date.now() - (+this.kv('sheetOk') || 0) > 6e5) this.kv('sheetOk', this._shOk);
+      if (this.kv('sheetErr')) this.kv('sheetErr', '');
+      return true;
     } catch (e) { this.kv('sheetErr', String((e && e.message) || e).slice(0, 200)); return false; }
   }
-  /* old records and their photos, sent by the owner's phone: turned into rows and passed to the sheet at once — nothing is kept here */
+  /* old records and their photos from the owner's phone: to the sheet at once, and (store) into this copy —
+     never over a newer copy, with seq below 0 so phones already running are not sent them again */
   async sheetPush(b) {
-    const url = this.sheetUrl(); if (!url) return { ok: 0, err: 'no sheet' };
-    if ((await this.sheetVer(url)) < 2) return { ok: 0, err: 'sheet script needs its update' };
+    const url = this.sheetUrl(), toSheet = b.sheet !== 0 && b.sheet !== false, store = !!b.store;
+    if (toSheet && !url) return { ok: 0, err: 'no sheet' };
+    if (toSheet && (await this.sheetVer(url)) < 2) return { ok: 0, err: 'sheet script needs its update' };
     const recs = Array.isArray(b.recs) ? b.recs.slice(0, 300) : [], phs = (b.phs && typeof b.phs === 'object') ? b.phs : {};
-    const B = {}, X = {}; recs.forEach(r => { if (r && r.d && typeof r.d === 'object') { B[r.c + '/' + r.id] = r.d; const s = r.d._job; if (s && typeof s === 'object' && s.id) X[s.id] = s; delete r.d._job; } });   /* _job: a short copy of the repair a part or bill belongs to */
+    const B = {}, X = {}; recs.forEach(r => { if (r && r.d && typeof r.d === 'object') { B[r.c + '/' + r.id] = r.d; const s = r.d._job; if (s && typeof s === 'object' && s.id) X[s.id] = s; delete r.d._job; } });
     const S = Object.assign({}, this.staffMap(), (b.staff && typeof b.staff === 'object') ? b.staff : {}), J = id => B['jobs/' + id] || X[id] || this.doc('jobs', id), rows = [], miss = [];
+    let stored = 0, capped = 0;
+    if (store) {
+      const day = utcDay(); let used = this.kv('seedDay') === day ? +this.kv('seedN') || 0 : 0;
+      if (used >= (+this.env.SEED_CAP || SEED_CAP) || this.today() >= DAY_SOFT) capped = 1;
+      else {
+        let n = 0; const low0 = this.low;
+        for (const r of recs) {
+          if (!r || !r.d || typeof r.d !== 'object' || !COLS.has(r.c) || r.c === 'ph' || !r.id) continue;
+          const id = str(r.id, 120), js = JSON.stringify(r.d); if (js.length > 1900000) continue;
+          const o = this.one('SELECT seq,d FROM docs WHERE c=? AND id=?', r.c, id);
+          if (o && o.seq > 0) continue;                                  /* the live copy is newer */
+          if (o) { let od = null; try { od = JSON.parse(o.d); } catch (e) {} if (od && (+od.up || 0) >= (+r.d.up || 0)) continue; }
+          const seq = o ? o.seq : --this.low;
+          n += this.w('INSERT INTO docs(c,id,d,uid,dev,t,seq) VALUES(?,?,?,?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET d=excluded.d, t=excluded.t', r.c, id, js, r.d.uid ? String(r.d.uid) : null, 'seed', +r.d.up || +r.d.createdAt || +r.d.ts || Date.now(), seq);
+          stored++;
+        }
+        for (const k of Object.keys(phs)) {
+          const s = phs[k]; if (typeof s !== 'string' || s.indexOf('data:image') !== 0 || s.length > 1500000 || !/^[A-Za-z0-9_.:-]{1,120}$/.test(k)) continue;
+          if (this.one('SELECT 1 AS x FROM ph WHERE id=?', k)) continue;
+          n += this.w('INSERT OR IGNORE INTO ph(id,d,t) VALUES(?,?,?)', k, JSON.stringify({ id: k, d: s }), 1); stored++;      /* t=1: old photos are the first to go if the store fills */
+        }
+        this.kv('seedDay', day); this.kv('seedN', used + n);
+        if (this.low < low0) this.bcast({ t: 'low', low: this.low });
+      }
+      if (b.done && !capped) this.kv('seedDone', Date.now());
+    }
+    if (!toSheet) return { ok: 1, n: 0, stored, capped, miss };
     for (const r of recs) {
       if (!r || !r.d || typeof r.d !== 'object' || ['jobs', 'sale', 'items', 'rpl'].indexOf(r.c) < 0) continue;
       const d = r.d; if (!d.id) d.id = String(r.id || '');
       if (r.c === 'jobs' || r.c === 'sale') { const row = r.c === 'jobs' ? this.rowJob(d, S) : this.rowBill(d, J); this.attach(row, phs); rows.push(row); }
       for (const e of this.photosIn(r.c, d)) { const img = this.imgOf(e, phs); if (!img) { miss.push(e.k); continue; } const row = this.photoRow(r.c, d, e, J); row.img = img; rows.push(row); }
     }
-    if (!rows.length) return { ok: 1, n: 0, miss };
-    try { const j = await this.sheetPost(url, this.sheetKey(), rows); return j.ok ? { ok: 1, n: rows.length, img: +j.img || 0, miss } : { ok: 0, err: j.err, miss }; }
-    catch (e) { return { ok: 0, err: String((e && e.message) || e).slice(0, 200), miss }; }
+    if (!rows.length) return { ok: 1, n: 0, stored, capped, miss };
+    try { const j = await this.sheetPost(url, this.sheetKey(), rows); return j.ok ? { ok: 1, n: rows.length, img: +j.img || 0, stored, capped, miss } : { ok: 0, err: j.err, stored, capped, miss }; }
+    catch (e) { return { ok: 0, err: String((e && e.message) || e).slice(0, 200), stored, capped, miss }; }
   }
 }
