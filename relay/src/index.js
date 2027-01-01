@@ -45,6 +45,7 @@ export default {
       return stub.fetch(req);
     }
     if ((u.pathname === '/ph' || u.pathname === '/st') && body) return stub.fetch(new Request('https://do' + u.pathname, { method: 'POST', body: JSON.stringify(body) }));
+    if (u.pathname === '/dev' && body) return stub.fetch(new Request('https://do/dev', { method: 'POST', body: JSON.stringify(Object.assign(body, { ip: req.headers.get('CF-Connecting-IP') || '' })) }));
     if (u.pathname === '/kick' && body) return stub.fetch(new Request('https://do/kick', { method: 'POST', body: JSON.stringify({ cid }) }));   /* wakes the sheet feed; needs no key, sends nothing back */
     return J({ err: 'not found' }, 404);
   }
@@ -62,7 +63,8 @@ export class Relay extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS sq(c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER, PRIMARY KEY(c,id))');            /* records to send to the sheet again (their main picture came late) */
     this.sql.exec('CREATE TABLE IF NOT EXISTS phref(ph TEXT NOT NULL, c TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(ph,c,id))'); /* records waiting for their main picture */
     this.sql.exec('CREATE TABLE IF NOT EXISTS pq(k TEXT PRIMARY KEY, c TEXT NOT NULL, id TEXT NOT NULL, t INTEGER)');           /* photos waiting for their picture */
-    this.sql.exec('CREATE TABLE IF NOT EXISTS psent(k TEXT PRIMARY KEY)');                                                     /* photos the sheet already has */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS psent(k TEXT PRIMARY KEY)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS devq(dev TEXT PRIMARY KEY, j TEXT, st TEXT, h TEXT, rk TEXT, t INTEGER)');                                                     /* photos the sheet already has */
     const m = this.one('SELECT MAX(seq) AS m FROM docs'), s = this.kv('seq'), n = this.one('SELECT MIN(seq) AS n FROM docs');
     this.seq = Math.max((m && m.m) || 0, +s || 0); this.low = Math.min((n && n.n) || 0, 0);
     const wd = this.kv('wd') || ''; this.wDay = wd.slice(0, 10); this.wn = this.wDay === utcDay() ? (+wd.slice(11) || 0) : 0; this.wSaved = this.wn;
@@ -124,6 +126,7 @@ export class Relay extends DurableObject {
     }
     let b = {}; try { b = await req.json(); } catch (e) {}
     if (u.pathname === '/kick') { if (okCid(b.cid) && !this.kv('cid')) this.kv('cid', b.cid); if (this.sheetUrl()) await this.sheetKick(); return J({ ok: 1 }); }
+    if (u.pathname === '/dev') return this.devHttp(b);
     if (!(await this.auth(b.k, b.cid))) return J({ err: 'key' }, 403);
     if (u.pathname === '/ph') { const r = this.one('SELECT d FROM ph WHERE id=?', str(b.id, 120)); return r ? new Response(r.d, { headers: { ...H, 'content-type': 'application/json' } }) : J({ err: 'none' }, 404); }
     if (u.pathname === '/st') {
@@ -151,6 +154,7 @@ export class Relay extends DurableObject {
       this.presSave(p, 1);
       this.send(ws, { t: 'hello', seq: this.seq, low: this.low, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
       this.send(ws, { t: 'who', L: this.who(), now: Date.now() });
+      this.send(ws, { t: 'devq', L: this.devList() });
       this.backlog(ws, a, +m.cur || 0, +m.since || 0, !!m.full);
       this.bcast({ t: 'pr', p }, ws);
       this.alarm0();
@@ -162,6 +166,8 @@ export class Relay extends DurableObject {
       if (m.t === 'put') return this.put(ws, a, m);
       if (m.t === 'more') return this.backlog(ws, a, +m.cur || 0, 0, !!m.full, +m.to || 0);
       if (m.t === 'res') return this.res(ws, m);
+      if (m.t === 'devok') return this.devOk(ws, m);
+      if (m.t === 'jc' || m.t === 'jo') { if (typeof m.h === 'string' && m.h.length <= 64 && typeof m.enc === 'string' && m.enc.length <= 600 && typeof m.iv === 'string' && m.iv.length <= 40) this.kv(m.t, JSON.stringify({ h: m.h, enc: m.enc, iv: m.iv, t: Date.now() })); return; }
       if (m.t === 'blk') { if (okKind(m.kind)) this.numUp(m.kind, +m.n || 0, ws); return; }
       if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p, 0); this.bcast({ t: 'pr', p }, ws); return; }
       if (m.t === 'drop') { const c = str(m.c, 20), id = str(m.id, 120), r = this.one('SELECT uid FROM docs WHERE c=? AND id=?', c, id); if (r && r.uid && r.uid === m.uid) { this.w('DELETE FROM docs WHERE c=? AND id=?', c, id); this.bcast({ t: 'drop', c, id, uid: m.uid }, ws); } return; }
@@ -206,6 +212,68 @@ export class Relay extends DurableObject {
     const more = cut || rows.length === 400;
     if (!rows.length) last = bySeq ? (top ? top - 1 : Math.max(from, this.seq)) : Math.max(cur, since ? this.seq : cur);
     this.send(ws, '{"t":"docs","more":' + more + ',"full":' + (full ? 1 : 0) + ',"to":' + (top || 0) + ',"seq":' + (last || 0) + ',"top":' + this.seq + ',"low":' + this.low + ',"L":[' + parts.join(',') + ']}');
+  }
+  /* ---------- a phone joining while Google cannot answer ----------
+     the new phone asks here (no key: it has none yet); the owner's phone sees it live and taps ALLOW, which leaves the
+     line's key for that phone only (it proves itself with a secret only it holds). Or the phone types the owner's one-time
+     JOIN CODE / the owner PIN: the owner's phone left the key here locked with that code / PIN, so it is never stored open.
+     Wrong codes and PINs are limited for the whole shop (and each caller), so guessing cannot work. */
+  rate(k, max, win, peek) { this.rl = this.rl || {}; const t = Date.now(); let e = this.rl[k]; if (!e || t - e.t > win) e = this.rl[k] = { t, n: 0 }; if (e.n >= max) return false; if (!peek) e.n++; return true; }
+  fails(k, max, add) {                                   /* wrong codes / PINs for the whole shop this hour, kept across restarts */
+    const h = Math.floor(Date.now() / 36e5), v = String(this.kv(k) || '').split(' '), n = v[0] === String(h) ? +v[1] || 0 : 0;
+    if (add) { this.kv(k, h + ' ' + (n + 1)); return n + 1 < max; } return n < max;
+  }
+  devInfo(p, dev, t) { p = p || {}; const o = { id: dev, req: t }; ['mdl', 'nm', 'ua', 'v'].forEach(k => { o[k] = str(p[k], 60); }); return o; }
+  devList() {
+    const L = []; for (const r of this.sql.exec('SELECT j,st,t FROM devq WHERE t>? ORDER BY t DESC LIMIT 40', Date.now() - 7 * DAY).toArray()) { try { const d = JSON.parse(r.j); d.st = r.st; d.u = r.t; L.push(d); } catch (e) {} }
+    return L;
+  }
+  devSave(dev, p, st, h, rk) {
+    this.w('INSERT OR REPLACE INTO devq(dev,j,st,h,rk,t) VALUES(?,?,?,?,?,?)', dev, JSON.stringify(p), st, h || null, rk || null, Date.now());
+    this.bcast({ t: 'devreq', d: Object.assign({}, p, { st, u: Date.now() }) });
+  }
+  async devHttp(b) {
+    const dev = str(b.dev, 60), op = String(b.op || ''), ip = str(b.ip, 60) || '?', t = Date.now();
+    if (!/^[A-Za-z0-9_.:-]{3,60}$/.test(dev) || ['req', 'st', 'code', 'pin'].indexOf(op) < 0) return J({ err: 'bad' }, 400);
+    if (!this.rate(ip + '|' + op, op === 'st' ? 900 : 12, 36e5)) return J({ err: 'slow' }, 429);
+    const row = this.one('SELECT j,st,h,rk FROM devq WHERE dev=?', dev), hOk = typeof b.h === 'string' && /^[0-9a-f]{64}$/.test(b.h);
+    if (op === 'st') {
+      if (!row || !row.h || typeof b.s !== 'string' || b.s.length < 16 || b.s.length > 100 || (await sha('dv:' + b.s)) !== row.h) return J({ ok: 1, st: 'NONE' });
+      return J(row.st === 'ALLOWED' && row.rk ? { ok: 1, st: row.st, rk: row.rk } : { ok: 1, st: row.st });
+    }
+    if (!hOk) return J({ err: 'h' }, 400);
+    if (row && row.h && row.h !== b.h) return J({ ok: 0, err: 'taken' });          /* another phone's id: left alone */
+    if (op === 'req') {
+      if (row && row.st !== 'PENDING') return J({ ok: 1, st: row.st });
+      const n = this.one("SELECT COUNT(*) AS n FROM devq WHERE st='PENDING'"); if (!row && n && n.n >= 30) return J({ err: 'full' }, 429);
+      this.devSave(dev, this.devInfo(b.p, dev, t), 'PENDING', b.h, null);
+      return J({ ok: 1, st: 'PENDING' });
+    }
+    const cid = this.cidK() || str(b.cid, 40), fk = op === 'code' ? 'jcfail' : 'jofail', max = op === 'code' ? 30 : 10;
+    if (!this.fails(fk, max, 0)) return J({ ok: 0, err: 'slow' }, 429);
+    let dep = null; try { dep = JSON.parse(this.kv(op === 'code' ? 'jc' : 'jo') || 'null'); } catch (e) {}
+    let good = false;
+    if (op === 'code') { const code = String(b.code || '').replace(/\D/g, ''); good = !!(dep && code.length === 6 && (await sha('jc:' + cid + ':' + code)) === dep.h); }
+    else {
+      const pin = String(b.pin || ''); let own = '';
+      try { const m = this.doc('_meta', 'main'); const o = ((m && m.staff) || []).filter(x => x && x.role === 'owner')[0]; own = o && o.pin ? String(o.pin) : ''; } catch (e) {}
+      good = !!(dep && own && pin && pin === own && (await sha('jo:' + cid + ':' + pin)) === dep.h);
+    }
+    if (!good) { this.fails(fk, max, 1); return J({ ok: 0, err: dep ? 'wrong' : 'none' }); }
+    if (op === 'code') this.kv('jc', '');                                          /* a join code works once */
+    const p = this.devInfo(b.p, dev, t); p.via = op === 'code' ? 'code' : 'ownerpin';
+    this.devSave(dev, p, 'ALLOWED', b.h, null);
+    return J({ ok: 1, st: 'ALLOWED', enc: dep.enc, iv: dep.iv });
+  }
+  /* the owner's phone decided (ALLOW leaves the line's key for that phone; BLOCK tells it to lock) */
+  devOk(ws, m) {
+    const dev = str(m.dev, 60), st = m.st === 'BLOCKED' ? 'BLOCKED' : (m.st === 'ALLOWED' ? 'ALLOWED' : '');
+    if (!/^[A-Za-z0-9_.:-]{3,60}$/.test(dev) || !st) return;
+    const row = this.one('SELECT j,h FROM devq WHERE dev=?', dev); let p = { id: dev, req: Date.now() };
+    if (row) { try { p = JSON.parse(row.j); } catch (e) {} }
+    const rk = st === 'ALLOWED' && typeof m.rk === 'string' && m.rk.length >= 16 && m.rk.length <= 200 ? m.rk : null;
+    p.by = str(m.by, 40); p.via = p.via || 'line';
+    this.devSave(dev, p, st, row ? row.h : null, rk);
   }
   nums() { if (!this.N) { this.N = {}; for (const r of this.sql.exec('SELECT k,n FROM nums').toArray()) this.N[r.k] = r.n; } return this.N; }
   numUp(k, n, except) { const N = this.nums(); if (!(n > (N[k] || 0))) return; N[k] = n; this.w('INSERT OR REPLACE INTO nums(k,n) VALUES(?,?)', k, n); this.bcast({ t: 'nums', N: { [k]: n } }, except); }
@@ -260,6 +328,8 @@ export class Relay extends DurableObject {
       this.w('DELETE FROM pres WHERE t<?', t - PRES_DAYS * DAY);
       this.w('DELETE FROM phref WHERE NOT EXISTS (SELECT 1 FROM docs WHERE docs.c=phref.c AND docs.id=phref.id)');
       this.w('DELETE FROM pq WHERE t<?', t - 10 * DAY);
+      this.w('DELETE FROM devq WHERE t<?', t - 30 * DAY);
+      this.w('UPDATE devq SET rk=NULL WHERE rk IS NOT NULL AND t<?', t - 2 * DAY);
       ret = t + DAY; this.kv('retAt', ret);
     }
     this.phTrim();
