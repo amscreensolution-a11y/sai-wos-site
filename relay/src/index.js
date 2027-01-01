@@ -173,6 +173,12 @@ export class Relay extends DurableObject {
       if (m.t === 'devok') return this.devOk(ws, m);
       if (m.t === 'thm') return this.thPage(ws, +m.rid || 0);
       if (m.t === 'lease') return this.lease(ws, a, m);
+      if (m.t === 'cc') {                                                            /* the company code and open staff invites, each locked with its own code */
+        const L = (Array.isArray(m.L) ? m.L : []).slice(0, 40).filter(x => x && /^[0-9a-f]{64}$/.test(x.h) && typeof x.enc === 'string' && x.enc.length <= 600 && typeof x.iv === 'string' && x.iv.length <= 40)
+          .map(x => ({ h: x.h, enc: x.enc, iv: x.iv, exp: +x.exp || 0 }));
+        let U = []; try { U = JSON.parse(this.kv('ccU') || '[]'); } catch (e) {}       /* invites already used here stay used */
+        this.kv('ccL', JSON.stringify(L.filter(x => U.indexOf(x.h) < 0))); return;
+      }
       if (m.t === 'jc' || m.t === 'jo') { if (typeof m.h === 'string' && m.h.length <= 64 && typeof m.enc === 'string' && m.enc.length <= 600 && typeof m.iv === 'string' && m.iv.length <= 40) this.kv(m.t, JSON.stringify({ h: m.h, enc: m.enc, iv: m.iv, t: Date.now() })); return; }
       if (m.t === 'blk') { if (okKind(m.kind)) this.numUp(m.kind, +m.n || 0, ws); return; }
       if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p, 0); this.bcast({ t: 'pr', p }, ws); return; }
@@ -247,7 +253,7 @@ export class Relay extends DurableObject {
   }
   async devHttp(b) {
     const dev = str(b.dev, 60), op = String(b.op || ''), ip = str(b.ip, 60) || '?', t = Date.now();
-    if (!/^[A-Za-z0-9_.:-]{3,60}$/.test(dev) || ['req', 'st', 'code', 'pin'].indexOf(op) < 0) return J({ err: 'bad' }, 400);
+    if (!/^[A-Za-z0-9_.:-]{3,60}$/.test(dev) || ['req', 'st', 'code', 'pin', 'cc'].indexOf(op) < 0) return J({ err: 'bad' }, 400);
     if (!this.rate(ip + '|' + op, op === 'st' ? 900 : 12, 36e5)) return J({ err: 'slow' }, 429);
     const row = this.one('SELECT j,st,h,rk FROM devq WHERE dev=?', dev), hOk = typeof b.h === 'string' && /^[0-9a-f]{64}$/.test(b.h);
     if (op === 'st') {
@@ -261,6 +267,16 @@ export class Relay extends DurableObject {
       const n = this.one("SELECT COUNT(*) AS n FROM devq WHERE st='PENDING'"); if (!row && n && n.n >= 30) return J({ err: 'full' }, 429);
       this.devSave(dev, this.devInfo(b.p, dev, t), 'PENDING', b.h, null);
       return J({ ok: 1, st: 'PENDING' });
+    }
+    if (op === 'cc') {                                                             /* company code / staff invite: the phone sends the code's fingerprint */
+      if (!this.fails('ccfail', 30, 0)) return J({ ok: 0, err: 'slow' }, 429);
+      let L = []; try { L = JSON.parse(this.kv('ccL') || '[]'); } catch (e) {}
+      const ch = String(b.ch || ''), h = /^[0-9a-f]{64}$/.test(ch) ? await sha('cc:' + (this.cidK() || str(b.cid, 40)) + ':' + ch) : '', d = L.find(x => x.h === h && (!x.exp || x.exp > t));
+      if (!d) { this.fails('ccfail', 30, 1); return J({ ok: 0, err: L.length ? 'wrong' : 'none' }); }
+      if (d.exp) { let U = []; try { U = JSON.parse(this.kv('ccU') || '[]'); } catch (e) {} this.kv('ccU', JSON.stringify(U.concat([d.h]).slice(-80))); this.kv('ccL', JSON.stringify(L.filter(x => x !== d))); }   /* an invite works once */
+      const q = this.devInfo(b.p, dev, t); q.via = d.exp ? 'joincode' : 'companycode';
+      this.devSave(dev, q, 'ALLOWED', b.h, null);
+      return J({ ok: 1, st: 'ALLOWED', enc: d.enc, iv: d.iv, via: q.via });
     }
     const cid = this.cidK() || str(b.cid, 40), fk = op === 'code' ? 'jcfail' : 'jofail', max = op === 'code' ? 30 : 10;
     if (!this.fails(fk, max, 0)) return J({ ok: 0, err: 'slow' }, 429);

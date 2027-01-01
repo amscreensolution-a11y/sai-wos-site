@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.67",
+  "date": "2027-01-01",
+  "notes": "Fixed: ❌ invalid-argument (a payment against several bills could not go to Google; it goes up now, and one refused record no longer stops the sync). 🔑 Company code and staff invites also work while Google is at its daily limit (through Cloudflare). 📤 New: send parts on WhatsApp — choose the parts, photos, phone and customer details — and WhatsApp messages with the job number, also for technicians (first name only, no mobile, no amounts).",
+  "hi": "ठीक किया: ❌ invalid-argument (कई बिलों वाला पेमेंट Google में नहीं जा रहा था; अब जाता है)। 🔑 कंपनी कोड और स्टाफ कोड Google की सीमा पूरी होने पर भी चलते हैं (Cloudflare से)। 📤 नया: पार्ट व्हाट्सऐप पर भेजें — पार्ट, फोटो, फोन और ग्राहक की जानकारी चुनें — और जॉब नंबर के साथ व्हाट्सऐप मैसेज, टेक्नीशियन के लिए भी।"
+ },
+ {
   "v": "10.66",
   "date": "2027-01-01",
   "notes": "Changes reach the other phones sooner (the quarter-second wait before sending is gone); Today, Day Book and Board open faster with long lists. 🧰 SHOP TOOLS: 📞 Collect calls (ready phones, longest first — call, WhatsApp, no answer, coming on…), 🔄 Move work (a technician's open phones to another in one go), 🔁 Came back within 30 days (owner), 🛒 Parts to buy. 🛡 SAFETY (owner): every copy of the data on one screen. 🕰 TIME MACHINE (owner): see older copies of a repair, bill or party and bring a repair or party back. The nightly backup is opened again and every record and photo read back.",
