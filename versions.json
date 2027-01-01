@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.70",
+  "date": "2027-01-02",
+  "notes": "Terms and conditions: 29 ready terms in Hindi, Hinglish and English. Switch each one on or off, choose where they print, change them on one bill, add your own, take the customer's signature, print a wall poster. Day End and Mobiles screens open much faster.",
+  "hi": "नियम व शर्तें: हिंदी, Hinglish और English में 29 तैयार शर्तें। हर शर्त चालू / बंद करें, कहाँ छपे चुनें, एक बिल पर बदलें, अपनी शर्त जोड़ें, ग्राहक के साइन लें, दीवार का पोस्टर छापें। दिन-अंत और मोबाइल स्क्रीन बहुत तेज़ खुलती हैं।"
+ },
+ {
   "v": "10.69",
   "date": "2027-01-01",
   "notes": "Bills made on any device now come to the top of the Quick Billing list by themselves, also while the cursor is in the search box. A bill or repair shows even if its other half is still on the way. Bill and repair numbers no longer jump.",
