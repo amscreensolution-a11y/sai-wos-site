@@ -173,6 +173,8 @@ export class Relay extends DurableObject {
       if (m.t === 'devok') return this.devOk(ws, m);
       if (m.t === 'thm') return this.thPage(ws, +m.rid || 0);
       if (m.t === 'lease') return this.lease(ws, a, m);
+      if (m.t === 'chk') return this.chk(ws, a, m);
+      if (m.t === 'get') return this.getDocs(ws, a, m);
       if (m.t === 'cc') {                                                            /* the company code and open staff invites, each locked with its own code */
         const L = (Array.isArray(m.L) ? m.L : []).slice(0, 40).filter(x => x && /^[0-9a-f]{64}$/.test(x.h) && typeof x.enc === 'string' && x.enc.length <= 600 && typeof x.iv === 'string' && x.iv.length <= 40)
           .map(x => ({ h: x.h, enc: x.enc, iv: x.iv, exp: +x.exp || 0 }));
@@ -204,6 +206,11 @@ export class Relay extends DurableObject {
     if ((c === 'jobs' || c === 'sale') && d.uid) {
       const r = this.one('SELECT uid,d FROM docs WHERE c=? AND id=?', c, id);
       if (r && r.uid && r.uid !== d.uid && !d.ncl) { this.send(ws, '{"t":"clash","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"tag":' + JSON.stringify(m.tag || '') + ',"d":' + r.d + '}'); return; }
+    }
+    if (c !== '_meta' && c !== 'cust') {                                          /* an old copy never replaces a newer one; the same copy again costs nothing */
+      const o = this.one("SELECT d, seq, uid, json_extract(d,'$.up') AS up FROM docs WHERE c=? AND id=?", c, id), ou = o ? +o.up || 0 : 0, nu = +d.up || 0;
+      if (o && ou > nu && !(d.ncl && d.uid && o.uid !== d.uid)) { this.send(ws, { t: 'ack', c, id, tag: m.tag, seq: o.seq, st: t, old: 1 }); this.send(ws, '{"t":"doc","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"seq":0,"d":' + o.d + '}'); return; }
+      if (o && ou === nu && o.d.length === js.length && o.d === js) { this.send(ws, { t: 'ack', c, id, tag: m.tag, seq: o.seq, st: t }); return; }
     }
     const seq = ++this.seq;
     this.w('INSERT INTO docs(c,id,d,uid,dev,t,seq) VALUES(?,?,?,?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET d=excluded.d, uid=excluded.uid, dev=excluded.dev, t=excluded.t, seq=excluded.seq', c, id, js, d.uid ? String(d.uid) : null, a.dev || '', t, seq);
@@ -315,6 +322,25 @@ export class Relay extends DurableObject {
     }
     for (const k of (Array.isArray(s.phs) ? s.phs.slice(0, 3000) : [])) if (typeof k === 'string' && /^[A-Za-z0-9_.:-]{1,120}$/.test(k) && !this.one('SELECT 1 AS x FROM ph WHERE id=?', k)) ph.push(k);
     return { ok: 1, need, ph };
+  }
+  /* self-check: what the line holds (id + when it last changed) — the phone compares and asks for what it lacks, sends what is missing here */
+  chk(ws, a, m) {
+    const n = Math.max(0, Math.min(500, +m.n || 0)), L = [], q = "SELECT c,id,uid,json_extract(d,'$.up') AS up,CASE WHEN json_extract(d,'$.arch')=2 THEN 1 ELSE 0 END AS x FROM docs";
+    for (const r of (n ? this.sql.exec(q + ' ORDER BY seq DESC LIMIT ?', n) : this.sql.exec(q))) {
+      if (r.c === '_meta' || r.c === 'cust' || (a.cols && a.cols.indexOf(r.c) < 0)) continue;
+      L.push([r.c, r.id, +r.up || 0, r.uid || '', r.x]);
+    }
+    this.send(ws, { t: 'chk', n, L });
+  }
+  getDocs(ws, a, m) {
+    const out = [], rest = []; let size = 0;
+    for (const x of (Array.isArray(m.L) ? m.L.slice(0, 5000) : [])) {
+      if (!Array.isArray(x) || !COLS.has(x[0]) || x[0] === 'ph' || x[0] === 'th' || (a.cols && a.cols.indexOf(x[0]) < 0)) continue;
+      if (size > 600000 || out.length >= 400) { rest.push([x[0], str(x[1], 120)]); continue; }
+      const o = this.one('SELECT d,seq FROM docs WHERE c=? AND id=?', x[0], str(x[1], 120)); if (!o) continue;
+      out.push('{"c":' + JSON.stringify(x[0]) + ',"id":' + JSON.stringify(str(x[1], 120)) + ',"seq":' + o.seq + ',"d":' + o.d + '}'); size += o.d.length;
+    }
+    this.send(ws, '{"t":"got","rest":' + JSON.stringify(rest) + ',"L":[' + out.join(',') + ']}');
   }
   /* one phone at a time does a long background job (filling the copy): it asks for the turn and keeps it by asking again */
   lease(ws, a, m) {

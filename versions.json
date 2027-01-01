@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.68",
+  "date": "2027-01-01",
+  "notes": "Live sync rebuilt: Cloudflare now works completely without Google. Fixed: a bill could reach Cloudflare but be dropped by the other device while Google was at its daily limit, and bills could be skipped during a catch-up. Every device now checks itself against Cloudflare (every 45 seconds, and fully every 10 minutes) and repairs any gap both ways; a dead connection is replaced within seconds; an old copy can never replace a newer one. The top bar shows a green ⚡ LIVE while sync is live.",
+  "hi": "लाइव सिंक नया बना: Cloudflare अब Google के बिना पूरा चलता है। ठीक किया: Google की सीमा पूरी होने पर बिल Cloudflare तक पहुँचता था पर दूसरा फोन उसे छोड़ देता था। अब हर फोन खुद मिलान करता है (हर 45 सेकंड, पूरा हर 10 मिनट) और कमी दोनों तरफ से पूरी करता है; टूटा कनेक्शन कुछ सेकंड में फिर जुड़ता है। ऊपर हरा ⚡ लाइव दिखता है।"
+ },
+ {
   "v": "10.67",
   "date": "2027-01-01",
   "notes": "Fixed: ❌ invalid-argument (a payment against several bills could not go to Google; it goes up now, and one refused record no longer stops the sync). 🔑 Company code and staff invites also work while Google is at its daily limit (through Cloudflare). 📤 New: send parts on WhatsApp — choose the parts, photos, phone and customer details — and WhatsApp messages with the job number, also for technicians (first name only, no mobile, no amounts).",
