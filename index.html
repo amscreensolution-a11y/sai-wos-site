@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* 🕘 front door: a phone that chose an older version goes to it; a version that keeps failing to start offers the previous one */
-var SAI_PREV='10.72';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
+var SAI_PREV='10.73';(function(){try{var L=localStorage,p=location.pathname,inV=/\/v\//.test(p),pv=L.getItem('SSM_WOS_PINVER');
  if(/[?&]latest\b/.test(location.search)){L.removeItem('SSM_WOS_PINVER');pv='';}
  if(pv&&!inV){location.replace(p.replace(/[^/]*$/,'')+'v/'+encodeURIComponent(pv)+'/'+location.hash);return;}
  var n=+(L.getItem('SSM_WOS_BOOTFAIL')||0)+1;L.setItem('SSM_WOS_BOOTFAIL',''+n);
@@ -992,7 +992,7 @@ details.twAdm>summary::after{content:' ▾';color:var(--dim)}details.twAdm[open]
 <!-- LOGIN -->
 <div id="login">
   <div class="loginBox">
-    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.73</span></small></div>
+    <div class="brand">SAI WORKSHOP OS<small>SHRI SAI MOBILE &bull; KAWARDHA &bull; <span id="verTag" title="app versions" style="cursor:pointer;text-decoration:underline dotted">v10.74</span></small></div>
     <div class="staffGrid" id="staffGrid"></div>
     <div id="pinRow" class="hide"><label>PIN</label><input id="pinInp" type="text" inputmode="numeric" autocomplete="off" style="-webkit-text-security:disc" placeholder="Enter PIN"></div>
     <button class="goBtn" id="goBtn" onclick="doLogin()">ENTER TERMINAL</button>
@@ -1084,7 +1084,7 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
   if(/failed to fetch|networkerror|network request|offline|load failed|aborted|unavailable|deadline-exceeded/i.test(m))return;   /* shop internet drops are normal */
   errRec('async: '+m,(r&&r.stack||'').split('\n').slice(1,2).join('').trim().slice(0,120));}catch(e){}});
 /* ================= CORE STATE ================= */
-var APP_VER='10.73';
+var APP_VER='10.74';
 /* ---- device identity (survives wipes so blocks stick) ---- */
 function devModel(){try{var ua=navigator.userAgent||'';
   var m=ua.match(/Android[^;)]*;\s*([^);]+)/);if(m)return m[1].replace(/\s*Build.*/,'').trim().slice(0,24);
@@ -5794,7 +5794,7 @@ function appUpdNow(btn){try{var hi=LANG==='hi';SaiNative.appUpdate();if(btn){btn
 try{setTimeout(function(){if(!brNative()||!USER)return;var p=natPerms();
     if(p&&(p.camera===false||p.mic===false||p.gallery===false)){var k='SSM_WOS_PERMNAG';var t=0;try{t=+sessionStorage.getItem(k)||0;}catch(e){}
       if(!t){try{sessionStorage.setItem(k,'1');}catch(e){}toast('🔐 '+(LANG==='hi'?'कुछ अनुमतियाँ बंद हैं — ठीक करें':'Some permissions are off — tap to fix'));setTimeout(permPanel,800);}}
-    fetch(pubBase()+'bridge/version.json?t='+now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){var mine='';try{mine=SaiNative.version();}catch(e){}
+    apkNewest().then(function(v){var mine='';try{mine=SaiNative.version();}catch(e){}
       function n(x){var a=(''+x).split('.');return (+a[0]||0)*100000+(+a[1]||0);}
       if(v&&v.ver&&mine&&n(v.ver)>n(mine)){var b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:450;background:#0B72E7;color:#fff;border-radius:12px;padding:12px 14px;font:600 15px Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center';
         b.innerHTML='<span style="flex:1">⬆ '+(LANG==='hi'?'SAI WOS ऐप का नया वर्ज़न':'New SAI WOS app')+' v'+esc(v.ver)+'</span>'+(typeof SaiNative.appUpdate==='function'?'<button onclick="appUpdNow(this)" style="background:#fff;color:#0B72E7;border:0;border-radius:18px;padding:6px 12px;font:inherit">'+(LANG==='hi'?'अपडेट':'Update')+'</button>':'<a href="'+pubBase()+'bridge/sai-print.apk?v='+esc(v.ver)+'" download="SAI-WOS-'+esc(v.ver)+'.apk" style="background:#fff;color:#0B72E7;border-radius:18px;padding:6px 12px;text-decoration:none">'+(LANG==='hi'?'अपडेट':'Update')+'</a>')+'<span onclick="this.parentNode.remove()" style="cursor:pointer">✕</span>';
@@ -25153,7 +25153,7 @@ setTimeout(function(){hlPing();},9000);setInterval(function(){hlPing();},30*6000
 function hlLoad(force){if(HLT.busy||!FB.db||FB.mode==='phone')return;if(!force&&HLT.docs&&now()-HLT.at<30*60000)return;HLT.busy=1;var days=[];for(var i=0;i<7;i++)days.push(hlYmd(now()-i*864e5));
   Promise.all(days.map(function(d){return FB.db.collection('c_'+CID()+'_meta').doc('apperr_'+d).get().then(function(x){try{meterAdd('r',1);}catch(e){}return x&&x.exists!==false&&x.data?x.data():null;},function(){return null;});}))
     .then(function(L){HLT.busy=0;HLT.at=now();HLT.docs=L.filter(Boolean);try{if(curTab==='ADMIN'){_renderedTab='';render(1);}}catch(e){}},function(){HLT.busy=0;});
-  if(!HLT.latest)try{fetch(pubBase()+'bridge/version.json?t='+now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){if(v&&v.ver)HLT.latest=''+v.ver;}).catch(function(){});}catch(e){}}
+  if(!HLT.latest)try{apkNewest().then(function(v){if(v&&v.ver)HLT.latest=''+v.ver;}).catch(function(){});}catch(e){}}
 function hlVer(x){var a=(''+x).split('.');return (+a[0]||0)*1e5+(+a[1]||0);}
 function hlCard(){var hi=LANG==='hi',t=now(),E={},D=(DB.devices||{});
   (HLT.docs||[]).forEach(function(doc){Object.keys(doc).forEach(function(k){var e=doc[k];if(!e||!e.m)return;var g=E[e.m]=E[e.m]||{m:e.m,n:0,ph:{},v:{},w:e.w,l:0,s:e.s};g.n+=+e.n||1;g.ph[e.who||e.mdl||e.dev]=1;g.v[e.v]=1;if((+e.l||0)>g.l){g.l=+e.l;g.w=e.w;}});});
@@ -25414,8 +25414,8 @@ function auMine(){try{return ''+SaiNative.version();}catch(e){return '';}}
 function auInfo(){var o={};try{if(SaiNative.updInfo)o=JSON.parse(SaiNative.updInfo()||'{}')||{};}catch(e){o={};}
   if(o.state==null)try{var s=(SaiNative.updState()||'').split('|');o.state=s[0];o.latest=s[1];}catch(e){}
   if(o.can==null)try{if(SaiNative.canAutoUpdate)o.can=!!SaiNative.canAutoUpdate();}catch(e){}return o;}
-function auLatest(force){if(!auNative())return;if(!force&&now()-AU.at<30*60000)return;AU.at=now();
-  try{fetch(pubBase()+'bridge/version.json?t='+now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){if(v&&v.ver){AU.latest=''+v.ver;HLT.latest=AU.latest;}}).catch(function(){});}catch(e){}}
+function auLatest(force){if(!auNative()&&!(USER&&role()==='owner'))return;if(!force&&now()-AU.at<10*60000)return;AU.at=now();
+  try{apkNewest().then(function(v){if(v&&v.ver){AU.latest=''+v.ver;HLT.latest=AU.latest;}}).catch(function(){});}catch(e){}}
 function auTop(){return AU.latest||HLT.latest||(window.APPUPD&&window.APPUPD.ver)||'';}
 function auNeed(){var L=auTop();return !!(auNative()&&L&&hlVer(L)>hlVer(auMine()));}
 function auPushed(){var p=(DB.settings||{}).apkPush;return !!(p&&p.ver&&hlVer(p.ver)>hlVer(auMine())&&now()-(+p.ts||0)<3*864e5);}
@@ -28709,6 +28709,42 @@ t6Tools=(function(p){return function(){var A=p.apply(this,arguments);if(t6Office
  +'.dlBox{border:2px solid #7c3aed;border-radius:14px;padding:10px 12px;margin:10px 0;background:rgba(124,58,237,.05)}.dlBox summary{font-weight:800;font-size:15px;cursor:pointer;min-height:28px}.dlC[open] summary{margin-bottom:8px}.dlBox h4{margin:0 0 8px;font-size:15px}.dlQ{padding:8px 0;border-top:1px solid var(--line,#e2e8f0)}.dlH{display:flex;gap:10px;align-items:center;cursor:pointer;margin-bottom:8px}.dlH b{display:block;font-size:15px}.dlBox small{color:var(--dim,#64748b);font-size:12.5px}.dlA{display:flex;flex-wrap:wrap;gap:6px}.dlA button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:11px;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);color:inherit;font:inherit;font-size:13.5px;font-weight:700}.dlA .yes{background:#15803d;color:#fff;border-color:#15803d}.dlA .no{background:#dc2626;color:#fff;border-color:#dc2626}.dlA.ask button{flex:1 1 44%}.dlL{margin-bottom:8px}.dlL>div{padding:5px 0}.dlL>div.me{text-align:right}.dlL b{display:block;font-size:14px}'
  +'.rkBt{display:flex;gap:8px;margin-bottom:10px}.rkBt button{flex:1;min-height:72px;border-radius:14px;border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;font:inherit;font-size:24px}.rkBt b{display:block;font-size:13px}.rkBt .go{background:#15803d;color:#fff;border-color:#15803d}.rkG{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}.rkG button{position:relative;min-height:74px;border-radius:11px;border:1.5px solid #15803d;background:rgba(21,128,61,.07);color:inherit;font:inherit;padding:4px;overflow:hidden}.rkG b{display:block;font-size:16px}.rkG small{font-size:11.5px;color:var(--dim,#64748b)}.rkG .f{border-color:#dc2626;background:rgba(220,38,38,.07)}.rkG .h{border-color:#d97706}.rkT{width:30px;height:30px;object-fit:cover;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}'
  +'.rkF{display:flex;gap:8px}.rkF label{flex:1;font-size:12.5px;text-transform:none}.rkF input{width:100%;box-sizing:border-box;min-height:44px;font-size:17px;padding:6px 10px;margin-top:4px}.rkSt{margin:10px 0}.rkC{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px solid #0b72e7;border-radius:12px;padding:8px 12px;margin:10px 0;font-size:15px}.rkC b,.rkC span{flex:1}.rkC b{font-size:18px}.rkC button{min-height:42px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;font:inherit;font-weight:700;padding:6px 12px}.rkC .go{background:#0b72e7;color:#fff;border-color:#0b72e7}.rkC.bill span{flex:1 1 100%}';document.head.appendChild(s);}catch(e){}})();
+
+/* ======================================================================================
+   v10.74 — ⬆ every phone updates itself, even when nobody taps
+   · the newest phone app version is read from ALL the app's addresses and the highest one counts — one address
+     that is behind can no longer make the phones say (or ask for) an old version
+   · every new phone app is treated as urgent by itself: looked for every 10 minutes, installed as soon as the
+     phone is untouched for 30 seconds and nothing is half-done. Nobody has to press "UPDATE ALL PHONES"
+   · a phone that is not allowed to install updates shows one line with ALLOW until it is switched on (one time);
+     right after that the update starts by itself
+   · a phone where Android wants a tap (older Android) is asked again every hour instead of only once
+   ====================================================================================== */
+var APK_HOSTS=['https://sai-workshop-os.pages.dev/','https://amscreensolution-a11y.github.io/sai-wos-site/','https://sai-workshop-os.web.app/'];
+/* newest phone app on any address → {ver,…}; fails only when no address answers */
+function apkNewest(){var L=APK_HOSTS.slice();try{var p=pubBase();if(L.indexOf(p)<0)L.push(p);}catch(e){}
+  return Promise.all(L.map(function(h){return new Promise(function(res){var t=setTimeout(function(){res(null);},6000);
+    try{fetch(h+'bridge/version.json?t='+now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(v){clearTimeout(t);res(v&&v.ver?v:null);},function(){clearTimeout(t);res(null);});}catch(e){clearTimeout(t);res(null);}});}))
+  .then(function(A){var b=null;A.forEach(function(v){if(v&&(!b||hlVer(v.ver)>hlVer(b.ver)))b=v;});if(!b)throw new Error('no address answered');return b;});}
+auTop=function(){var b='';[AU.latest,HLT.latest,(window.APPUPD||{}).ver].forEach(function(v){if(v&&(!b||hlVer(v)>hlVer(b)))b=''+v;});return b;};
+auPushed=function(){return auNeed();};
+auTick=(function(prev){return function(){try{if(!USER||!auNative()){auStrip(0);return;}
+  if(now()-(AU.hosts||0)>10*60000){AU.hosts=now();try{if(SaiNative.recheckHosts)SaiNative.recheckHosts();}catch(e){}}
+  auLatest();if(!auNeed()){auStrip(0);return;}var inf=auInfo();
+  if(inf.can===false){auStrip(1);return;}auStrip(0);
+  if(AU.go&&now()-AU.go<15*60000&&!auBusy()){AU.go=0;AU.last=now();auGo();return;}
+  if(/^tap/.test(inf.state||'')){if(now()-AU.inp>30000&&!auBusy()&&now()-(AU.tapT||0)>36e5){AU.tapT=now();auGo();}return;}
+  }catch(e){}return prev.apply(this,arguments);};})(auTick);
+/* one line above the page (not a pop-up): allow updates, once */
+function auStrip(on){var o=document.getElementById('auStrip'),v=document.getElementById('view'),hi=LANG==='hi';
+  if(!on){if(o)o.remove();return;}if(o||!v||!v.parentNode)return;
+  o=document.createElement('div');o.id='auStrip';o.innerHTML='<span>⬆ '+(hi?'एक बार अनुमति दें — फिर यह फोन अपने आप अपडेट होगा':'Allow once — then this phone updates by itself')+'</span><button onclick="auAllow()">'+(hi?'अनुमति दें':'ALLOW')+'</button>';v.parentNode.insertBefore(o,v);}
+function auAllow(){AU.go=now();try{SaiNative.allowUpdates();}catch(e){}toast('⚙ '+(LANG==='hi'?'"इस स्रोत से अनुमति दें" चालू करें, फिर वापस आएँ':'Turn ON "Allow from this source", then come back'),6000);}
+/* UPDATE ALL PHONES: first read the newest version, then tell the phones */
+auPushAll=(function(prev){return function(){var a=this,g=arguments;AU.at=now();Promise.race([apkNewest().then(function(v){AU.latest=''+v.ver;HLT.latest=AU.latest;}).catch(function(){}),new Promise(function(r){setTimeout(r,2000);})]).then(function(){prev.apply(a,g);});};})(auPushAll);
+['auAllow'].forEach(sgWrap);
+(function(){try{var s=document.createElement('style');s.textContent='#auStrip{display:flex;align-items:center;gap:10px;margin:8px 10px;padding:8px 8px 8px 12px;border-radius:12px;background:#1d4ed8;color:#fff;font-size:14px;font-weight:700;line-height:1.3}#auStrip span{flex:1;min-width:0}#auStrip button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:#1d4ed8;font-size:14px;font-weight:800}';document.head.appendChild(s);}catch(e){}})();
+
 
 
 

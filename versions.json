@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.74",
+  "date": "2027-01-03",
+  "notes": "Phones update themselves: the newest phone app is read from every address and installed when the phone is free, nobody has to tap or send a file.",
+  "hi": "फ़ोन अपने आप अपडेट: नया ऐप हर पते से देखा जाता है और फ़ोन खाली होते ही लग जाता है, किसी को दबाने या फ़ाइल भेजने की ज़रूरत नहीं।"
+ },
+ {
   "v": "10.73",
   "date": "2027-01-02",
   "notes": "Rings every time: new phone, part asked or sent, phone returned. Works with the app closed (phone app 1.26). Direct questions between technician and Quick Billing. Rack places with stickers: scan phone, scan place. Google Sheet button for the owner.",
