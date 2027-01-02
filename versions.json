@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.73",
+  "date": "2027-01-02",
+  "notes": "Rings every time: new phone, part asked or sent, phone returned. Works with the app closed (phone app 1.26). Direct questions between technician and Quick Billing. Rack places with stickers: scan phone, scan place. Google Sheet button for the owner.",
+  "hi": "हर बार घंटी: नया मोबाइल, पार्ट माँगा या भेजा, मोबाइल वापस दिया। ऐप बंद हो तब भी (फ़ोन ऐप 1.26)। टेक्नीशियन और बिलिंग के बीच सीधे सवाल-जवाब। रैक की जगह के स्टिकर: मोबाइल स्कैन, जगह स्कैन। मालिक के लिए Google Sheet बटन।"
+ },
+ {
   "v": "10.72",
   "date": "2027-01-02",
   "notes": "A new phone now rings on every chosen device with its photo, model and problem, also with the app closed. The owner picks the devices, the tune and the loudness, and sees who got it. Messages no longer cover the screen: they are in the new bell at the top.",

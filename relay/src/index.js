@@ -159,7 +159,7 @@ export class Relay extends DurableObject {
       this.send(ws, { t: 'hello', seq: this.seq, low: this.low, thTop: (tt && tt.m) || 0, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
       this.send(ws, { t: 'who', L: this.who(), now: Date.now() });
       this.send(ws, { t: 'devq', L: this.devList() });
-      if (m.nt) this.send(ws, { t: 'ntl', now: Date.now(), L: this.ntGet().filter(x => x.at > (+m.nt || 0)), K: this.ntK() });
+      if (m.nt) this.send(ws, { t: 'ntl', now: Date.now(), L: this.ntGet().filter(x => x.at > (+m.nt || 0)), K: this.ntK(), W: this.ntW() });
       this.backlog(ws, a, +m.cur || 0, +m.since || 0, !!m.full);
       this.bcast({ t: 'pr', p }, ws);
       this.alarm0();
@@ -193,30 +193,58 @@ export class Relay extends DurableObject {
     } catch (e) { this.send(ws, { t: 'err', m: str(e && e.message, 200), tag: m.tag, c: m.c, id: m.id }); }
   }
   /* ---------- shop alerts (a new phone came in …): straight to every open app and every phone's background page.
-     The last 30 minutes are kept (12 at most) so a phone that was away for a moment still gets them. ---------- */
-  ntGet() { let L = []; try { L = JSON.parse(this.kv('ntf') || '[]'); } catch (e) {} const t = Date.now() - 18e5; return L.filter(x => x && x.at > t); }
+     The last 6 hours are kept (40 at most, the newest 8 with their photo) so a phone that was away still gets them.
+     The line also makes the alert by itself from the changed repair, when the phone that made it did not send one. ---------- */
+  ntGet() { let L = []; try { L = JSON.parse(this.kv('ntf') || '[]'); } catch (e) {} const t = Date.now() - 216e5; return L.filter(x => x && x.at > t); }
   ntK() { let K = {}; try { K = JSON.parse(this.kv('ntk') || '{}'); } catch (e) {} return K; }
   ntLs() { return this.ctx.getWebSockets().filter(w => this.att(w).l); }
   async ntHello(ws, a, m) {
     if (!(await this.auth(m.k, m.cid))) { this.send(ws, { t: 'bad' }); try { ws.close(4003, 'key'); } catch (e) {} return; }
-    a.l = 1; a.a = 0; a.dev = str(m.dev, 40); ws.serializeAttachment(a);
-    for (const w of this.ntLs()) if (w !== ws && this.att(w).dev === a.dev) { try { w.close(4000, 'newer'); } catch (e) {} }
+    a.l = 1; a.a = 0; a.dev = str(m.dev, 40); a.lv = str(m.v, 10); a.bx = m.bx === undefined ? -1 : m.bx ? 1 : 0; ws.serializeAttachment(a);
+    const same = this.ntLs().filter(w => w !== ws && this.att(w).dev === a.dev); while (same.length > 3) { try { same.shift().close(4000, 'newer'); } catch (e) {} }
+    this.bcast({ t: 'ntw', W: this.ntW() });
     const s = +m.since || 0; this.send(ws, { t: 'ntl', now: Date.now(), L: this.ntGet().filter(x => x.at > s) });
   }
-  ntIn(ws, a, m) {
-    const n = m.n; if (!n || typeof n !== 'object' || typeof n.id !== 'string' || !n.id || n.id.length > 140) return;
+  /* which phones listen with the app closed: {device: {v: phone app, bx: battery limit lifted}} */
+  ntW(not) { const W = {}; for (const w of this.ntLs()) { if (w === not) continue; const a = this.att(w); if (!a.dev) continue; const o = W[a.dev]; if (!o || (a.lv && !o.v)) W[a.dev] = { v: a.lv || '', bx: a.bx === undefined ? -1 : a.bx }; } return W; }
+  /* what changed in a repair (same ids as the app makes, so one thing never rings twice) */
+  ntEv(o, d) {
+    const E = [], t = Date.now(); if (!d || d.del || !(+d.up > t - 9e5)) return E;
+    const key = x => { let h = 0; x = String(x); for (let i = 0; i < x.length; i++) h = ((h << 5) - h + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    const c = d.c || {}, tm = d.tm || {}, lg = Array.isArray(d.log) && d.log.length ? d.log[d.log.length - 1] : {};
+    const mk = (id, k, x) => E.push(Object.assign({ id: id.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 140), k, jid: str(d.id, 40), md: str(((c.brand || '') + ' ' + (c.model || '')).trim(), 60), cn: str(String(c.name || '').trim().split(/\s+/)[0], 30), by: str(lg && lg.by, 30) }, x || {}));
+    if (!o) { if (+d.createdAt > t - 9e5) mk('in-' + d.id, 'in', { note: str(c.prob, 60) }); return E; }
+    if (o.st !== d.st) { const k = { DONE: 'fix', DELIVERED: 'out' }[d.st]; if (k) mk('s-' + d.id + '-' + d.st + '-' + key(tm.finished || tm.ready || tm.delivered || ''), k); }
+    const rb = d.rtn && d.rtn.back && d.rtn.back.ts; if (rb && !(o.rtn && o.rtn.back && o.rtn.back.ts === rb)) mk('rb-' + d.id + '-' + key(rb), 'back', { note: str(d.rtn.reason, 60) });
+    const ok = {}, pk = p => (p.ts || 0) + '|' + (p.name || ''); (Array.isArray(o.parts) ? o.parts : []).forEach(p => { if (p && p.name) ok[pk(p)] = p.status; });
+    (Array.isArray(d.parts) ? d.parts : []).forEach(p => { if (!p || !p.name) return; const os = ok[pk(p)], ns = p.status; if (os === ns) return;
+      const k = os === undefined ? { WAITING: 'pask', RECEIVED: 'pgive' }[ns] : { RECEIVED: 'pgive', RETURN_REQ: 'pretq', RETURNED: 'pret' }[ns]; if (k) mk('p-' + d.id + '-' + key(pk(p)) + '-' + ns, k, { pt: str(p.name, 60), q: +p.qty || 1 }); });
+    return E;
+  }
+  ntLater(dev, E) {
+    setTimeout(() => { try {
+      const nj = (this.doc('_meta', 'main') || {}).settings; const c = (nj && nj.nj) || {}; if (c.on === 0) return;
+      const have = this.ntGet(); for (const e of E) { if (have.some(x => x.id === e.id)) continue;
+        const g = { pretq: 'pask', pret: 'pgive', back: 'out' }[e.k] || e.k, D = {}; for (const v in (c.d || {})) { const x = c.d[v] && c.d[v][g]; if (x === 0 || x === 1) D[v] = x; }
+        this.ntPut(null, dev, Object.assign({ dev, ts: Date.now(), d: D, vol: +c.vol || 100, tone: g === 'in' ? +c.tone || 0 : g === 'out' ? 4 : 3, srv: 1 }, e)); }
+    } catch (x) {} }, 1800);
+  }
+  ntIn(ws, a, m) { this.ntPut(ws, a.dev, m.n); }
+  ntPut(ws, dev, n) {
+    if (!n || typeof n !== 'object' || typeof n.id !== 'string' || !n.id || n.id.length > 140) return;
     if (typeof n.im !== 'string' || n.im.length > 120000) delete n.im;
     if (JSON.stringify(n).length > 130000) return;
     const L = this.ntGet(), o = L.find(x => x.id === n.id); let up = 0;
-    if (o) { if (o.im || !n.im) { this.send(ws, { t: 'nto', id: n.id }); return; } o.im = n.im; n.at = o.at; up = 1; }
-    else { n.at = Date.now(); L.push(n); }
-    while (L.length > 12) L.shift();
-    this.kv('ntf', JSON.stringify(L)); this.send(ws, { t: 'nto', id: n.id });
+    if (o) { if (o.im || o.ni || !n.im) { if (ws) this.send(ws, { t: 'nto', id: n.id }); return; } n.at = o.at; Object.assign(o, n); up = 1; }
+    else { n.at = Math.max(Date.now(), (L.length ? L[L.length - 1].at : 0) + 1); L.push(n); }
+    while (L.length > 40) L.shift();
+    let im = 0; for (let i = L.length - 1; i >= 0; i--) if (L[i].im && ++im > 8) { delete L[i].im; L[i].ni = 1; }
+    this.kv('ntf', JSON.stringify(L)); if (ws) this.send(ws, { t: 'nto', id: n.id });
     /* b: this phone's background page is listening · a: its app is connected (so only one of them rings) */
     const A = this.live(), B = this.ntLs(), da = {}, db = {}; A.forEach(w => { da[this.att(w).dev] = 1; }); B.forEach(w => { db[this.att(w).dev] = 1; });
     const js = JSON.stringify(n), mk = (x, y) => '{"t":"ntf","u":' + up + ',"a":' + x + ',"b":' + y + ',"n":' + js + '}';
-    for (const w of A) if (w !== ws) this.send(w, mk(1, db[this.att(w).dev] ? 1 : 0));
-    for (const w of B) { const d = this.att(w).dev; if (d !== a.dev) this.send(w, mk(da[d] ? 1 : 0, 1)); }
+    for (const w of A) if (w !== ws && !(n.srv && this.att(w).dev === dev)) this.send(w, mk(1, db[this.att(w).dev] ? 1 : 0));
+    for (const w of B) { const d = this.att(w).dev; if (d !== dev) this.send(w, mk(da[d] ? 1 : 0, 1)); }
   }
   ntAck(a, m) {
     const id = str(m.id, 140), d = a.dev; if (!id || !d) return; const K = this.ntK(), o = K[id] || (K[id] = {}); if (o[d]) return;
@@ -248,12 +276,13 @@ export class Relay extends DurableObject {
       if (o && ou > nu && !(d.ncl && d.uid && o.uid !== d.uid)) { this.send(ws, { t: 'ack', c, id, tag: m.tag, seq: o.seq, st: t, old: 1 }); this.send(ws, '{"t":"doc","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"seq":0,"d":' + o.d + '}'); return; }
       if (o && ou === nu && o.d.length === js.length && o.d === js) { this.send(ws, { t: 'ack', c, id, tag: m.tag, seq: o.seq, st: t }); return; }
     }
+    let ev = []; if (c === 'jobs' && a.a) try { const q = this.one('SELECT d FROM docs WHERE c=? AND id=?', c, id); ev = this.ntEv(q ? JSON.parse(q.d) : null, d); } catch (e) {}
     const seq = ++this.seq;
     this.w('INSERT INTO docs(c,id,d,uid,dev,t,seq) VALUES(?,?,?,?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET d=excluded.d, uid=excluded.uid, dev=excluded.dev, t=excluded.t, seq=excluded.seq', c, id, js, d.uid ? String(d.uid) : null, a.dev || '', t, seq);
     this.send(ws, { t: 'ack', c, id, tag: m.tag, seq, st: t });
     const s = '{"t":"doc","c":' + JSON.stringify(c) + ',"id":' + JSON.stringify(id) + ',"seq":' + seq + ',"ts":' + t + ',"d":' + js + '}';
     for (const w of this.live()) { if (w === ws) continue; const x = this.att(w); if (x.cols && x.cols.indexOf(c) < 0) continue; this.send(w, s); }
-    this.numSeen(c, id, d, ws);
+    this.numSeen(c, id, d, ws); if (ev.length) this.ntLater(a.dev, ev);
     if (c === 'jobs' || c === 'sale' || c === 'items' || c === 'rpl') this.sheetKick();
   }
   /* records a phone has not got yet: by arrival (cur = last seq it has); a new phone asks for everything (full);
@@ -445,7 +474,8 @@ export class Relay extends DurableObject {
   async webSocketClose(ws) { this.gone(ws); }
   async webSocketError(ws) { this.gone(ws); }
   gone(ws) {
-    const a = this.att(ws); if (!a.a || !a.dev) return;
+    const a = this.att(ws); if (a.l) { a.l = 0; try { ws.serializeAttachment(a); } catch (e) {} this.bcast({ t: 'ntw', W: this.ntW(ws) }); return; }
+    if (!a.a || !a.dev) return;
     a.a = 0; try { ws.serializeAttachment(a); } catch (e) {}
     if (this.live().some(w => w !== ws && this.att(w).dev === a.dev)) return;
     const p = Object.assign({}, a.p || { dev: a.dev }, { st: 'off', ls: Date.now(), t: Date.now() });
