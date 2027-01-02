@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.71",
+  "date": "2027-01-02",
+  "notes": "Terms and conditions are now OFF until you switch them on, for the whole shop or for one bill. Every line has an EDIT and SAVE button, also while they are off.",
+  "hi": "नियम व शर्तें अब बंद रहेंगी, जब तक आप चालू न करें — पूरी दुकान के लिए या एक बिल के लिए। हर लाइन पर बदलें और सेव का बटन है, बंद रहने पर भी।"
+ },
+ {
   "v": "10.70",
   "date": "2027-01-02",
   "notes": "Terms and conditions: 29 ready terms in Hindi, Hinglish and English. Switch each one on or off, choose where they print, change them on one bill, add your own, take the customer's signature, print a wall poster. Day End and Mobiles screens open much faster.",
