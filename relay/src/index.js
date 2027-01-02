@@ -159,14 +159,19 @@ export class Relay extends DurableObject {
       this.send(ws, { t: 'hello', seq: this.seq, low: this.low, thTop: (tt && tt.m) || 0, now: Date.now(), nums: this.nums(), fresh: this.seq === 0 });
       this.send(ws, { t: 'who', L: this.who(), now: Date.now() });
       this.send(ws, { t: 'devq', L: this.devList() });
+      if (m.nt) this.send(ws, { t: 'ntl', now: Date.now(), L: this.ntGet().filter(x => x.at > (+m.nt || 0)), K: this.ntK() });
       this.backlog(ws, a, +m.cur || 0, +m.since || 0, !!m.full);
       this.bcast({ t: 'pr', p }, ws);
       this.alarm0();
       if (this.sheetUrl() && (this.kv('sheetFor') !== this.sheetUrl() || this.kv('sheetV') !== SHEET_V || this.sheetMore())) this.sheetKick();
       return;
     }
+    if (m.t === 'hl') return this.ntHello(ws, a, m);
+    if (a.l) { if (m.t === 'ntk') this.ntAck(a, m); return; }
     if (!a.a) return;
     try {
+      if (m.t === 'ntf') return this.ntIn(ws, a, m);
+      if (m.t === 'ntk') return this.ntAck(a, m);
       if (m.t === 'put') return this.put(ws, a, m);
       if (m.t === 'more') return this.backlog(ws, a, +m.cur || 0, 0, !!m.full, +m.to || 0);
       if (m.t === 'res') return this.res(ws, m);
@@ -186,6 +191,37 @@ export class Relay extends DurableObject {
       if (m.t === 'st') { const p = this.presIn(m.p, (m.p && m.p.st) || 'on'); p.on = (a.p && a.p.on) || Date.now(); a.p = p; a.dev = p.dev; ws.serializeAttachment(a); this.presSave(p, 0); this.bcast({ t: 'pr', p }, ws); return; }
       if (m.t === 'drop') { const c = str(m.c, 20), id = str(m.id, 120), r = this.one('SELECT uid FROM docs WHERE c=? AND id=?', c, id); if (r && r.uid && r.uid === m.uid) { this.w('DELETE FROM docs WHERE c=? AND id=?', c, id); this.bcast({ t: 'drop', c, id, uid: m.uid }, ws); } return; }
     } catch (e) { this.send(ws, { t: 'err', m: str(e && e.message, 200), tag: m.tag, c: m.c, id: m.id }); }
+  }
+  /* ---------- shop alerts (a new phone came in …): straight to every open app and every phone's background page.
+     The last 30 minutes are kept (12 at most) so a phone that was away for a moment still gets them. ---------- */
+  ntGet() { let L = []; try { L = JSON.parse(this.kv('ntf') || '[]'); } catch (e) {} const t = Date.now() - 18e5; return L.filter(x => x && x.at > t); }
+  ntK() { let K = {}; try { K = JSON.parse(this.kv('ntk') || '{}'); } catch (e) {} return K; }
+  ntLs() { return this.ctx.getWebSockets().filter(w => this.att(w).l); }
+  async ntHello(ws, a, m) {
+    if (!(await this.auth(m.k, m.cid))) { this.send(ws, { t: 'bad' }); try { ws.close(4003, 'key'); } catch (e) {} return; }
+    a.l = 1; a.a = 0; a.dev = str(m.dev, 40); ws.serializeAttachment(a);
+    for (const w of this.ntLs()) if (w !== ws && this.att(w).dev === a.dev) { try { w.close(4000, 'newer'); } catch (e) {} }
+    const s = +m.since || 0; this.send(ws, { t: 'ntl', now: Date.now(), L: this.ntGet().filter(x => x.at > s) });
+  }
+  ntIn(ws, a, m) {
+    const n = m.n; if (!n || typeof n !== 'object' || typeof n.id !== 'string' || !n.id || n.id.length > 140) return;
+    if (typeof n.im !== 'string' || n.im.length > 120000) delete n.im;
+    if (JSON.stringify(n).length > 130000) return;
+    const L = this.ntGet(), o = L.find(x => x.id === n.id); let up = 0;
+    if (o) { if (o.im || !n.im) { this.send(ws, { t: 'nto', id: n.id }); return; } o.im = n.im; n.at = o.at; up = 1; }
+    else { n.at = Date.now(); L.push(n); }
+    while (L.length > 12) L.shift();
+    this.kv('ntf', JSON.stringify(L)); this.send(ws, { t: 'nto', id: n.id });
+    /* b: this phone's background page is listening · a: its app is connected (so only one of them rings) */
+    const A = this.live(), B = this.ntLs(), da = {}, db = {}; A.forEach(w => { da[this.att(w).dev] = 1; }); B.forEach(w => { db[this.att(w).dev] = 1; });
+    const js = JSON.stringify(n), mk = (x, y) => '{"t":"ntf","u":' + up + ',"a":' + x + ',"b":' + y + ',"n":' + js + '}';
+    for (const w of A) if (w !== ws) this.send(w, mk(1, db[this.att(w).dev] ? 1 : 0));
+    for (const w of B) { const d = this.att(w).dev; if (d !== a.dev) this.send(w, mk(da[d] ? 1 : 0, 1)); }
+  }
+  ntAck(a, m) {
+    const id = str(m.id, 140), d = a.dev; if (!id || !d) return; const K = this.ntK(), o = K[id] || (K[id] = {}); if (o[d]) return;
+    o[d] = Date.now(); const ks = Object.keys(K); while (ks.length > 30) delete K[ks.shift()];
+    this.kv('ntk', JSON.stringify(K)); this.bcast({ t: 'ntk', id, dev: d, at: o[d] });
   }
   put(ws, a, m) {
     const c = str(m.c, 20), id = str(m.id, 120), d = m.d;

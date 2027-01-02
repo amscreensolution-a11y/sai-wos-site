@@ -1,5 +1,11 @@
 [
  {
+  "v": "10.72",
+  "date": "2027-01-02",
+  "notes": "A new phone now rings on every chosen device with its photo, model and problem, also with the app closed. The owner picks the devices, the tune and the loudness, and sees who got it. Messages no longer cover the screen: they are in the new bell at the top.",
+  "hi": "नया फोन आते ही हर चुने हुए डिवाइस पर फोटो, मॉडल और खराबी के साथ घंटी बजेगी, ऐप बंद हो तब भी। डिवाइस, धुन और आवाज़ मालिक चुनेगा और देखेगा किसे मिली। संदेश अब स्क्रीन नहीं ढकेंगे: ऊपर नई घंटी में मिलेंगे।"
+ },
+ {
   "v": "10.71",
   "date": "2027-01-02",
   "notes": "Terms and conditions are now OFF until you switch them on, for the whole shop or for one bill. Every line has an EDIT and SAVE button, also while they are off.",
